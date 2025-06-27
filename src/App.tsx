@@ -1,0 +1,75 @@
+import React, { Suspense } from "react";
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { Provider } from "react-redux";
+import { store } from "./redux/store";
+import { ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+
+// CONTEXT
+import { AuthProvider } from "./context/AuthContext";
+
+// COMMON
+import Loader from "./components/ui/Loader";
+// import RouteLoader from "./components/common/RouteLoader"; // ✅ New loader for route changes
+
+// LAYOUTS
+import Layout from "./components/layouts/Layout";
+import AuthLayout from "./components/layouts/AuthLayout";
+
+// PRIVATE ROUTE
+import PrivateRoute from "./components/common/PrivateRoute";
+import CheckoutCart from "./pages/CheckoutCart";
+import ProductsDescription from "./pages/ProductDescription";
+import ProductDetail from "./pages/ProductDetail";
+import Profile from "./pages/Profile";
+import Playground from "./pages/Playground";
+import ForgotPassword from "./pages/auth/ForgotPassword";
+import ResetPassword from "./pages/auth/ResetPassword";
+
+// Lazy-loaded pages
+const Home = React.lazy(() => import("./pages/Home"));
+const AboutUs = React.lazy(() => import("./pages/AboutUs"));
+const ProductListing = React.lazy(() => import("./pages/ProductListing"));
+const PartsList = React.lazy(() => import("./pages/PartsList"));
+const Login = React.lazy(() => import("./pages/auth/Login"));
+const Register = React.lazy(() => import("./pages/auth/Register"));
+
+const App: React.FC = () => {
+  return (
+    <Provider store={store}>
+      <AuthProvider>
+        <Router>
+          <Suspense fallback={<Loader />}>
+            {/* <RouteLoader /> ✅ Show loader on every route change */}
+            <Routes>
+              <Route path="/" element={<Layout />}>
+                <Route index element={<Home />} />
+                <Route path="about-us" element={<AboutUs />} />
+                <Route path="drones" element={<ProductListing />} />
+                <Route path="playground" element={<Playground />} />
+                <Route path="parts" element={<PartsList />} />
+                <Route path="product-description/:type/:id" element={<ProductsDescription />} />
+                <Route path="product-detail/:id" element={<ProductDetail />} />
+                {/* Protected routes */}
+                <Route element={<PrivateRoute />}>
+                  <Route path="checkout/cart" element={<CheckoutCart />} />
+                  <Route path="profile" element={<Profile />} />
+                </Route>
+              </Route>
+
+              <Route path="/auth" element={<AuthLayout />}>
+                <Route path="login" element={<Login />} />
+                <Route path="register" element={<Register />} />
+                <Route path="forgot-password" element={<ForgotPassword />} />
+                <Route path="reset-password/:token" element={<ResetPassword />} />
+              </Route>
+            </Routes>
+          </Suspense>
+        </Router>
+        <ToastContainer position="bottom-right" autoClose={3000} />
+      </AuthProvider>
+    </Provider>
+  );
+};
+
+export default App;

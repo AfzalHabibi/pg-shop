@@ -1,0 +1,353 @@
+/* 1st section with images and other info tab start */
+.product-detail {
+    display: grid;
+    grid-template-columns: repeat(2,1fr);
+    gap: 40px;
+}
+
+.main-image-section{
+    height: 500px;
+    width: 100%;
+    background-color: var(--black-color);
+    border-radius: 10px;
+    /* padding: 30px; */
+    margin-bottom: 10px;
+}
+.main-image-section img{
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 10px;
+    
+}
+.product-image-section>.main-image {
+  width: 100%;
+  border-radius: 12px;
+  margin-bottom: 15px;
+  height: 450px;
+  object-fit: cover;
+object-position: center;
+}
+
+.thumbnails-container{
+    width: 100%;
+    overflow-x: auto;
+}
+.thumbnails {
+    display: flex;
+    gap: 6px;
+    
+}
+.thumbnails::-webkit-scrollbar {
+    height: 0;
+}
+.thumbnails img {
+    background-color: #191D23 !important; 
+    width: 80px;
+    height: 80px;
+    border-radius: 10px;
+    cursor: pointer;
+    margin: 0;
+    border: 2px solid transparent;
+    transition: border 0.3s;
+    object-fit: contain;
+    
+}
+
+.thumbnails img:hover,
+.thumbnails img.active {
+    border: 2px solid #007bff;
+}
+
+.product-info-section {
+    flex: 1;
+    min-width: 300px;
+}
+
+.product-title {
+    font-size: 24px;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.price-section {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.current-price {
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.original-price {
+    font-size: 18px;
+    text-decoration: line-through;
+}
+
+.see_more {
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.rating {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    margin-bottom: 15px;
+}
+
+.rating_tag {
+    border-radius: 50px;
+    padding: 5px 12px;
+    background-color: black !important;
+}
+
+
+.product-meta {
+    color: #94a3b8;
+    margin-bottom: 20px;
+    display: flex;
+    gap: 20px;
+}
+
+.product-meta strong {
+    color: #ffffff;
+}
+
+.product-labels {
+    text-align: left;
+    min-width: 100px;
+}
+
+.product-values {
+    text-align: left;
+}
+
+.quantity-section {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.quantity-selector {
+    display: flex;
+    gap: 8px;
+    /* Spacing between buttons and quantity display */
+    align-items: center;
+}
+
+.quantity-container {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.quantity-display {
+    background-color: #333;
+    /* Dark gray background */
+    color: #fff;
+    /* White text */
+    padding: 8px 45px;
+    border-radius: 4px;
+    text-align: center;
+}
+
+.total-price {
+    margin-top: 8px;
+    font-weight: bold;
+}
+
+
+hr {
+    margin: 1em 0 !important;
+}
+
+
+.primary_icon_btn {
+    display: inline-block;
+    padding: 10px 15px;
+    font-size: 14px;
+    border: 1px solid #007bff;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s ease, transform 0.3s ease;
+    text-align: center;
+    text-decoration: none;
+    align-items: center;
+
+}
+.primary_icon_btn:hover {
+    background-color: #007bff;
+}
+.secondary_icon_btn {
+    display: inline-block;
+    padding: 10px 15px;
+    font-size: 14px;
+    /* border: 1px solid #f1a545; */
+    border: 1px solid #ED602D;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s ease, transform 0.3s ease;
+    text-align: center;
+    text-decoration: none;
+    align-items: center;
+}
+.secondary_icon_btn:hover {
+    /* background-color: #f1a545; */
+    background-color: #ED602D;
+}
+/* Flexbox for horizontal alignment */
+.action-buttons,
+.wishlist-compare {
+    display: flex;
+    gap: 10px;
+    /* Space between buttons */
+}
+
+@media (max-width: 991px) {
+    .product-detail {
+        grid-template-columns: 100%;
+    }
+}
+@media (max-width: 768px) {
+    .product-image-section,
+    .product-info-section {
+        width: 100%;
+    }
+
+}
+
+/* 1st section with images and other info tab end */
+
+/* 2nd description tab start */
+
+/* Container for the entire tab section */
+
+/* Tabs wrapper */
+.product-tabs {
+    display: flex;
+    width: 100%;
+    border-bottom: 1px solid #444;
+}
+
+/* Individual tab */
+.product-tab {
+    background: none;
+    border: none;
+    color: #888;
+    padding: 6px 10px;
+    cursor: pointer;
+    transition: color 0.3s;
+    display: flex;
+    width: 100%;
+    justify-content: center;
+    /* centers text horizontally */
+    align-items: center;
+    /* centers text vertically */
+}
+
+/* Hover effect for tabs */
+.product-tab:hover {
+    color: #fff;
+}
+
+/* Active tab styling */
+.product-tab.active {
+    color: #fff;
+    background-color: #007bff;
+    /* Blue background for active tab to match the image */
+    border-radius: 5px 5px 0 0;
+}
+
+
+/* Features list under Description tab */
+.product-features-list {
+    list-style: none;
+    padding: 0;
+}
+
+/* Individual list items with checkmarks */
+.product-features-list li {
+    position: relative;
+    padding-left: 30px;
+    margin-bottom: 10px;
+    color: #ccc;
+    display: flex;
+    align-items: center;
+}
+
+/* Custom orange checkmark */
+.product-features-list li::before {
+    content: '✔';
+    position: absolute;
+    font-size: 9px;
+    left: 0;
+    color: #ff8c00;
+    height: 15px !important;
+    width: 15px !important;
+    border-radius: 50px !important;
+    border: 1px solid #ff8c00;
+    padding: 1px 3px !important;
+}
+
+/* 2nd description tab end */
+
+/* 3rd box info start */
+.in-the-box-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+
+.box-item {
+    background-color: #1a1a1a;
+    /* Dark background to match the image */
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+}
+
+.box-item .image-box {
+    height: 200px;
+}
+
+.box-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+    .in-the-box-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .in-the-box-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .product-info-section {
+        min-width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .in-the-box-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* 3rd box info end */

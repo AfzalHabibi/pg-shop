@@ -1,0 +1,160 @@
+import React, { useState, useEffect } from "react";
+import { useSelector, useDispatch } from "react-redux";
+import { useNavigate } from "react-router-dom";
+import { RootState } from "../redux/store";
+import { updateQuantity, removeFromCart } from "../redux/slices/cartSlice";
+import { useAuth } from "../context/AuthContext";
+import { Trash } from "lucide-react";
+import { toast } from "react-toastify";
+import Swal from "sweetalert2"; // Import SweetAlert2
+import "sweetalert2/dist/sweetalert2.min.css"; // Import SweetAlert2 styles
+
+interface CartProps {
+  showGoToShopping?: boolean;
+  onGoToShopping?: () => void;
+  onCheckItem?: (id: number, checked: boolean) => void;
+  selectedItems?: number[];
+}
+
+const Cart: React.FC<CartProps> = ({
+  showGoToShopping = true,
+  onGoToShopping,
+  onCheckItem,
+  selectedItems = [],
+}) => {
+  const cartItems = useSelector((state: RootState) => state.cart.items);
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
+
+  const handleCheckItem = (id: number, checked: boolean) => {
+    if (onCheckItem) {
+      onCheckItem(id, checked);
+    }
+  };
+
+  const handleQuantityChange = (id: number, type: "increment" | "decrement") => {
+    const item = cartItems.find((item) => item.id === id);
+    if (item) {
+      const newQuantity = type === "increment" ? item.quantity + 1 : Math.max(1, item.quantity - 1);
+      dispatch(updateQuantity({ id, quantity: newQuantity }));
+    }
+  };
+
+  const handleDelete = (id: number) => {
+    Swal.fire({
+      title: "Are you sure?",
+      text: "You won't be able to revert this!",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#ED602D",
+      cancelButtonColor: "#6c757d",
+      confirmButtonText: "Yes, delete it!",
+      background: "#272727",
+      color: "#B6B2B2",
+    }).then((result) => {
+      if (result.isConfirmed) {
+        dispatch(removeFromCart(id)); // Dispatch the delete action
+        toast.success("Item Deleted Successfully from Cart."); // Show success toast
+      }
+    });
+  };
+
+  const handleGoToShopping = () => {
+    if (!isAuthenticated) {
+      navigate("/auth/login", { state: { redirectTo: "/checkout/cart" } });
+      return;
+    }
+
+    if (onGoToShopping) {
+      onGoToShopping();
+    }
+    navigate("/checkout/cart");
+  };
+
+  return (
+    <table className="table cart-table">
+      <thead>
+        <tr>
+          <th scope="col">Product Info</th>
+          <th scope="col">Quantity</th>
+          <th scope="col">Price</th>
+          {!showGoToShopping && <th>Action</th>}
+        </tr>
+      </thead>
+      <tbody>
+        {cartItems.map((item) => (
+          <tr key={item.id}>
+            <td>
+              <div  className="d-flex align-items-center gap-3 pro-info">
+              <img
+                src={item.image}
+                alt={item.name}
+                className="img-fluid m-0"
+                style={{ width: "60px", height: "60px", objectFit: "cover" }}
+              />
+              <span>{item.name}</span>
+              </div>
+              
+            </td>
+            <td className="align-middle">
+              <div className="d-flex align-items-Contact Numbernter justify-content-center">
+                <button
+                  className="cart-plus-btn"
+                  onClick={() => handleQuantityChange(item.id, "decrement")}
+                  disabled={item.quantity <= 1}
+                >
+                  <i className="fa-solid fa-minus small"></i>
+                </button>
+                <span className="cart-numbering">{item.quantity}</span>
+                <button
+                  className="cart-plus-btn"
+                  onClick={() => handleQuantityChange(item.id, "increment")}
+                >
+                  <i className="fa-solid fa-plus small"></i>
+                </button>
+              </div>
+            </td>
+            <td className="align-middle">
+              Rs {((item.price - (item.discount || 0)) * item.quantity).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+            </td>
+            <td className="align-middle">
+              <button
+                className="btn text-danger"
+                onClick={() => handleDelete(item.id)}
+              >
+                <Trash size={18} />
+              </button>
+            </td>
+          </tr>
+        ))}
+        {cartItems.length > 0 && showGoToShopping && (
+          <tr className="border-0">
+            <td className="pt-5 border-0">
+              <button
+                className="btn btn-primary w-100 py-2"
+                onClick={handleGoToShopping}
+              >
+                Shop Now
+              </button>
+            </td>
+            <td className="pt-5 border-0">
+              <span className="ms-2">{cartItems.length} Items</span>
+            </td>
+            <td className="pt-5 border-0">
+              <span>
+                Rs 
+                {cartItems.reduce(
+                  (total, item) => total + (item.price - (item.discount || 0)) * item.quantity,
+                  0
+                ).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+              </span>
+            </td>
+          </tr>
+        )}
+      </tbody>
+    </table>
+  );
+};
+
+export default Cart;

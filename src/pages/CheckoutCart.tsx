@@ -1,0 +1,330 @@
+import React, { useState, useEffect } from "react"; // Import useEffect
+import { useDispatch, useSelector } from "react-redux";
+import { AppDispatch, RootState } from "../redux/store";
+import { createOrder } from "../redux/slices/orderSlice";
+import CheckoutNav from "../components/CheckoutNav";
+import OrderSummary from "../components/OrderSummary";
+import Cart from "../components/Cart";
+import { clearCart } from "../redux/slices/cartSlice";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext"; // Assuming this is the correct import path
+import api from "../api/axiosInstance"
+interface ShippingFormData {
+  firstName: string;
+  lastName: string;
+  email: string;
+  contactNumber: string;
+  Country: string;
+  state: string;
+  city: string;
+  address: string;
+  zipCode: string;
+}
+
+const CheckoutCart: React.FC = () => {
+  const [activeStep, setActiveStep] = useState<'cart' | 'shipping' | 'payment'>('cart');
+  const [buttonText, setButtonText] = useState("Add Shipping Address");
+  const [shippingData, setShippingData] = useState<ShippingFormData | null>(null);
+  const [showPopup, setShowPopup] = useState(false); // State for popup visibility
+  const cartItems = useSelector((state: RootState) => state.cart.items);
+  const dispatch = useDispatch<AppDispatch>();
+  const Navigate = useNavigate();
+  const { userInformation } = useAuth();
+  const deliveryCharges = 1000;
+  const subTotal = cartItems.reduce(
+    (total, item) => total + (item.price - (item.discount || 0)) * item.quantity,
+    0
+  );
+
+
+  const user = userInformation() as any; // Assuming userInformation is a function that returns user data
+
+  // user is already retrieved from useAuth
+  // Redirect to "/" if the cart is empty
+  useEffect(() => {
+    if (cartItems.length === 0) {
+      Navigate("/");
+    }
+  }, [cartItems, Navigate]);
+
+  const validateShippingForm = (form: HTMLFormElement): boolean => {
+    return form.checkValidity();
+  };
+
+  const saveShippingData = (form: HTMLFormElement) => {
+    const formData = new FormData(form);
+    setShippingData({
+      firstName: formData.get("firstName") as string,
+      lastName: formData.get("lastName") as string,
+      email: formData.get("email") as string,
+      contactNumber: formData.get("contactNumber") as string,
+      Country: formData.get("Country") as string,
+      state: formData.get("state") as string,
+      city: formData.get("city") as string,
+      address: formData.get("address") as string,
+      zipCode: formData.get("zipCode") as string,
+    });
+  };
+
+  const onPlaceOrder = async (paymentForm: HTMLFormElement) => {
+    if (!shippingData) {
+      alert("Please complete the shipping information.");
+      setActiveStep("shipping");
+      setButtonText("Proceed to Pay");
+      return;
+    }
+  
+    if (!paymentForm.checkValidity()) {
+      paymentForm.reportValidity();
+      return;
+    }
+  
+    const paymentData = new FormData(paymentForm);
+  
+    const orderData = {
+      first_name: shippingData.firstName,
+      last_name: shippingData.lastName,
+      delivery_address: shippingData.address,
+      city: shippingData.city,
+      state: shippingData.state,
+      Country: shippingData.Country,
+      payment_id: paymentData.get("referenceNumber") as string,
+      phone: shippingData.contactNumber,
+      postal_code: shippingData.zipCode,
+      drone_id: cartItems[0].id,
+      items: cartItems.map((item) => ({
+        quantity: item.quantity,
+        price: item.price,
+        [item.type + "_id"]: item.id,
+      })),
+    };
+  
+    try {
+      const response = await dispatch(createOrder(orderData)).unwrap();
+      const currentOrderId = response.id;
+  
+      console.log("Order response:", response.id); // Log the API response
+  
+      // Upload payment image
+      const paymentImage = paymentData.get("paymentImage") as File;
+      if (paymentImage) {
+        const imageFormData = new FormData();
+        imageFormData.append("file", paymentImage);
+  
+        await api.post(`/media/upload?type=order&sub_type=${currentOrderId}`, imageFormData, {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        });
+  
+        console.log("Payment image uploaded successfully.");
+      }
+  
+      setShowPopup(true);
+      setActiveStep("cart");
+      setButtonText("Add Shipping Address");
+      setShippingData(null);
+    } catch (error) {
+      alert(`Failed to place order: ${error}`);
+    }
+  };
+
+  const closePopup = () => {
+    setShowPopup(false);
+    dispatch(clearCart());
+    Navigate("/");
+  };
+
+  const renderActiveTabContent = () => {
+    switch (activeStep) {
+      case 'cart':
+        return (
+          <div id="cart-detail" className="col-lg-8">
+            <Cart showGoToShopping={false} />
+          </div>
+        );
+      case 'shipping':
+        return (
+          <form
+            id="shipping-address-form"
+            className="col-lg-8"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const form = e.currentTarget;
+              if (validateShippingForm(form)) {
+                saveShippingData(form);
+                setActiveStep("payment");
+                setButtonText("Place Order");
+              } else {
+                form.reportValidity();
+              }
+            }}
+          >
+            <div className="row mb-3">
+              <div className="col-md-6">
+                <label htmlFor="firstName" className="form-label">First Name</label>
+                <input type="text" className="form-control" id="firstName" name="firstName"
+                defaultValue={user?.first_name} // Assuming user is an object with first_name property
+                 placeholder="FIRST NAME" required />
+              </div>
+              <div className="col-md-6">
+                <label htmlFor="lastName" className="form-label">Last Name</label>
+                <input type="text" className="form-control" id="lastName" name="lastName" 
+                defaultValue={user?.last_name} // Assuming user is an object with last_name property
+                placeholder="LAST NAME" required />
+              </div>
+            </div>
+            <div className="row mb-3">
+              <div className="col-md-6">
+                <label htmlFor="email" className="form-label">Email Address</label>
+                <input type="email" className="form-control" id="email" name="email"
+                defaultValue={user?.email} // Assuming user is an object with email property
+                 placeholder="EMAIL ADDRESS" required />
+              </div>
+              <div className="col-md-6">
+                <label htmlFor="contactNumber" className="form-label">Contact Number</label>
+                <input type="tel" className="form-control" id="contactNumber" name="contactNumber" 
+                  defaultValue={user?.phone} // Assuming user is an object with phone property
+                  placeholder="CONTACT NUMBER" required />
+              </div>
+            </div>
+            <div className="row mb-3">
+              <div className="col-md-4">
+                <label htmlFor="Country" className="form-label">Country/Region</label>
+                <select className="form-select" id="Country" name="Country" 
+                required>
+                  <option value="Pakistan">Pakistan</option>
+                </select>
+              </div>
+              <div className="col-md-4">
+                <label htmlFor="state" className="form-label">State/Province</label>
+                <select className="form-select" id="state" name="state" defaultValue="" required>
+                  <option value="" disabled>STATE/PROVINCE</option>
+                  <option value="Punjab">Punjab</option> {/* Added new option for Pakistan */}
+                  <option value="Sindh">Sindh</option> {/* Added new option for Pakistan */}
+                  <option value="KPK">KPK</option> {/* Added new option for Pakistan */}
+                  <option value="Balochistan">Balochistan</option> {/* Added new option for Pakistan */}
+                  
+                </select>
+              </div>
+              <div className="col-md-4">
+                <label htmlFor="city" className="form-label">City</label>
+                <input type="text" className="form-control" id="city" name="city" 
+                defaultValue={user?.city} // Assuming user is an object with city property
+                 placeholder="CITY" required />
+              </div>
+            </div>
+            <div className="row mb-3">
+              <div className="col-md-8">
+                <label htmlFor="address" className="form-label">Address</label>
+                <input type="text" className="form-control" id="address" name="address"
+                defaultValue={user?.address} // Assuming user is an object with address property
+                 placeholder="ADDRESS" required />
+              </div>
+              <div className="col-md-4">
+                <label htmlFor="zipCode" className="form-label">Zip/Postal Code</label>
+                <input type="text" className="form-control" id="zipCode" name="zipCode" 
+                defaultValue={user?.postal_code} // Assuming user is an object with postal_code property
+                 placeholder="ZIP/POSTAL CODE" required />
+              </div>
+            </div>
+          </form>
+        );
+      case 'payment':
+        return (
+          <div className="col-lg-8">
+            <ul className="nav nav-tabs mb-4" id="paymentTabs" role="tablist">
+              <li className="nav-item" role="presentation">
+                <button className="nav-link tab-link active" id="bank-tab" data-bs-toggle="tab" data-bs-target="#bank-transfer" type="button" role="tab" aria-controls="bank-transfer" aria-selected="true">Bank Transfer</button>
+              </li>
+              <li className="nav-item" role="presentation">
+                <button className="nav-link tab-link" id="card-tab" data-bs-toggle="tab" data-bs-target="#card-payment" type="button" role="tab" aria-controls="card-payment" aria-selected="false" disabled style={{ pointerEvents: 'none', opacity: 0.8 }}>Card Payment</button>
+              </li>
+            </ul>
+
+            <div className="tab-content" id="paymentTabsContent">
+              <div className="tab-pane fade show active" id="bank-transfer" role="tabpanel" aria-labelledby="bank-tab">
+                <form id="bank-transfer-form">
+                  <div className="row mb-3">
+                    <div className="col-md-6">
+                      <label htmlFor="referenceNumber" className="form-label">Reference Number</label>
+                      <input type="text" className="form-control" id="referenceNumber" name="referenceNumber" placeholder="Reference Number" required />
+                    </div>
+                    <div className="col-md-6">
+                      <label htmlFor="paymentImage" className="form-label">Upload Payment Image</label>
+                      <input type="file" className="payment-image-input p-auto" id="paymentImage" name="paymentImage" accept="image/*" style={{ padding: "auto" }} required />
+                    </div>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        );
+      default:
+        return null;
+    }
+  };
+
+  return (
+    <div className="container py-100">
+      <CheckoutNav
+        activeStep={activeStep}
+        onTabClick={(step) => {
+          if (step === 'cart') {
+            setActiveStep(step);
+            setButtonText("Add Shipping Address");
+          } else if (step === 'shipping' && cartItems.length > 0) {
+            setActiveStep(step);
+            setButtonText("Proceed to Pay");
+          } else if (step === 'payment' && shippingData) {
+            setActiveStep(step);
+            setButtonText("Place Order");
+          } else {
+            alert("Please complete the previous steps before proceeding.");
+          }
+        }}
+      />
+      <div className="row mt-4">
+        {renderActiveTabContent()}
+        <div className="col-lg-4">
+          <OrderSummary
+            subTotal={subTotal}
+            deliveryCharges={deliveryCharges}
+            buttonText={buttonText}
+            activeStep={activeStep}
+            cartItems={cartItems}
+            setActiveStep={setActiveStep}
+            setButtonText={setButtonText}
+            onPlaceOrder={async () => {
+              if (activeStep === 'payment') {
+                const paymentForm = document.getElementById("bank-transfer-form") as HTMLFormElement;
+                await onPlaceOrder(paymentForm);
+              }
+            }}
+          />
+        </div>
+      </div>
+
+      {/* Popup for Order Success */}
+      {showPopup && (
+        <div className="popup-overlay" onClick={closePopup}>
+          <div className="popup-content popup-transition" onClick={(e) => e.stopPropagation()}>
+            <div className="checkmark">
+              <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none">
+                <g filter="url(#filter0_d_69_1051)">
+                  <path d="M63.9999 0C30.914 0 4 26.9138 4 60.0001C4 93.086 30.9142 120 63.9999 120C69.536 120 74.907 119.246 79.9953 117.833C104.177 111.143 122.28 89.6466 123.87 63.7575C123.965 62.5207 124 61.2605 124 60.0001C124 26.9138 97.086 0 63.9999 0ZM112.221 59.9999C112.221 84.5463 93.788 104.876 70.0186 107.845C68.0399 108.092 66.0377 108.221 63.9998 108.221C37.4155 108.221 15.7783 86.5842 15.7783 59.9999C15.7783 33.4038 37.4155 11.7784 63.9998 11.7784C87.6394 11.7784 107.345 28.8574 111.444 51.3308C111.951 54.1459 112.221 57.0435 112.221 59.9999Z" fill="#4FB800"/>
+                  <path d="M98.1412 38.0298C94.6916 34.5802 89.0979 34.5802 85.6483 38.0298L55.4152 68.263L42.6607 55.5085C39.2111 52.0583 33.6174 52.0583 30.1678 55.5085C26.7175 58.9581 26.7175 64.5512 30.1678 68.0014L49.1689 87.003C50.8252 88.6599 53.0721 89.5904 55.4153 89.5904C57.7583 89.5904 60.0054 88.6599 61.6618 87.003L98.1415 50.5228C101.591 47.0732 101.591 41.4795 98.1412 38.0298Z" fill="#4FB800"/>
+                </g>
+              </svg>
+            </div>
+            <h3>YOUR ORDER HAS BEEN FULFILLED</h3>
+            <p>We will get back to you after reviewing your order details.</p>
+            <button className="add-button" onClick={closePopup}>Close</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default CheckoutCart;
