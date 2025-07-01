@@ -645,6 +645,24 @@
           ],
         });
       });
+
+      // Select the element you want to toggle the class on
+      const myElement = document.querySelector(".navbar");
+
+      // Add a scroll event listener to the window
+      window.addEventListener("scroll", () => {
+        // Define the scroll threshold (in pixels)
+        const scrollThreshold = 600;
+
+        // Check if the current scroll position is beyond the threshold
+        if (window.scrollY > scrollThreshold) {
+          // If scrolled past the threshold, add the 'scrolled' class
+          myElement.classList.add("scrolled");
+        } else {
+          // If not scrolled past the threshold, remove the 'scrolled' class
+          myElement.classList.remove("scrolled");
+        }
+      });
     </script>
   </body>
 </html>
