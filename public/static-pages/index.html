@@ -56,19 +56,65 @@
           <div class="collapse navbar-collapse" id="navbarContent">
             <!-- Left side links (Home, Products, About) -->
             <div class="navbar-nav me-auto">
-              <a class="nav-link" href="#">Home</a>
-              <a class="nav-link" href="#">Products</a>
-              <a class="nav-link" href="#">About</a>
+              <a class="nav-link" href="index.html">Home</a>
+              <a class="nav-link" href="about.html">About us</a>
+              <a class="nav-link" href="shop.html">Shop</a>
+              <a class="nav-link" href="#">Blog</a>
+              <a class="nav-link" href="#">Landing</a>
             </div>
             <!-- Right side links (Admin, Cart) -->
-            <div class="navbar-nav ms-auto">
-              <a class="nav-link" href="#">Admin</a>
-              <a class="nav-link" href="#">Cart</a>
+            <div class="navbar-nav ms-auto d-flex align-items-center gap-3">
+              <a class="nav-link" href="#">Wishlist</a>
+
+              <div class="position-relative">
+                <a class="nav-link" href="#"> Cart </a>
+                <span class="cart-badge">0</span>
+                <!-- static count -->
+              </div>
+
+              <a
+                class="nav-link"
+                href="#"
+                data-bs-toggle="modal"
+                data-bs-target="#searchModal"
+              >
+                <i class="bi bi-search fs-5"></i>
+              </a>
+
+              <a
+                href="#"
+                class="nav-link"
+                data-bs-toggle="modal"
+                data-bs-target="#authModal"
+              >
+                <i class="bi bi-person-circle fs-5"></i>
+              </a>
             </div>
           </div>
         </div>
       </nav>
       <!-- CAROUSEL -->
+      <!-- modal -->
+      <div class="modal fade" id="searchModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+          <div class="modal-content text-center">
+            <button
+              type="button"
+              class="btn-close ms-auto"
+              data-bs-dismiss="modal"
+            ></button>
+            <h4 class="mt-3">What are you looking for?</h4>
+            <div class="input-group mt-3">
+              <input type="text" class="form-control" placeholder="Search..." />
+              <button class="btn">
+                <i class="bi bi-search"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- modal -->
+
       <div
         id="carouselExampleIndicators"
         class="carousel slide"
@@ -107,6 +153,123 @@
       </div>
     </div>
     <!-- CAROUSEL -->
+    <!-- ✅ Auth Modal -->
+    <div
+      class="modal fade"
+      id="authModal"
+      tabindex="-1"
+      aria-hidden="true"
+      style="scrollbar-width: none"
+    >
+      <div class="modal-dialog modal-auth-dialog modal-dialog-centered">
+        <div class="modal-content p-4">
+          <!-- Tabs -->
+          <ul
+            class="nav nav-tabs mb-3"
+            id="authTab"
+            role="tablist"
+            style="justify-content: space-evenly"
+          >
+            <li class="nav-item" role="presentation" style="font-size: 20px">
+              <button
+                class="nav-link active"
+                id="login-tab"
+                data-bs-toggle="tab"
+                data-bs-target="#login"
+                type="button"
+                role="tab"
+              >
+                Login
+              </button>
+            </li>
+            <li class="nav-item" role="presentation" style="font-size: 2 0px">
+              <button
+                class="nav-link"
+                id="register-tab"
+                data-bs-toggle="tab"
+                data-bs-target="#register"
+                type="button"
+                role="tab"
+              >
+                Register
+              </button>
+            </li>
+          </ul>
+
+          <!-- Tab Content -->
+          <div class="tab-content" id="authTabContent">
+            <!-- Login -->
+            <div class="tab-pane fade show active" id="login" role="tabpanel">
+              <h4 class="mb-3">Login</h4>
+              <input
+                type="text"
+                class="form-control mb-3"
+                placeholder="User Name *"
+              />
+              <input
+                type="password"
+                class="form-control mb-3"
+                placeholder="Password *"
+              />
+              <div class="form-check mb-3">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  id="rememberMe"
+                />
+                <label class="form-check-label" for="rememberMe"
+                  >Remember me</label
+                >
+              </div>
+              <a
+                href="#"
+                class="d-block mb-3 text-muted"
+                style="font-style: italic; color: #768a6c"
+                >Lost Your password?</a
+              >
+              <button
+                class="btn w-100 text-white"
+                style="background-color: #165c4f"
+              >
+                Login
+              </button>
+            </div>
+
+            <!-- Register -->
+            <div class="tab-pane fade" id="register" role="tabpanel">
+              <h4 class="mb-3">Register</h4>
+              <input
+                type="text"
+                class="form-control mb-3"
+                placeholder="Full Name *"
+              />
+              <input
+                type="email"
+                class="form-control mb-3"
+                placeholder="Email *"
+              />
+              <input
+                type="password"
+                class="form-control mb-3"
+                placeholder="Password *"
+              />
+              <input
+                type="password"
+                class="form-control mb-3"
+                placeholder="Repeat Password *"
+              />
+              <button
+                class="btn w-100 text-white"
+                style="background-color: #165c4f"
+              >
+                Register
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- ✅ Auth Modal -->
     <!-- product-slider -->
     <section class="product-slider">
       <div class="container">
@@ -486,97 +649,96 @@
 
     <!-- pictures-section -->
     <!-- footer -->
-    <div class="container">
-      <div class="row FooterRow text-center">
-        <div class="col-lg-4">
-          <ul style="list-style: none" class="footerLink">
-            <li>
-              <a href="#" class="nav-link footerText">Clients</a>
-            </li>
-            <li>
-              <a href="#" class="nav-link footerText">Clients</a>
-            </li>
-            <li>
-              <a href="#" class="nav-link footerText">Work</a>
-            </li>
-            <li>
-              <a href="#" class="nav-link footerText">Experties</a>
-            </li>
-            <li>
-              <a href="#" class="nav-link footerText">Leadership</a>
-            </li>
-            <li>
-              <a href="#" class="nav-link footerText">Contact</a>
-            </li>
-            <li>
-              <a href="#" class="nav-link footerText">Careers</a>
-            </li>
-          </ul>
-        </div>
-        <div class="col-lg-4 border border-bottom-0 border-top-0 footerLink">
-          <div>
-            <h1 class="mb-3">PEONY</h1>
+    <section class="footer-section">
+      <div class="container">
+        <div class="row FooterRow text-center">
+          <div class="col-lg-4">
+            <ul style="list-style: none" class="footerLink">
+              <li>
+                <a href="#" class="nav-link footerText">Clients</a>
+              </li>
+              <li>
+                <a href="#" class="nav-link footerText">Clients</a>
+              </li>
+              <li>
+                <a href="#" class="nav-link footerText">Work</a>
+              </li>
+              <li>
+                <a href="#" class="nav-link footerText">Experties</a>
+              </li>
+              <li>
+                <a href="#" class="nav-link footerText">Leadership</a>
+              </li>
+              <li>
+                <a href="#" class="nav-link footerText">Contact</a>
+              </li>
+              <li>
+                <a href="#" class="nav-link footerText">Careers</a>
+              </li>
+            </ul>
           </div>
-          <div>
-            <p class="footerText">
-              Lorem ipsum dolor sit amet, consectetur adipisci elitetede, sed do
-              eiusmod tempor
-            </p>
+          <div class="col-lg-4 border border-bottom-0 border-top-0 footerLink">
+            <div>
+              <h1 class="mb-3">PEONY</h1>
+            </div>
+            <div>
+              <p class="footerText">
+                Lorem ipsum dolor sit amet, consectetur adipisci elitetede, sed
+                do eiusmod tempor
+              </p>
+            </div>
+            <div class="mt-3 mb-3">
+              <img width="21" src="../images/peony-icon01.png" alt="" />
+            </div>
+            <div>
+              <a href="#" class="nav-link footerText"
+                >27 Rue du Aire 60000 Tillé, France</a
+              >
+            </div>
+            <div>
+              <a href="#" class="nav-link footerText">+589 55668 8569 44</a>
+            </div>
+            <div>
+              <a href="#" class="nav-link footerText"
+                >peony@qodeinteractive.com</a
+              >
+            </div>
           </div>
-          <div class="mt-3 mb-3">
-            <img
-              src="https://peony.qodeinteractive.com/wp-content/uploads/2023/11/peony-icon01.png"
-              alt=""
-            />
+          <div class="col-lg-4">
+            <ul style="list-style: none" class="footerLink">
+              <li>
+                <a href="#" class="nav-link footerText">About</a>
+              </li>
+              <li>
+                <a href="#" class="nav-link footerText">Certification</a>
+              </li>
+              <li>
+                <a href="#" class="nav-link footerText">Rewards</a>
+              </li>
+              <li>
+                <a href="#" class="nav-link footerText">Education</a>
+              </li>
+              <li>
+                <a href="#" class="nav-link footerText">Retreats</a>
+              </li>
+              <li>
+                <a href="#" class="nav-link footerText">International</a>
+              </li>
+              <li>
+                <a href="#" class="nav-link footerText">Specials</a>
+              </li>
+            </ul>
           </div>
-          <div>
-            <a href="#" class="nav-link footerText"
-              >27 Rue du Aire 60000 Tillé, France</a
-            >
-          </div>
-          <div>
-            <a href="#" class="nav-link footerText">+589 55668 8569 44</a>
-          </div>
-          <div>
-            <a href="#" class="nav-link footerText"
-              >peony@qodeinteractive.com</a
-            >
-          </div>
-        </div>
-        <div class="col-lg-4">
-          <ul style="list-style: none" class="footerLink">
-            <li>
-              <a href="#" class="nav-link footerText">About</a>
-            </li>
-            <li>
-              <a href="#" class="nav-link footerText">Certification</a>
-            </li>
-            <li>
-              <a href="#" class="nav-link footerText">Rewards</a>
-            </li>
-            <li>
-              <a href="#" class="nav-link footerText">Education</a>
-            </li>
-            <li>
-              <a href="#" class="nav-link footerText">Retreats</a>
-            </li>
-            <li>
-              <a href="#" class="nav-link footerText">International</a>
-            </li>
-            <li>
-              <a href="#" class="nav-link footerText">Specials</a>
-            </li>
-          </ul>
         </div>
       </div>
-    </div>
-    <div class="container-fluid">
-      <div
-        class="d-flex align-item-center justify-content-center pt-4 pb-4 footerText"
-      >
-        © 2023 Qode Interactive, All Rights Reserved
+      <div class="container-fluid">
+        <div
+          class="d-flex align-item-center justify-content-center pt-4 pb-4 footerText"
+        >
+          © 2023 Qode Interactive, All Rights Reserved
+        </div>
       </div>
-    </div>
+    </section>
     <!-- footer -->
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <!-- jQuery -->

@@ -56,6 +56,20 @@ body {
   left: 50%;
   transform: translateX(-50%);
 }
+.cart-badge {
+  position: absolute;
+  top: 13px;
+  right: 3px;
+  transform: translate(50%, -50%);
+  background-color: #18534b;
+  color: white;
+  font-size: 10px;
+  width: 17px;
+  height: 17px;
+  padding: 1px 5px;
+  border-radius: 50%;
+  font-weight: bold;
+}
 
 .navbar-toggler {
   order: 1;
@@ -105,6 +119,9 @@ body {
   margin: 5px 0;
 
   font-family: Marcellus, serif;
+}
+.footer-section {
+  background-color: rgb(248, 248, 248);
 }
 .footerText {
   font-size: 17px;
@@ -170,7 +187,7 @@ body {
     border-radius: 0px;
   }
 }
-
+/* Footer styling */
 /* products slider */
 .product-slider {
   width: 100%;
@@ -511,7 +528,7 @@ body {
 .middle {
   background-color: #1e5b50;
   text-align: center;
-  padding: 60px 30px;
+  padding: 60px 60px;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -520,8 +537,8 @@ body {
 
 /* Center image (circular) */
 .center-image {
-  width: 160px;
-  height: 160px;
+  width: 200px;
+  height: 200px;
   border-radius: 50%;
   object-fit: cover;
   margin-bottom: 20px;
@@ -816,3 +833,75 @@ body {
 }
 
 /* picture-section */
+/* modal */
+.modal {
+  padding-right: 0px !important;
+  --bs-modal-border-width: 0px !important;
+  --bs-modal-border-radius: 0px !important;
+}
+.modal-dialog-centered {
+  min-height: 0px;
+}
+body.modal-open {
+  padding-right: 0 !important;
+}
+.modal-dialog {
+  max-width: 100%;
+  margin: 0 !important;
+}
+.modal {
+  z-index: 1055;
+}
+.modal-content {
+  padding: 60px;
+}
+.input-group .btn {
+  border-bottom: 2px solid #dcdcdc !important;
+  border-radius: 0px;
+  border: none;
+}
+input.form-control {
+  border: none;
+  border-bottom: 2px solid #dcdcdc;
+  border-radius: 0px;
+}
+input.form-control:focus {
+  box-shadow: none;
+  outline: none;
+  border-radius: 0px;
+  border-bottom: 2px solid #dcdcdc;
+}
+.modal-backdrop {
+  z-index: 1050;
+}
+.input-group {
+  width: 50%;
+  margin: auto;
+}
+/* modal */
+/* Auth-modal */
+#authModal input.form-control {
+  border: 1px solid #ddd;
+  border-radius: 0;
+  padding: 10px;
+  font-size: 14px;
+}
+
+#authModal .nav-tabs .nav-link {
+  border: none;
+  border-bottom: 2px solid transparent;
+  font-weight: 500;
+  color: #000;
+}
+.modal-auth-dialog {
+  max-width: 40% !important;
+  margin: auto !important;
+  height: 100%;
+}
+#authModal .nav-tabs .nav-link.active {
+  border-bottom: 2px solid #768a6c;
+  color: #768a6c;
+  background: none;
+}
+
+/* Auth-modal */
