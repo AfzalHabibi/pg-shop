@@ -111,7 +111,6 @@ body {
 .mainSection h1 {
   font-size: 60px;
   color: var(--primaryColor);
-  font-weight: bold;
   margin: 0;
 }
 /* navbar & banner */
