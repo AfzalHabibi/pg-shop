@@ -1,119 +1,211 @@
-"use client"
+"use client";
+import { useLocation } from "react-router-dom";
+import React, { useState } from "react";
+import { Link } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+import { useSelector } from "react-redux";
+import { RootState } from "../redux/store";
+import CartSidebar from "./CartSidebar";
+import { ShoppingCart } from "lucide-react";
+import SearchModal from "./SearchModal";
+import { useEffect, useRef } from "react";
 
-import type React from "react"
-import { useState } from "react"
-import { Link } from "react-router-dom"
-import { useAuth } from "../context/AuthContext"
-import CartSidebar from "./CartSidebar"
-import { useSelector } from "react-redux"
-import { RootState } from "../redux/store"
-import { ShoppingCart } from "lucide-react"
+const Header: React.FC = () => {
+  const location = useLocation();
+  const isAboutPage = location.pathname === "/about-us";
+  const [isScrolled, setIsScrolled] = useState(false);
 
-interface HeaderProps {
-  headerBgColor: string;
-  borderBottomColor?: string;
-}
+  const [isCartOpen, setIsCartOpen] = useState(false);
+  const [showSearchModal, setShowSearchModal] = useState(false);
 
-const Header: React.FC<HeaderProps> = ({ headerBgColor, borderBottomColor }) => {
-  const { isAuthenticated, logout } = useAuth()
-  const [isCartOpen, setIsCartOpen] = useState(false)
-  const cartItemsCount = useSelector((state: RootState) => state.cart.items.length) // Get cart item count
+  const { isAuthenticated, logout } = useAuth();
+  const cartItemsCount = useSelector(
+    (state: RootState) => state.cart.items.length
+  );
+  const brandRef = useRef<HTMLAnchorElement | null>(null);
+  useEffect(() => {
+    const updateLogoPosition = () => {
+      if (window.innerWidth >= 992) {
+        brandRef.current?.classList.add("center-logo");
+      } else {
+        brandRef.current?.classList.remove("center-logo");
+      }
+    };
 
-  const toggleCart = () => {
-    setIsCartOpen(!isCartOpen)
-  }
+    updateLogoPosition(); // Initial run
+    window.addEventListener("resize", updateLogoPosition);
+
+    return () => {
+      window.removeEventListener("resize", updateLogoPosition);
+    };
+  }, []);
+  useEffect(() => {
+    const navbar = document.querySelector(".navbar");
+    const scrollThreshold = 600;
+
+    const handleScroll = () => {
+      if (!navbar) return;
+
+      if (window.scrollY > scrollThreshold) {
+        navbar.classList.add("scrolled");
+      } else {
+        navbar.classList.remove("scrolled");
+      }
+    };
+
+    window.addEventListener("scroll", handleScroll);
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, []);
+  useEffect(() => {
+    if (!isAboutPage) return;
+
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 600);
+    };
+
+    window.addEventListener("scroll", handleScroll);
+    handleScroll(); // Initial run
+
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [isAboutPage]);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   return (
     <>
-      <header className="header px-5" style={{ backgroundColor: headerBgColor}}>
-        <nav className="navbar navbar-expand-lg navbar-dark py-3" style={{ borderBottom: "1px solid "+borderBottomColor }} >
-          <div className="container-fluid">
-            <Link className="navbar-brand" to="/">
-              <img src="/images/Website-Header.png" alt="Website Logo" height="40" />
-            </Link>
-            <button
-              className="navbar-toggler"
-              type="button"
-              data-bs-toggle="collapse"
-              data-bs-target="#navbarNavDropdown"
-              aria-controls="navbarNavDropdown"
-              aria-expanded="false"
-              aria-label="Toggle navigation"
-            >
-              <span className="navbar-toggler-icon"></span>
-            </button>
+      <nav
+        className={`navbar navbar-expand-lg  navBar ${
+          isAboutPage ? (isScrolled ? "scrolled" : "about-top") : "default-nav"
+        }`}
+      >
+        <div className="container-fluid">
+          <Link ref={brandRef} className="navbar-brand brand-center" to="/">
+            <h4>PEONY</h4>
+          </Link>
 
-            <div className="collapse navbar-collapse gap-5" id="navbarNavDropdown">
-              <ul className="navbar-nav me-auto ms-auto mb-2 mb-lg-0">
-                <li className="nav-item">
-                  <Link className="nav-link" to="/drones">
-                    Drones
-                  </Link>
-                </li>
-                <li className="nav-item">
-                  <Link className="nav-link" to="/parts">
-                    Parts
-                  </Link>
-                </li>
-                <li className="nav-item">
-                  <Link className="nav-link" to="/about-us">
-                    About Us
-                  </Link>
-                </li>
-              </ul>
+          <button
+            className="navbar-toggler toggle-btn"
+            type="button"
+            onClick={() => setIsMenuOpen((prev) => !prev)}
+          >
+            <span className="navbar-toggler-icon"></span>
+          </button>
 
-              <ul className="navbar-nav d-flex align-items-center gap-1">
-              {cartItemsCount > 0 && (
-                <li className="nav-item position-relative">
-                  <button
-                    className="nav-link border-0 bg-transparent"
-                    onClick={toggleCart}
-                    style={{ color: "var(--text-color)" }}
-                  >
-                    <ShoppingCart className="step-icon" stroke="currentColor" fill="none" />
-                    {cartItemsCount > 0 && (
-                      <span
-                        className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
-                        style={{ fontSize: "0.75rem" }}
-                      >
-                        {cartItemsCount}
-                      </span>
-                    )}
-                  </button>
-                </li>
-                )}
-                <li className="nav-item">
-                  {isAuthenticated ? (
-                    <div className="d-flex gap-2">
-                      <Link className="nav-link" to="/profile" style={{ color: "var(--text-color)" }}>
-                        <i className="fa-solid fa-user"></i>
-                      </Link>
-                      <Link className="nav-link" to="/auth/login" onClick={logout} style={{ color: "var(--text-color)" }}>
-                        <i className="fa-solid fa-sign-out-alt"></i>
-                      </Link>
-                    </div>
-                  ) : (
-                    <Link className="nav-link" to="/auth/login" style={{ color: "var(--text-color)" }}>
-                      <i className="fa-regular fa-user"></i>
-                    </Link>
+          <div
+            className={`collapse navbar-collapse ${isMenuOpen ? "show" : ""}`}
+            id="navbarContent"
+          >
+            <div className="navbar-nav me-auto">
+              <Link
+                className="nav-link"
+                to="/"
+                onClick={() => setIsMenuOpen(false)}
+              >
+                Home
+              </Link>
+              <Link
+                className="nav-link"
+                to="/about-us"
+                onClick={() => setIsMenuOpen(false)}
+              >
+                About us
+              </Link>
+              <Link
+                className="nav-link"
+                to="/shop"
+                onClick={() => setIsMenuOpen(false)}
+              >
+                Shop
+              </Link>
+              <Link
+                className="nav-link"
+                to="/blog"
+                onClick={() => setIsMenuOpen(false)}
+              >
+                Blog
+              </Link>
+              <Link
+                className="nav-link"
+                to="/contact"
+                onClick={() => setIsMenuOpen(false)}
+              >
+                Contact us
+              </Link>
+            </div>
+
+            <div className="navbar-nav ms-auto d-flex align-items-center gap-3">
+              <Link className="nav-link" to="/wishlist">
+                Wishlist
+              </Link>
+
+              <div className="position-relative">
+                <button
+                  onClick={() => setIsCartOpen(true)}
+                  className="nav-link bg-transparent border-0"
+                >
+                  <ShoppingCart />
+                  {cartItemsCount > 0 && (
+                    <span className="cart-badge">{cartItemsCount}</span>
                   )}
-                </li>
-                {/* <li className="nav-item ms-4">
+                </button>
+              </div>
+
+              <button
+                className="nav-link bg-transparent border-0"
+                onClick={() => setShowSearchModal(true)}
+              >
+                <i className="bi bi-search fs-5" />
+              </button>
+
+              <li className="nav-item">
+                {isAuthenticated ? (
+                  <div className="d-flex gap-2">
+                    <Link
+                      className="nav-link"
+                      to="/profile"
+                      style={{ color: "var(--black-color)" }}
+                    >
+                      <i className="fa-solid fa-user"></i>
+                    </Link>
+                    <Link
+                      className="nav-link"
+                      to="/auth/login"
+                      onClick={logout}
+                      style={{ color: "var(--black-color)" }}
+                    >
+                      <i
+                        style={{ color: "var(--black-color)" }}
+                        className="fa-solid fa-sign-out-alt"
+                      ></i>
+                    </Link>
+                  </div>
+                ) : (
                   <Link
-                    to="/"
-                    className="btn-custom">
-                    Shop Now
+                    className="nav-link"
+                    to="/auth/login"
+                    style={{ color: "var(--black-color)" }}
+                  >
+                    <i
+                      style={{ color: "var(--black-color)" }}
+                      className="fa-regular fa-user"
+                    ></i>
                   </Link>
-                </li> */}
-              </ul>
+                )}
+              </li>
             </div>
           </div>
-        </nav>
-      </header>
+        </div>
+      </nav>
 
       <CartSidebar isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
+      <SearchModal
+        show={showSearchModal}
+        onClose={() => setShowSearchModal(false)}
+      />
     </>
-  )
-}
+  );
+};
 
-export default Header
+export default Header;

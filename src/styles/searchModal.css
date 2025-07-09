@@ -1,0 +1,46 @@
+/* modal */
+.modal {
+  padding-right: 0px !important;
+  --bs-modal-border-width: 0px !important;
+  --bs-modal-border-radius: 0px !important;
+}
+.modal-dialog-centered {
+  min-height: 0px;
+}
+body.modal-open {
+  padding-right: 0 !important;
+}
+.modal-dialog {
+  max-width: 100%;
+  margin: 0 !important;
+}
+.modal {
+  z-index: 1055;
+}
+.modal-content {
+  padding: 60px;
+}
+.input-group .btn {
+  border-bottom: 2px solid #dcdcdc !important;
+  border-radius: 0px;
+  border: none;
+}
+input.form-control {
+  border: none;
+  border-bottom: 2px solid #dcdcdc;
+  border-radius: 0px;
+}
+input.form-control:focus {
+  box-shadow: none;
+  outline: none;
+  border-radius: 0px;
+  border-bottom: 2px solid #dcdcdc;
+}
+.modal-backdrop {
+  z-index: 1050;
+}
+.input-group {
+  width: 50%;
+  margin: auto;
+}
+/* modal */

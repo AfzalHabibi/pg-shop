@@ -3,19 +3,20 @@ import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import { Provider } from "react-redux";
 import { store } from "./redux/store";
 import { ToastContainer } from "react-toastify";
+import "bootstrap-icons/font/bootstrap-icons.css";
+import "bootstrap/dist/js/bootstrap.bundle.min.js";
+import "bootstrap/dist/css/bootstrap.min.css";
 import "react-toastify/dist/ReactToastify.css";
-
+import "slick-carousel/slick/slick.css";
+import "slick-carousel/slick/slick-theme.css";
 // CONTEXT
 import { AuthProvider } from "./context/AuthContext";
-
 // COMMON
 import Loader from "./components/ui/Loader";
 // import RouteLoader from "./components/common/RouteLoader"; // ✅ New loader for route changes
-
 // LAYOUTS
 import Layout from "./components/layouts/Layout";
 import AuthLayout from "./components/layouts/AuthLayout";
-
 // PRIVATE ROUTE
 import PrivateRoute from "./components/common/PrivateRoute";
 import CheckoutCart from "./pages/CheckoutCart";
@@ -25,7 +26,6 @@ import Profile from "./pages/Profile";
 import Playground from "./pages/Playground";
 import ForgotPassword from "./pages/auth/ForgotPassword";
 import ResetPassword from "./pages/auth/ResetPassword";
-
 // Lazy-loaded pages
 const Home = React.lazy(() => import("./pages/Home"));
 const AboutUs = React.lazy(() => import("./pages/AboutUs"));
@@ -48,7 +48,10 @@ const App: React.FC = () => {
                 <Route path="drones" element={<ProductListing />} />
                 <Route path="playground" element={<Playground />} />
                 <Route path="parts" element={<PartsList />} />
-                <Route path="product-description/:type/:id" element={<ProductsDescription />} />
+                <Route
+                  path="product-description/:type/:id"
+                  element={<ProductsDescription />}
+                />
                 <Route path="product-detail/:id" element={<ProductDetail />} />
                 {/* Protected routes */}
                 <Route element={<PrivateRoute />}>
@@ -61,7 +64,10 @@ const App: React.FC = () => {
                 <Route path="login" element={<Login />} />
                 <Route path="register" element={<Register />} />
                 <Route path="forgot-password" element={<ForgotPassword />} />
-                <Route path="reset-password/:token" element={<ResetPassword />} />
+                <Route
+                  path="reset-password/:token"
+                  element={<ResetPassword />}
+                />
               </Route>
             </Routes>
           </Suspense>
