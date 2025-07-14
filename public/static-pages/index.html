@@ -19,7 +19,7 @@
       href="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick-theme.css"
     />
     <!-- Slick CSS -->
-    <link rel="stylesheet" href="../css/static-pages-global.css" />
+    <!-- <link rel="stylesheet" href="../css/static-pages-global.css" /> -->
     <link
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond&family=Marcellus&display=swap"
       rel="stylesheet"
@@ -31,11 +31,252 @@
     <title>Document</title>
   </head>
   <body>
+    <div class="main-container">
+      <nav class="navbar navbar-expand-lg navbar-light bg-light navBar">
+        <div class="container-fluid">
+          <!-- Logo on the left -->
+          <a class="navbar-brand brand-center" href="#">
+            <h4>PEONY</h4>
+          </a>
+
+          <!-- Hamburger toggle button on the right -->
+          <button
+            class="navbar-toggler toggle-btn"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#navbarContent"
+            aria-controls="navbarContent"
+            aria-expanded="false"
+            aria-label="Toggle navigation"
+          >
+            <span class="navbar-toggler-icon"></span>
+          </button>
+
+          <!-- Collapsible content -->
+          <div class="collapse navbar-collapse" id="navbarContent">
+            <!-- Left side links (Home, Products, About) -->
+            <div class="navbar-nav me-auto">
+              <a class="nav-link" href="index.html">Home</a>
+              <a class="nav-link" href="about.html">About us</a>
+              <a class="nav-link" href="shop.html">Shop</a>
+              <a class="nav-link" href="blog.html">Blog</a>
+              <a class="nav-link" href="contact.html">Contact us</a>
+            </div>
+            <!-- Right side links (Admin, Cart) -->
+            <div class="navbar-nav ms-auto d-flex align-items-center gap-3">
+              <a class="nav-link" href="#">Wishlist</a>
+
+              <div class="position-relative">
+                <a class="nav-link" href="#"> Cart </a>
+                <span class="cart-badge">0</span>
+                <!-- static count -->
+              </div>
+
+              <a
+                class="nav-link"
+                href="#"
+                data-bs-toggle="modal"
+                data-bs-target="#searchModal"
+              >
+                <i class="bi bi-search fs-5"></i>
+              </a>
+
+              <a
+                href="#"
+                class="nav-link"
+                data-bs-toggle="modal"
+                data-bs-target="#authModal"
+              >
+                <i class="bi bi-person-circle fs-5"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </nav>
+      <!-- CAROUSEL -->
+      <!-- modal -->
+      <div class="modal fade" id="searchModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+          <div class="modal-content text-center">
+            <button
+              type="button"
+              class="btn-close ms-auto"
+              data-bs-dismiss="modal"
+            ></button>
+            <h4 class="mt-3">What are you looking for?</h4>
+            <div class="input-group mt-3">
+              <input type="text" class="form-control" placeholder="Search..." />
+              <button class="btn">
+                <i class="bi bi-search"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- modal -->
+
+      <div
+        id="carouselExampleIndicators"
+        class="carousel slide"
+        data-bs-ride="carousel"
+        data-bs-interval="3000"
+      >
+        <div class="carousel-inner">
+          <div class="carousel-item active">
+            <img
+              src="../images/h4-rev-img.jpg"
+              class="d-block w-100"
+              alt="Slide 1"
+            />
+          </div>
+          <div class="carousel-item">
+            <img
+              src="../images/h4-rev-img2.jpg"
+              class="d-block w-100"
+              alt="Slide 2"
+            />
+          </div>
+          <div class="carousel-item">
+            <img
+              src="../images/h4-rev-img3.jpg"
+              class="d-block w-100"
+              alt="Slide 3"
+            />
+          </div>
+        </div>
+      </div>
+      <div class="mainSection">
+        <h1>Grinding spice can really give your food authentic taste</h1>
+        <div class="button">
+          <button>Read More</button>
+        </div>
+      </div>
+    </div>
+    <!-- CAROUSEL -->
+    <!-- ✅ Auth Modal -->
+    <div
+      class="modal fade"
+      id="authModal"
+      tabindex="-1"
+      aria-hidden="true"
+      style="scrollbar-width: none"
+    >
+      <div class="modal-dialog modal-auth-dialog modal-dialog-centered">
+        <div class="modal-content p-4">
+          <!-- Tabs -->
+          <ul
+            class="nav nav-tabs mb-3"
+            id="authTab"
+            role="tablist"
+            style="justify-content: space-evenly"
+          >
+            <li class="nav-item" role="presentation" style="font-size: 20px">
+              <button
+                class="nav-link active"
+                id="login-tab"
+                data-bs-toggle="tab"
+                data-bs-target="#login"
+                type="button"
+                role="tab"
+              >
+                Login
+              </button>
+            </li>
+            <li class="nav-item" role="presentation" style="font-size: 2 0px">
+              <button
+                class="nav-link"
+                id="register-tab"
+                data-bs-toggle="tab"
+                data-bs-target="#register"
+                type="button"
+                role="tab"
+              >
+                Register
+              </button>
+            </li>
+          </ul>
+
+          <!-- Tab Content -->
+          <div class="tab-content" id="authTabContent">
+            <!-- Login -->
+            <div class="tab-pane fade show active" id="login" role="tabpanel">
+              <h4 class="mb-3">Login</h4>
+              <input
+                type="text"
+                class="form-control mb-3"
+                placeholder="User Name *"
+              />
+              <input
+                type="password"
+                class="form-control mb-3"
+                placeholder="Password *"
+              />
+              <div class="form-check mb-3">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  id="rememberMe"
+                />
+                <label class="form-check-label" for="rememberMe"
+                  >Remember me</label
+                >
+              </div>
+              <a
+                href="#"
+                class="d-block mb-3 text-muted"
+                style="font-style: italic; color: #768a6c"
+                >Lost Your password?</a
+              >
+              <button
+                class="btn w-100 text-white"
+                style="background-color: #165c4f"
+              >
+                Login
+              </button>
+            </div>
+
+            <!-- Register -->
+            <div class="tab-pane fade" id="register" role="tabpanel">
+              <h4 class="mb-3">Register</h4>
+              <input
+                type="text"
+                class="form-control mb-3"
+                placeholder="Full Name *"
+              />
+              <input
+                type="email"
+                class="form-control mb-3"
+                placeholder="Email *"
+              />
+              <input
+                type="password"
+                class="form-control mb-3"
+                placeholder="Password *"
+              />
+              <input
+                type="password"
+                class="form-control mb-3"
+                placeholder="Repeat Password *"
+              />
+              <button
+                class="btn w-100 text-white"
+                style="background-color: #165c4f"
+              >
+                Register
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- ✅ Auth Modal -->
     <!-- product-slider -->
     <section class="product-slider">
       <div class="container">
         <div class="product-slider-cards row">
-          <div class="product-slider-card col-md-2">
+          <div
+            class="product-slider-card col-6 col-sm-4 col-md-3 col-lg-2 col-xxl-2"
+          >
             <div class="image-wrapper">
               <img src="../images/bay-leaf.jpg" alt="" />
               <div class="hover-cart-icon">
@@ -47,9 +288,11 @@
             <div class="product-slider-card-price">$21</div>
           </div>
 
-          <div class="product-slider-card col-md-2">
+          <div
+            class="product-slider-card col-6 col-sm-4 col-md-3 col-lg-2 col-xxl-2"
+          >
             <div class="image-wrapper">
-              <img src="../images/bay-leaf.jpg" alt="" />
+              <img src="../images/04-product-01.jpg" alt="" />
               <div class="hover-cart-icon">
                 <i class="bi bi-cart2"></i>
                 <!-- Bootstrap icon -->
@@ -59,9 +302,11 @@
             <div class="product-slider-card-price">$21</div>
           </div>
 
-          <div class="product-slider-card col-md-2">
+          <div
+            class="product-slider-card col-6 col-sm-4 col-md-3 col-lg-2 col-xxl-2"
+          >
             <div class="image-wrapper">
-              <img src="../images/bay-leaf.jpg" alt="" />
+              <img src="../images/04-product-02.jpg" alt="" />
               <div class="hover-cart-icon">
                 <i class="bi bi-cart2"></i>
                 <!-- Bootstrap icon -->
@@ -71,9 +316,11 @@
             <div class="product-slider-card-price">$21</div>
           </div>
 
-          <div class="product-slider-card col-md-2">
+          <div
+            class="product-slider-card col-6 col-sm-4 col-md-3 col-lg-2 col-xxl-2"
+          >
             <div class="image-wrapper">
-              <img src="../images/bay-leaf.jpg" alt="" />
+              <img src="../images/04-product-03.jpg" alt="" />
               <div class="hover-cart-icon">
                 <i class="bi bi-cart2"></i>
                 <!-- Bootstrap icon -->
@@ -83,9 +330,11 @@
             <div class="product-slider-card-price">$21</div>
           </div>
 
-          <div class="product-slider-card col-md-2">
+          <div
+            class="product-slider-card col-6 col-sm-4 col-md-3 col-lg-2 col-xxl-2"
+          >
             <div class="image-wrapper">
-              <img src="../images/bay-leaf.jpg" alt="" />
+              <img src="../images/04-product-05.jpg" alt="" />
               <div class="hover-cart-icon">
                 <i class="bi bi-cart2"></i>
                 <!-- Bootstrap icon -->
@@ -95,9 +344,11 @@
             <div class="product-slider-card-price">$21</div>
           </div>
 
-          <div class="product-slider-card col-md-2">
+          <div
+            class="product-slider-card col-6 col-sm-4 col-md-3 col-lg-2 col-xxl-2"
+          >
             <div class="image-wrapper">
-              <img src="../images/bay-leaf.jpg" alt="" />
+              <img src="../images/04-product-06.jpg" alt="" />
               <div class="hover-cart-icon">
                 <i class="bi bi-cart2"></i>
                 <!-- Bootstrap icon -->
@@ -106,10 +357,11 @@
             <div class="product-slider-card-title">Bay Leaf</div>
             <div class="product-slider-card-price">$21</div>
           </div>
-
-          <div class="product-slider-card col-md-2">
+          <div
+            class="product-slider-card col-6 col-sm-4 col-md-3 col-lg-2 col-xxl-2"
+          >
             <div class="image-wrapper">
-              <img src="../images/bay-leaf.jpg" alt="" />
+              <img src="../images/04-product-06.jpg" alt="" />
               <div class="hover-cart-icon">
                 <i class="bi bi-cart2"></i>
                 <!-- Bootstrap icon -->
@@ -122,6 +374,7 @@
       </div>
     </section>
     <!-- product-slider -->
+    <!-- about-section -->
     <section class="about-section">
       <div class="container">
         <div class="row">
@@ -138,13 +391,355 @@
             <a href="" class="about-section-btn"><span>Read more</span></a>
           </div>
           <div class="about-section-img col-md-6">
-            <img width="300" height="400" src="../images/bg-1.jpg" alt="" />
-            <img width="300" height="400" src="../images/bg-2.jpg" alt="" />
+            <img width="280" height="380" src="../images/bg-1.jpg" alt="" />
+            <img
+              class="hide-below-1025"
+              width="280"
+              height="380"
+              src="../images/bg-2.jpg"
+              alt=""
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- about-section -->
+    <!-- intro-section -->
+    <section class="intro-section py-5">
+      <div class="container">
+        <div class="row align-items-center">
+          <!-- Left Side Image (Herbs and Spoons) -->
+          <div class="col-lg-6 p-0">
+            <div class="intro-section-img w-100 h-100">
+              <img
+                src="../images/h4-img3.jpg"
+                alt="Herbs on spoons"
+                class="img-fluid w-100 h-100 object-fit-cover"
+              />
+            </div>
+          </div>
+
+          <!-- Right Side Content -->
+          <div class="col-lg-6 intro-section-info bg-light">
+            <div class="text-center px-4 intro-section-info-main">
+              <img
+                src="../images/testimonials-img1.jpg"
+                alt="Anna Maria Loren"
+                class="rounded-circle mb-3"
+                style="width: 60px; height: 60px; object-fit: cover"
+              />
+              <p class="fs-5 fst-italic">
+                "Lorem ipsum dolor sit amet este, consecte adipiscing elit, sed
+                do eiusmod tempor incid"
+              </p>
+              <span class="fw-bold d-block mt-2">Anna Maria Loren</span>
+            </div>
+
+            <!-- Bottom Icon + Name -->
+            <div
+              class="intro-section-info-bottom d-flex align-items-center ps-4"
+            >
+              <div class="me-2">
+                <img
+                  src="../images/h4-icon-img-100x100.png"
+                  alt="Leaf Icon"
+                  style="width: 35px; height: 35px"
+                />
+              </div>
+              <span class="px-2 py-1">Anna Maria Loren</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- intro-section -->
+    <!-- collection-section -->
+    <section class="collection-section">
+      <div class="container">
+        <h2>SPICES COLLECTION</h2>
+        <h6>
+          Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do
+          eiusmod tempor incididunt ut labore et dolore magna aliqua
+        </h6>
+        <div class="collection-section-boxes">
+          <div class="row">
+            <div class="col-md-6 collection-section-box">
+              <div class="collection-section-box-img">
+                <img src="../images/h4-img9-600x796.png " alt="" />
+              </div>
+            </div>
+            <div class="col-md-6 collection-section-box">
+              <div class="row">
+                <div class="col-md-3">
+                  <div class="hover-icons">
+                    <i class="bi bi-cart2"></i>
+                    <i class="bi bi-heart"></i>
+                    <i class="bi bi-eye"></i>
+                  </div>
+                  <img src="../images/04-product-10.jpg" alt="" />
+                  <div class="collection-section-box-info">
+                    <div class="title">Dry Basil</div>
+                    <div class="price">$37</div>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div class="hover-icons">
+                    <i class="bi bi-cart2"></i>
+                    <i class="bi bi-heart"></i>
+                    <i class="bi bi-eye"></i>
+                  </div>
+                  <img src="../images/04-product-10.jpg" alt="" />
+                  <div class="collection-section-box-info">
+                    <div class="title">Dry Basil</div>
+                    <div class="price">$37</div>
+                  </div>
+                </div>
+              </div>
+              <div class="row mt-4">
+                <div class="col-md-3">
+                  <div class="hover-icons">
+                    <i class="bi bi-cart2"></i>
+                    <i class="bi bi-heart"></i>
+                    <i class="bi bi-eye"></i>
+                  </div>
+                  <img src="../images/04-product-10.jpg" alt="" />
+                  <div class="collection-section-box-info">
+                    <div class="title">Dry Basil</div>
+                    <div class="price">$37</div>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div class="hover-icons">
+                    <i class="bi bi-cart2"></i>
+                    <i class="bi bi-heart"></i>
+                    <i class="bi bi-eye"></i>
+                  </div>
+                  <img src="../images/04-product-10.jpg" alt="" />
+                  <div class="collection-section-box-info">
+                    <div class="title">Dry Basil</div>
+                    <div class="price">$37</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- collection-section -->
+
+    <!-- clients-sention -->
+    <section class="client-section">
+      <div class="container">
+        <h4>
+          “From classic blends to rare and exotic finds, we strive to offer
+          something for everyone to enjoy.”
+        </h4>
+        <div class="client-section-list">
+          <div class="client-card">
+            <img src="../images/h4-client1.png" alt="Client 1" />
+          </div>
+          <div class="client-card">
+            <img src="../images/h4-client2.png" alt="Client 2" />
+          </div>
+          <div class="client-card">
+            <img src="../images/h4-client3.png" alt="Client 3" />
+          </div>
+          <div class="client-card">
+            <img src="../images/h4-client4.png" alt="Client 4" />
+          </div>
+          <div class="client-card">
+            <img src="../images/h4-client5.png" alt="Client 5" />
           </div>
         </div>
       </div>
     </section>
 
+    <!-- clients-sention -->
+    <!-- shop-section -->
+    <section class="shop-section">
+      <div class="container">
+        <div class="shop-row">
+          <!-- Left Image -->
+          <div class="shop-col">
+            <img src="../images/h4-img5.jpg" alt="Left Image" />
+          </div>
+
+          <!-- Middle Content -->
+          <div class="middle">
+            <img
+              src="../images/h4-img6.png"
+              alt="Center Plate"
+              class="center-image"
+            />
+            <div class="shop-section-info-shop">
+              <h2>Paradise on your plate</h2>
+              <a href="#" class="shop-section-info-shop-btn">Shop now</a>
+            </div>
+          </div>
+
+          <!-- Right Image -->
+          <div class="shop-col">
+            <img src="../images/h4-img7.jpg" alt="Right Image" />
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- shop-section -->
+    <!-- line-section -->
+    <section class="line-section py-5">
+      <div class="container">
+        <div
+          class="line-section-content d-flex flex-wrap justify-content-center align-items-center gap-3 text-center"
+        >
+          <img src="../images/h1-img4.jpg" alt="img1" class="line-img" />
+          <span class="line-text">PEONY SPICES</span>
+
+          <img src="../images/h1-img6.jpg" alt="img2" class="line-img" />
+          <span class="line-text">ARE MADE FROM 100% PURE</span>
+
+          <img src="../images/h1-img3.jpg" alt="img3" class="line-img" />
+          <span class="line-text"
+            >ORGANIC INGREDIENS FROM CHINE, CHILE, ARABICA</span
+          >
+
+          <img src="../images/h1-img5.jpg" alt="img4" class="line-img" />
+          <span class="line-text">PEONY SPICES</span>
+        </div>
+      </div>
+    </section>
+    <!-- line-section -->
+    <!-- pictures-section -->
+    <section class="pictures-section">
+      <div class="container">
+        <div class="picture-cards">
+          <div class="picture-card">
+            <img src="../images/h4-insta-img1.jpg" alt="" />
+          </div>
+          <div class="picture-card">
+            <img src="../images/h4-insta-img2.jpg" alt="" />
+          </div>
+          <div class="picture-card">
+            <img src="../images/h4-insta-img3-300x300.jpg" alt="" />
+          </div>
+          <div class="picture-card">
+            <img src="../images/h4-insta-img4.jpg" alt="" />
+          </div>
+          <div class="picture-card">
+            <img src="../images/h4-insta-img5.jpg" alt="" />
+          </div>
+          <div class="picture-card">
+            <img src="../images/h4-insta-img6.jpg" alt="" />
+          </div>
+          <div class="picture-card">
+            <img src="../images/h4-insta-img7.jpg" alt="" />
+          </div>
+          <div class="picture-card">
+            <img src="../images/h4-insta-img8.jpg" alt="" />
+          </div>
+          <div class="picture-card">
+            <img src="../images/h4-insta-img9.jpg" alt="" />
+          </div>
+          <div class="picture-card">
+            <img src="../images/h4-insta-img10.jpg" alt="" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- pictures-section -->
+    <!-- footer -->
+    <section class="footer-section">
+      <div class="container">
+        <div class="row FooterRow text-center">
+          <div class="col-lg-4">
+            <ul style="list-style: none" class="footerLink">
+              <li>
+                <a href="#" class="nav-link footerText">Clients</a>
+              </li>
+              <li>
+                <a href="#" class="nav-link footerText">Clients</a>
+              </li>
+              <li>
+                <a href="#" class="nav-link footerText">Work</a>
+              </li>
+              <li>
+                <a href="#" class="nav-link footerText">Experties</a>
+              </li>
+              <li>
+                <a href="#" class="nav-link footerText">Leadership</a>
+              </li>
+              <li>
+                <a href="#" class="nav-link footerText">Contact</a>
+              </li>
+              <li>
+                <a href="#" class="nav-link footerText">Careers</a>
+              </li>
+            </ul>
+          </div>
+          <div class="col-lg-4 border border-bottom-0 border-top-0 footerLink">
+            <div>
+              <h1 class="mb-3">PEONY</h1>
+            </div>
+            <div>
+              <p class="footerText">
+                Lorem ipsum dolor sit amet, consectetur adipisci elitetede, sed
+                do eiusmod tempor
+              </p>
+            </div>
+            <div class="mt-3 mb-3">
+              <img width="21" src="../images/peony-icon01.png" alt="" />
+            </div>
+            <div>
+              <a href="#" class="nav-link footerText"
+                >27 Rue du Aire 60000 Tillé, France</a
+              >
+            </div>
+            <div>
+              <a href="#" class="nav-link footerText">+589 55668 8569 44</a>
+            </div>
+            <div>
+              <a href="#" class="nav-link footerText"
+                >peony@qodeinteractive.com</a
+              >
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <ul style="list-style: none" class="footerLink">
+              <li>
+                <a href="#" class="nav-link footerText">About</a>
+              </li>
+              <li>
+                <a href="#" class="nav-link footerText">Certification</a>
+              </li>
+              <li>
+                <a href="#" class="nav-link footerText">Rewards</a>
+              </li>
+              <li>
+                <a href="#" class="nav-link footerText">Education</a>
+              </li>
+              <li>
+                <a href="#" class="nav-link footerText">Retreats</a>
+              </li>
+              <li>
+                <a href="#" class="nav-link footerText">International</a>
+              </li>
+              <li>
+                <a href="#" class="nav-link footerText">Specials</a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="container-fluid">
+        <div
+          class="d-flex align-item-center justify-content-center pt-4 pb-4 footerText"
+        >
+          © 2023 Qode Interactive, All Rights Reserved
+        </div>
+      </div>
+    </section>
+    <!-- footer -->
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <!-- jQuery -->
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
@@ -157,6 +752,18 @@
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
+      function updateLogoPosition() {
+        const brand = document.querySelector(".navbar-brand");
+        if (window.innerWidth >= 992) {
+          brand.classList.add("center-logo");
+        } else {
+          brand.classList.remove("center-logo");
+        }
+      }
+      window.addEventListener("load", updateLogoPosition);
+      window.addEventListener("resize", updateLogoPosition);
+    </script>
+    <script>
       $(document).ready(function () {
         $(".product-slider-cards").slick({
           slidesToShow: 6,
@@ -168,19 +775,55 @@
           infinite: true, // Loop the slider
           responsive: [
             {
-              breakpoint: 1024,
+              breakpoint: 1400, // Large desktops
+              settings: {
+                slidesToShow: 6,
+              },
+            },
+            {
+              breakpoint: 1200, // Desktops
+              settings: {
+                slidesToShow: 4,
+              },
+            },
+            {
+              breakpoint: 992, // Tablets landscape
+              settings: {
+                slidesToShow: 3,
+              },
+            },
+            {
+              breakpoint: 768, // Tablets portrait & large phones
               settings: {
                 slidesToShow: 2,
               },
             },
             {
-              breakpoint: 600,
+              breakpoint: 576, // Small phones
               settings: {
                 slidesToShow: 1,
               },
             },
           ],
         });
+      });
+
+      // Select the element you want to toggle the class on
+      const myElement = document.querySelector(".navbar");
+
+      // Add a scroll event listener to the window
+      window.addEventListener("scroll", () => {
+        // Define the scroll threshold (in pixels)
+        const scrollThreshold = 600;
+
+        // Check if the current scroll position is beyond the threshold
+        if (window.scrollY > scrollThreshold) {
+          // If scrolled past the threshold, add the 'scrolled' class
+          myElement.classList.add("scrolled");
+        } else {
+          // If not scrolled past the threshold, remove the 'scrolled' class
+          myElement.classList.remove("scrolled");
+        }
       });
     </script>
   </body>

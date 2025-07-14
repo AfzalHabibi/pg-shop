@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <!-- Slick CSS -->
+    <link
+      rel="stylesheet"
+      type="text/css"
+      href="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.css"
+    />
+    <link
+      rel="stylesheet"
+      type="text/css"
+      href="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick-theme.css"
+    />
+    <!-- Slick CSS -->
+    <link rel="stylesheet" href="../css/about.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond&family=Marcellus&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+      rel="stylesheet"
+    />
+    <title>Document</title>
+  </head>
+  <body>
+    <div class="main-container">
+      <nav class="navbar navbar-expand-lg navbar-light bg-light navBar">
+        <div class="container-fluid">
+          <!-- Logo on the left -->
+          <a class="navbar-brand brand-center" href="#">
+            <h4>PEONY</h4>
+          </a>
+
+          <!-- Hamburger toggle button on the right -->
+          <button
+            class="navbar-toggler toggle-btn"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#navbarContent"
+            aria-controls="navbarContent"
+            aria-expanded="false"
+            aria-label="Toggle navigation"
+          >
+            <span class="navbar-toggler-icon"></span>
+          </button>
+
+          <!-- Collapsible content -->
+          <div class="collapse navbar-collapse" id="navbarContent">
+            <!-- Left side links (Home, Products, About) -->
+            <div class="navbar-nav me-auto">
+              <a class="nav-link" href="index.html">Home</a>
+              <a class="nav-link" href="about.html">About us</a>
+              <a class="nav-link" href="shop.html">Shop</a>
+              <a class="nav-link" href="blog.html">Blog</a>
+              <a class="nav-link" href="contact.html">Contact us</a>
+            </div>
+            <!-- Right side links (Admin, Cart) -->
+            <div class="navbar-nav ms-auto d-flex align-items-center gap-3">
+              <a class="nav-link" href="#">Wishlist</a>
+
+              <div class="position-relative">
+                <a class="nav-link" href="#"> Cart </a>
+                <span class="cart-badge">0</span>
+                <!-- static count -->
+              </div>
+
+              <a
+                class="nav-link"
+                href="#"
+                data-bs-toggle="modal"
+                data-bs-target="#searchModal"
+              >
+                <i class="bi bi-search fs-5"></i>
+              </a>
+
+              <a
+                href="#"
+                class="nav-link"
+                data-bs-toggle="modal"
+                data-bs-target="#authModal"
+              >
+                <i class="bi bi-person-circle fs-5"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </nav>
+      <!-- Banner with background image instead of img tag -->
+      <div class="banner-section">
+        <img src="../images/p1-img1.jpg" alt="Banner" class="banner-img" />
+        <!-- Banner content stays the same -->
+        <div class="mainSection">
+          <h1>ABOUT US</h1>
+        </div>
+      </div>
+    </div>
+    <!-- CAROUSEL -->
+    <!-- modal -->
+    <div class="modal fade" id="searchModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content text-center">
+          <button
+            type="button"
+            class="btn-close ms-auto"
+            data-bs-dismiss="modal"
+          ></button>
+          <h4 class="mt-3">What are you looking for?</h4>
+          <div class="input-group mt-3">
+            <input type="text" class="form-control" placeholder="Search..." />
+            <button class="btn">
+              <i class="bi bi-search"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- modal -->
+    <!-- ✅ Auth Modal -->
+    <div
+      class="modal fade"
+      id="authModal"
+      tabindex="-1"
+      aria-hidden="true"
+      style="scrollbar-width: none"
+    >
+      <div class="modal-dialog modal-auth-dialog modal-dialog-centered">
+        <div class="modal-content p-4">
+          <!-- Tabs -->
+          <ul
+            class="nav nav-tabs mb-3"
+            id="authTab"
+            role="tablist"
+            style="justify-content: space-evenly"
+          >
+            <li class="nav-item" role="presentation" style="font-size: 20px">
+              <button
+                class="nav-link active"
+                id="login-tab"
+                data-bs-toggle="tab"
+                data-bs-target="#login"
+                type="button"
+                role="tab"
+              >
+                Login
+              </button>
+            </li>
+            <li class="nav-item" role="presentation" style="font-size: 2 0px">
+              <button
+                class="nav-link"
+                id="register-tab"
+                data-bs-toggle="tab"
+                data-bs-target="#register"
+                type="button"
+                role="tab"
+              >
+                Register
+              </button>
+            </li>
+          </ul>
+
+          <!-- Tab Content -->
+          <div class="tab-content" id="authTabContent">
+            <!-- Login -->
+            <div class="tab-pane fade show active" id="login" role="tabpanel">
+              <h4 class="mb-3">Login</h4>
+              <input
+                type="text"
+                class="form-control mb-3"
+                placeholder="User Name *"
+              />
+              <input
+                type="password"
+                class="form-control mb-3"
+                placeholder="Password *"
+              />
+              <div class="form-check mb-3">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  id="rememberMe"
+                />
+                <label class="form-check-label" for="rememberMe"
+                  >Remember me</label
+                >
+              </div>
+              <a
+                href="#"
+                class="d-block mb-3 text-muted"
+                style="font-style: italic; color: #768a6c"
+                >Lost Your password?</a
+              >
+              <button
+                class="btn w-100 text-white"
+                style="background-color: #165c4f"
+              >
+                Login
+              </button>
+            </div>
+
+            <!-- Register -->
+            <div class="tab-pane fade" id="register" role="tabpanel">
+              <h4 class="mb-3">Register</h4>
+              <input
+                type="text"
+                class="form-control mb-3"
+                placeholder="Full Name *"
+              />
+              <input
+                type="email"
+                class="form-control mb-3"
+                placeholder="Email *"
+              />
+              <input
+                type="password"
+                class="form-control mb-3"
+                placeholder="Password *"
+              />
+              <input
+                type="password"
+                class="form-control mb-3"
+                placeholder="Repeat Password *"
+              />
+              <button
+                class="btn w-100 text-white"
+                style="background-color: #165c4f"
+              >
+                Register
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- ✅ Auth Modal -->
+    <!-- line-section -->
+    <section class="line-section py-5">
+      <div class="container">
+        <div
+          class="line-section-content d-flex flex-wrap justify-content-center align-items-center gap-3 text-center"
+        >
+          <img src="../images/h1-img4.jpg" alt="img1" class="line-img" />
+          <span class="line-text">PEONY SPICES</span>
+
+          <img src="../images/h1-img6.jpg" alt="img2" class="line-img" />
+          <span class="line-text">ARE MADE FROM 100% PURE</span>
+
+          <img src="../images/h1-img3.jpg" alt="img3" class="line-img" />
+          <span class="line-text"
+            >ORGANIC INGREDIENS FROM CHINE, CHILE, ARABICA</span
+          >
+
+          <img src="../images/h1-img5.jpg" alt="img4" class="line-img" />
+          <span class="line-text">PEONY SPICES</span>
+        </div>
+      </div>
+    </section>
+    <!-- line-section -->
+    <!-- about-section -->
+    <section class="about-section">
+      <div class="container-fluid">
+        <div class="row">
+          <div class="about-section-img col-md-6">
+            <img height="600" src="../images/h3-img4.jpg" alt="" />
+          </div>
+          <div class="about-section-info col-md-6">
+            <p class="about-section-info-start">since 1982</p>
+            <h2 class="about-section-info-title">PEONY TEAS</h2>
+            <div class="mt-3 mb-3">
+              <img
+                src="https://peony.qodeinteractive.com/wp-content/uploads/2023/11/peony-icon01.png"
+                alt=""
+              />
+            </div>
+            <p class="about-section-info-descrip">
+              Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do
+              eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut
+              enim ad minim veniam, quis nostrud exercitation ullamco.
+            </p>
+            <a href="" class="about-section-btn"><span>Read more</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- about-section -->
+    <!-- tea-collection-section -->
+    <section class="tea-collection-section">
+      <div class="container">
+        <h1 class="section-heading">NEW TEA COLLECTION</h1>
+        <p class="section-subtext">
+          Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do
+          eiusmod tempor incididunt ut labore et dolore magna aliqua
+        </p>
+        <div class="row tea-cards">
+          <!-- Product Card 1 -->
+          <div class="col-md-3 col-sm-6 tea-card">
+            <div class="tea-card-inner">
+              <img
+                src="../images/shop-img-01.jpg"
+                alt="Black Tea"
+                class="tea-img"
+              />
+              <div class="hover-icons">
+                <i class="bi bi-eye"></i>
+                <i class="bi bi-heart"></i>
+                <i class="bi bi-cart3"></i>
+              </div>
+            </div>
+            <div class="tea-info">
+              <span class="tea-title">Nilgiri</span>
+              <span class="tea-price">$45</span>
+            </div>
+            <div class="tea-stars">
+              <i class="bi bi-star-fill"></i>
+              <i class="bi bi-star-fill"></i>
+              <i class="bi bi-star-fill"></i>
+              <i class="bi bi-star-fill"></i>
+              <i class="bi bi-star"></i>
+            </div>
+          </div>
+
+          <!-- Product Card 2 -->
+          <div class="col-md-3 col-sm-6 tea-card">
+            <div class="tea-card-inner">
+              <img
+                src="../images/shop-img-03.jpg"
+                alt="Black Tea"
+                class="tea-img"
+              />
+              <div class="hover-icons">
+                <i class="bi bi-eye"></i>
+                <i class="bi bi-heart"></i>
+                <i class="bi bi-cart3"></i>
+              </div>
+            </div>
+            <div class="tea-info">
+              <span class="tea-title">Nilgiri</span>
+              <span class="tea-price">$45</span>
+            </div>
+            <div class="tea-stars">
+              <i class="bi bi-star-fill"></i>
+              <i class="bi bi-star-fill"></i>
+              <i class="bi bi-star-fill"></i>
+              <i class="bi bi-star-fill"></i>
+              <i class="bi bi-star"></i>
+            </div>
+          </div>
+
+          <!-- Product Card 3 -->
+          <div class="col-md-3 col-sm-6 tea-card">
+            <div class="tea-card-inner">
+              <img
+                src="../images/h1-product-01.jpg"
+                alt="Black Tea"
+                class="tea-img"
+              />
+              <div class="hover-icons">
+                <i class="bi bi-eye"></i>
+                <i class="bi bi-heart"></i>
+                <i class="bi bi-cart3"></i>
+              </div>
+            </div>
+            <div class="tea-info">
+              <span class="tea-title">Nilgiri</span>
+              <span class="tea-price">$45</span>
+            </div>
+            <div class="tea-stars">
+              <i class="bi bi-star-fill"></i>
+              <i class="bi bi-star-fill"></i>
+              <i class="bi bi-star-fill"></i>
+              <i class="bi bi-star-fill"></i>
+              <i class="bi bi-star"></i>
+            </div>
+          </div>
+
+          <!-- Product Card 4 -->
+          <div class="col-md-3 col-sm-6 tea-card">
+            <div class="tea-card-inner">
+              <img
+                src="../images/shop-img-09.jpg"
+                alt="Black Tea"
+                class="tea-img"
+              />
+              <div class="hover-icons">
+                <i class="bi bi-eye"></i>
+                <i class="bi bi-heart"></i>
+                <i class="bi bi-cart3"></i>
+              </div>
+            </div>
+            <div class="tea-info">
+              <span class="tea-title">Nilgiri</span>
+              <span class="tea-price">$45</span>
+            </div>
+            <div class="tea-stars">
+              <i class="bi bi-star-fill"></i>
+              <i class="bi bi-star-fill"></i>
+              <i class="bi bi-star-fill"></i>
+              <i class="bi bi-star-fill"></i>
+              <i class="bi bi-star"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- tea-collection-section -->
+    <!-- tea-newsletter-section -->
+    <section class="tea-newsletter-section">
+      <div class="tea-newsletter-bg">
+        <div class="tea-newsletter-overlay">
+          <div class="container tea-newsletter-content">
+            <h2 class="tea-newsletter-heading">
+              SIGN UP FOR SPECIAL <br />
+              PROMOTIONS & UPDATES
+            </h2>
+            <form class="tea-newsletter-form">
+              <input
+                type="email"
+                placeholder="Email address..."
+                class="tea-newsletter-input"
+              />
+              <button type="submit" class="tea-newsletter-button">
+                Sign up
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- tea-newsletter-section -->
+    <!--flower-collection-section -->
+    <section class="flower-collection-section">
+      <div class="container">
+        <h1 class="flower-section-title">SPECIAL COLLECTION</h1>
+        <p class="flower-section-subtitle">
+          Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do
+          eiusmod tempor incididunt ut labore et dolore magna aliqua
+        </p>
+        <div class="row flower-collection-section-cards">
+          <div class="flower-collection-section-card col-md-3 col-sm-6">
+            <img src="../images/h3-icon-01-1 (1).jpg" alt="Thyme" />
+            <h4>Thyme</h4>
+            <p>Lorem ipsum dolor sit amet labore et dolore magna</p>
+          </div>
+          <div class="flower-collection-section-card col-md-3 col-sm-6">
+            <img src="../images/h3-icon-02.jpg" alt="St John's-Wort" />
+            <h4>St John's-Wort</h4>
+            <p>Lorem ipsum dolor sit amet labore et dolore magna</p>
+          </div>
+          <div class="flower-collection-section-card col-md-3 col-sm-6">
+            <img src="../images/h3-icon-03.jpg" alt="Jasmine" />
+            <h4>Jasmine</h4>
+            <p>Lorem ipsum dolor sit amet labore et dolore magna</p>
+          </div>
+          <div class="flower-collection-section-card col-md-3 col-sm-6">
+            <img src="../images/h3-icon-04.jpg" alt="Jasmine" />
+            <h4>Jasmine</h4>
+            <p>Lorem ipsum dolor sit amet labore et dolore magna</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!--flower-collection-section -->
+    <!-- pictures-section -->
+    <section class="pictures-section">
+      <div class="container">
+        <h1>#essentialoils</h1>
+        <div class="picture-cards">
+          <div class="picture-card">
+            <img src="../images/h1-insta-gallery-img1.jpg" alt="" />
+          </div>
+          <div class="picture-card">
+            <img src="../images/h1-insta-gallery-img2.jpg" alt="" />
+          </div>
+          <div class="picture-card">
+            <img src="../images/p1-insta-img1.jpg" alt="" />
+          </div>
+          <div class="picture-card">
+            <img src="../images/h1-insta-gallery-img4.jpg" alt="" />
+          </div>
+          <div class="picture-card">
+            <img src="../images/h1-insta-gallery-img5.jpg" alt="" />
+          </div>
+          <div class="picture-card">
+            <img src="../images/h1-insta-gallery-img6.jpg" alt="" />
+          </div>
+          <div class="picture-card">
+            <img src="../images/h1-insta-gallery-img7.jpg" alt="" />
+          </div>
+          <div class="picture-card">
+            <img src="../images/h1-insta-gallery-img8.jpg" alt="" />
+          </div>
+          <div class="picture-card">
+            <img src="../images/h1-insta-gallery-img9.jpg" alt="" />
+          </div>
+          <div class="picture-card">
+            <img src="../images/h1-insta-gallery-img10.jpg" alt="" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- pictures-section -->
+    <!-- footer -->
+    <section class="footer-section">
+      <div class="container">
+        <div class="row FooterRow text-center">
+          <div class="col-lg-4">
+            <ul style="list-style: none" class="footerLink">
+              <li>
+                <a href="#" class="nav-link footerText">Clients</a>
+              </li>
+              <li>
+                <a href="#" class="nav-link footerText">Clients</a>
+              </li>
+              <li>
+                <a href="#" class="nav-link footerText">Work</a>
+              </li>
+              <li>
+                <a href="#" class="nav-link footerText">Experties</a>
+              </li>
+              <li>
+                <a href="#" class="nav-link footerText">Leadership</a>
+              </li>
+              <li>
+                <a href="#" class="nav-link footerText">Contact</a>
+              </li>
+              <li>
+                <a href="#" class="nav-link footerText">Careers</a>
+              </li>
+            </ul>
+          </div>
+          <div class="col-lg-4 border border-bottom-0 border-top-0 footerLink">
+            <div>
+              <h1 class="mb-3">PEONY</h1>
+            </div>
+            <div>
+              <p class="footerText">
+                Lorem ipsum dolor sit amet, consectetur adipisci elitetede, sed
+                do eiusmod tempor
+              </p>
+            </div>
+            <div class="mt-3 mb-3">
+              <img width="21" src="../images/peony-icon01.png" alt="" />
+            </div>
+            <div>
+              <a href="#" class="nav-link footerText"
+                >27 Rue du Aire 60000 Tillé, France</a
+              >
+            </div>
+            <div>
+              <a href="#" class="nav-link footerText">+589 55668 8569 44</a>
+            </div>
+            <div>
+              <a href="#" class="nav-link footerText"
+                >peony@qodeinteractive.com</a
+              >
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <ul style="list-style: none" class="footerLink">
+              <li>
+                <a href="#" class="nav-link footerText">About</a>
+              </li>
+              <li>
+                <a href="#" class="nav-link footerText">Certification</a>
+              </li>
+              <li>
+                <a href="#" class="nav-link footerText">Rewards</a>
+              </li>
+              <li>
+                <a href="#" class="nav-link footerText">Education</a>
+              </li>
+              <li>
+                <a href="#" class="nav-link footerText">Retreats</a>
+              </li>
+              <li>
+                <a href="#" class="nav-link footerText">International</a>
+              </li>
+              <li>
+                <a href="#" class="nav-link footerText">Specials</a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="container-fluid">
+        <div
+          class="d-flex align-item-center justify-content-center pt-4 pb-4 footerText"
+        >
+          © 2023 Qode Interactive, All Rights Reserved
+        </div>
+      </div>
+    </section>
+    <!-- footer -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <!-- Slick JS -->
+    <script
+      type="text/javascript"
+      src="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.min.js"
+    ></script>
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      function updateLogoPosition() {
+        const brand = document.querySelector(".navbar-brand");
+        if (window.innerWidth >= 992) {
+          brand.classList.add("center-logo");
+        } else {
+          brand.classList.remove("center-logo");
+        }
+      }
+      window.addEventListener("load", updateLogoPosition);
+      window.addEventListener("resize", updateLogoPosition);
+    </script>
+    <script>
+      $(document).ready(function () {
+        $(".product-slider-cards").slick({
+          slidesToShow: 6,
+          slidesToScroll: 1,
+          autoplay: true,
+          autoplaySpeed: 2000,
+          arrows: false, // Hide previous/next arrows
+          dots: false, // Hide dots
+          infinite: true, // Loop the slider
+          responsive: [
+            {
+              breakpoint: 1400, // Large desktops
+              settings: {
+                slidesToShow: 6,
+              },
+            },
+            {
+              breakpoint: 1200, // Desktops
+              settings: {
+                slidesToShow: 4,
+              },
+            },
+            {
+              breakpoint: 992, // Tablets landscape
+              settings: {
+                slidesToShow: 3,
+              },
+            },
+            {
+              breakpoint: 768, // Tablets portrait & large phones
+              settings: {
+                slidesToShow: 2,
+              },
+            },
+            {
+              breakpoint: 576, // Small phones
+              settings: {
+                slidesToShow: 1,
+              },
+            },
+          ],
+        });
+      });
+
+      // Select the element you want to toggle the class on
+      const myElement = document.querySelector(".navbar");
+
+      // Add a scroll event listener to the window
+      window.addEventListener("scroll", () => {
+        // Define the scroll threshold (in pixels)
+        const scrollThreshold = 600;
+
+        // Check if the current scroll position is beyond the threshold
+        if (window.scrollY > scrollThreshold) {
+          // If scrolled past the threshold, add the 'scrolled' class
+          myElement.classList.add("scrolled");
+        } else {
+          // If not scrolled past the threshold, remove the 'scrolled' class
+          myElement.classList.remove("scrolled");
+        }
+      });
+    </script>
+  </body>
+</html>

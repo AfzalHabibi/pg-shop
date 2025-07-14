@@ -1,289 +1,299 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
-import ProductCard from "../components/ProductCard";
-import Faq from "../components/Faq";
-import { useDispatch, useSelector } from "react-redux";
-import { fetchDrones } from "../redux/slices/droneSlice";
-import type { RootState, AppDispatch } from "../redux/store";
+import "slick-carousel/slick/slick.css";
+import "slick-carousel/slick/slick-theme.css";
+import $ from "jquery";
+import "slick-carousel";
 
 const Landing: React.FC = () => {
-  const dispatch = useDispatch<AppDispatch>();
-  const { drones, loading, error } = useSelector(
-    (state: RootState) => state.drones
-  );
-
   useEffect(() => {
-    if (drones.length === 0) {
-      dispatch(fetchDrones());
-    }
-  }, [dispatch, drones.length]);
-
-  const videoRef = useRef(null);
-
-  useEffect(() => {
-    const videoElement = videoRef.current;
-
-    // Create an Intersection Observer
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            // Play video when the div is in view
-            videoElement.play().catch((error) => {
-              console.error("Error playing video:", error);
-            });
-          } else {
-            // Optional: Pause video when out of view
-            videoElement.pause();
-          }
+    const interval = setTimeout(() => {
+      if ($(".product-slider-cards").length > 0) {
+        $(".product-slider-cards").slick({
+          slidesToShow: 6,
+          slidesToScroll: 1,
+          autoplay: true,
+          autoplaySpeed: 2000,
+          arrows: false,
+          dots: false,
+          infinite: true,
+          responsive: [
+            { breakpoint: 1400, settings: { slidesToShow: 6 } },
+            { breakpoint: 1200, settings: { slidesToShow: 4 } },
+            { breakpoint: 992, settings: { slidesToShow: 3 } },
+            { breakpoint: 768, settings: { slidesToShow: 2 } },
+            { breakpoint: 576, settings: { slidesToShow: 1 } },
+          ],
         });
-      },
-      {
-        threshold: 0.5, // Trigger when 50% of the div is visible
       }
-    );
+    }, 0);
 
-    // Observe the video's parent div (.image-container)
-    if (videoElement.parentElement) {
-      observer.observe(videoElement.parentElement);
-    }
-
-    // Cleanup observer on component unmount
-    return () => {
-      if (videoElement.parentElement) {
-        observer.unobserve(videoElement.parentElement);
-      }
-    };
+    return () => clearTimeout(interval);
   }, []);
+
   return (
     <main>
-      <section className="hero-section hero-section-image py-5 my-5 text-center">
-        <div className="container-fluid">
-          <div className="row justify-content-center align-items-center">
-            <div className="col-12">
-              <h1 className="hero-section-heading text-gradient">
-                Aerial Intelligence{" "}
-              </h1>
-              <h1 className="hero-section-heading text-gradient">Unleashed</h1>
-            </div>
-
-            <div className="col-md-10">
-              <img
-                src="/images/home-img-3.png"
-                alt="Hero Image"
-                className="img-fluid my-4 hero-image"
+      {/* Carousel Section */}
+      <div
+        id="carouselExampleIndicators"
+        className="carousel slide"
+        data-bs-ride="carousel"
+        data-bs-interval="3000"
+        style={{ marginTop: 0 }}
+      >
+        {/* Indicators */}
+        <div className="carousel-indicators">
+          {["h4-rev-img.jpg", "h4-rev-img2.jpg", "h4-rev-img3.jpg"].map(
+            (_, index) => (
+              <button
+                key={index}
+                type="button"
+                data-bs-target="#carouselExampleIndicators"
+                data-bs-slide-to={index}
+                className={index === 0 ? "active" : ""}
+                aria-current={index === 0 ? "true" : undefined}
+                aria-label={`Slide ${index + 1}`}
               />
-            </div>
-            <h3 className="hero-section-sub-heading my-3">
-              Secure, Scalable, Limitless
-            </h3>
-
-            <div className="d-flex flex-column flex-sm-row justify-content-center align-items-center gap-md-4  my-4">
-              <div>
-                <h6 className="fw-normal">Uptime Reliability</h6>
-                <h2 className="hero-section-sub-heading text-secondary">
-                  500+
-                </h2>
-              </div>
-              <div>
-                <h6 className="fw-normal">Lower Transaction Failure</h6>
-                <h2 className="hero-section-sub-heading text-secondary">
-                  99.9%
-                </h2>
-              </div>
-            </div>
-          </div>
+            )
+          )}
         </div>
-      </section>
 
-      <section>
-        <div className="container">
-          <div className="row justify-content-center" style={{ justifySelf: "center" }}>
-            <Link to="/playground" className="playground-link fw-bold fs-40 px-0">
-              3D Playground for Drone  <i className="ms-1 fas fa-arrow-right fs-24 text-secondary"></i>
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      <section
-        className="container py-100 wow slideInLeft"
-        data-wow-duration="1s"
-        data-wow-delay="0.5s"
-      >
-        <div className="row">
-          <div className="col-lg-6 order-lg-1 order-2">
-            <h2 className="mb-3 fw-semibold fs-50 text-white">
-              <span className="text-secondary">Smart Skies</span> Ahead
-            </h2>
-            <p className="fw-normal fw-24 pe-md-5 text-black">
-              Navigate the skies with advanced AI for effortless and precise
-              flying. Our AI-powered drones simplify complex flight maneuvers,
-              allowing you to focus on capturing incredible moments. Experience
-              seamless navigation and stunning visuals with AI technology. Our
-              drones combine AI with advanced sensors to deliver smooth and
-              breathtaking aerial footage.
-            </p>
-            <Link
-              className="tn-custom-outline mt-3 w-sm-100 text-secondary"
-              to="/about-us"
-            >
-              View Details
-            </Link>
-          </div>
-          <div className="col-lg-6 order-1 order-lg-2">
-            {/* <div className="image-container">
-                        <video className="w-100 rounded" muted autoPlay loop>
-                            <source src="/images/renderVideo.mp4" type="video/mp4" />
-                            Your browser does not support the video tag.
-                        </video>
-                    </div> */}
-            <div className="image-container">
-              <video
-                className="w-100 rounded"
-                ref={videoRef}
-                muted
-                loop
-                // Remove autoPlay to control playback via scroll
+        {/* Slides */}
+        <div className="carousel-inner">
+          {["h4-rev-img.jpg", "h4-rev-img2.jpg", "h4-rev-img3.jpg"].map(
+            (img, index) => (
+              <div
+                className={`carousel-item ${index === 0 ? "active" : ""}`}
+                key={index}
               >
-                <source src="/images/Render.mp4" type="video/mp4" />
-                Your browser does not support the video tag.
-              </video>
-            </div>
-          </div>
-        </div>
-      </section>
+                <img
+                  src={`/images/${img}`}
+                  className="d-block w-100"
+                  alt={`Slide ${index + 1}`}
+                />
 
-      <section
-        className="container py-100 wow slideInRight"
-        data-wow-duration="1s"
-        data-wow-delay="0.5s"
-      >
-        <div className="row justify-content-center">
-          <div className="col-md-10">
-            <h2 className="text-center fw-semibold fs-50 mb-5 text-white">
-              Smart Drones for <br />
-              <span className="text-secondary">
-                Seamless, Intelligent Flight Exprience
-              </span>
-            </h2>
-            <img
-              className="full-image rounded"
-              src="/images/home-img-2.png"
-              alt=""
-            />
-          </div>
-        </div>
-      </section>
-
-      <section
-        className="container py-100 wow fadeIn"
-        data-wow-duration="3s"
-        data-wow-delay="0.5s"
-      >
-        <div className="row">
-          <div className="col-md-12 mb-5">
-            <div className="video-player rounded-16">
-              <video className="w-100  rounded-16" muted autoPlay loop>
-                <source src="/images/vid1.mp4" type="video/mp4" />
-                Your browser does not support the video tag.
-              </video>
-            </div>
-          </div>
-          <div className="col-md-12">
-            <div className="bg-black d-flex flex-wrap align-items-center justify-content-between rounded-16 px-xl-5 px-3 py-4">
-              <div className="col-lg-7 col-12">
-                <h5 className="text-white fs-24 fw-bold mb-1 t-center-sm">
-                  Smart Drones, Smarter Choices
-                </h5>
-                <p className="mb-0 fs-16 text-black t-center-sm">
-                  Elevate your aerial photography with cutting-edge technology.
-                </p>
-              </div>
-              <div className="col-lg-5 col-12 mt-lg-0 mt-3">
-                <div className="d-flex justify-content-around gap-2 gap-sm-0 drone-specs">
-                  <div className="">
-                    <div className="d-flex align-items-end gap-1">
-                      <h1 className="fw-bold fs-50 text-white mb-0 line-height-1">
-                        70
-                      </h1>
-                      <p className="text-black mb-0">km/h</p>
-                    </div>
-                    <span className="text-secondary fs-16">Speed</span>
-                  </div>
-                  <div className="big-divider"></div>
-                  <div className="">
-                    <div className="d-flex align-items-end gap-1">
-                      <h1 className="fw-bold fs-50 text-white mb-0 line-height-1">
-                        60
-                      </h1>
-                      <p className="text-black mb-0">min</p>
-                    </div>
-                    <span className="text-secondary fs-16">Autonomy</span>
-                  </div>
-                  <div className="big-divider"></div>
-                  <div className="">
-                    <div className="d-flex align-items-end gap-1">
-                      <h1 className="fw-bold fs-50 text-white mb-0 line-height-1">
-                        30
-                      </h1>
-                      <p className="text-black mb-0">km</p>
-                    </div>
-                    <span className="text-secondary fs-16">Range</span>
+                {/* Caption Overlay */}
+                <div className=" mainSection">
+                  <h1>
+                    Grinding spice can really give your food authentic taste
+                  </h1>
+                  <div className="button">
+                    <button className="btn">Read More</button>
                   </div>
                 </div>
               </div>
-            </div>
+            )
+          )}
+        </div>
+      </div>
+
+      {/* Product Slider */}
+      <section className="product-slider py-5">
+        <div className="container">
+          <div className="product-slider-cards row">
+            {[
+              "bay-leaf.jpg",
+              "04-product-01.jpg",
+              "04-product-02.jpg",
+              "04-product-03.jpg",
+              "04-product-05.jpg",
+              "04-product-06.jpg",
+              "04-product-06.jpg",
+            ].map((img, index) => (
+              <div
+                className="product-slider-card col-6 col-sm-4 col-md-3 col-lg-2 col-xxl-2"
+                key={index}
+              >
+                <div className="image-wrapper">
+                  <img src={`/images/${img}`} alt="product" />
+                  <div className="hover-cart-icon">
+                    <i className="bi bi-cart2"></i>
+                  </div>
+                </div>
+                <div className="product-slider-card-title">Bay Leaf</div>
+                <div className="product-slider-card-price">$21</div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      <section
-        className="container py-100 wow fadeIn"
-        data-wow-duration="3s"
-        data-wow-delay="0.5s"
-      >
-        <div className="row justify-content-center mb-5">
-          <div className="col-xl-9 text-center">
-            <h2 className="fs-50 mb-3 text-white">
-              Drive Excellence with
-              <br />
-              <span className="text-secondary">Unparalleled Performance</span>
-            </h2>
-            <p className="fs-16 text-black">
-              Empower your projects with our advanced drive systems, delivering
-              exceptional power, control, and durability to keep you moving
-              forward with confidence.
-            </p>
-          </div>
-        </div>
-
-        <div className="row">
-          {drones.map((drone, index) => (
-            <div
-              className={index === 0 ? "col-lg-12" : "col-lg-6"}
-              key={drone.id}
-            >
-              <ProductCard
-                id={drone.id ?? 0}
-                imageUrl={drone.main_image || "/images/default-drone.png"}
-                title={drone.name || "Unnamed Drone"}
-                description={
-                  drone.description_short || "No description available"
-                }
-                sold={drone.units_sold || 0}
-                price={drone.price - (drone.discount || 0) || 0}
-                videoResolution={drone.video_resolution || "N/A"}
-                photoResolution={drone.photo_resolution || "N/A"}
-                distance={`${drone.flight_range || 0} KM`}
+      {/* About Section */}
+      <section className="about-section py-5">
+        <div className="container">
+          <div className="row">
+            <div className="about-section-info col-md-6">
+              <p className="about-section-info-start">since 1982</p>
+              <h2 className="about-section-info-title">Peony Spices</h2>
+              <p className="about-section-info-descrip">
+                Pellentesque elit eget gravida cum sociis natoque penatibus.
+                Quis viverra nibh cras pulvinar. Nulla facilisi nullam vehicula
+                ipsum. Turpis massa sed elementum tempus. Lorem sed risus
+                ultricies tristique nulla aliquet enim. Urna id volutpat lacus
+                laoreet dolore.
+              </p>
+              <Link to="#" className="about-section-btn">
+                <span>Read more</span>
+              </Link>
+            </div>
+            <div className="about-section-img col-md-6">
+              <img width="280" height="380" src="/images/bg-1.jpg" alt="bg-1" />
+              <img
+                className="hide-below-1025"
+                width="280"
+                height="380"
+                src="/images/bg-2.jpg"
+                alt="bg-2"
               />
             </div>
-          ))}
+          </div>
         </div>
       </section>
 
-      {/* FAQ COMPONENT */}
-      <Faq />
+      {/* Intro Section */}
+      <section className="intro-section py-5">
+        <div className="container">
+          <div className="row align-items-center">
+            <div className="col-lg-6 p-0">
+              <div className="intro-section-img w-100 h-100">
+                <img
+                  src="/images/h4-img3.jpg"
+                  alt="Herbs on spoons"
+                  className="img-fluid w-100 h-100 object-fit-cover"
+                />
+              </div>
+            </div>
+
+            <div className="col-lg-6 intro-section-info bg-light">
+              <div className="text-center px-4 intro-section-info-main">
+                <img
+                  src="/images/testimonials-img1.jpg"
+                  alt="Anna Maria Loren"
+                  className="rounded-circle mb-3"
+                  style={{ width: "60px", height: "60px", objectFit: "cover" }}
+                />
+                <p className="fs-5 fst-italic">
+                  "Lorem ipsum dolor sit amet este, consecte adipiscing elit,
+                  sed do eiusmod tempor incid"
+                </p>
+                <span className="fw-bold d-block mt-2">Anna Maria Loren</span>
+              </div>
+              <div className="intro-section-info-bottom d-flex align-items-center ps-4">
+                <div className="me-2">
+                  <img
+                    src="/images/h4-icon-img-100x100.png"
+                    alt="Leaf Icon"
+                    style={{ width: "35px", height: "35px" }}
+                  />
+                </div>
+                <span className="px-2 py-1">Anna Maria Loren</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Collection Section */}
+      <section className="collection-section py-5">
+        <div className="container">
+          <h2 className="text-center mb-3">SPICES COLLECTION</h2>
+          <h6 className="text-center mb-5">
+            Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do
+            eiusmod tempor incididunt ut labore et dolore magna aliqua
+          </h6>
+
+          <div className="row g-4">
+            <div className="col-12 col-lg-6">
+              <div className="collection-section-box-img">
+                <img
+                  src="/images/h4-img9-600x796.png"
+                  alt="Main Collection"
+                  className="img-fluid w-100"
+                />
+              </div>
+            </div>
+
+            <div className="col-12 col-lg-6">
+              <div className="row g-4">
+                {[1, 2, 3, 4].map((_, idx) => (
+                  <div
+                    className="col-6 col-sm-4 col-md-6 hover-effect position-relative"
+                    style={{ cursor: "pointer" }}
+                    key={`item-${idx}`}
+                  >
+                    <div className="hover-icons">
+                      <i className="bi bi-cart2"></i>
+                      <i className="bi bi-heart"></i>
+                      <i className="bi bi-eye"></i>
+                    </div>
+                    <img
+                      src="/images/04-product-10.jpg"
+                      alt="Dry Basil"
+                      className="img-fluid mb-2"
+                    />
+                    <div className="collection-section-box-info text-center">
+                      <div className="title">Dry Basil</div>
+                      <div className="price">$37</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Clients Section */}
+      <section className="client-section py-5">
+        <div className="container text-center">
+          <h4 className="mb-4">
+            “From classic blends to rare and exotic finds, we strive to offer
+            something for everyone to enjoy.”
+          </h4>
+          <div className="client-section-list d-flex justify-content-center flex-wrap gap-3">
+            {[
+              "h4-client1.png",
+              "h4-client2.png",
+              "h4-client3.png",
+              "h4-client4.png",
+              "h4-client5.png",
+            ].map((img, index) => (
+              <div className="client-card" key={index}>
+                <img src={`/images/${img}`} alt={`Client ${index + 1}`} />
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Shop Section */}
+      <section className="shop-section">
+        <div className="container">
+          <div className="shop-row">
+            <div className="shop-col">
+              <img src="/images/h4-img5.jpg" alt="Left Image" />
+            </div>
+
+            <div className="middle">
+              <img
+                src="/images/h4-img6.png"
+                alt="Center Plate"
+                className="center-image"
+              />
+              <div className="shop-section-info-shop">
+                <h2>Paradise on your plate</h2>
+                <Link to="#" className="shop-section-info-shop-btn">
+                  Shop now
+                </Link>
+              </div>
+            </div>
+
+            <div className="shop-col">
+              <img src="/images/h4-img7.jpg" alt="Right Image" />
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
   );
 };

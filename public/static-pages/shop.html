@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <!-- Slick CSS -->
+    <link
+      rel="stylesheet"
+      type="text/css"
+      href="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.css"
+    />
+    <link
+      rel="stylesheet"
+      type="text/css"
+      href="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick-theme.css"
+    />
+    <!-- Slick CSS -->
+    <link rel="stylesheet" href="../css/shop.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond&family=Marcellus&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <!-- nav -->
+    <div class="main-container">
+      <nav class="navbar navbar-expand-lg navbar-light bg-light navBar">
+        <div class="container-fluid">
+          <!-- Logo on the left -->
+          <a class="navbar-brand brand-center" href="#">
+            <h4>PEONY</h4>
+          </a>
+
+          <!-- Hamburger toggle button on the right -->
+          <button
+            class="navbar-toggler toggle-btn"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#navbarContent"
+            aria-controls="navbarContent"
+            aria-expanded="false"
+            aria-label="Toggle navigation"
+          >
+            <span class="navbar-toggler-icon"></span>
+          </button>
+
+          <!-- Collapsible content -->
+          <div class="collapse navbar-collapse" id="navbarContent">
+            <!-- Left side links (Home, Products, About) -->
+            <div class="navbar-nav me-auto">
+              <a class="nav-link" href="index.html">Home</a>
+              <a class="nav-link" href="about.html">About us</a>
+              <a class="nav-link" href="shop.html">Shop</a>
+              <a class="nav-link" href="blog.html">Blog</a>
+              <a class="nav-link" href="contact.html">Contact us</a>
+            </div>
+            <!-- Right side links (Admin, Cart) -->
+            <div class="navbar-nav ms-auto d-flex align-items-center gap-3">
+              <a class="nav-link" href="#">Wishlist</a>
+
+              <div class="position-relative">
+                <a class="nav-link" href="#"> Cart </a>
+                <span class="cart-badge">0</span>
+                <!-- static count -->
+              </div>
+              <a
+                class="nav-link"
+                href="#"
+                data-bs-toggle="modal"
+                data-bs-target="#searchModal"
+              >
+                <i class="bi bi-search fs-5"></i>
+              </a>
+              <a
+                href="#"
+                class="nav-link"
+                data-bs-toggle="modal"
+                data-bs-target="#authModal"
+              >
+                <i class="bi bi-person-circle fs-5"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </div>
+    <!-- nav -->
+
+    <!-- breadcrum-area -->
+    <section class="breadcrum-area">
+      <div class="container">
+        <div class="main-area"><a href="">Home </a><span>/ Shop</span></div>
+      </div>
+    </section>
+    <!-- breadcrum-area -->
+    <!-- ✅ Auth Modal -->
+    <div
+      class="modal fade"
+      id="authModal"
+      tabindex="-1"
+      aria-hidden="true"
+      style="scrollbar-width: none"
+    >
+      <div class="modal-dialog modal-auth-dialog modal-dialog-centered">
+        <div class="modal-content p-4">
+          <!-- Tabs -->
+          <ul
+            class="nav nav-tabs mb-3"
+            id="authTab"
+            role="tablist"
+            style="justify-content: space-evenly"
+          >
+            <li class="nav-item" role="presentation" style="font-size: 20px">
+              <button
+                class="nav-link active"
+                id="login-tab"
+                data-bs-toggle="tab"
+                data-bs-target="#login"
+                type="button"
+                role="tab"
+              >
+                Login
+              </button>
+            </li>
+            <li class="nav-item" role="presentation" style="font-size: 2 0px">
+              <button
+                class="nav-link"
+                id="register-tab"
+                data-bs-toggle="tab"
+                data-bs-target="#register"
+                type="button"
+                role="tab"
+              >
+                Register
+              </button>
+            </li>
+          </ul>
+
+          <!-- Tab Content -->
+          <div class="tab-content" id="authTabContent">
+            <!-- Login -->
+            <div class="tab-pane fade show active" id="login" role="tabpanel">
+              <h4 class="mb-3">Login</h4>
+              <input
+                type="text"
+                class="form-control mb-3"
+                placeholder="User Name *"
+              />
+              <input
+                type="password"
+                class="form-control mb-3"
+                placeholder="Password *"
+              />
+              <div class="form-check mb-3">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  id="rememberMe"
+                />
+                <label class="form-check-label" for="rememberMe"
+                  >Remember me</label
+                >
+              </div>
+              <a
+                href="#"
+                class="d-block mb-3 text-muted"
+                style="font-style: italic; color: #768a6c"
+                >Lost Your password?</a
+              >
+              <button
+                class="btn w-100 text-white"
+                style="background-color: #165c4f"
+              >
+                Login
+              </button>
+            </div>
+
+            <!-- Register -->
+            <div class="tab-pane fade" id="register" role="tabpanel">
+              <h4 class="mb-3">Register</h4>
+              <input
+                type="text"
+                class="form-control mb-3"
+                placeholder="Full Name *"
+              />
+              <input
+                type="email"
+                class="form-control mb-3"
+                placeholder="Email *"
+              />
+              <input
+                type="password"
+                class="form-control mb-3"
+                placeholder="Password *"
+              />
+              <input
+                type="password"
+                class="form-control mb-3"
+                placeholder="Repeat Password *"
+              />
+              <button
+                class="btn w-100 text-white"
+                style="background-color: #165c4f"
+              >
+                Register
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- ✅ Auth Modal -->
+    <!-- modal -->
+    <div class="modal fade" id="searchModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content text-center">
+          <button
+            type="button"
+            class="btn-close ms-auto"
+            data-bs-dismiss="modal"
+          ></button>
+          <h4 class="mt-3">What are you looking for?</h4>
+          <div class="input-group mt-3">
+            <input type="text" class="form-control" placeholder="Search..." />
+            <button class="btn">
+              <i class="bi bi-search"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- modal -->
+    <!-- shop-list -->
+    <section class="shop-section py-5">
+      <div class="container">
+        <div class="row gx-5 gy-4">
+          <!-- 🧱 Sidebar (Left Column) -->
+          <div class="col-lg-3 mb-4 shop-section-side-bar order-2 order-lg-1">
+            <!-- Categories -->
+            <div class="mb-4">
+              <h5 class="fw-bold">Categories</h5>
+              <ul class="list-unstyled">
+                <li><a href="">Tea (9)</a></li>
+                <li><a href="">Aromatherapy (3)</a></li>
+                <li><a href="">Essential Oils (5)</a></li>
+                <li><a href="">Fragrances (3)</a></li>
+                <li><a href="">Herbal (4)</a></li>
+                <li><a href="">Loose Tea (2)</a></li>
+                <li><a href="">Natural (3)</a></li>
+                <li><a href="">Perfumes (3)</a></li>
+                <li><a href="">Scents (1)</a></li>
+                <li><a href="">Spices (6)</a></li>
+              </ul>
+            </div>
+
+            <!-- Featured Products -->
+            <div class="mb-4">
+              <h5 class="fw-bold">Featured products</h5>
+              <ul class="list-unstyled">
+                <li class="d-flex align-items-center mb-3">
+                  <img
+                    src="../images/shop-img-01.jpg"
+                    width="76"
+                    class="me-2"
+                  />
+                  <div>
+                    <small>Lime Tea</small><br />
+                    <div
+                      class="tea-stars text-warning"
+                      style="line-height: 0rem"
+                    >
+                      <i class="bi bi-star-fill"></i>
+                      <i class="bi bi-star-fill"></i>
+                      <i class="bi bi-star-fill"></i>
+                      <i class="bi bi-star-fill"></i>
+                      <i class="bi bi-star"></i>
+                    </div>
+                    <strong>$55</strong>
+                  </div>
+                </li>
+                <li class="d-flex align-items-center mb-3">
+                  <img
+                    src="../images/shop-img-03.jpg"
+                    width="76"
+                    class="me-2"
+                  />
+                  <div>
+                    <small>Herbs</small><br />
+                    <div
+                      class="tea-stars text-warning"
+                      style="line-height: 0rem"
+                    >
+                      <i class="bi bi-star-fill"></i>
+                      <i class="bi bi-star-fill"></i>
+                      <i class="bi bi-star-fill"></i>
+                      <i class="bi bi-star-fill"></i>
+                      <i class="bi bi-star"></i>
+                    </div>
+                    <strong>$30</strong>
+                  </div>
+                </li>
+                <li class="d-flex align-items-center mb-3">
+                  <img
+                    src="../images/shop-img-09.jpg"
+                    width="76"
+                    class="me-2"
+                  />
+                  <div>
+                    <small>Oil Drops</small><br />
+                    <div
+                      class="tea-stars text-warning"
+                      style="line-height: 0rem"
+                    >
+                      <i class="bi bi-star-fill"></i>
+                      <i class="bi bi-star-fill"></i>
+                      <i class="bi bi-star-fill"></i>
+                      <i class="bi bi-star-fill"></i>
+                      <i class="bi bi-star"></i>
+                    </div>
+                    <strong>$87</strong>
+                  </div>
+                </li>
+              </ul>
+            </div>
+
+            <!-- Price Filter -->
+            <div class="dual-range-slider">
+              <label>Price Range</label>
+              <div class="slider">
+                <div class="track"></div>
+                <input
+                  type="range"
+                  min="10"
+                  max="250"
+                  value="0"
+                  id="minRange"
+                />
+                <input
+                  type="range"
+                  min="10"
+                  max="250"
+                  value="250"
+                  id="maxRange"
+                />
+              </div>
+              <div class="price-values mt-2">
+                <span>$<span id="minValue">40</span></span>
+                <span>$<span id="maxValue">200</span></span>
+              </div>
+              <div class="buttons border-buttons">
+                <button class="btn">Reset</button>
+                <button class="btn">Apply</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 🛍️ Product Grid (Right Column) -->
+          <div class="col-lg-9 shop-section-list order-1 order-lg-2">
+            <!-- Top Bar -->
+            <div
+              class="d-flex justify-content-between align-items-center mb-4 flex-wrap"
+            >
+              <div>Showing 1–9 of 72 results</div>
+              <select class="form-select w-auto">
+                <option selected>Default sorting</option>
+                <option value="1">Sort by price</option>
+                <option value="2">Sort by rating</option>
+              </select>
+            </div>
+
+            <!-- Product Cards -->
+            <div class="row tea-cards g-5">
+              <!-- Repeat this col for each product -->
+              <div class="col-xl-4 col-md-4 col-sm-6 col-12">
+                <div class="tea-card-inner position-relative">
+                  <span class="sale-badge">Sale</span>
+                  <a href="shop-detail.html">
+                    <img
+                      src="../images/shop-img-01.jpg"
+                      class="tea-img w-100"
+                    />
+                  </a>
+                  <div class="hover-icons gap-2">
+                    <i class="bi bi-eye"></i>
+                    <i class="bi bi-heart"></i>
+                    <i class="bi bi-cart3"></i>
+                  </div>
+                </div>
+                <div class="mt-2">
+                  <div class="d-flex justify-content-between">
+                    <span class="tea-title">Yunnan Black</span>
+                    <span class="tea-price">$25</span>
+                  </div>
+                  <div class="tea-stars text-warning">
+                    <i class="bi bi-star-fill"></i>
+                    <i class="bi bi-star-fill"></i>
+                    <i class="bi bi-star-fill"></i>
+                    <i class="bi bi-star-fill"></i>
+                    <i class="bi bi-star"></i>
+                  </div>
+                </div>
+              </div>
+              <!-- Product Card (Repeat) -->
+              <div class="col-xl-4 col-md-4 col-sm-6 col-12">
+                <div class="tea-card-inner position-relative">
+                  <span class="new-badge">New</span>
+                  <a href="shop-detail.html">
+                    <img
+                      src="../images/shop-img-01.jpg"
+                      class="tea-img w-100"
+                    />
+                  </a>
+                  <div class="hover-icons gap-2">
+                    <i class="bi bi-eye"></i>
+                    <i class="bi bi-heart"></i>
+                    <i class="bi bi-cart3"></i>
+                  </div>
+                </div>
+                <div class="mt-2">
+                  <div class="d-flex justify-content-between">
+                    <span class="tea-title">Oriental Mix</span>
+                    <span class="tea-price">$39</span>
+                  </div>
+                  <div class="tea-stars text-warning">
+                    <i class="bi bi-star-fill"></i>
+                    <i class="bi bi-star-fill"></i>
+                    <i class="bi bi-star-fill"></i>
+                    <i class="bi bi-star"></i>
+                    <i class="bi bi-star"></i>
+                  </div>
+                </div>
+              </div>
+              <!-- Product Card (Repeat) -->
+              <div class="col-xl-4 col-md-4 col-sm-6 col-12">
+                <div class="tea-card-inner position-relative">
+                  <a href="shop-detail.html">
+                    <img
+                      src="../images/shop-img-01.jpg"
+                      class="tea-img w-100"
+                    />
+                  </a>
+                  <div class="hover-icons gap-2">
+                    <i class="bi bi-eye"></i>
+                    <i class="bi bi-heart"></i>
+                    <i class="bi bi-cart3"></i>
+                  </div>
+                </div>
+                <div class="mt-2">
+                  <div class="d-flex justify-content-between">
+                    <span class="tea-title">Oriental Mix</span>
+                    <span class="tea-price">$39</span>
+                  </div>
+                  <div class="tea-stars text-warning">
+                    <i class="bi bi-star-fill"></i>
+                    <i class="bi bi-star-fill"></i>
+                    <i class="bi bi-star-fill"></i>
+                    <i class="bi bi-star"></i>
+                    <i class="bi bi-star"></i>
+                  </div>
+                </div>
+              </div>
+              <div class="col-xl-4 col-md-4 col-sm-6 col-12">
+                <div class="tea-card-inner position-relative">
+                  <a href="shop-detail.html">
+                    <img
+                      src="../images/shop-img-01.jpg"
+                      class="tea-img w-100"
+                    />
+                  </a>
+                  <div class="hover-icons gap-2">
+                    <i class="bi bi-eye"></i>
+                    <i class="bi bi-heart"></i>
+                    <i class="bi bi-cart3"></i>
+                  </div>
+                </div>
+                <div class="mt-2">
+                  <div class="d-flex justify-content-between">
+                    <span class="tea-title">Oriental Mix</span>
+                    <span class="tea-price">$39</span>
+                  </div>
+                  <div class="tea-stars text-warning">
+                    <i class="bi bi-star-fill"></i>
+                    <i class="bi bi-star-fill"></i>
+                    <i class="bi bi-star-fill"></i>
+                    <i class="bi bi-star"></i>
+                    <i class="bi bi-star"></i>
+                  </div>
+                </div>
+              </div>
+              <div class="col-xl-4 col-md-4 col-sm-6 col-12">
+                <div class="tea-card-inner position-relative">
+                  <a href="shop-detail.html">
+                    <img
+                      src="../images/shop-img-01.jpg"
+                      class="tea-img w-100"
+                    />
+                  </a>
+                  <div class="hover-icons gap-2">
+                    <i class="bi bi-eye"></i>
+                    <i class="bi bi-heart"></i>
+                    <i class="bi bi-cart3"></i>
+                  </div>
+                </div>
+                <div class="mt-2">
+                  <div class="d-flex justify-content-between">
+                    <span class="tea-title">Oriental Mix</span>
+                    <span class="tea-price">$39</span>
+                  </div>
+                  <div class="tea-stars text-warning">
+                    <i class="bi bi-star-fill"></i>
+                    <i class="bi bi-star-fill"></i>
+                    <i class="bi bi-star-fill"></i>
+                    <i class="bi bi-star"></i>
+                    <i class="bi bi-star"></i>
+                  </div>
+                </div>
+              </div>
+              <div class="col-xl-4 col-md-4 col-sm-6 col-12">
+                <div class="tea-card-inner position-relative">
+                  <a href="shop-detail.html">
+                    <img
+                      src="../images/shop-img-01.jpg"
+                      class="tea-img w-100"
+                    />
+                  </a>
+                  <div class="hover-icons gap-2">
+                    <i class="bi bi-eye"></i>
+                    <i class="bi bi-heart"></i>
+                    <i class="bi bi-cart3"></i>
+                  </div>
+                </div>
+                <div class="mt-2">
+                  <div class="d-flex justify-content-between">
+                    <span class="tea-title">Oriental Mix</span>
+                    <span class="tea-price">$39</span>
+                  </div>
+                  <div class="tea-stars text-warning">
+                    <i class="bi bi-star-fill"></i>
+                    <i class="bi bi-star-fill"></i>
+                    <i class="bi bi-star-fill"></i>
+                    <i class="bi bi-star"></i>
+                    <i class="bi bi-star"></i>
+                  </div>
+                </div>
+              </div>
+              <div class="col-xl-4 col-md-4 col-sm-6 col-12">
+                <div class="tea-card-inner position-relative">
+                  <a href="shop-detail.html">
+                    <img
+                      src="../images/shop-img-01.jpg"
+                      class="tea-img w-100"
+                    />
+                  </a>
+                  <div class="hover-icons gap-2">
+                    <i class="bi bi-eye"></i>
+                    <i class="bi bi-heart"></i>
+                    <i class="bi bi-cart3"></i>
+                  </div>
+                </div>
+                <div class="mt-2">
+                  <div class="d-flex justify-content-between">
+                    <span class="tea-title">Oriental Mix</span>
+                    <span class="tea-price">$39</span>
+                  </div>
+                  <div class="tea-stars text-warning">
+                    <i class="bi bi-star-fill"></i>
+                    <i class="bi bi-star-fill"></i>
+                    <i class="bi bi-star-fill"></i>
+                    <i class="bi bi-star"></i>
+                    <i class="bi bi-star"></i>
+                  </div>
+                </div>
+              </div>
+              <div class="col-xl-4 col-md-4 col-sm-6 col-12">
+                <div class="tea-card-inner position-relative">
+                  <a href="shop-detail.html">
+                    <img
+                      src="../images/shop-img-01.jpg"
+                      class="tea-img w-100"
+                    />
+                  </a>
+                  <div class="hover-icons gap-2">
+                    <i class="bi bi-eye"></i>
+                    <i class="bi bi-heart"></i>
+                    <i class="bi bi-cart3"></i>
+                  </div>
+                </div>
+                <div class="mt-2">
+                  <div class="d-flex justify-content-between">
+                    <span class="tea-title">Oriental Mix</span>
+                    <span class="tea-price">$39</span>
+                  </div>
+                  <div class="tea-stars text-warning">
+                    <i class="bi bi-star-fill"></i>
+                    <i class="bi bi-star-fill"></i>
+                    <i class="bi bi-star-fill"></i>
+                    <i class="bi bi-star"></i>
+                    <i class="bi bi-star"></i>
+                  </div>
+                </div>
+              </div>
+              <div class="col-xl-4 col-md-4 col-sm-6 col-12">
+                <div class="tea-card-inner position-relative">
+                  <a href="shop-detail.html">
+                    <img
+                      src="../images/shop-img-01.jpg"
+                      class="tea-img w-100"
+                    />
+                  </a>
+                  <div class="hover-icons gap-2">
+                    <i class="bi bi-eye"></i>
+                    <i class="bi bi-heart"></i>
+                    <i class="bi bi-cart3"></i>
+                  </div>
+                </div>
+                <div class="mt-2">
+                  <div class="d-flex justify-content-between">
+                    <span class="tea-title">Oriental Mix</span>
+                    <span class="tea-price">$39</span>
+                  </div>
+                  <div class="tea-stars text-warning">
+                    <i class="bi bi-star-fill"></i>
+                    <i class="bi bi-star-fill"></i>
+                    <i class="bi bi-star-fill"></i>
+                    <i class="bi bi-star"></i>
+                    <i class="bi bi-star"></i>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Add more products here as needed -->
+            </div>
+
+            <!-- Pagination -->
+            <nav class="mt-5 d-flex justify-content-center">
+              <ul class="pagination">
+                <li class="page-item"><a class="page-link" href="#">1</a></li>
+                <li class="page-item"><a class="page-link" href="#">2</a></li>
+                <li class="page-item disabled">
+                  <a class="page-link" href="#">...</a>
+                </li>
+                <li class="page-item"><a class="page-link" href="#">8</a></li>
+                <li class="page-item">
+                  <a class="page-link" href="#">&gt;</a>
+                </li>
+              </ul>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- shop-list -->
+
+    <!-- footer -->
+    <section class="footer-section">
+      <div class="container">
+        <div class="row FooterRow text-center">
+          <div class="col-lg-4">
+            <ul style="list-style: none" class="footerLink">
+              <li>
+                <a href="#" class="nav-link footerText">Clients</a>
+              </li>
+              <li>
+                <a href="#" class="nav-link footerText">Clients</a>
+              </li>
+              <li>
+                <a href="#" class="nav-link footerText">Work</a>
+              </li>
+              <li>
+                <a href="#" class="nav-link footerText">Experties</a>
+              </li>
+              <li>
+                <a href="#" class="nav-link footerText">Leadership</a>
+              </li>
+              <li>
+                <a href="#" class="nav-link footerText">Contact</a>
+              </li>
+              <li>
+                <a href="#" class="nav-link footerText">Careers</a>
+              </li>
+            </ul>
+          </div>
+          <div class="col-lg-4 border border-bottom-0 border-top-0 footerLink">
+            <div>
+              <h1 class="mb-3">PEONY</h1>
+            </div>
+            <div>
+              <p class="footerText">
+                Lorem ipsum dolor sit amet, consectetur adipisci elitetede, sed
+                do eiusmod tempor
+              </p>
+            </div>
+            <div class="mt-3 mb-3">
+              <img width="21" src="../images/peony-icon01.png" alt="" />
+            </div>
+            <div>
+              <a href="#" class="nav-link footerText"
+                >27 Rue du Aire 60000 Tillé, France</a
+              >
+            </div>
+            <div>
+              <a href="#" class="nav-link footerText">+589 55668 8569 44</a>
+            </div>
+            <div>
+              <a href="#" class="nav-link footerText"
+                >peony@qodeinteractive.com</a
+              >
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <ul style="list-style: none" class="footerLink">
+              <li>
+                <a href="#" class="nav-link footerText">About</a>
+              </li>
+              <li>
+                <a href="#" class="nav-link footerText">Certification</a>
+              </li>
+              <li>
+                <a href="#" class="nav-link footerText">Rewards</a>
+              </li>
+              <li>
+                <a href="#" class="nav-link footerText">Education</a>
+              </li>
+              <li>
+                <a href="#" class="nav-link footerText">Retreats</a>
+              </li>
+              <li>
+                <a href="#" class="nav-link footerText">International</a>
+              </li>
+              <li>
+                <a href="#" class="nav-link footerText">Specials</a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="container-fluid">
+        <div
+          class="d-flex align-item-center justify-content-center pt-4 pb-4 footerText"
+        >
+          © 2023 Qode Interactive, All Rights Reserved
+        </div>
+      </div>
+    </section>
+    <!-- footer -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <!-- Slick JS -->
+    <script
+      type="text/javascript"
+      src="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.min.js"
+    ></script>
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      const minSlider = document.getElementById("minRange");
+      const maxSlider = document.getElementById("maxRange");
+      const minValue = document.getElementById("minValue");
+      const maxValue = document.getElementById("maxValue");
+
+      function updateSlider() {
+        let min = parseInt(minSlider.value);
+        let max = parseInt(maxSlider.value);
+
+        if (max - min <= 10) {
+          if (event.target === minSlider) {
+            minSlider.value = max - 10;
+          } else {
+            maxSlider.value = min + 10;
+          }
+        }
+
+        minValue.textContent = minSlider.value;
+        maxValue.textContent = maxSlider.value;
+      }
+
+      minSlider.addEventListener("input", updateSlider);
+      maxSlider.addEventListener("input", updateSlider);
+
+      updateSlider(); // Initial
+    </script>
+
+    <script>
+      function updateLogoPosition() {
+        const brand = document.querySelector(".navbar-brand");
+        if (window.innerWidth >= 992) {
+          brand.classList.add("center-logo");
+        } else {
+          brand.classList.remove("center-logo");
+        }
+      }
+      window.addEventListener("load", updateLogoPosition);
+      window.addEventListener("resize", updateLogoPosition);
+    </script>
+    <script>
+      $(document).ready(function () {
+        $(".product-slider-cards").slick({
+          slidesToShow: 6,
+          slidesToScroll: 1,
+          autoplay: true,
+          autoplaySpeed: 2000,
+          arrows: false, // Hide previous/next arrows
+          dots: false, // Hide dots
+          infinite: true, // Loop the slider
+          responsive: [
+            {
+              breakpoint: 1400, // Large desktops
+              settings: {
+                slidesToShow: 6,
+              },
+            },
+            {
+              breakpoint: 1200, // Desktops
+              settings: {
+                slidesToShow: 4,
+              },
+            },
+            {
+              breakpoint: 992, // Tablets landscape
+              settings: {
+                slidesToShow: 3,
+              },
+            },
+            {
+              breakpoint: 768, // Tablets portrait & large phones
+              settings: {
+                slidesToShow: 2,
+              },
+            },
+            {
+              breakpoint: 576, // Small phones
+              settings: {
+                slidesToShow: 1,
+              },
+            },
+          ],
+        });
+      });
+
+      // Select the element you want to toggle the class on
+      const myElement = document.querySelector(".navbar");
+
+      // Add a scroll event listener to the window
+      window.addEventListener("scroll", () => {
+        // Define the scroll threshold (in pixels)
+        const scrollThreshold = 600;
+
+        // Check if the current scroll position is beyond the threshold
+        if (window.scrollY > scrollThreshold) {
+          // If scrolled past the threshold, add the 'scrolled' class
+          myElement.classList.add("scrolled");
+        } else {
+          // If not scrolled past the threshold, remove the 'scrolled' class
+          myElement.classList.remove("scrolled");
+        }
+      });
+    </script>
+  </body>
+</html>

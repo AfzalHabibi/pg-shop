@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <!-- Slick CSS -->
+    <link
+      rel="stylesheet"
+      type="text/css"
+      href="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.css"
+    />
+    <link
+      rel="stylesheet"
+      type="text/css"
+      href="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick-theme.css"
+    />
+    <!-- Slick CSS -->
+    <link rel="stylesheet" href="../css/shop-detail.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond&family=Marcellus&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <!-- nav -->
+    <div class="main-container">
+      <nav class="navbar navbar-expand-lg navbar-light bg-light navBar">
+        <div class="container-fluid">
+          <!-- Logo on the left -->
+          <a class="navbar-brand brand-center" href="#">
+            <h4>PEONY</h4>
+          </a>
+
+          <!-- Hamburger toggle button on the right -->
+          <button
+            class="navbar-toggler toggle-btn"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#navbarContent"
+            aria-controls="navbarContent"
+            aria-expanded="false"
+            aria-label="Toggle navigation"
+          >
+            <span class="navbar-toggler-icon"></span>
+          </button>
+
+          <!-- Collapsible content -->
+          <div class="collapse navbar-collapse" id="navbarContent">
+            <!-- Left side links (Home, Products, About) -->
+            <div class="navbar-nav me-auto">
+              <a class="nav-link" href="index.html">Home</a>
+              <a class="nav-link" href="about.html">About us</a>
+              <a class="nav-link" href="shop.html">Shop</a>
+              <a class="nav-link" href="blog.html">Blog</a>
+              <a class="nav-link" href="contact.html">Contact us</a>
+            </div>
+            <!-- Right side links (Admin, Cart) -->
+            <div class="navbar-nav ms-auto d-flex align-items-center gap-3">
+              <a class="nav-link" href="#">Wishlist</a>
+
+              <div class="position-relative">
+                <a class="nav-link" href="#"> Cart </a>
+                <span class="cart-badge">0</span>
+                <!-- static count -->
+              </div>
+              <a
+                class="nav-link"
+                href="#"
+                data-bs-toggle="modal"
+                data-bs-target="#searchModal"
+              >
+                <i class="bi bi-search fs-5"></i>
+              </a>
+              <a
+                href="#"
+                class="nav-link"
+                data-bs-toggle="modal"
+                data-bs-target="#authModal"
+              >
+                <i class="bi bi-person-circle fs-5"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </div>
+    <!-- nav -->
+
+    <!-- breadcrum-area -->
+    <section class="breadcrum-area">
+      <div class="container">
+        <div class="main-area">
+          <a href="">Home </a><a href="">/ Shop </a><a href="">/ Tea </a>
+          <span>/ Yunnan Black</span>
+        </div>
+      </div>
+    </section>
+    <!-- breadcrum-area -->
+    <!-- ✅ Auth Modal -->
+    <div
+      class="modal fade"
+      id="authModal"
+      tabindex="-1"
+      aria-hidden="true"
+      style="scrollbar-width: none"
+    >
+      <div class="modal-dialog modal-auth-dialog modal-dialog-centered">
+        <div class="modal-content p-4">
+          <!-- Tabs -->
+          <ul
+            class="nav nav-tabs mb-3"
+            id="authTab"
+            role="tablist"
+            style="justify-content: space-evenly"
+          >
+            <li class="nav-item" role="presentation" style="font-size: 20px">
+              <button
+                class="nav-link active"
+                id="login-tab"
+                data-bs-toggle="tab"
+                data-bs-target="#login"
+                type="button"
+                role="tab"
+              >
+                Login
+              </button>
+            </li>
+            <li class="nav-item" role="presentation" style="font-size: 2 0px">
+              <button
+                class="nav-link"
+                id="register-tab"
+                data-bs-toggle="tab"
+                data-bs-target="#register"
+                type="button"
+                role="tab"
+              >
+                Register
+              </button>
+            </li>
+          </ul>
+
+          <!-- Tab Content -->
+          <div class="tab-content" id="authTabContent">
+            <!-- Login -->
+            <div class="tab-pane fade show active" id="login" role="tabpanel">
+              <h4 class="mb-3">Login</h4>
+              <input
+                type="text"
+                class="form-control mb-3"
+                placeholder="User Name *"
+              />
+              <input
+                type="password"
+                class="form-control mb-3"
+                placeholder="Password *"
+              />
+              <div class="form-check mb-3">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  id="rememberMe"
+                />
+                <label class="form-check-label" for="rememberMe"
+                  >Remember me</label
+                >
+              </div>
+              <a
+                href="#"
+                class="d-block mb-3 text-muted"
+                style="font-style: italic; color: #768a6c"
+                >Lost Your password?</a
+              >
+              <button
+                class="btn w-100 text-white"
+                style="background-color: #165c4f"
+              >
+                Login
+              </button>
+            </div>
+
+            <!-- Register -->
+            <div class="tab-pane fade" id="register" role="tabpanel">
+              <h4 class="mb-3">Register</h4>
+              <input
+                type="text"
+                class="form-control mb-3"
+                placeholder="Full Name *"
+              />
+              <input
+                type="email"
+                class="form-control mb-3"
+                placeholder="Email *"
+              />
+              <input
+                type="password"
+                class="form-control mb-3"
+                placeholder="Password *"
+              />
+              <input
+                type="password"
+                class="form-control mb-3"
+                placeholder="Repeat Password *"
+              />
+              <button
+                class="btn w-100 text-white"
+                style="background-color: #165c4f"
+              >
+                Register
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- ✅ Auth Modal -->
+    <!-- modal -->
+    <div class="modal fade" id="searchModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content text-center">
+          <button
+            type="button"
+            class="btn-close ms-auto"
+            data-bs-dismiss="modal"
+          ></button>
+          <h4 class="mt-3">What are you looking for?</h4>
+          <div class="input-group mt-3">
+            <input type="text" class="form-control" placeholder="Search..." />
+            <button class="btn">
+              <i class="bi bi-search"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- modal -->
+    <!-- product-detail -->
+    <section class="product-detail py-5">
+      <div class="container">
+        <div class="row g-4">
+          <!-- Left Column -->
+          <div class="col-12 col-lg-6 mb-4 mb-lg-0">
+            <div class="row">
+              <div class="col-3 col-md-3 mb-3 mb-md-0">
+                <div
+                  class="thumbnail-img"
+                  onclick="showPopup('../images/shop-img-01-gallery-01.jpg')"
+                >
+                  <img
+                    src="../images/shop-img-01-gallery-01.jpg"
+                    alt="thumb1"
+                  />
+                </div>
+                <div
+                  class="thumbnail-img"
+                  onclick="showPopup('../images/shop-img-01-gallery-02.jpg')"
+                >
+                  <img
+                    src="../images/shop-img-01-gallery-02.jpg"
+                    alt="thumb2"
+                  />
+                </div>
+                <div
+                  class="thumbnail-img"
+                  onclick="showPopup('../images/shop-img-01-gallery-03.jpg')"
+                >
+                  <img
+                    src="../images/shop-img-01-gallery-03.jpg"
+                    alt="thumb3"
+                  />
+                </div>
+              </div>
+              <div class="col-9 col-md-9">
+                <div class="product-img-box">
+                  <img
+                    src="../images/shop-img-01.jpg"
+                    id="main-product-img"
+                    alt="Main Product"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column -->
+          <div class="col-12 col-lg-6">
+            <h2 style="font-size: 52px">Yunnan Black</h2>
+            <h4 style="font-size: 25px">$25</h4>
+            <div class="d-flex justify-content-start" style="gap: 10px">
+              <div class="tea-stars text-warning">
+                <i class="bi bi-star-fill"></i>
+                <i class="bi bi-star-fill"></i>
+                <i class="bi bi-star-fill"></i>
+                <i class="bi bi-star-fill"></i>
+                <i class="bi bi-star"></i>
+              </div>
+              (1 customer review)
+            </div>
+            <p class="mt-3" style="font-size: 17px">
+              Duis aute irure dolor in repreh enderit in voluptate velit esse
+              cillum dolore eu fugiat nulla pariatur. Ornare massa eget egestas
+              purus viverra. Amet porttitor eget dolor morbi non lorem ipsum.
+            </p>
+
+            <div class="add-to-cart d-flex align-items-start my-3">
+              <div
+                class="add-to-cart-btn input-group quantity-arrows"
+                style="max-width: 110px"
+              >
+                <button class="btn-count" type="button" onclick="decreaseQty()">
+                  <i class="bi bi-chevron-left"></i>
+                </button>
+                <input
+                  type="number"
+                  id="qtyInput"
+                  class="form-control text-center border-0"
+                  value="1"
+                  min="1"
+                />
+                <button class="btn-count" type="button" onclick="increaseQty()">
+                  <i class="bi bi-chevron-right"></i>
+                </button>
+              </div>
+              <button class="btn">Add to Cart</button>
+            </div>
+            <div>
+              <a href="#" class="add-to-wishlist">
+                <i class="bi bi-heart"></i> Add to wishlist</a
+              >
+            </div>
+
+            <ul class="list-unstyled mt-3 product-meta">
+              <li><span class="meta-label">SKU:</span> 01</li>
+              <li><span class="meta-label">Category:</span> Tea</li>
+              <li>
+                <span class="meta-label">Tags:</span> <a href="">Earthy</a>-<a
+                  href=""
+                  >Tea</a
+                >
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="row mt-5">
+          <div class="col-12 col-md-6 offset-md-6">
+            <ul class="nav nav-tabs tabs-head" id="productTab" role="tablist">
+              <li class="nav-item">
+                <button
+                  class="nav-link active"
+                  data-bs-toggle="tab"
+                  data-bs-target="#desc"
+                >
+                  Description
+                </button>
+              </li>
+              <li class="nav-item">
+                <button
+                  class="nav-link"
+                  data-bs-toggle="tab"
+                  data-bs-target="#add-info"
+                >
+                  Additional Info
+                </button>
+              </li>
+              <li class="nav-item">
+                <button
+                  class="nav-link"
+                  data-bs-toggle="tab"
+                  data-bs-target="#reviews"
+                >
+                  Reviews (1)
+                </button>
+              </li>
+            </ul>
+
+            <div class="tab-content pt-3">
+              <div class="tab-pane fade show active" id="desc">
+                <p>
+                  Lorem ipsum dolor sit amet, consec tetur adipis cing elit, sed
+                  do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+                  Ut enim ad minim veniam, quis nostrud exercitation ullamco
+                  laboris nisi ut aliquip ex ea commodo conse quat iruire dolor
+                  sum est.
+                </p>
+              </div>
+              <div class="tab-pane fade" id="add-info">
+                <div class="row">
+                  <div class="col-6 fw-bold">Weight</div>
+                  <div class="col-6">0.5kg</div>
+                  <div class="col-6 fw-bold">Dimensions</div>
+                  <div class="col-6">3 x 4 x 5 cm</div>
+                </div>
+              </div>
+              <div class="tab-pane fade" id="reviews">
+                <!-- Existing Review -->
+                <div class="mb-4">
+                  <h5>I review for Yunnan Black</h5>
+                  <div class="d-flex align-items-start mt-3">
+                    <img
+                      src="https://i.pravatar.cc/50"
+                      class="rounded-circle me-3"
+                      alt="Reviewer"
+                      width="50"
+                      height="50"
+                    />
+                    <div>
+                      <div class="d-flex align-items-center mb-1">
+                        <div class="tea-stars text-warning me-2">
+                          <i class="bi bi-star-fill"></i>
+                          <i class="bi bi-star-fill"></i>
+                          <i class="bi bi-star-fill"></i>
+                          <i class="bi bi-star-fill"></i>
+                          <i class="bi bi-star"></i>
+                        </div>
+                        <small style="color: #9faf92">August 31, 2023</small>
+                      </div>
+                      <strong>Diane Rubio</strong>
+                      <p class="mb-0 mt-2 text-muted" style="max-width: 500px">
+                        Lorem ipsum dolor sit amet, consectetuer adipiscing
+                        elit, sed do eius mod tempor incididunt.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Add Review Form -->
+                <div class="mt-5">
+                  <h4>Add a review</h4>
+                  <form>
+                    <!-- Rating -->
+                    <label class="form-label mt-3"
+                      >Your Rating <span class="text-danger">*</span></label
+                    >
+                    <div
+                      class="rating text-warning mb-3"
+                      style="font-size: 20px"
+                    >
+                      <i class="bi bi-star" data-value="1"></i>
+                      <i class="bi bi-star" data-value="2"></i>
+                      <i class="bi bi-star" data-value="3"></i>
+                      <i class="bi bi-star" data-value="4"></i>
+                      <i class="bi bi-star" data-value="5"></i>
+                    </div>
+
+                    <!-- Hidden input to hold rating value -->
+                    <input
+                      type="hidden"
+                      id="ratingValue"
+                      name="rating"
+                      value="0"
+                    />
+
+                    <!-- Review textarea -->
+                    <div class="mb-3">
+                      <textarea
+                        class="form-control"
+                        placeholder="Your Review *"
+                        rows="4"
+                      ></textarea>
+                    </div>
+
+                    <!-- Submit -->
+                    <button type="submit" class="review-btn">Submit</button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- product-detail -->
+    <!-- Popup Image Modal -->
+    <div class="popup-img" id="popup">
+      <span class="close-btn" onclick="closePopup()">&times;</span>
+      <img id="popup-image" src="" alt="Popup View" />
+    </div>
+    <!-- Popup Image Modal -->
+    <!-- related-products -->
+    <!-- tea-collection-section -->
+    <section class="tea-collection-section">
+      <div class="container">
+        <h1 class="section-heading">Related Products</h1>
+
+        <div class="row tea-cards">
+          <!-- Product Card 1 -->
+          <div class="col-md-3 col-sm-6 tea-card">
+            <div class="tea-card-inner">
+              <img
+                src="../images/shop-img-01.jpg"
+                alt="Black Tea"
+                class="tea-img"
+              />
+              <div class="hover-icons">
+                <i class="bi bi-eye"></i>
+                <i class="bi bi-heart"></i>
+                <i class="bi bi-cart3"></i>
+              </div>
+            </div>
+            <div class="tea-info">
+              <span class="tea-title">Nilgiri</span>
+              <span class="tea-price">$45</span>
+            </div>
+            <div class="tea-stars">
+              <i class="bi bi-star-fill"></i>
+              <i class="bi bi-star-fill"></i>
+              <i class="bi bi-star-fill"></i>
+              <i class="bi bi-star-fill"></i>
+              <i class="bi bi-star"></i>
+            </div>
+          </div>
+
+          <!-- Product Card 2 -->
+          <div class="col-md-3 col-sm-6 tea-card">
+            <div class="tea-card-inner">
+              <img
+                src="../images/shop-img-03.jpg"
+                alt="Black Tea"
+                class="tea-img"
+              />
+              <div class="hover-icons">
+                <i class="bi bi-eye"></i>
+                <i class="bi bi-heart"></i>
+                <i class="bi bi-cart3"></i>
+              </div>
+            </div>
+            <div class="tea-info">
+              <span class="tea-title">Nilgiri</span>
+              <span class="tea-price">$45</span>
+            </div>
+            <div class="tea-stars">
+              <i class="bi bi-star-fill"></i>
+              <i class="bi bi-star-fill"></i>
+              <i class="bi bi-star-fill"></i>
+              <i class="bi bi-star-fill"></i>
+              <i class="bi bi-star"></i>
+            </div>
+          </div>
+
+          <!-- Product Card 3 -->
+          <div class="col-md-3 col-sm-6 tea-card">
+            <div class="tea-card-inner">
+              <img
+                src="../images/h1-product-01.jpg"
+                alt="Black Tea"
+                class="tea-img"
+              />
+              <div class="hover-icons">
+                <i class="bi bi-eye"></i>
+                <i class="bi bi-heart"></i>
+                <i class="bi bi-cart3"></i>
+              </div>
+            </div>
+            <div class="tea-info">
+              <span class="tea-title">Nilgiri</span>
+              <span class="tea-price">$45</span>
+            </div>
+            <div class="tea-stars">
+              <i class="bi bi-star-fill"></i>
+              <i class="bi bi-star-fill"></i>
+              <i class="bi bi-star-fill"></i>
+              <i class="bi bi-star-fill"></i>
+              <i class="bi bi-star"></i>
+            </div>
+          </div>
+
+          <!-- Product Card 4 -->
+          <div class="col-md-3 col-sm-6 tea-card">
+            <div class="tea-card-inner">
+              <img
+                src="../images/shop-img-09.jpg"
+                alt="Black Tea"
+                class="tea-img"
+              />
+              <div class="hover-icons">
+                <i class="bi bi-eye"></i>
+                <i class="bi bi-heart"></i>
+                <i class="bi bi-cart3"></i>
+              </div>
+            </div>
+            <div class="tea-info">
+              <span class="tea-title">Nilgiri</span>
+              <span class="tea-price">$45</span>
+            </div>
+            <div class="tea-stars">
+              <i class="bi bi-star-fill"></i>
+              <i class="bi bi-star-fill"></i>
+              <i class="bi bi-star-fill"></i>
+              <i class="bi bi-star-fill"></i>
+              <i class="bi bi-star"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- tea-collection-section -->
+    <!-- related-products -->
+
+    <!-- footer -->
+    <section class="footer-section">
+      <div class="container">
+        <div class="row FooterRow text-center">
+          <div class="col-lg-4">
+            <ul style="list-style: none" class="footerLink">
+              <li>
+                <a href="#" class="nav-link footerText">Clients</a>
+              </li>
+              <li>
+                <a href="#" class="nav-link footerText">Clients</a>
+              </li>
+              <li>
+                <a href="#" class="nav-link footerText">Work</a>
+              </li>
+              <li>
+                <a href="#" class="nav-link footerText">Experties</a>
+              </li>
+              <li>
+                <a href="#" class="nav-link footerText">Leadership</a>
+              </li>
+              <li>
+                <a href="#" class="nav-link footerText">Contact</a>
+              </li>
+              <li>
+                <a href="#" class="nav-link footerText">Careers</a>
+              </li>
+            </ul>
+          </div>
+          <div class="col-lg-4 border border-bottom-0 border-top-0 footerLink">
+            <div>
+              <h1 class="mb-3">PEONY</h1>
+            </div>
+            <div>
+              <p class="footerText">
+                Lorem ipsum dolor sit amet, consectetur adipisci elitetede, sed
+                do eiusmod tempor
+              </p>
+            </div>
+            <div class="mt-3 mb-3">
+              <img width="21" src="../images/peony-icon01.png" alt="" />
+            </div>
+            <div>
+              <a href="#" class="nav-link footerText"
+                >27 Rue du Aire 60000 Tillé, France</a
+              >
+            </div>
+            <div>
+              <a href="#" class="nav-link footerText">+589 55668 8569 44</a>
+            </div>
+            <div>
+              <a href="#" class="nav-link footerText"
+                >peony@qodeinteractive.com</a
+              >
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <ul style="list-style: none" class="footerLink">
+              <li>
+                <a href="#" class="nav-link footerText">About</a>
+              </li>
+              <li>
+                <a href="#" class="nav-link footerText">Certification</a>
+              </li>
+              <li>
+                <a href="#" class="nav-link footerText">Rewards</a>
+              </li>
+              <li>
+                <a href="#" class="nav-link footerText">Education</a>
+              </li>
+              <li>
+                <a href="#" class="nav-link footerText">Retreats</a>
+              </li>
+              <li>
+                <a href="#" class="nav-link footerText">International</a>
+              </li>
+              <li>
+                <a href="#" class="nav-link footerText">Specials</a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="container-fluid">
+        <div
+          class="d-flex align-item-center justify-content-center pt-4 pb-4 footerText"
+        >
+          © 2023 Qode Interactive, All Rights Reserved
+        </div>
+      </div>
+    </section>
+    <!-- footer -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+      const stars = document.querySelectorAll(".rating i");
+      const ratingInput = document.getElementById("ratingValue");
+      let currentRating = 0;
+
+      stars.forEach((star, index) => {
+        star.addEventListener("click", () => {
+          currentRating = index + 1;
+          ratingInput.value = currentRating;
+          updateStars();
+        });
+
+        star.addEventListener("mouseover", () => {
+          updateStars(index + 1);
+        });
+
+        star.addEventListener("mouseout", () => {
+          updateStars();
+        });
+      });
+
+      function updateStars(hoverRating = currentRating) {
+        stars.forEach((star, index) => {
+          if (index < hoverRating) {
+            star.classList.remove("bi-star");
+            star.classList.add("bi-star-fill");
+          } else {
+            star.classList.remove("bi-star-fill");
+            star.classList.add("bi-star");
+          }
+        });
+      }
+    </script>
+
+    <!-- Slick JS -->
+    <script
+      type="text/javascript"
+      src="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.min.js"
+    ></script>
+    <script>
+      function showPopup(imgSrc) {
+        const popup = document.getElementById("popup");
+        const popupImg = document.getElementById("popup-image");
+        popupImg.src = imgSrc;
+        popup.style.display = "block";
+      }
+
+      function closePopup() {
+        document.getElementById("popup").style.display = "none";
+      }
+    </script>
+    <script>
+      function increaseQty() {
+        const qtyInput = document.getElementById("qtyInput");
+        qtyInput.value = parseInt(qtyInput.value) + 1;
+      }
+
+      function decreaseQty() {
+        const qtyInput = document.getElementById("qtyInput");
+        if (parseInt(qtyInput.value) > 1) {
+          qtyInput.value = parseInt(qtyInput.value) - 1;
+        }
+      }
+    </script>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      const minSlider = document.getElementById("minRange");
+      const maxSlider = document.getElementById("maxRange");
+      const minValue = document.getElementById("minValue");
+      const maxValue = document.getElementById("maxValue");
+
+      function updateSlider() {
+        let min = parseInt(minSlider.value);
+        let max = parseInt(maxSlider.value);
+
+        if (max - min <= 10) {
+          if (event.target === minSlider) {
+            minSlider.value = max - 10;
+          } else {
+            maxSlider.value = min + 10;
+          }
+        }
+
+        minValue.textContent = minSlider.value;
+        maxValue.textContent = maxSlider.value;
+      }
+
+      minSlider.addEventListener("input", updateSlider);
+      maxSlider.addEventListener("input", updateSlider);
+
+      updateSlider(); // Initial
+    </script>
+
+    <script>
+      function updateLogoPosition() {
+        const brand = document.querySelector(".navbar-brand");
+        if (window.innerWidth >= 992) {
+          brand.classList.add("center-logo");
+        } else {
+          brand.classList.remove("center-logo");
+        }
+      }
+      window.addEventListener("load", updateLogoPosition);
+      window.addEventListener("resize", updateLogoPosition);
+    </script>
+    <script>
+      $(document).ready(function () {
+        $(".product-slider-cards").slick({
+          slidesToShow: 6,
+          slidesToScroll: 1,
+          autoplay: true,
+          autoplaySpeed: 2000,
+          arrows: false, // Hide previous/next arrows
+          dots: false, // Hide dots
+          infinite: true, // Loop the slider
+          responsive: [
+            {
+              breakpoint: 1400, // Large desktops
+              settings: {
+                slidesToShow: 6,
+              },
+            },
+            {
+              breakpoint: 1200, // Desktops
+              settings: {
+                slidesToShow: 4,
+              },
+            },
+            {
+              breakpoint: 992, // Tablets landscape
+              settings: {
+                slidesToShow: 3,
+              },
+            },
+            {
+              breakpoint: 768, // Tablets portrait & large phones
+              settings: {
+                slidesToShow: 2,
+              },
+            },
+            {
+              breakpoint: 576, // Small phones
+              settings: {
+                slidesToShow: 1,
+              },
+            },
+          ],
+        });
+      });
+
+      // Select the element you want to toggle the class on
+      const myElement = document.querySelector(".navbar");
+
+      // Add a scroll event listener to the window
+      window.addEventListener("scroll", () => {
+        // Define the scroll threshold (in pixels)
+        const scrollThreshold = 600;
+
+        // Check if the current scroll position is beyond the threshold
+        if (window.scrollY > scrollThreshold) {
+          // If scrolled past the threshold, add the 'scrolled' class
+          myElement.classList.add("scrolled");
+        } else {
+          // If not scrolled past the threshold, remove the 'scrolled' class
+          myElement.classList.remove("scrolled");
+        }
+      });
+    </script>
+  </body>
+</html>
