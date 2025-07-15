@@ -31,6 +31,18 @@ const Landing: React.FC = () => {
     return () => clearTimeout(interval);
   }, []);
 
+  const images = [
+    "h4-insta-img1.jpg",
+    "h4-insta-img2.jpg",
+    "h4-insta-img3-300x300.jpg",
+    "h4-insta-img4.jpg",
+    "h4-insta-img5.jpg",
+    "h4-insta-img6.jpg",
+    "h4-insta-img7.jpg",
+    "h4-insta-img8.jpg",
+    "h4-insta-img9.jpg",
+    "h4-insta-img10.jpg",
+  ];
   return (
     <main>
       {/* Carousel Section */}
@@ -110,8 +122,12 @@ const Landing: React.FC = () => {
                     <i className="bi bi-cart2"></i>
                   </div>
                 </div>
-                <div className="product-slider-card-title">Bay Leaf</div>
-                <div className="product-slider-card-price">$21</div>
+                <div className="product-slider-card-title">
+                  <span>Bay Leaf</span>
+                </div>
+                <div className="product-slider-card-price">
+                  <span>$21</span>
+                </div>
               </div>
             ))}
           </div>
@@ -291,6 +307,38 @@ const Landing: React.FC = () => {
             <div className="shop-col">
               <img src="/images/h4-img7.jpg" alt="Right Image" />
             </div>
+          </div>
+        </div>
+      </section>
+      {/* Line Section */}
+      <section className="line-section py-5">
+        <div className="container">
+          <div className="line-section-content d-flex flex-wrap justify-content-center align-items-center gap-3 text-center">
+            <img src="/images/h1-img4.jpg" alt="img1" className="line-img" />
+            <span className="line-text">PEONY SPICES</span>
+
+            <img src="/images/h1-img6.jpg" alt="img2" className="line-img" />
+            <span className="line-text">ARE MADE FROM 100% PURE</span>
+
+            <img src="/images/h1-img3.jpg" alt="img3" className="line-img" />
+            <span className="line-text">
+              ORGANIC INGREDIENS FROM CHINE, CHILE, ARABICA
+            </span>
+
+            <img src="/images/h1-img5.jpg" alt="img4" className="line-img" />
+            <span className="line-text">PEONY SPICES</span>
+          </div>
+        </div>
+      </section>
+      {/* Picture Section */}
+      <section className="pictures-section">
+        <div className="container">
+          <div className="picture-cards">
+            {images.map((img, idx) => (
+              <div className="picture-card" key={idx}>
+                <img src={`/images/${img}`} alt={`pic-${idx + 1}`} />
+              </div>
+            ))}
           </div>
         </div>
       </section>

@@ -14,11 +14,16 @@ const Header: React.FC = () => {
   const location = useLocation();
   const isAboutPage =
     location.pathname === "/about-us" ||
+    location.pathname === "/contact" ||
     location.pathname === "/return" ||
     location.pathname === "/return/reason" ||
     location.pathname === "/return/delivery" ||
     location.pathname === "/return/refund" ||
     location.pathname === "/return/confirmation";
+
+  const isShopOrBlogPage =
+    location.pathname.startsWith("/shop") ||
+    location.pathname.startsWith("/blog");
 
   const [isScrolled, setIsScrolled] = useState(false);
 
@@ -32,7 +37,7 @@ const Header: React.FC = () => {
   const brandRef = useRef<HTMLAnchorElement | null>(null);
   useEffect(() => {
     const updateLogoPosition = () => {
-      if (isAboutPage) {
+      if (isAboutPage || isShopOrBlogPage) {
         brandRef.current?.classList.remove("center-logo");
         return;
       }
@@ -50,7 +55,7 @@ const Header: React.FC = () => {
     return () => {
       window.removeEventListener("resize", updateLogoPosition);
     };
-  }, [isAboutPage]);
+  }, [isAboutPage, isShopOrBlogPage]);
 
   useEffect(() => {
     const navbar = document.querySelector(".navbar");
@@ -89,8 +94,16 @@ const Header: React.FC = () => {
   return (
     <>
       <nav
-        className={`navbar navbar-expand-lg  navBar ${
-          isAboutPage ? (isScrolled ? "scrolled" : "about-top") : "default-nav"
+        className={`navbar navbar-expand-lg navBar ${
+          isAboutPage
+            ? isScrolled
+              ? "scrolled"
+              : "about-top"
+            : isShopOrBlogPage
+            ? isScrolled
+              ? "scrolled"
+              : "shop-top"
+            : "default-nav"
         }`}
       >
         <div className="container-fluid">
