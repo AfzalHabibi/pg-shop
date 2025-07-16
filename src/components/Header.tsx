@@ -12,7 +12,19 @@ import { useEffect, useRef } from "react";
 
 const Header: React.FC = () => {
   const location = useLocation();
-  const isAboutPage = location.pathname === "/about-us";
+  const isAboutPage =
+    location.pathname === "/about-us" ||
+    location.pathname === "/contact" ||
+    location.pathname === "/return" ||
+    location.pathname === "/return/reason" ||
+    location.pathname === "/return/delivery" ||
+    location.pathname === "/return/refund" ||
+    location.pathname === "/return/confirmation";
+
+  const isShopOrBlogPage =
+    location.pathname.startsWith("/shop") ||
+    location.pathname.startsWith("/blog");
+
   const [isScrolled, setIsScrolled] = useState(false);
 
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -25,6 +37,11 @@ const Header: React.FC = () => {
   const brandRef = useRef<HTMLAnchorElement | null>(null);
   useEffect(() => {
     const updateLogoPosition = () => {
+      if (isAboutPage || isShopOrBlogPage) {
+        brandRef.current?.classList.remove("center-logo");
+        return;
+      }
+
       if (window.innerWidth >= 992) {
         brandRef.current?.classList.add("center-logo");
       } else {
@@ -32,13 +49,14 @@ const Header: React.FC = () => {
       }
     };
 
-    updateLogoPosition(); // Initial run
+    updateLogoPosition();
     window.addEventListener("resize", updateLogoPosition);
 
     return () => {
       window.removeEventListener("resize", updateLogoPosition);
     };
-  }, []);
+  }, [isAboutPage, isShopOrBlogPage]);
+
   useEffect(() => {
     const navbar = document.querySelector(".navbar");
     const scrollThreshold = 600;
@@ -76,8 +94,16 @@ const Header: React.FC = () => {
   return (
     <>
       <nav
-        className={`navbar navbar-expand-lg  navBar ${
-          isAboutPage ? (isScrolled ? "scrolled" : "about-top") : "default-nav"
+        className={`navbar navbar-expand-lg navBar ${
+          isAboutPage
+            ? isScrolled
+              ? "scrolled"
+              : "about-top"
+            : isShopOrBlogPage
+            ? isScrolled
+              ? "scrolled"
+              : "shop-top"
+            : "default-nav"
         }`}
       >
         <div className="container-fluid">
@@ -145,7 +171,11 @@ const Header: React.FC = () => {
                   onClick={() => setIsCartOpen(true)}
                   className="nav-link bg-transparent border-0"
                 >
-                  <ShoppingCart />
+                  <span
+                    className={isAboutPage && !isScrolled ? "text-white" : ""}
+                  >
+                    <ShoppingCart />
+                  </span>
                   {cartItemsCount > 0 && (
                     <span className="cart-badge">{cartItemsCount}</span>
                   )}
@@ -156,41 +186,30 @@ const Header: React.FC = () => {
                 className="nav-link bg-transparent border-0"
                 onClick={() => setShowSearchModal(true)}
               >
-                <i className="bi bi-search fs-5" />
+                <i
+                  className={`bi bi-search fs-5 ${
+                    isAboutPage && !isScrolled ? "text-white" : ""
+                  }`}
+                />
               </button>
 
               <li className="nav-item">
                 {isAuthenticated ? (
                   <div className="d-flex gap-2">
-                    <Link
-                      className="nav-link"
-                      to="/profile"
-                      style={{ color: "var(--black-color)" }}
-                    >
+                    <Link className="nav-link" to="/profile">
                       <i className="fa-solid fa-user"></i>
                     </Link>
                     <Link
                       className="nav-link"
                       to="/auth/login"
                       onClick={logout}
-                      style={{ color: "var(--black-color)" }}
                     >
-                      <i
-                        style={{ color: "var(--black-color)" }}
-                        className="fa-solid fa-sign-out-alt"
-                      ></i>
+                      <i className="fa-solid fa-sign-out-alt"></i>
                     </Link>
                   </div>
                 ) : (
-                  <Link
-                    className="nav-link"
-                    to="/auth/login"
-                    style={{ color: "var(--black-color)" }}
-                  >
-                    <i
-                      style={{ color: "var(--black-color)" }}
-                      className="fa-regular fa-user"
-                    ></i>
+                  <Link className="nav-link" to="/auth/login">
+                    <i className="fa-regular fa-user"></i>
                   </Link>
                 )}
               </li>

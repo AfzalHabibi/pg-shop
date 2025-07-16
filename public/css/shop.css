@@ -350,37 +350,37 @@ input.form-control:focus {
   color: #f4c150;
   font-size: 14px;
 }
-.form-select:focus {
+.shop-section .form-select:focus {
   box-shadow: none;
   outline: none;
   border-color: #ccc; /* optional: change border if needed */
 }
 
 /* pagination */
-.pagination .page-link {
+.shop-section .pagination .page-link {
   color: var(--text-color);
   background-color: transparent;
   border: none;
 }
 
-.pagination .page-link:hover {
+.shop-section .pagination .page-link:hover {
   background-color: var(--text-color);
   color: var(--primaryColor);
 }
 
-.pagination .page-item.active .page-link {
+.shop-section .pagination .page-item.active .page-link {
   background-color: var(--text-color);
   color: var(--primaryColor);
   border: none;
 }
 
-.pagination .page-item.disabled .page-link {
+.shop-section .pagination .page-item.disabled .page-link {
   color: var(--text-color);
   opacity: 0.5;
   border: none;
   background-color: transparent;
 }
-.pagination .page-link:focus {
+.shop-section .pagination .page-link:focus {
   box-shadow: none;
   outline: none;
 }
@@ -459,7 +459,7 @@ input.form-control:focus {
   padding-bottom: 10px;
 }
 
-.buttons .btn {
+.shop-section .buttons .btn {
   padding: 6px 0px 6px 12px;
   border-bottom: 1px solid var(--text-color);
   border-radius: 0px;

@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from "react";
-import "../styles/product-description.css";
 import Faq from "../components/Faq";
 import { useNavigate, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
@@ -21,7 +20,9 @@ const ProductsDescription: React.FC = () => {
   const { id, type } = useParams<{ id: string; type: string }>();
 
   const drone = useSelector((state: RootState) =>
-    type === "drone" ? state.drones.drones.find((d) => d.id === Number(id)) : null
+    type === "drone"
+      ? state.drones.drones.find((d) => d.id === Number(id))
+      : null
   );
   const part = useSelector((state: RootState) =>
     type === "part" ? state.parts.parts.find((p) => p.id === Number(id)) : null
@@ -57,13 +58,19 @@ const ProductsDescription: React.FC = () => {
   // Calculate average rating
   const calculateAverageRating = (reviews) => {
     if (!reviews || reviews.length === 0) return 0; // Return 0 if no reviews
-    const total = reviews.reduce((sum, review) => sum + (review.rating || 0), 0);
+    const total = reviews.reduce(
+      (sum, review) => sum + (review.rating || 0),
+      0
+    );
     return (total / reviews.length).toFixed(1); // Round to 1 decimal place
   };
 
   // Use precomputed rating if available, otherwise calculate
   // @ts-ignore
-  const averageRating = (type === "drone" ? calculateAverageRating(drone?.reviews) : calculateAverageRating(part?.reviews));
+  const averageRating =
+    type === "drone"
+      ? calculateAverageRating(drone?.reviews)
+      : calculateAverageRating(part?.reviews);
   const toggleDescription = () => {
     setShowFullDescription((prev) => !prev);
   };
@@ -77,7 +84,7 @@ const ProductsDescription: React.FC = () => {
   const handleImageClick = (imageUrl: string) => {
     setSelectedImage(imageUrl); // Update main image when thumbnail is clicked
   };
-// default Items in the box
+  // default Items in the box
   const inTheBoxItems = [
     {
       name: "VGR Mini 4 Pro",
@@ -120,7 +127,7 @@ const ProductsDescription: React.FC = () => {
       image: "/images/ProductsDescription/image26.png",
     },
   ];
-  // default Items in the box 
+  // default Items in the box
   const handleAddToCart = () => {
     if (type === "drone" && drone) {
       dispatch(
@@ -163,12 +170,14 @@ const ProductsDescription: React.FC = () => {
 
   // Collect all images for the slider (main image + additional images)
   const images = [
-    part?.main_image || drone?.main_image || "/images/ProductsDescription/image15.png",
+    part?.main_image ||
+      drone?.main_image ||
+      "/images/ProductsDescription/image15.png",
     ...(type === "drone" && drone?.images
       ? drone.images.map((img: any) => img.url)
       : type === "part" && part?.images
-        ? part.images.map((img: any) => img.url)
-        : []),
+      ? part.images.map((img: any) => img.url)
+      : []),
   ];
 
   return (
@@ -203,8 +212,8 @@ const ProductsDescription: React.FC = () => {
             <span className="current-price text-secondary">
               Rs{" "}
               {(
-                (part?.price - (part?.discount || 0)) ||
-                (drone?.price - (drone?.discount || 0)) ||
+                part?.price - (part?.discount || 0) ||
+                drone?.price - (drone?.discount || 0) ||
                 0
               ).toLocaleString()}
             </span>
@@ -219,13 +228,22 @@ const ProductsDescription: React.FC = () => {
               ★ <span>{averageRating}</span>
             </p>
             {/* @ts-ignore */}
-            <p>{type === "drone" ? drone?.reviews?.length : part?.reviews?.length} Reviews</p>
+            <p>
+              {type === "drone"
+                ? drone?.reviews?.length
+                : part?.reviews?.length}{" "}
+              Reviews
+            </p>
           </div>
           <p className="fs-16">
             {showFullDescription
               ? part?.description || drone?.description || "-"
-              : `${(part?.description || drone?.description || "-").slice(0, 250)}`}
-            {(part?.description?.length > 250 || drone?.description?.length > 250) && (
+              : `${(part?.description || drone?.description || "-").slice(
+                  0,
+                  250
+                )}`}
+            {(part?.description?.length > 250 ||
+              drone?.description?.length > 250) && (
               <a
                 href="#"
                 onClick={(e) => {
@@ -269,7 +287,7 @@ const ProductsDescription: React.FC = () => {
                   size={150}
                   style={{ cursor: "pointer" }}
                   bgColor="transparent"
-                  fgColor="gray" 
+                  fgColor="gray"
                 />
               </div>
               <div>
@@ -310,15 +328,17 @@ const ProductsDescription: React.FC = () => {
                       Rs{" "}
                       {type === "part"
                         ? (
-                          (part?.price - (part?.discount || 0) || 0) * quantity
-                        ).toLocaleString(undefined, {
-                          minimumFractionDigits: 2,
-                        })
+                            (part?.price - (part?.discount || 0) || 0) *
+                            quantity
+                          ).toLocaleString(undefined, {
+                            minimumFractionDigits: 2,
+                          })
                         : (
-                          (drone?.price - (drone?.discount || 0) || 0) * quantity
-                        ).toLocaleString(undefined, {
-                          minimumFractionDigits: 2,
-                        })}
+                            (drone?.price - (drone?.discount || 0) || 0) *
+                            quantity
+                          ).toLocaleString(undefined, {
+                            minimumFractionDigits: 2,
+                          })}
                     </span>
                   </p>
                 </div>
@@ -353,13 +373,17 @@ const ProductsDescription: React.FC = () => {
       <div className="product-tabs-container mb-5">
         <div className="product-tabs mb-3 fs-16">
           <button
-            className={`product-tab ${activeTab === "Description" ? "active" : ""}`}
+            className={`product-tab ${
+              activeTab === "Description" ? "active" : ""
+            }`}
             onClick={() => handleTabClick("Description")}
           >
             Description
           </button>
           <button
-            className={`product-tab ${activeTab === "Specification" ? "active" : ""}`}
+            className={`product-tab ${
+              activeTab === "Specification" ? "active" : ""
+            }`}
             onClick={() => handleTabClick("Specification")}
           >
             Specification
@@ -375,16 +399,19 @@ const ProductsDescription: React.FC = () => {
         <div className="product-tab-content fs-16">
           {activeTab === "Description" && (
             <ul className="product-features-list">
-              {(type === "drone" ? drone?.description_long : part?.description_long)
+              {(type === "drone"
+                ? drone?.description_long
+                : part?.description_long
+              )
                 ?.split(".")
-                .filter((item) => item.trim() !== "")
-                .length > 0 ? (
-                (type === "drone" ? drone?.description_long : part?.description_long)
+                .filter((item) => item.trim() !== "").length > 0 ? (
+                (type === "drone"
+                  ? drone?.description_long
+                  : part?.description_long
+                )
                   ?.split(".")
                   .filter((item) => item.trim() !== "")
-                  ?.map((item, index) => (
-                    <li key={index}>{item.trim()}</li>
-                  ))
+                  ?.map((item, index) => <li key={index}>{item.trim()}</li>)
               ) : (
                 <p>Description is not given</p>
               )}
@@ -395,15 +422,15 @@ const ProductsDescription: React.FC = () => {
               {(type === "drone" ? drone?.specifications : part?.specifications)
                 ?.split(".")
                 .filter((item) => item.trim() !== "")
-                ?.map((item, index) => (
-                  <li key={index}>{item.trim()}</li>
-                ))?.length > 0 ? (
-                (type === "drone" ? drone?.specifications : part?.specifications)
+                ?.map((item, index) => <li key={index}>{item.trim()}</li>)
+                ?.length > 0 ? (
+                (type === "drone"
+                  ? drone?.specifications
+                  : part?.specifications
+                )
                   ?.split(".")
                   .filter((item) => item.trim() !== "")
-                  ?.map((item, index) => (
-                    <li key={index}>{item.trim()}</li>
-                  ))
+                  ?.map((item, index) => <li key={index}>{item.trim()}</li>)
               ) : (
                 <p>Specification is not given</p>
               )}
@@ -412,20 +439,19 @@ const ProductsDescription: React.FC = () => {
           {activeTab === "Review" && (
             <ul className="product-features-list">
               {/* @ts-ignore */}
-              {(type === "drone" ? drone?.reviews : part?.reviews)
-                ?.map((item, index) => (
+              {(type === "drone" ? drone?.reviews : part?.reviews)?.map(
+                (item, index) => (
                   // @ts-ignore
                   <li key={index}>{item?.comment}</li>
-                ))?.length > 0 ? (
+                )
+              )?.length > 0 ? (
                 // @ts-ignore
-                (type === "drone" ? drone?.reviews : part?.reviews)
-                  ?.map((item, index) => (
-                    <li key={index}>{item?.comment}</li>
-                  ))
+                (type === "drone" ? drone?.reviews : part?.reviews)?.map(
+                  (item, index) => <li key={index}>{item?.comment}</li>
+                )
               ) : (
                 <p>Reviews are not given</p>
               )}
-
             </ul>
           )}
         </div>
@@ -434,34 +460,45 @@ const ProductsDescription: React.FC = () => {
       <div className="in-the-box-section mb-5">
         <h2 className="text-center text-white mb-5">In the Box</h2>
         <div className="in-the-box-grid">
-          {(type === "drone" ? drone?.items_in_the_box : part?.items_in_the_box)?.length > 0 ? (
-            (type === "drone" ? drone?.items_in_the_box : part?.items_in_the_box)?.map((item, index) => (
-              <div key={index} className="box-item">
-                <div className="image-box">
-                  {/* @ts-ignore */}
-                  <img src={item?.image?item?.image:"/images/ProductsDescription/image16.png"} alt={item?.name} />
+          {(type === "drone" ? drone?.items_in_the_box : part?.items_in_the_box)
+            ?.length > 0
+            ? (type === "drone"
+                ? drone?.items_in_the_box
+                : part?.items_in_the_box
+              )?.map((item, index) => (
+                <div key={index} className="box-item">
+                  <div className="image-box">
+                    {/* @ts-ignore */}
+                    <img
+                      src={
+                        item?.image
+                          ? item?.image
+                          : "/images/ProductsDescription/image16.png"
+                      }
+                      alt={item?.name}
+                    />
+                  </div>
+                  <div className="box-item-info" style={{ width: "100%" }}>
+                    {/* @ts-ignore */}
+                    <p className="text-start fs-16 text-light">{item?.name}</p>
+                    {/* @ts-ignore */}
+                    <p className="text-start fs-16">
+                      {item?.quantity ? "x " + item?.quantity : "-"}
+                    </p>
+                  </div>
                 </div>
-                <div className="box-item-info" style={{width:"100%"}}>
-                  {/* @ts-ignore */}
-                  <p className="text-start fs-16 text-light">{item?.name}</p>
-                  {/* @ts-ignore */}
-                  <p className="text-start fs-16">{item?.quantity? "x " + item?.quantity:"-"}</p>
+              ))
+            : inTheBoxItems?.map((item, index) => (
+                <div key={index} className="box-item">
+                  <div className="image-box">
+                    <img src={item.image} alt={item.name} />
+                  </div>
+                  <div className="box-item-info">
+                    <p className="text-start fs-16">{item.name}</p>
+                    <p className="text-start fs-16">{item.quantity}</p>
+                  </div>
                 </div>
-              </div>
-            ))
-          ) : (
-             (inTheBoxItems?.map((item, index) => (
-            <div key={index} className="box-item">
-              <div className="image-box">
-                <img src={item.image} alt={item.name} />
-              </div>
-              <div className="box-item-info">
-                <p className="text-start fs-16">{item.name}</p>
-                <p className="text-start fs-16">{item.quantity}</p>
-              </div>
-              </div>
-          )))
-          )}
+              ))}
         </div>
       </div>
 
