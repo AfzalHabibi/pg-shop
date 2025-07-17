@@ -23,7 +23,8 @@ const Header: React.FC = () => {
 
   const isShopOrBlogPage =
     location.pathname.startsWith("/shop") ||
-    location.pathname.startsWith("/blog");
+    location.pathname.startsWith("/blog") ||
+    location.pathname.startsWith("/checkout/cart");
 
   const [isScrolled, setIsScrolled] = useState(false);
 

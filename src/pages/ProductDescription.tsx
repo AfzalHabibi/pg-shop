@@ -3,8 +3,6 @@ import Faq from "../components/Faq";
 import { useNavigate, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "../redux/store";
-import { getPartById } from "../redux/slices/partSlice";
-import { getDroneById } from "../redux/slices/droneSlice";
 import { addToCart } from "../redux/slices/cartSlice";
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";

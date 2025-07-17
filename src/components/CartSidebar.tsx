@@ -1,11 +1,11 @@
-"use client"
+"use client";
 
-import React from "react"
-import Cart from "./Cart"
+import React from "react";
+import Cart from "./Cart";
 
 interface CartSidebarProps {
-  isOpen: boolean
-  onClose: () => void
+  isOpen: boolean;
+  onClose: () => void;
 }
 
 const CartSidebar: React.FC<CartSidebarProps> = ({ isOpen, onClose }) => {
@@ -13,7 +13,9 @@ const CartSidebar: React.FC<CartSidebarProps> = ({ isOpen, onClose }) => {
     <>
       {/* Overlay */}
       <div
-        className={`position-fixed top-0 start-0 h-100 main-cart w-100 ${isOpen ? "d-block" : "d-none"}`}
+        className={`position-fixed top-0 start-0 h-100 main-cart w-100 ${
+          isOpen ? "d-block" : "d-none"
+        }`}
         style={{
           backgroundColor: "rgba(0,0,0,0.5)",
           zIndex: 1040,
@@ -23,7 +25,9 @@ const CartSidebar: React.FC<CartSidebarProps> = ({ isOpen, onClose }) => {
 
       {/* Sidebar */}
       <div
-        className={`position-fixed top-0 end-0 h-100 cart-sidebar overflow-auto ${isOpen ? "translate-end" : "translate-start"}`}
+        className={`position-fixed top-0 end-0 h-100 cart-sidebar overflow-auto ${
+          isOpen ? "translate-end" : "translate-start"
+        }`}
         style={{
           transform: isOpen ? "translateX(0)" : "translateX(100%)",
         }}
@@ -37,7 +41,7 @@ const CartSidebar: React.FC<CartSidebarProps> = ({ isOpen, onClose }) => {
             >
               <i className="fa-solid fa-arrow-left"></i>
             </button>
-            <h5 className="mb-0">Shopping Cart</h5>
+            <h5 className="mb-0 text-black">Shopping Cart</h5>
           </div>
         </div>
 
@@ -47,7 +51,7 @@ const CartSidebar: React.FC<CartSidebarProps> = ({ isOpen, onClose }) => {
         </div>
       </div>
     </>
-  )
-}
+  );
+};
 
-export default CartSidebar
+export default CartSidebar;

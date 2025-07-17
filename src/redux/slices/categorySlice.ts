@@ -39,49 +39,16 @@ export const fetchCategories = createAsyncThunk(
 );
 
 // Async Thunk for deleting a category
-export const deleteCategory = createAsyncThunk(
-  "category/deleteCategory",
-  async (id: number, { rejectWithValue, dispatch }) => {
+// ✅ Get category by ID
+export const fetchCategoryById = createAsyncThunk(
+  "category/fetchCategoryById",
+  async (id: number, { rejectWithValue }) => {
     try {
-      await api.delete(`category/${id}`);
-      dispatch(removeCategory(id)); // Update store after deleting
+      const response = await api.get(`category/${id}`);
+      return response.data.data; // assuming backend returns { data: category }
     } catch (error: any) {
       return rejectWithValue(
-        error.response?.data?.message || "Failed to delete the category."
-      );
-    }
-  }
-);
-
-// ✅ Async Thunk for updating a category
-export const updateCategory = createAsyncThunk(
-  "category/updateCategory",
-  async (categoryData: Category, { rejectWithValue, dispatch }) => {
-    try {
-      const { id, ...rest } = categoryData;
-      const response = await api.put(`category/${id}`, rest);
-
-      dispatch(editCategory(response.data.data)); // Update store after successful edit
-      return response.data.data;
-    } catch (error: any) {
-      return rejectWithValue(
-        error.response?.data?.message || "Failed to update category."
-      );
-    }
-  }
-);
-
-// ✅ Async Thunk for creating a category
-export const createCategory = createAsyncThunk(
-  "category/createCategory",
-  async (newCategoryData: any, { rejectWithValue, dispatch }) => {
-    try {
-      const response = await api.post("category", newCategoryData);
-      dispatch(addCategory(response.data.data)); // Update store after successful creation
-      return response.data.data;
-    } catch (error: any) {
-      return rejectWithValue(
-        error.response?.data?.message || "Failed to create category."
+        error.response?.data?.message || "Failed to fetch category."
       );
     }
   }
@@ -127,6 +94,4 @@ const categorieslice = createSlice({
 });
 
 // Export your actions
-export const { removeCategory, editCategory, addCategory } =
-  categorieslice.actions;
 export default categorieslice.reducer;

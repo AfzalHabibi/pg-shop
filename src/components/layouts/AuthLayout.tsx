@@ -1,7 +1,6 @@
-import React from 'react';
-import { Link, Outlet } from 'react-router-dom';
-import '../../styles/auth.css'; // Import your CSS file for styling
-
+import React from "react";
+import { Link, Outlet } from "react-router-dom";
+import "../../styles/auth.css"; // Import your CSS file for styling
 
 const Layout: React.FC = () => {
   return (
@@ -10,10 +9,15 @@ const Layout: React.FC = () => {
         <div className="row h-100">
           <div className="col-lg-6 left-section">
             <div className="w-600px">
-              <Link to="/" className="back-homepage-icon"><i className="fas fa-arrow-left"></i></Link>
-              <img src="/images/Website-Login.png" alt="Voyager Logo" className="login-logo" />
-              <img src="/images/home-img-3.png" alt="Drone Image" className="login-drone-img" />
-            </div>  
+              <Link to="/" className="back-homepage-icon">
+                <i className="fas fa-arrow-left"></i>
+              </Link>
+              <img
+                src="/images/h4-insta-img3-300x300.jpg"
+                alt="Voyager Logo"
+                className="login-logo"
+              />
+            </div>
           </div>
           <div className="col-lg-6 right-section">
             <div className="w-600px">

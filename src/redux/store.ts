@@ -1,10 +1,8 @@
 import { configureStore } from "@reduxjs/toolkit";
-import droneReducer from "./slices/droneSlice";
 import authReducer from "./slices/authSlice";
 import categoryReducer from "./slices/categorySlice";
-import partReducer from "./slices/partSlice";
-import items_in_the_boxReducer from "./slices/items_in_the_boxSlice";
-import drone_partReducer from "./slices/drone_partSlice";
+import productsReducer from "./slices/productSlice";
+import brandReducer from "./slices/brandSlice";
 import reviewReducer from "./slices/reviewSlice";
 import orderReducer from "./slices/orderSlice";
 import userReducer from "./slices/userSlice";
@@ -14,12 +12,10 @@ import cartReducer from "./slices/cartSlice";
 
 export const store = configureStore({
   reducer: {
-    drones: droneReducer,
+    products: productsReducer,
     auth: authReducer,
+    brands: brandReducer,
     categories: categoryReducer,
-    parts: partReducer,
-    items_in_the_boxs: items_in_the_boxReducer,
-    drone_parts: drone_partReducer,
     reviews: reviewReducer,
     orders: orderReducer,
     users: userReducer,

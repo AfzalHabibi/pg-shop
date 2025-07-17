@@ -7,6 +7,7 @@ import { useAuth } from "../context/AuthContext";
 import { Trash } from "lucide-react";
 import { toast } from "react-toastify";
 import Swal from "sweetalert2"; // Import SweetAlert2
+import "../../public/css/style.css";
 import "sweetalert2/dist/sweetalert2.min.css"; // Import SweetAlert2 styles
 
 interface CartProps {
@@ -33,10 +34,16 @@ const Cart: React.FC<CartProps> = ({
     }
   };
 
-  const handleQuantityChange = (id: number, type: "increment" | "decrement") => {
+  const handleQuantityChange = (
+    id: number,
+    type: "increment" | "decrement"
+  ) => {
     const item = cartItems.find((item) => item.id === id);
     if (item) {
-      const newQuantity = type === "increment" ? item.quantity + 1 : Math.max(1, item.quantity - 1);
+      const newQuantity =
+        type === "increment"
+          ? item.quantity + 1
+          : Math.max(1, item.quantity - 1);
       dispatch(updateQuantity({ id, quantity: newQuantity }));
     }
   };
@@ -47,11 +54,11 @@ const Cart: React.FC<CartProps> = ({
       text: "You won't be able to revert this!",
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "#ED602D",
-      cancelButtonColor: "#6c757d",
+      confirmButtonColor: "#18534b",
+      cancelButtonColor: "#819570",
       confirmButtonText: "Yes, delete it!",
-      background: "#272727",
-      color: "#B6B2B2",
+      background: "#f8f8f8",
+      color: "#000000",
     }).then((result) => {
       if (result.isConfirmed) {
         dispatch(removeFromCart(id)); // Dispatch the delete action
@@ -78,7 +85,9 @@ const Cart: React.FC<CartProps> = ({
         <tr>
           <th scope="col">Product Info</th>
           <th scope="col">Quantity</th>
-          <th scope="col">Price</th>
+          <th scope="col" colSpan={2}>
+            Price
+          </th>
           {!showGoToShopping && <th>Action</th>}
         </tr>
       </thead>
@@ -86,16 +95,15 @@ const Cart: React.FC<CartProps> = ({
         {cartItems.map((item) => (
           <tr key={item.id}>
             <td>
-              <div  className="d-flex align-items-center gap-3 pro-info">
-              <img
-                src={item.image}
-                alt={item.name}
-                className="img-fluid m-0"
-                style={{ width: "60px", height: "60px", objectFit: "cover" }}
-              />
-              <span>{item.name}</span>
+              <div className="d-flex align-items-center gap-3 pro-info">
+                <img
+                  src={item.image}
+                  alt={item.name}
+                  className="img-fluid m-0"
+                  style={{ width: "60px", height: "60px", objectFit: "cover" }}
+                />
+                <span>{item.name}</span>
               </div>
-              
             </td>
             <td className="align-middle">
               <div className="d-flex align-items-Contact Numbernter justify-content-center">
@@ -116,9 +124,13 @@ const Cart: React.FC<CartProps> = ({
               </div>
             </td>
             <td className="align-middle">
-              Rs {((item.price - (item.discount || 0)) * item.quantity).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+              Rs{" "}
+              {(
+                (item.price - (item.discount || 0)) *
+                item.quantity
+              ).toLocaleString(undefined, { minimumFractionDigits: 2 })}
             </td>
-            <td className="align-middle">
+            <td className="align-middle" colSpan={2}>
               <button
                 className="btn text-danger"
                 onClick={() => handleDelete(item.id)}
@@ -130,24 +142,28 @@ const Cart: React.FC<CartProps> = ({
         ))}
         {cartItems.length > 0 && showGoToShopping && (
           <tr className="border-0">
-            <td className="pt-5 border-0">
+            <td className="pt-5 border-0 align-middle">
               <button
-                className="btn btn-primary w-100 py-2"
+                className="login-button cart w-100 py-2"
                 onClick={handleGoToShopping}
               >
                 Shop Now
               </button>
             </td>
-            <td className="pt-5 border-0">
+            <td className="pt-5 border-0 align-middle">
               <span className="ms-2">{cartItems.length} Items</span>
             </td>
-            <td className="pt-5 border-0">
+            <td className="pt-5 border-0 align-middle" colSpan={2}>
               <span>
-                Rs 
-                {cartItems.reduce(
-                  (total, item) => total + (item.price - (item.discount || 0)) * item.quantity,
-                  0
-                ).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                Rs
+                {cartItems
+                  .reduce(
+                    (total, item) =>
+                      total +
+                      (item.price - (item.discount || 0)) * item.quantity,
+                    0
+                  )
+                  .toLocaleString(undefined, { minimumFractionDigits: 2 })}
               </span>
             </td>
           </tr>
