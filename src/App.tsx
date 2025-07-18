@@ -61,7 +61,7 @@ const App: React.FC = () => {
                 <Route path="contact" element={<Contact />} />
                 <Route path="/blog" element={<Blog />} />
                 <Route path="/blog/single" element={<BlogSingle />} />
-                <Route path="drones" element={<ProductListing />} />
+                <Route path="/products" element={<ProductListing />} />
                 <Route path="playground" element={<Playground />} />
                 <Route path="parts" element={<PartsList />} />
                 <Route

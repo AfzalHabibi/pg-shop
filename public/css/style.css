@@ -1389,6 +1389,9 @@ body {
 .contact-section input.form-control:focus {
   border: 1px solid var(--secondarBorderColor);
 }
+select.form-select {
+  border: 1px solid var(--secondarBorderColor);
+}
 /* contact-section */
 /* shop-list-section */
 .breadcrum-area .main-area a {
@@ -2155,3 +2158,121 @@ body {
 }
 
 /*blog-comments*/
+/* Cart sidebar scrollbar styling */
+.cart-sidebar {
+  width: 600px;
+  max-width: 100%;
+  background-color: var(--primaryColor);
+  color: var(--text-color);
+  z-index: 1050;
+  transition: transform 0.3s ease-in-out;
+  box-shadow: -2px 0 10px rgba(0, 0, 0, 0.3);
+}
+.cart-sidebar::-webkit-scrollbar {
+  width: 5px !important;
+}
+
+.cart-sidebar::-webkit-scrollbar-track {
+  background: var(--primary-colors) !important;
+}
+
+.cart-sidebar::-webkit-scrollbar-thumb {
+  background-color: var(--primary-color);
+  border-radius: 20px;
+}
+.cart-numbering {
+  background-color: transparent;
+  border: 1px solid var(--border-color);
+  color: var(--black-color);
+  padding: 5px 20px;
+  border-radius: 5px;
+  font-size: 14px;
+  margin: 0 5px;
+}
+.cart-plus-btn {
+  background-color: transparent;
+  border: 1px solid var(--border-color);
+  color: var(--black-color);
+  padding: 5px 10px;
+  border-radius: 5px;
+  font-size: 14px;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+.cart-plus-btn:hover {
+  background-color: var(--greenColor);
+  color: var(--primaryColor);
+}
+.cart-plus-btn:focus {
+  outline: none;
+  box-shadow: 0 0 5px var(--blue-color);
+} /* button style custom class  */
+.cart-table {
+  background-color: transparent !important;
+  color: var(--white-color) !important;
+  border: none !important;
+}
+.cart-table th,
+.cart-table td {
+  border-bottom: 1px solid rgb(182, 178, 178) !important;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  overflow-x: auto !important;
+}
+
+/* Popup Styles */
+.popup-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  opacity: 0;
+  animation: fadeIn 0.3s forwards;
+}
+
+.popup-content {
+  background: #272727;
+  padding: 40px;
+  border-radius: 10px;
+  text-align: center;
+  color: #fff;
+  max-width: 450px;
+  width: 100%;
+  transform: scale(0.8);
+  opacity: 0;
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+.popup-transition {
+  transform: scale(1);
+  opacity: 1;
+}
+
+.popup-content h3 {
+  font-size: 18px;
+  font-weight: bold;
+  margin-bottom: 10px;
+  color: #fff;
+}
+
+.popup-content p {
+  font-size: 15px;
+  color: #b6b2b2;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

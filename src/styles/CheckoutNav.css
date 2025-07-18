@@ -1,66 +1,111 @@
+@import url("https://fonts.googleapis.com/css2?family=Marcellus&display=swap");
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --primaryColor: #fff;
+  --secondaryColor: #fffffff2;
+  --greenColor: #18534b;
+  --lightGreenColor: #819570;
+  --moreLightGreenColor: #eaf6ec;
+  --darkWhiteColor: #f8f8f8;
+  --black-color: #000000;
+  --grey-text-color: #b2b2b2;
+  --border-color: #e1e1e1;
+  --secondarBorderColor: #dcdcdc;
+}
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+span,
+li,
+a,
+input,
+button,
+div {
+  font-family: Marcellus, serif;
+}
+a:hover {
+  color: var(--black-color);
+}
+
+html,
+body {
+  overflow-x: hidden;
+  font-family: Marcellus, serif;
+}
+
 .checkout-nav {
-    padding: 20px 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    color: #fff;
+  padding: 20px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--black-color);
+}
+
+.checkout-title {
+  font-weight: bold;
+}
+
+.steps-container {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  position: relative;
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--lightGreenColor); /* White for inactive steps */
+  cursor: pointer;
+}
+
+.step.active {
+  color: var(--greenColor); /* Orange for active step */
+}
+
+.step-icon {
+  font-size: 20px; /* Matches the size of the icons in the image */
+}
+
+.step-label {
+  font-size: 14px;
+  margin-top: 5px;
+}
+
+.step-line {
+  width: 50px;
+  height: 2px;
+  background-color: #fff;
+  margin: 0 10px;
+}
+.ordersummery-container {
+  border-left: 1px solid #b6b2b2;
+}
+@media (max-width: 990px) {
+  .ordersummery-container {
+    margin-top: 2rem;
+    border: none !important;
   }
-  
-  .checkout-title {
-    font-weight: bold;
-  }
-  
-  .steps-container {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-    position: relative;
-  }
-  
-  .step {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    color: #fff; /* White for inactive steps */
-    cursor: pointer;
-  }
-  
-  .step.active {
-    color: #FF7F50; /* Orange for active step */
-  }
-  
-  .step-icon {
-    font-size: 20px; /* Matches the size of the icons in the image */
-  }
-  
-  .step-label {
-    font-size: 14px;
-    margin-top: 5px;
-  }
-  
+}
+@media (max-width: 400px) {
   .step-line {
-    width: 50px;
-    height: 2px;
-    background-color: #fff;
-    margin: 0 10px;
+    width: 15px;
   }
-  .ordersummery-container{
-    border-left: 1px solid #b6b2b2;
+  .step-label {
+    font-size: 10px;
   }
-  @media (max-width:990px) {
-    .ordersummery-container{
-      margin-top: 2rem;
-      border: none !important;
-    }
+  .steps-container {
+    gap: 5px;
   }
-  @media (max-width:400px) {
-    .step-line {
-      width: 15px;
-    }
-    .step-label{
-      font-size: 10px;
-    }
-    .steps-container {
-      gap: 5px;
-    }
-  }
+}

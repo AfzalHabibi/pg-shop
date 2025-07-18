@@ -1,10 +1,50 @@
-@import url('https://fonts.googleapis.com/css2?family=Titillium+Web:ital,wght@0,200;0,300;0,400;0,600;0,700;0,900;1,200;1,300;1,400;1,600;1,700&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Marcellus&display=swap");
 
-.titillium-font {
-  font-family: 'Titillium Web', sans-serif !important;
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
+
+:root {
+  --primaryColor: #fff;
+  --secondaryColor: #fffffff2;
+  --greenColor: #18534b;
+  --lightGreenColor: #819570;
+  --moreLightGreenColor: #eaf6ec;
+  --darkWhiteColor: #f8f8f8;
+  --black-color: #000000;
+  --grey-text-color: #b2b2b2;
+  --border-color: #e1e1e1;
+  --secondarBorderColor: #dcdcdc;
+}
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+span,
+li,
+a,
+input,
+button,
+div {
+  font-family: Marcellus, serif;
+}
+a:hover {
+  color: var(--black-color);
+}
+
+html,
+body {
+  overflow-x: hidden;
+  font-family: Marcellus, serif;
+}
+
 .left-section {
-  background-color: #272727;
+  background-color: #f8f8f8;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -13,7 +53,7 @@
 }
 
 .right-section {
-  background-color: #191d23;
+  background-color: var(--lightGreenColor);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -28,6 +68,11 @@
   justify-content: center;
   align-items: center;
 }
+.white-clr {
+  color: var(--primaryColor);
+  font-size: 14px;
+  font-weight: bold;
+}
 
 .login-logo {
   width: 200px;
@@ -41,12 +86,24 @@
 }
 .login-form h2 {
   color: #fff;
-  font-family: 'Titillium Web', sans-serif;
   font-weight: 400;
 }
 .login-form label {
-  font-family: 'Titillium Web', sans-serif;
   font-weight: 400;
+}
+input.form-control {
+  border: 2px solid var(--secondarBorderColor);
+}
+select.form-select {
+  border: 2px solid var(--secondarBorderColor);
+  border-radius: 0px;
+}
+select.form-select:focus {
+  border-color: var(--secondarBorderColor);
+  box-shadow: none;
+}
+.form-control:focus {
+  border-color: var(--secondarBorderColor);
 }
 /* .form-control {
   height: 43px;
@@ -78,35 +135,38 @@
   color: #979797 !important;
 } */
 .forgot-password {
-  color: #0081E1;
+  color: var(--primaryColor);
   text-decoration: underline;
   font-size: 14px;
-  font-family: 'Titillium Web', sans-serif !important;
   font-weight: bold;
 }
 .forgot-password:hover {
   text-decoration: none;
 }
 .login-button {
-  background-color: #0081E1;
-  color: #fff;
-  font-family: 'Titillium Web', sans-serif;
   font-weight: 400;
-  border-radius: 5px !important;
-  padding: 10px 20px;
   border: none;
+  background-color: var(--greenColor);
+  color: var(--primaryColor);
+  font-size: 17px;
+  padding: 11px 35px;
+  border-radius: 0px;
 }
 .login-button:hover {
-  background-color: #1072db;
-  color: #fff;
+  background-color: var(--darkWhiteColor);
+  color: var(--black-color);
+}
+.login-button.cart:hover {
+  background-color: var(--lightGreenColor) !important;
+  color: var(--primaryColor) !important;
 }
 .login-button:focus {
-  background-color: #007bff;
+  background-color: var(--greenColor);
   color: #fff;
   box-shadow: none;
 }
 .login-button:disabled {
-  background-color: #007bff;
+  background-color: var(--greenColor);
   color: #fff;
   opacity: 0.5;
   cursor: not-allowed;
@@ -115,7 +175,7 @@
   position: absolute;
   top: 20px;
   left: 20px;
-  color: #fff;
+  color: var(--lightGreenColor) !important;
   font-size: 24px;
   cursor: pointer;
   /* rounded circle */
@@ -134,16 +194,14 @@
   text-align: center;
   line-height: 40px;
   font-size: 18px;
-  color: #fff;
   font-weight: bold;
-  font-family: 'Titillium Web', sans-serif !important;
 }
 .back-homepage-icon:hover {
-  color: #0081E1;
-  border-color: #0081E1;
+  color: var(--lightGreenColor);
+  border-color: var(--lightGreenColor);
 }
 .back-homepage-icon:focus {
-  color: #0081E1;
+  color: var(--lightGreenColor);
   box-shadow: none;
 }
 

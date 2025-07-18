@@ -1,41 +1,70 @@
 "use client";
 
-import type React from "react";
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { fetchDrones } from "../redux/slices/droneSlice";
-import type { RootState, AppDispatch } from "../redux/store";
+import { fetchProducts } from "../redux/slices/productSlice";
+import { fetchCategories } from "../redux/slices/categorySlice";
+import { fetchBrands } from "../redux/slices/brandSlice";
+import { RootState, AppDispatch } from "../redux/store";
 import ProductCard from "../components/ProductCard";
 import Faq from "../components/Faq";
 import DroneCategory from "../components/DroneCategory";
 
 const ProductListing: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
-  const { drones, loading, error } = useSelector(
-    (state: RootState) => state.drones
-  );
+
+  const {
+    products,
+    loading: productLoading,
+    error: productError,
+  } = useSelector((state: RootState) => state.products);
+  const { categories } = useSelector((state: RootState) => state.categories);
+  const { brands } = useSelector((state: RootState) => state.brands);
+
   const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(
     null
   );
 
   useEffect(() => {
-    if (drones.length === 0) {
-      dispatch(fetchDrones());
+    if (products.length === 0) {
+      console.log("Dispatching fetchProducts");
+      dispatch(fetchProducts());
     }
-  }, [dispatch, drones.length]);
+
+    dispatch(fetchCategories());
+    dispatch(fetchBrands());
+  }, [dispatch]);
+  useEffect(() => {
+    if (products.length > 0) {
+      console.log("All Products:", products);
+
+      const product6 = products.find((p) => p.id === 6);
+      if (product6) {
+        console.log("Product with ID 6:", product6);
+      } else {
+        console.warn("❌ Product with ID 6 not found.");
+      }
+    }
+  }, [products]);
+  useEffect(() => {
+    if (products.length > 0) console.log("Fetched Products:", products);
+  }, [products]);
+
+  useEffect(() => {
+    if (categories.length > 0) console.log("Fetched Categories:", categories);
+  }, [categories]);
+
+  useEffect(() => {
+    if (brands.length > 0) console.log("Fetched Brands:", brands);
+  }, [brands]);
 
   const handleCategorySelect = (categoryId: number) => {
     setSelectedCategoryId(categoryId);
   };
 
-  const handleClearFilter = () => {
-    setSelectedCategoryId(null);
-  };
-
-  // Filter drones based on selected category
-  const filteredDrones = selectedCategoryId
-    ? drones.filter((drone) => drone.category_id === selectedCategoryId)
-    : drones;
+  const filteredProducts = selectedCategoryId
+    ? products.filter((product) => product.categoryId === selectedCategoryId)
+    : products;
 
   return (
     <main>
@@ -61,40 +90,47 @@ const ProductListing: React.FC = () => {
       </section>
 
       <section className="container py-100 pt-0">
-        {loading ? (
+        {productLoading ? (
           <div className="loading-container">
             <div className="spinner"></div>
           </div>
-        ) : error ? (
-          <div className="error-alert">{error}</div>
-        ) : filteredDrones.length > 0 ? (
+        ) : productError ? (
+          <div className="error-alert">{productError}</div>
+        ) : filteredProducts.length > 0 ? (
           <div className="row">
-            {filteredDrones.map((drone, index) => (
+            {filteredProducts.map((product, index) => (
               <div
                 className={
                   index === 0 && !selectedCategoryId ? "col-lg-12" : "col-lg-6"
                 }
-                key={drone.id}
+                key={product.id}
               >
                 <ProductCard
-                  id={drone.id ?? 0}
-                  imageUrl={drone.main_image || "/images/default-drone.png"}
-                  title={drone.name || "Unnamed Drone"}
-                  description={
-                    drone.description_short || "No description available"
+                  id={product.id ?? 0}
+                  imageUrl={
+                    product.variants?.[0]?.images?.[0] ||
+                    "/images/default-drone.png"
                   }
-                  sold={drone.units_sold || 0}
-                  price={drone.price - (drone.discount || 0) || 0}
-                  videoResolution={drone.video_resolution || "N/A"}
-                  photoResolution={drone.photo_resolution || "N/A"}
-                  distance={`${drone.flight_range || 0} KM`}
+                  title={product.name || "Unnamed Product"}
+                  description={
+                    product.description || "No description available"
+                  }
+                  sold={product._count?.variants || 0}
+                  price={
+                    product.variants?.[0]?.originalPrice
+                      ? product.variants?.[0]?.originalPrice
+                      : 0
+                  }
+                  videoResolution={product.videoUrl?.url || "N/A"}
+                  photoResolution={"N/A"}
+                  distance={"N/A"}
                 />
               </div>
             ))}
           </div>
         ) : (
           <div className="text-center text-white fs-5 py-3 my-4">
-            No drones available in this category
+            No products available in this category
           </div>
         )}
       </section>
