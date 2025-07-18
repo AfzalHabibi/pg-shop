@@ -94,17 +94,16 @@ const Header: React.FC = () => {
   return (
     <>
       <nav
-        className={`navbar navbar-expand-lg navBar ${
-          isAboutPage
+        className={`navbar navbar-expand-lg navBar ${isAboutPage
             ? isScrolled
               ? "scrolled"
               : "about-top"
             : isShopOrBlogPage
-            ? isScrolled
-              ? "scrolled"
-              : "shop-top"
-            : "default-nav"
-        }`}
+              ? isScrolled
+                ? "scrolled"
+                : "shop-top"
+              : "default-nav"
+          }`}
       >
         <div className="container-fluid">
           <Link ref={brandRef} className="navbar-brand brand-center" to="/">
@@ -187,9 +186,8 @@ const Header: React.FC = () => {
                 onClick={() => setShowSearchModal(true)}
               >
                 <i
-                  className={`bi bi-search fs-5 ${
-                    isAboutPage && !isScrolled ? "text-white" : ""
-                  }`}
+                  className={`bi bi-search fs-5 ${isAboutPage && !isScrolled ? "text-white" : ""
+                    }`}
                 />
               </button>
 
