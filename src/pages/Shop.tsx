@@ -170,7 +170,7 @@ const Shop: React.FC = () => {
                     <div className="tea-card-inner position-relative">
                       {idx === 0 && <span className="sale-badge">Sale</span>}
                       {idx === 1 && <span className="new-badge">New</span>}
-                      <Link to="/shop-  detail">
+                      <Link to="/shop-detail">
                         <img
                           src="/images/shop-img-01.jpg"
                           className="tea-img w-100"
