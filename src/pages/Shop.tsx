@@ -82,6 +82,13 @@ const Shop: React.FC = () => {
                   ].map((item, idx) => (
                     <li key={idx}>
                       <Link to="#">{item}</Link>
+                      <ul>
+                        {["Subcategory 1", "Subcategory 2"].map((subItem, subIdx) => (
+                          <li key={subIdx}>
+                            <Link to="#">{subItem}</Link>
+                          </li>
+                        ))}
+                      </ul>
                     </li>
                   ))}
                 </ul>
