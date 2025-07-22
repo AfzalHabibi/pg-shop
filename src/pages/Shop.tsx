@@ -26,6 +26,16 @@ const Shop: React.FC = () => {
   const [sortBy, setSortBy] = useState("default");
   const [currentPage, setCurrentPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState("");
+  const [searchInput, setSearchInput] = useState(""); // For immediate UI update
+
+  // Debounced search effect
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setSearchQuery(searchInput);
+    }, 500); // 500ms delay
+
+    return () => clearTimeout(timer);
+  }, [searchInput]);
 
   // Initialize filters from URL params
   useEffect(() => {
@@ -39,7 +49,10 @@ const Shop: React.FC = () => {
     if (subCategoryParam) setSelectedSubCategoryId(parseInt(subCategoryParam));
     if (brandParam) setSelectedBrandId(parseInt(brandParam));
     if (pageParam) setCurrentPage(parseInt(pageParam));
-    if (searchParam) setSearchQuery(searchParam);
+    if (searchParam) {
+      setSearchQuery(searchParam);
+      setSearchInput(searchParam);
+    }
   }, [searchParams]);
 
   // Fetch initial data
@@ -49,7 +62,7 @@ const Shop: React.FC = () => {
     dispatch(fetchBrands());
   }, [dispatch]);
 
-  // Fetch products with filters
+  // Fetch products with filters - Note: subcategory filter is done client-side for better UX
   useEffect(() => {
     const filters: any = {
       page: currentPage,
@@ -57,53 +70,92 @@ const Shop: React.FC = () => {
       isVisible: true,
     };
     
-    if (selectedCategoryId) filters.categoryId = selectedCategoryId;
+    // Only apply category filter on server-side, subcategory will be filtered client-side
+    if (selectedCategoryId && !selectedSubCategoryId) {
+      filters.categoryId = selectedCategoryId;
+    }
     if (selectedBrandId) filters.brandId = selectedBrandId;
     if (searchQuery) filters.search = searchQuery;
     
     dispatch(fetchProducts(filters));
-  }, [dispatch, currentPage, selectedCategoryId, selectedBrandId, searchQuery]);
-  // Filter products by price and subcategory (client-side)
+  }, [dispatch, currentPage, selectedCategoryId, selectedSubCategoryId, selectedBrandId, searchQuery]);
+  // Filter products by price, subcategory, and other filters (client-side)
   const filteredProducts = useMemo(() => {
     let filtered = products.filter((product: Product) => {
       // Price filter
       const productMinPrice = product.minPrice || product.variants?.[0]?.price || 0;
       const priceInRange = productMinPrice >= minPrice && productMinPrice <= maxPrice;
       
-      // Subcategory filter
+      // Category filter (only if not already filtered server-side)
+      const categoryMatch = selectedCategoryId 
+        ? product.categoryId === selectedCategoryId 
+        : true;
+      
+      // Subcategory filter (always done client-side for better performance)
       const subcategoryMatch = selectedSubCategoryId 
         ? product.subCategoryId === selectedSubCategoryId 
         : true;
       
-      return priceInRange && subcategoryMatch;
+      // Brand filter (backup client-side filter)
+      const brandMatch = selectedBrandId 
+        ? product.brandId === selectedBrandId 
+        : true;
+      
+      // Search filter (backup client-side filter)
+      const searchMatch = searchQuery
+        ? (product.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+           product.description?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+           product.brand?.name?.toLowerCase().includes(searchQuery.toLowerCase()))
+        : true;
+      
+      return priceInRange && categoryMatch && subcategoryMatch && brandMatch && searchMatch;
     });
     
     // Sort products
     switch (sortBy) {
       case "price-low":
-        return filtered.sort((a, b) => (a.minPrice || 0) - (b.minPrice || 0));
+        return filtered.sort((a, b) => (a.minPrice || a.variants?.[0]?.price || 0) - (b.minPrice || b.variants?.[0]?.price || 0));
       case "price-high":
-        return filtered.sort((a, b) => (b.minPrice || 0) - (a.minPrice || 0));
+        return filtered.sort((a, b) => (b.minPrice || b.variants?.[0]?.price || 0) - (a.minPrice || a.variants?.[0]?.price || 0));
       case "name":
         return filtered.sort((a, b) => (a.name || "").localeCompare(b.name || ""));
       case "rating":
         return filtered.sort((a, b) => (b.averageRating || 0) - (a.averageRating || 0));
+      case "newest":
+        return filtered.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
+      case "sales":
+        return filtered.sort((a, b) => (b.salesCount || 0) - (a.salesCount || 0));
       default:
         return filtered;
     }
-  }, [products, minPrice, maxPrice, selectedSubCategoryId, sortBy]);
+  }, [products, minPrice, maxPrice, selectedCategoryId, selectedSubCategoryId, selectedBrandId, searchQuery, sortBy]);
 
   // Get featured products for sidebar
   const featuredProducts = useMemo(() => {
     return products.filter((product: Product) => product.isFeatured).slice(0, 3);
   }, [products]);
 
-  // Get subcategories for selected category
+  // Get subcategories for selected category with product counts
   const subcategories = useMemo(() => {
     if (!selectedCategoryId) return [];
     const category = categories.find(cat => cat.id === selectedCategoryId);
     return category?.subCategories || [];
   }, [categories, selectedCategoryId]);
+
+  // Calculate product counts for categories
+  const getCategoryProductCount = (categoryId: number) => {
+    return products.filter(product => product.categoryId === categoryId).length;
+  };
+
+  // Calculate product counts for subcategories
+  const getSubCategoryProductCount = (subCategoryId: number) => {
+    return products.filter(product => product.subCategoryId === subCategoryId).length;
+  };
+
+  // Calculate product counts for brands
+  const getBrandProductCount = (brandId: number) => {
+    return products.filter(product => product.brandId === brandId).length;
+  };
 
   // Update URL params when filters change
   const updateUrlParams = (newParams: Record<string, string | number | null>) => {
@@ -157,6 +209,7 @@ const Shop: React.FC = () => {
     setSortBy("default");
     setCurrentPage(1);
     setSearchQuery("");
+    setSearchInput("");
     setSearchParams({});
   };
 
@@ -294,17 +347,17 @@ const Shop: React.FC = () => {
                         className={`btn btn-link text-start p-0 ${selectedCategoryId === category.id ? 'text-secondary fw-bold' : ''}`}
                         onClick={() => handleCategoryChange(category.id)}
                       >
-                        {category.name} ({category._count?.products || 0})
+                        {category.name} ({getCategoryProductCount(category.id)})
                       </button>
-                      { category.subCategories.length > 0 && (
+                      {selectedCategoryId === category.id && subcategories.length > 0 && (
                         <ul className="ms-3">
-                          {category.subCategories.map((subCategory) => (
+                          {subcategories.map((subCategory) => (
                             <li key={subCategory.id}>
                               <button
                                 className={`btn btn-link text-start p-0 ${selectedSubCategoryId === subCategory.id ? 'text-secondary fw-bold' : ''}`}
                                 onClick={() => handleSubCategoryChange(subCategory.id)}
                               >
-                                {subCategory.name}
+                                {subCategory.name} ({getSubCategoryProductCount(subCategory.id)})
                               </button>
                             </li>
                           ))}
@@ -334,7 +387,7 @@ const Shop: React.FC = () => {
                           className={`btn btn-link text-start p-0 ${selectedBrandId === brand.id ? 'text-secondary fw-bold' : ''}`}
                           onClick={() => handleBrandChange(brand.id)}
                         >
-                          {brand.name}
+                          {brand.name} ({getBrandProductCount(brand.id)})
                         </button>
                       </li>
                     ))}
@@ -421,7 +474,7 @@ const Shop: React.FC = () => {
               </div>
 
               {/* Clear All Filters */}
-              {(selectedCategoryId || selectedSubCategoryId || selectedBrandId || searchQuery) && (
+              {(selectedCategoryId || selectedSubCategoryId || selectedBrandId || searchQuery || searchInput) && (
                 <div className="mt-3">
                   <button 
                     className="btn btn-outline-secondary btn-sm w-100"
@@ -444,12 +497,13 @@ const Shop: React.FC = () => {
                         type="text"
                         className="form-control"
                         placeholder="Search products..."
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
+                        value={searchInput}
+                        onChange={(e) => setSearchInput(e.target.value)}
                         onKeyPress={(e) => {
                           if (e.key === 'Enter') {
+                            setSearchQuery(searchInput);
                             setCurrentPage(1);
-                            updateUrlParams({ search: searchQuery, page: 1 });
+                            updateUrlParams({ search: searchInput, page: 1 });
                           }
                         }}
                       />
@@ -457,18 +511,20 @@ const Shop: React.FC = () => {
                         className="btn btn-outline-secondary" 
                         type="button"
                         onClick={() => {
+                          setSearchQuery(searchInput);
                           setCurrentPage(1);
-                          updateUrlParams({ search: searchQuery, page: 1 });
+                          updateUrlParams({ search: searchInput, page: 1 });
                         }}
                       >
                         <i className="bi bi-search"></i>
                       </button>
-                      {searchQuery && (
+                      {(searchQuery || searchInput) && (
                         <button 
                           className="btn btn-outline-secondary" 
                           type="button"
                           onClick={() => {
                             setSearchQuery("");
+                            setSearchInput("");
                             setCurrentPage(1);
                             updateUrlParams({ search: null, page: 1 });
                           }}
@@ -480,6 +536,60 @@ const Shop: React.FC = () => {
                   </div>
                 </div>
               </div>
+
+              {/* Active Filters Summary */}
+              {(selectedCategoryId || selectedSubCategoryId || selectedBrandId || searchQuery) && (
+                <div className="mb-4">
+                  <h6 className="fw-bold mb-3">Active Filters</h6>
+                  <div className="d-flex flex-wrap gap-2">
+                    {searchQuery && (
+                      <span className="badge bg-secondary d-flex align-items-center">
+                        Search: "{searchQuery}"
+                        <button 
+                          className="btn-close btn-close-white ms-2" 
+                          style={{ fontSize: '0.6rem' }}
+                          onClick={() => {
+                            setSearchQuery("");
+                            setSearchInput("");
+                            setCurrentPage(1);
+                            updateUrlParams({ search: null, page: 1 });
+                          }}
+                        ></button>
+                      </span>
+                    )}
+                    {selectedCategoryId && (
+                      <span className="badge bg-secondary d-flex align-items-center">
+                        {categories.find(cat => cat.id === selectedCategoryId)?.name}
+                        <button 
+                          className="btn-close btn-close-white ms-2" 
+                          style={{ fontSize: '0.6rem' }}
+                          onClick={() => handleCategoryChange(null)}
+                        ></button>
+                      </span>
+                    )}
+                    {selectedSubCategoryId && (
+                      <span className="badge bg-secondary d-flex align-items-center">
+                        {subcategories.find(sub => sub.id === selectedSubCategoryId)?.name}
+                        <button 
+                          className="btn-close btn-close-white ms-2" 
+                          style={{ fontSize: '0.6rem' }}
+                          onClick={() => handleSubCategoryChange(null)}
+                        ></button>
+                      </span>
+                    )}
+                    {selectedBrandId && (
+                      <span className="badge bg-secondary d-flex align-items-center">
+                        {brands.find(brand => brand.id === selectedBrandId)?.name}
+                        <button 
+                          className="btn-close btn-close-white ms-2" 
+                          style={{ fontSize: '0.6rem' }}
+                          onClick={() => handleBrandChange(null)}
+                        ></button>
+                      </span>
+                    )}
+                  </div>
+                </div>
+              )}
 
               {/* Top Bar */}
               <div className="d-flex justify-content-between align-items-center mb-4 flex-wrap">
@@ -501,6 +611,8 @@ const Shop: React.FC = () => {
                   <option value="price-high">Price: High to Low</option>
                   <option value="name">Name: A to Z</option>
                   <option value="rating">Rating: High to Low</option>
+                  <option value="newest">Newest First</option>
+                  <option value="sales">Best Selling</option>
                 </select>
               </div>
 

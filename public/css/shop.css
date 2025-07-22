@@ -198,6 +198,32 @@
   height: 3rem;
 }
 
+/* Active filter badges */
+.badge .btn-close {
+  opacity: 0.8;
+}
+
+.badge .btn-close:hover {
+  opacity: 1;
+}
+
+/* Search input improvements */
+.input-group .form-control:focus {
+  box-shadow: 0 0 0 0.2rem rgba(237, 96, 45, 0.25);
+  border-color: var(--secondary-color);
+}
+
+/* Category hierarchy improvements */
+.shop-section-side-bar ul ul {
+  border-left: 2px solid var(--border-color);
+  margin-left: 10px;
+  padding-left: 10px;
+}
+
+.shop-section-side-bar ul ul li {
+  font-size: 0.9rem;
+}
+
 /* Responsive adjustments */
 @media (max-width: 768px) {
   .shop-section-side-bar {
