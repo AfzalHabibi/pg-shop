@@ -1,10 +1,36 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Container } from "react-bootstrap";
 import { Link } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import { fetchProducts } from "../redux/slices/productSlice";
+import type { RootState, AppDispatch } from "../redux/store";
 
 const Shop: React.FC = () => {
+  const dispatch = useDispatch<AppDispatch>();
+  const { products, loading, error } = useSelector((state: RootState) => state.products);
+  
   const [minPrice, setMinPrice] = useState(10);
   const [maxPrice, setMaxPrice] = useState(250);
+
+  // Fetch products when component mounts
+  useEffect(() => {
+    if (products.length === 0) {
+      console.log("Dispatching fetchProducts from Shop component");
+      dispatch(fetchProducts({}));
+    }
+  }, [dispatch, products.length]);
+
+  // Console log products data whenever it changes
+  useEffect(() => {
+    if (products.length > 0) {
+      console.log("Products data in Shop component:", products);
+    }
+  }, [products]);
+
+  // Console log loading and error states
+  useEffect(() => {
+    console.log("Shop component - Loading:", loading, "Error:", error);
+  }, [loading, error]);
   const handleMinChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newMin = parseInt(e.target.value);
     if (maxPrice - newMin <= 10) {

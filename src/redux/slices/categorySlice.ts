@@ -2,12 +2,45 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import api from "../../api/axiosInstance";
 
+export interface subCategory {
+    id: number
+    name: string
+    description?: string
+    slug?: string // NEW
+    categoryId: number
+  }
+
 interface Category {
   id: number;
   name: string;
-  type: string;
   image: string;
   description: string;
+  status?: string;
+  createdAt?: string;
+  updatedAt?: string;
+  createdBy?: number;
+  updatedBy?: number;
+  // NEW FIELDS - Added for SEO, Performance & Accessibility
+  slug?: string;
+  metaTitle?: string;
+  metaDescription?: string;
+  metaKeywords?: string;
+  isVisible?: boolean;
+  isFeatured?: boolean;
+  sortOrder?: number;
+  parentId?: number;
+  icon?: string;
+  bannerImageUrl?: string;
+  shortDescription?: string;
+  // Image fields from service response
+  imageId?: number;
+  // Product count and relationships
+  _count?: {
+    products: number;
+  };
+  parent?: Category;
+  children?: Category[];
+  subCategories?: subCategory[];
 }
 
 interface CategoryState {
@@ -39,16 +72,49 @@ export const fetchCategories = createAsyncThunk(
 );
 
 // Async Thunk for deleting a category
-// ✅ Get category by ID
-export const fetchCategoryById = createAsyncThunk(
-  "category/fetchCategoryById",
-  async (id: number, { rejectWithValue }) => {
+export const deleteCategory = createAsyncThunk(
+  "category/deleteCategory",
+  async (id: number, { rejectWithValue, dispatch }) => {
     try {
-      const response = await api.get(`category/${id}`);
-      return response.data.data; // assuming backend returns { data: category }
+      await api.delete(`category/${id}`);
+      dispatch(removeCategory(id)); // Update store after deleting
     } catch (error: any) {
       return rejectWithValue(
-        error.response?.data?.message || "Failed to fetch category."
+        error.response?.data?.message || "Failed to delete the category."
+      );
+    }
+  }
+);
+
+// ✅ Async Thunk for updating a category
+export const updateCategory = createAsyncThunk(
+  "category/updateCategory",
+  async (categoryData: Category, { rejectWithValue, dispatch }) => {
+    try {
+      const { id, ...rest } = categoryData;
+      const response = await api.put(`category/${id}`, rest);
+
+      dispatch(editCategory(response.data.data)); // Update store after successful edit
+      return response.data.data;
+    } catch (error: any) {
+      return rejectWithValue(
+        error.response?.data?.message || "Failed to update category."
+      );
+    }
+  }
+);
+
+// ✅ Async Thunk for creating a category
+export const createCategory = createAsyncThunk(
+  "category/createCategory",
+  async (newCategoryData: any, { rejectWithValue, dispatch }) => {
+    try {
+      const response = await api.post("category", newCategoryData);
+      dispatch(addCategory(response.data.data)); // Update store after successful creation
+      return response.data.data;
+    } catch (error: any) {
+      return rejectWithValue(
+        error.response?.data?.message || "Failed to create category."
       );
     }
   }
@@ -94,4 +160,6 @@ const categorieslice = createSlice({
 });
 
 // Export your actions
+export const { removeCategory, editCategory, addCategory } =
+  categorieslice.actions;
 export default categorieslice.reducer;

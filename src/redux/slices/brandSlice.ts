@@ -14,6 +14,28 @@ export interface Brand {
   }>;
   createdAt?: string;
   updatedAt?: string;
+  createdBy?: number;
+  updatedBy?: number;
+  // NEW FIELDS - Added for SEO, Performance & Business
+  slug?: string;
+  metaTitle?: string;
+  metaDescription?: string;
+  website?: string;
+  countryOfOrigin?: string;
+  isVisible?: boolean;
+  isFeatured?: boolean;
+  sortOrder?: number;
+  foundedYear?: number;
+  email?: string;
+  phoneNumber?: string;
+  shortDescription?: string;
+  // Image fields from service response
+  image?: string;
+  imageId?: number;
+  // Product count
+  _count?: {
+    products: number;
+  };
 }
 
 interface BrandState {
@@ -45,15 +67,62 @@ export const fetchBrands = createAsyncThunk(
 );
 
 // Async Thunk for deleting a brand
-export const fetchBrandById = createAsyncThunk(
-  "brand/fetchBrandById",
-  async (id: number, { rejectWithValue }) => {
+export const deleteBrand = createAsyncThunk(
+  "brand/deleteBrand",
+  async (id: number, { rejectWithValue, dispatch }) => {
     try {
-      const response = await api.get(`brand/${id}`);
-      return response.data.data; // assuming backend returns { data: brand }
+      await api.delete(`brand/${id}`);
+      dispatch(removeBrand(id));
     } catch (error: any) {
       return rejectWithValue(
-        error.response?.data?.message || "Failed to fetch brand."
+        error.response?.data?.message || "Failed to delete the brand."
+      );
+    }
+  }
+);
+
+// Async Thunk for updating a brand
+export const updateBrand = createAsyncThunk(
+  "brand/updateBrand",
+  async (brandData: Brand, { rejectWithValue, dispatch }) => {
+    try {
+      const { id, ...rest } = brandData;
+      const response = await api.put(`brand/${id}`, rest);
+
+      if (response.data.success) {
+        toast.success("Brand updated successfully!");
+      } else {
+        toast.error("Failed to update brand. Please try again.");
+      }
+      dispatch(editBrand(response.data.data));
+      return response.data.data;
+    } catch (error: any) {
+      toast.error("Failed to update brand. Please try again.");
+      return rejectWithValue(
+        error.response?.data?.message || "Failed to update brand."
+      );
+    }
+  }
+);
+
+// Async Thunk for creating a brand
+export const createBrand = createAsyncThunk(
+  "brand/createBrand",
+  async (newBrandData: any, { rejectWithValue, dispatch }) => {
+    try {
+      const response = await api.post("brand", newBrandData);
+      if (response.data.success) {
+        toast.success("Brand added successfully!");
+      } else {
+        toast.error("Failed to add brand. Please try again.");
+      }
+      dispatch(addBrand(response.data.data));
+      return response.data.data;
+    } catch (error: any) {
+      toast.error("Failed to add brand. Please try again.");
+      console.error("Failed to add brand:", error.message);
+      return rejectWithValue(
+        error.response?.data?.message || "Failed to create brand."
       );
     }
   }
