@@ -16,24 +16,36 @@ import { addToCart, clearCart } from "../redux/slices/cartSlice";
 import ReviewHistory from "../components/ReviewHistory";
 import { fetchReviews } from "../redux/slices/reviewSlice"
 interface ProfileFormInputs {
-  first_name: string;
-  last_name: string;
+  firstName: string;
+  lastName: string;
   email: string;
-  address: string;
-  phone: string;
-  city: string;
-  state: string;
-  country: string;
-  dob: string;
+  phoneNumber: string;
+  dateOfBirth: string;
+  timezone?: string;
+  language?: string;
+  preferences?: any;
 }
 
 interface OrderItem {
   id: number;
-  drone_id?: number;
-  part_id?: number;
-  drone?: { name: string; main_image: string; description?: string };
-  part?: { name: string; main_image: string; description?: string };
+  orderId: number;
+  variantId: number;
+  quantity: number;
   price: number;
+  discount: number;
+  tax: number;
+  variant: {
+    id: number;
+    name: string;
+    sku: string;
+    price: number;
+    originalPrice?: number;
+    images?: any;
+    variantImages?: Array<{
+      id: number;
+      url: string;
+    }>;
+  };
 }
 
 const formatDateToDDMMYYYY = (date: string | null | undefined): string => {
@@ -94,15 +106,13 @@ const Profile: React.FC = () => {
     formState: { errors },
   } = useForm<ProfileFormInputs>({
     defaultValues: {
-      first_name: user?.first_name || "",
-      last_name: user?.last_name || "",
+      firstName: user?.firstName || "",
+      lastName: user?.lastName || "",
       email: user?.email?.toLowerCase() || "",
-      address: user?.address?.toLowerCase() || "",
-      phone: user?.phone || "",
-      city: user?.city || "",
-      state: user?.state || "",
-      country: user?.country || "",
-      dob: formatDateToYYYYMMDD(user?.dob),
+      phoneNumber: user?.phoneNumber || "",
+      dateOfBirth: formatDateToYYYYMMDD(user?.dateOfBirth),
+      timezone: user?.timezone || "",
+      language: user?.language || "en",
     },
   });
 
@@ -110,7 +120,7 @@ const Profile: React.FC = () => {
     try {
       const formattedData = {
         ...data,
-        dob: data.dob ? formatDateToDDMMYYYY(data.dob) : null,
+        dateOfBirth: data.dateOfBirth ? formatDateToDDMMYYYY(data.dateOfBirth) : null,
       };
       const response = await api.put("auth/update_profile", formattedData);
       if (response.status === 200) {
@@ -123,7 +133,7 @@ const Profile: React.FC = () => {
 
   const handleReview = (orderId: number) => {
     const order = orders.find((o) => o.id === orderId);
-    if (!order || !order.order_items || order.order_items.length === 0) {
+    if (!order || !order.items || order.items.length === 0) {
       toast.error("No items found in this order.");
       return;
     }
@@ -133,7 +143,7 @@ const Profile: React.FC = () => {
       toggleReviewItemTable();
     } else {
       // For a different order, set the items and show the table
-      setSelectedOrderItems(order.order_items);
+      setSelectedOrderItems(order.items);
       setSelectedOrderId(orderId);
       setShowReviewItemTable(true);
     }
@@ -156,49 +166,26 @@ const Profile: React.FC = () => {
       if (result.isConfirmed) {
         const order = orders.find((o) => o.id === orderId);
         dispatch(clearCart());
-        order.order_items.map((item) => {
-          // @ts-ignore
-          if (item?.drone_id) {
-            dispatch(
-              addToCart({
-                // @ts-ignore
-                id: item?.drone_id,
-                // @ts-ignore
-                name: item.drone?.name,
-                // @ts-ignore
-                discount: item.drone?.discount,
-                // @ts-ignore
-                price: item.price,
-                type: "drone",
-                // @ts-ignore
-                quantity: item.quantity,
-                // @ts-ignore
-                image: item.drone?.main_image || "/images/ProductsDescription/image15.png",
-              })
-            );
-            // @ts-ignore
-          } else if (item?.part_id) {
-            dispatch(
-              addToCart({
-                // @ts-ignore
-                id: item?.part_id,
-                // @ts-ignore
-                name: item.part?.name,
-                // @ts-ignore
-                discount: item.part?.discount,
-                // @ts-ignore
-                price: item.price,
-                type: "drone",
-                // @ts-ignore
-                quantity: item.quantity,
-                // @ts-ignore
-                image: item.part?.main_image || "/images/ProductsDescription/image15.png",
-              } as any)
-            );
-          } else {
-            toast.error("Unable to reorder due to non existing item.");
-          }
-        })
+        order?.items?.map((item) => {
+          const variantImage = item.variant?.variantImages?.[0]?.url || 
+                              (item.variant?.images ? JSON.parse(item.variant.images)[0] : null) ||
+                              "/images/ProductsDescription/image15.png";
+          
+          dispatch(
+            addToCart({
+              id: item.variant.id,
+              productId: item.variant.id,
+              variantId: item.variantId,
+              name: item.variant.name,
+              price: item.price,
+              discount: item.discount,
+              type: "product",
+              quantity: item.quantity,
+              image: variantImage,
+              sku: item.variant.sku
+            })
+          );
+        });
         navigate("/checkout/cart");
       }
     });
@@ -243,47 +230,18 @@ const Profile: React.FC = () => {
   };
 
   const handleWriteReview = async (item: OrderItem) => {
+    const variantImage = item.variant?.variantImages?.[0]?.url || 
+                        (item.variant?.images ? JSON.parse(item.variant.images)[0] : null) ||
+                        "/images/ProductsDescription/image15.png";
+
     let itemDetails = {
-      name: item?.drone_id ? item.drone?.name : item.part?.name,
-      image: item?.drone_id ? item.drone?.main_image : item.part?.main_image,
-      description: item?.drone_id ? item.drone?.description : item.part?.description,
-      type: item?.drone_id ? "Drone" : "Part",
+      name: item.variant?.name || 'Unknown Product',
+      image: variantImage,
+      description: item.variant?.name || 'Product variant',
+      type: "Product",
     };
 
-    // Fetch drone or part details
-    if (item?.drone_id) {
-      try {
-        const response = await api.get(`drone/${item?.drone_id}`);
-        if (response.data.success) {
-          const droneData = response.data.data;
-          itemDetails = {
-            ...itemDetails,
-            name: droneData.name || itemDetails.name,
-            image: droneData.image || itemDetails.image,
-            description: droneData.description || itemDetails.description,
-          };
-        }
-      } catch (error) {
-        console.error("Error fetching drone details:", error);
-      }
-    } else if (item?.part_id) {
-      try {
-        const response = await api.get(`part/${item?.part_id}`);
-        if (response.data.success) {
-          const partData = response.data.data;
-          itemDetails = {
-            ...itemDetails,
-            name: partData.name || itemDetails.name,
-            image: partData.image || itemDetails.image,
-            description: partData.description || itemDetails.description,
-          };
-        }
-      } catch (error) {
-        console.error("Error fetching part details:", error);
-      }
-    }
-
-    // Set the selected item with enhanced details
+    // Set the selected item with variant details
     setSelectedItem({
       ...item,
       ...itemDetails,
@@ -306,8 +264,7 @@ const Profile: React.FC = () => {
     const reviewData = {
       comment: reviewComment,
       rating: Number(reviewRating) || 5,
-      drone_id: selectedItem.drone_id || null,
-      part_id: selectedItem.part_id || null,
+      variantId: selectedItem.variantId,
       user_id: userId,
     };
 
@@ -352,9 +309,7 @@ const Profile: React.FC = () => {
             );
             for (const item of selectedOrderItems) {
               statusMap[item.id] = userReviews.some(
-                (review: any) =>
-                  (item?.drone_id && review.drone_id === item?.drone_id) ||
-                  (item?.part_id && review.part_id === item?.part_id)
+                (review: any) => review.variantId === item.variantId
               );
             }
             setItemReviewStatus(statusMap);
@@ -397,8 +352,8 @@ const Profile: React.FC = () => {
             />
             <div className="profile-info w-100">
               <h1 className="text-center">
-                {user?.first_name?.toUpperCase() || "GUEST"}{" "}
-                {user?.last_name?.toUpperCase() || ""}
+                {user?.firstName?.toUpperCase() || "GUEST"}{" "}
+                {user?.lastName?.toUpperCase() || ""}
               </h1>
               <form onSubmit={handleSubmit(onSubmit)}>
                 <div className="row">
@@ -408,7 +363,7 @@ const Profile: React.FC = () => {
                       type="text"
                       id="first_name"
                       className="form-control custom-input"
-                      {...register("first_name")}
+                      {...register("firstName")}
                     />
                   </div>
                   <div className="mb-2 col-md-6">
@@ -417,7 +372,7 @@ const Profile: React.FC = () => {
                       type="text"
                       id="last_name"
                       className="form-control custom-input"
-                      {...register("last_name")}
+                      {...register("lastName")}
                     />
                   </div>
                   <div className="mb-2 col-md-6">
@@ -430,12 +385,13 @@ const Profile: React.FC = () => {
                     />
                   </div>
                   <div className="mb-2 col-md-6">
-                    <label htmlFor="address">Address:</label>
+                    <label htmlFor="timezone">Timezone:</label>
                     <input
                       type="text"
-                      id="address"
+                      id="timezone"
                       className="form-control custom-input"
-                      {...register("address")}
+                      placeholder="e.g. UTC, PST, etc."
+                      {...register("timezone")}
                     />
                   </div>
                   <div className="mb-2 col-md-6">
@@ -444,43 +400,30 @@ const Profile: React.FC = () => {
                       type="text"
                       id="phone"
                       className="form-control custom-input"
-                      {...register("phone")}
+                      {...register("phoneNumber")}
                     />
                   </div>
                   <div className="mb-2 col-md-6">
-                    <label htmlFor="city">City:</label>
-                    <input
-                      type="text"
-                      id="city"
-                      className="form-control custom-input"
-                      {...register("city")}
-                    />
-                  </div>
-                 
-                  <div className="mb-2 col-md-6">
-                    <label htmlFor="country">Country:</label>
-                     <select className="form-control custom-select" id="state" name="state" {...register("country")}>
-                      <option value="" disabled selected>Select Country </option>
-                      <option value="Pakistan">Pakistan</option>
-                    </select>
-                  </div>
-                  <div className="mb-2 col-md-6">
-                    <label htmlFor="country">State/Province:</label>
-                    <select className="form-control custom-select" id="state" name="state" {...register("state")}>
-                      <option value="" disabled selected>Select  State/Province </option>
-                      <option value="Punjab">Punjab</option>
-                      <option value="Sindh">Sindh</option>
-                      <option value="KPK">KPK</option>
-                      <option value="Balochistan">Balochistan</option>
+                    <label htmlFor="language">Language:</label>
+                    <select
+                      id="language"
+                      className="form-control custom-select"
+                      {...register("language")}
+                    >
+                      <option value="en">English</option>
+                      <option value="es">Spanish</option>
+                      <option value="fr">French</option>
+                      <option value="de">German</option>
+                      <option value="ur">Urdu</option>
                     </select>
                   </div>
                   <div className="mb-3 col-12">
-                    <label htmlFor="dob">Date of Birth:</label>
+                    <label htmlFor="dateOfBirth">Date of Birth:</label>
                     <input
                       type="date"
-                      id="dob"
+                      id="dateOfBirth"
                       className="form-control custom-input"
-                      {...register("dob")}
+                      {...register("dateOfBirth")}
                     />
                   </div>
                   <div className="mb-3 col-12 text-end">
@@ -504,9 +447,9 @@ const Profile: React.FC = () => {
                   <h3 className="text-white">Your Orders</h3>
                   <div className="row">
                     <div className="col-md-6">
-                      <strong>Completd Orders: </strong>
+                      <strong>Completed Orders: </strong>
                       <span>{orders.filter((order) =>
-                        ["Delivered", "Refunded", "Cancelled"].includes(order.status)
+                        ["COMPLETED", "DELIVERED", "CANCELLED", "REFUNDED"].includes(order.status)
                       ).length}
                       </span>
                     </div>
@@ -515,7 +458,7 @@ const Profile: React.FC = () => {
                       <span>
                         {
                           orders.filter((order) =>
-                            ["Received", "Processing", "On Delivery"].includes(order.status)
+                            ["PENDING", "PROCESSING", "APPROVED", "OUT_FOR_DELIVERY", "DELIVERING", "SHIPPED"].includes(order.status)
                           ).length
                         }
                       </span>
@@ -553,14 +496,14 @@ const Profile: React.FC = () => {
                       </div>
                       {activeTab === "pendingOrder" &&
                         (orders.filter((order) =>
-                          ["Received", "Processing", "On Delivery"].includes(order.status)
+                          ["PENDING", "PROCESSING", "APPROVED", "OUT_FOR_DELIVERY", "DELIVERING", "SHIPPED"].includes(order.status)
                         ).length === 0 ? (
                           <p className="text-center">You have no orders yet.</p>
                         ) : (
                           <table className="order-table  table-sm table table-borderedless table-striped">
                             <thead className="table-dark">
                               <tr>
-                                <th>Tracking Number</th>
+                                <th>Order Number</th>
                                 <th>Date</th>
                                 <th>Total</th>
                                 <th>Status</th>
@@ -574,13 +517,13 @@ const Profile: React.FC = () => {
                             <tbody>
                               {orders
                                 .filter((order) =>
-                                  ["Received", "Processing", "On Delivery"].includes(order.status)
+                                  ["PENDING", "PROCESSING", "APPROVED", "OUT_FOR_DELIVERY", "DELIVERING", "SHIPPED"].includes(order.status)
                                 )
                                 .map((order) => (
                                   <tr key={order.id}>
-                                    <td>{order.tracking_number}</td>
-                                    <td>{new Date(order.order_date).toLocaleDateString()}</td>
-                                    <td>{order.total_amount.toFixed(2)}</td>
+                                    <td>{order.orderNumber}</td>
+                                    <td>{new Date(order.orderDate || order.createdAt).toLocaleDateString()}</td>
+                                    <td>${order.totalAmount.toFixed(2)}</td>
                                     <td>
                                       <span className={`status-badge ${order.status.toLowerCase()}`}>
                                         {order.status}
@@ -594,9 +537,9 @@ const Profile: React.FC = () => {
                                         >
                                           Reorder
                                         </button>
-                                        {(order.status === "Received" ||
-                                          order.status === "Processing" ||
-                                          order.status === "On Delivery") && (
+                                        {(order.status === "PENDING" ||
+                                          order.status === "PROCESSING" ||
+                                          order.status === "APPROVED") && (
                                             <button
                                               onClick={() => handleCancelOrder(order.id)}
                                               className="btn-custom-secondary-outline px-3 py-1 ms-1"
@@ -614,14 +557,14 @@ const Profile: React.FC = () => {
                         ))}
                       {activeTab === "completedOrder" &&
                         (orders.filter((order) =>
-                          ["Delivered", "Refunded", "Cancelled"].includes(order.status)
+                          ["COMPLETED", "DELIVERED", "CANCELLED", "REFUNDED"].includes(order.status)
                         ).length === 0 ? (
                           <p className="text-center">You have no orders Completed yet.</p>
                         ) : (
                           <table className="order-table table-sm table table-borderedless table-striped">
                             <thead className="table-dark">
                               <tr>
-                                <th>Tracking Number</th>
+                                <th>Order Number</th>
                                 <th>Date</th>
                                 <th>Total</th>
                                 <th>Status</th>
@@ -635,14 +578,14 @@ const Profile: React.FC = () => {
                             <tbody>
                               {orders
                                 .filter((order) =>
-                                  ["Delivered", "Refunded", "Cancelled"].includes(order.status)
+                                  ["COMPLETED", "DELIVERED", "CANCELLED", "REFUNDED"].includes(order.status)
                                 )
                                 .map((order) => (
                                   <React.Fragment key={order.id}>
                                     <tr>
-                                      <td>{order.tracking_number}</td>
-                                      <td>{new Date(order.order_date).toLocaleDateString()}</td>
-                                      <td>{order.total_amount.toFixed(2)}</td>
+                                      <td>{order.orderNumber}</td>
+                                      <td>{new Date(order.orderDate || order.createdAt).toLocaleDateString()}</td>
+                                      <td>${order.totalAmount.toFixed(2)}</td>
                                       <td>
                                         <span className={`status-badge ${order.status.toLowerCase()}`}>
                                           {order.status}
@@ -650,8 +593,6 @@ const Profile: React.FC = () => {
                                       </td>
                                       <td>
                                         <div className="reorder-action-btns action-cell">
-
-
                                           <button
                                             onClick={() => handleReorder(order.id)}
                                             className="btn-custom-secondary-outline px-3 py-1 ms-1"
@@ -675,7 +616,7 @@ const Profile: React.FC = () => {
                                               <tr>
                                                 <th>Image</th>
                                                 <th>Item Name</th>
-                                                <th>Type</th>
+                                                <th>SKU</th>
                                                 <th>Price</th>
                                                 <th>
                                                   <div className="action-cell">
@@ -690,17 +631,17 @@ const Profile: React.FC = () => {
                                                   <td>
                                                     <img
                                                       src={
-                                                        item?.drone_id
-                                                          ? item.drone?.main_image
-                                                          : item.part?.main_image
+                                                        item.variant?.variantImages?.[0]?.url || 
+                                                        (item.variant?.images ? JSON.parse(item.variant.images)[0] : null) ||
+                                                        "/images/ProductsDescription/image15.png"
                                                       }
                                                       alt=""
                                                       style={{ width: "50px" }}
                                                     />
                                                   </td>
-                                                  <td>{item?.drone_id ? item.drone?.name : item.part?.name}</td>
-                                                  <td>{item?.drone_id ? "Drone" : "Part"}</td>
-                                                  <td>Rs {item.price.toFixed(2)}</td>
+                                                  <td>{item.variant?.name}</td>
+                                                  <td>{item.variant?.sku}</td>
+                                                  <td>${item.price.toFixed(2)}</td>
                                                   <td>
                                                     <div className="action-cell">
                                                       {itemReviewStatus[item.id]

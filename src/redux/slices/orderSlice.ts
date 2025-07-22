@@ -2,18 +2,75 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import api from "../../api/axiosInstance";
 
+interface OrderItem {
+  id: number;
+  orderId: number;
+  variantId: number;
+  quantity: number;
+  price: number;
+  discount: number;
+  tax: number;
+  createdAt: string;
+  variant: {
+    id: number;
+    name: string;
+    sku: string;
+    price: number;
+    originalPrice?: number;
+    images?: any;
+    variantImages?: Array<{
+      id: number;
+      url: string;
+    }>;
+  };
+}
+
+interface Address {
+  id: number;
+  addressLine1: string;
+  addressLine2?: string;
+  city: string;
+  state: string;
+  postalCode: string;
+  country: string;
+  phoneNumber?: string;
+  type: 'SHIPPING' | 'BILLING';
+}
+
+interface OrderStatusHistory {
+  id: number;
+  orderId: number;
+  status: string;
+  notes?: string;
+  createdAt: string;
+}
+
 interface Order {
   id: number;
-  tracking_number: string;
-  user_id: number;
-  total_amount: number;
-  delivery_address: string;
-  order_date: string;
+  orderNumber: string;
+  userId: number;
+  totalAmount: number;
+  subtotal: number;
+  taxAmount: number;
+  shippingAmount: number;
+  discountAmount: number;
   status: string;
-  order_items: [];
-  original_order_id: number;
-  payment_id: number;
-  payment_image: string;
+  orderDate: string;
+  shippingAddressId?: number;
+  billingAddressId?: number;
+  createdAt: string;
+  updatedAt: string;
+  
+  // Relations
+  user?: {
+    id: number;
+    userName: string;
+    email: string;
+  };
+  items: OrderItem[];
+  shippingAddress?: Address;
+  billingAddress?: Address;
+  statusHistory: OrderStatusHistory[];
 }
 
 interface OrderState {
@@ -34,8 +91,8 @@ export const fetchOrders = createAsyncThunk(
   "order/fetchOrders",
   async (_, { rejectWithValue }) => {
     try {
-      const response = await api.get("order"); // Replace with actual API URL
-      return response.data.data; // Assuming response contains { data: [...] }
+      const response = await api.get("order");
+      return response.data.data.orders; // Backend returns paginated data with orders array
     } catch (error: any) {
       return rejectWithValue(
         error.response?.data?.message || "Failed to load order."
@@ -49,8 +106,8 @@ export const fetchOrdersByUserId = createAsyncThunk(
   "order/fetchOrdersByUserId",
   async (userId: number, { rejectWithValue }) => {
     try {
-      const response = await api.get(`/auth/get_orders`); // Replace with actual API endpoint
-      return response.data.data; // Assuming response contains { data: [...] }
+      const response = await api.get(`/order/user/${userId}`); // Updated to match backend route
+      return response.data.data.orders; // Backend returns paginated data
     } catch (error: any) {
       return rejectWithValue(
         error.response?.data?.message || "Failed to load orders for the user."
@@ -97,8 +154,8 @@ export const createOrder = createAsyncThunk(
   "order/createOrder",
   async (newOrderData: any, { rejectWithValue, dispatch }) => {
     try { 
-      const response = await api.post("auth/add_order", newOrderData);
-        (addOrder(response.data.data)); // Update store after successful creation
+      const response = await api.post("order", newOrderData);
+      dispatch(addOrder(response.data.data)); // Update store after successful creation
       return response.data.data;
     } catch (error: any) {
       return rejectWithValue(

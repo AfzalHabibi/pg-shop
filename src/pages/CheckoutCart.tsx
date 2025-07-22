@@ -80,51 +80,59 @@ const CheckoutCart: React.FC = () => {
     }
   
     const paymentData = new FormData(paymentForm);
-  
+    
     const orderData = {
-      first_name: shippingData.firstName,
-      last_name: shippingData.lastName,
-      delivery_address: shippingData.address,
-      city: shippingData.city,
-      state: shippingData.state,
-      Country: shippingData.Country,
-      payment_id: paymentData.get("referenceNumber") as string,
-      phone: shippingData.contactNumber,
-      postal_code: shippingData.zipCode,
-      drone_id: cartItems[0].id,
+      userId: user?.id,
       items: cartItems.map((item) => ({
+        variantId: item.variantId || item.id,
         quantity: item.quantity,
         price: item.price,
-        [item.type + "_id"]: item.id,
+        discount: item.discount || 0
       })),
+      shippingAmount: deliveryCharges,
+      discountAmount: 0,
+      status: 'PENDING',
+      paymentReference: paymentData.get("referenceNumber") as string,
+      shippingInfo: {
+        firstName: shippingData.firstName,
+        lastName: shippingData.lastName,
+        email: shippingData.email,
+        phoneNumber: shippingData.contactNumber,
+        addressLine1: shippingData.address,
+        city: shippingData.city,
+        state: shippingData.state,
+        country: shippingData.Country,
+        postalCode: shippingData.zipCode
+      }
     };
   
     try {
       const response = await dispatch(createOrder(orderData)).unwrap();
       const currentOrderId = response.id;
   
-      console.log("Order response:", response.id); // Log the API response
+      console.log("Order response:", response.id);
   
       // Upload payment image
-      const paymentImage = paymentData.get("paymentImage") as File;
-      if (paymentImage) {
-        const imageFormData = new FormData();
-        imageFormData.append("file", paymentImage);
+      // const paymentImage = paymentData.get("paymentImage") as File;
+      // if (paymentImage) {
+      //   const imageFormData = new FormData();
+      //   imageFormData.append("file", paymentImage);
   
-        await api.post(`/media/upload?type=order&sub_type=${currentOrderId}`, imageFormData, {
-          headers: {
-            "Content-Type": "multipart/form-data",
-          },
-        });
+      //   await api.post(`/media/upload?type=order&sub_type=${currentOrderId}`, imageFormData, {
+      //     headers: {
+      //       "Content-Type": "multipart/form-data",
+      //     },
+      //   });
   
-        console.log("Payment image uploaded successfully.");
-      }
+      //   console.log("Payment image uploaded successfully.");
+      // }
   
       setShowPopup(true);
       setActiveStep("cart");
       setButtonText("Add Shipping Address");
       setShippingData(null);
     } catch (error) {
+      console.error("Order creation failed:", error);
       alert(`Failed to place order: ${error}`);
     }
   };
@@ -252,7 +260,7 @@ const CheckoutCart: React.FC = () => {
                     </div>
                     <div className="col-md-6">
                       <label htmlFor="paymentImage" className="form-label">Upload Payment Image</label>
-                      <input type="file" className="payment-image-input p-auto" id="paymentImage" name="paymentImage" accept="image/*" style={{ padding: "auto" }} required />
+                      <input type="file" className="payment-image-input p-auto" id="paymentImage" name="paymentImage" accept="image/*" style={{ padding: "auto" }}  />
                     </div>
                   </div>
                 </form>

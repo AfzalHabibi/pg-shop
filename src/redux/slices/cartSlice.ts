@@ -2,12 +2,18 @@ import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
 interface CartItem {
   id: number;
+  productId?: number;
+  variantId?: number;
   name: string;
   price: number;
+  originalPrice?: number;
+  sku?: string;
   discount?: number;
   quantity: number;
   image: string;
   type: string;
+  maxQuantity?: number;
+  attributes?: any;
 }
 
 interface CartState {
@@ -15,26 +21,7 @@ interface CartState {
 }
 
 const initialState: CartState = {
-  items: [
-    {
-      id: 1,
-      name: "Men's T-Shirt",
-      price: 1000,
-      discount: 10,
-      quantity: 1,
-      image: "/images/p1-img2.jpg",
-      type: "clothing",
-    },
-    {
-      id: 2,
-      name: "Men's T-Shirt",
-      price: 1000,
-      discount: 10,
-      quantity: 1,
-      image: "/images/p1-img2.jpg",
-      type: "clothing",
-    },
-  ],
+  items: [],
 };
 
 const cartSlice = createSlice({

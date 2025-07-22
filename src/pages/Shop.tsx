@@ -55,68 +55,78 @@ const Shop: React.FC = () => {
     }
   }, [searchParams]);
 
-  // Fetch initial data
+  // Fetch initial data - get all products and do filtering client-side
   useEffect(() => {
-    dispatch(fetchProducts({}));
+    dispatch(fetchProducts({})); // Get all products without server-side filters
     dispatch(fetchCategories());
     dispatch(fetchBrands());
   }, [dispatch]);
 
-  // Fetch products with filters - Note: subcategory filter is done client-side for better UX
-  useEffect(() => {
-    const filters: any = {
-      page: currentPage,
-      limit: 9,
-      isVisible: true,
-    };
-    
-    // Only apply category filter on server-side, subcategory will be filtered client-side
-    if (selectedCategoryId && !selectedSubCategoryId) {
-      filters.categoryId = selectedCategoryId;
-    }
-    if (selectedBrandId) filters.brandId = selectedBrandId;
-    if (searchQuery) filters.search = searchQuery;
-    
-    dispatch(fetchProducts(filters));
-  }, [dispatch, currentPage, selectedCategoryId, selectedSubCategoryId, selectedBrandId, searchQuery]);
-  // Filter products by price, subcategory, and other filters (client-side)
+  // No need for server-side filtering effect since we handle everything client-side
+  // Filter products by price, subcategory, and other filters (all client-side)
   const filteredProducts = useMemo(() => {
     let filtered = products.filter((product: Product) => {
-      // Price filter
-      const productMinPrice = product.minPrice || product.variants?.[0]?.price || 0;
-      const priceInRange = productMinPrice >= minPrice && productMinPrice <= maxPrice;
+      // Basic checks
+      if (!product.variants || product.variants.length === 0) return false;
       
-      // Category filter (only if not already filtered server-side)
-      const categoryMatch = selectedCategoryId 
-        ? product.categoryId === selectedCategoryId 
-        : true;
-      
-      // Subcategory filter (always done client-side for better performance)
-      const subcategoryMatch = selectedSubCategoryId 
-        ? product.subCategoryId === selectedSubCategoryId 
-        : true;
-      
-      // Brand filter (backup client-side filter)
-      const brandMatch = selectedBrandId 
-        ? product.brandId === selectedBrandId 
-        : true;
-      
-      // Search filter (backup client-side filter)
-      const searchMatch = searchQuery
-        ? (product.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-           product.description?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-           product.brand?.name?.toLowerCase().includes(searchQuery.toLowerCase()))
-        : true;
-      
-      return priceInRange && categoryMatch && subcategoryMatch && brandMatch && searchMatch;
+      // Search filter - search in product and variant data
+      if (searchQuery.trim()) {
+        const searchTerm = searchQuery.toLowerCase();
+        const productMatches = 
+          product.name?.toLowerCase().includes(searchTerm) ||
+          product.description?.toLowerCase().includes(searchTerm) ||
+          product.shortDescription?.toLowerCase().includes(searchTerm) ||
+          product.sku?.toLowerCase().includes(searchTerm) ||
+          product.brand?.name?.toLowerCase().includes(searchTerm) ||
+          product.category?.name?.toLowerCase().includes(searchTerm);
+        
+        const variantMatches = product.variants.some(variant => 
+          variant.name?.toLowerCase().includes(searchTerm) ||
+          variant.sku?.toLowerCase().includes(searchTerm)
+        );
+        
+        if (!productMatches && !variantMatches) return false;
+      }
+
+      // Category filter
+      if (selectedCategoryId && product.categoryId !== selectedCategoryId) {
+        return false;
+      }
+
+      // Subcategory filter
+      if (selectedSubCategoryId && product.subCategoryId !== selectedSubCategoryId) {
+        return false;
+      }
+
+      // Brand filter
+      if (selectedBrandId && product.brandId !== selectedBrandId) {
+        return false;
+      }
+
+      // Price range filter - check all variants for price within range
+      const hasVariantInPriceRange = product.variants.some(variant => {
+        const price = variant.price || 0;
+        return price >= minPrice && price <= maxPrice;
+      });
+      if (!hasVariantInPriceRange) return false;
+
+      return true;
     });
     
-    // Sort products
+    // Sort products client-side
     switch (sortBy) {
       case "price-low":
-        return filtered.sort((a, b) => (a.minPrice || a.variants?.[0]?.price || 0) - (b.minPrice || b.variants?.[0]?.price || 0));
+        return filtered.sort((a, b) => {
+          const aPrice = Math.min(...(a.variants?.map(v => v.price || 0) || [0]));
+          const bPrice = Math.min(...(b.variants?.map(v => v.price || 0) || [0]));
+          return aPrice - bPrice;
+        });
       case "price-high":
-        return filtered.sort((a, b) => (b.minPrice || b.variants?.[0]?.price || 0) - (a.minPrice || a.variants?.[0]?.price || 0));
+        return filtered.sort((a, b) => {
+          const aPrice = Math.max(...(a.variants?.map(v => v.price || 0) || [0]));
+          const bPrice = Math.max(...(b.variants?.map(v => v.price || 0) || [0]));
+          return bPrice - aPrice;
+        });
       case "name":
         return filtered.sort((a, b) => (a.name || "").localeCompare(b.name || ""));
       case "rating":
@@ -130,9 +140,28 @@ const Shop: React.FC = () => {
     }
   }, [products, minPrice, maxPrice, selectedCategoryId, selectedSubCategoryId, selectedBrandId, searchQuery, sortBy]);
 
-  // Get featured products for sidebar
+  // Client-side pagination
+  const itemsPerPage = 9;
+  const totalFilteredProducts = filteredProducts.length;
+  const totalPages = Math.ceil(totalFilteredProducts / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const paginatedProducts = filteredProducts.slice(startIndex, endIndex);
+
+  // Update pagination info
+  const paginationInfo = {
+    total: totalFilteredProducts,
+    pages: totalPages,
+    page: currentPage,
+    limit: itemsPerPage,
+  };
+
+  // Get featured products for sidebar - now based on featured variants
   const featuredProducts = useMemo(() => {
-    return products.filter((product: Product) => product.isFeatured).slice(0, 3);
+    return products.filter((product: Product) => {
+      // Check if any variant is featured
+      return product.variants?.some(variant => variant.isFeatured);
+    }).slice(0, 3);
   }, [products]);
 
   // Get subcategories for selected category with product counts
@@ -142,19 +171,31 @@ const Shop: React.FC = () => {
     return category?.subCategories || [];
   }, [categories, selectedCategoryId]);
 
-  // Calculate product counts for categories
+  // Calculate product counts for categories (client-side)
   const getCategoryProductCount = (categoryId: number) => {
-    return products.filter(product => product.categoryId === categoryId).length;
+    return products.filter(product => 
+      product.categoryId === categoryId && 
+      product.variants && 
+      product.variants.length > 0
+    ).length;
   };
 
-  // Calculate product counts for subcategories
+  // Calculate product counts for subcategories (client-side)
   const getSubCategoryProductCount = (subCategoryId: number) => {
-    return products.filter(product => product.subCategoryId === subCategoryId).length;
+    return products.filter(product => 
+      product.subCategoryId === subCategoryId && 
+      product.variants && 
+      product.variants.length > 0
+    ).length;
   };
 
-  // Calculate product counts for brands
+  // Calculate product counts for brands (client-side)
   const getBrandProductCount = (brandId: number) => {
-    return products.filter(product => product.brandId === brandId).length;
+    return products.filter(product => 
+      product.brandId === brandId && 
+      product.variants && 
+      product.variants.length > 0
+    ).length;
   };
 
   // Update URL params when filters change
@@ -215,22 +256,60 @@ const Shop: React.FC = () => {
 
   const getProductImage = (product: Product) => {
     if (product.variants && product.variants.length > 0) {
-      const variant = product.variants[0];
-      if (variant.productVariantImages && variant.productVariantImages.length > 0) {
-        return variant.productVariantImages[0].url;
+      // Get the default variant or first variant
+      const defaultVariant = product.variants.find(v => v.isDefault) || product.variants[0];
+      
+      // Check for variant images first - prioritize variantImages[0].url
+      if (defaultVariant.variantImages && defaultVariant.variantImages.length > 0) {
+        return defaultVariant.variantImages[0].url;
       }
-      if (variant.images && Array.isArray(variant.images) && variant.images.length > 0) {
-        return variant.images[0];
+      
+      // Check for images array in variant as fallback
+      if (defaultVariant.images) {
+        const images = Array.isArray(defaultVariant.images) ? defaultVariant.images : JSON.parse(defaultVariant.images || '[]');
+        if (images.length > 0) {
+          return images[0];
+        }
       }
     }
-    return "/images/shop-img-01.jpg"; // Fallback image
+    
+    // Fallback to a default image
+    return "/images/shop-img-01.jpg";
   };
 
   const getProductPrice = (product: Product) => {
-    if (product.minPrice && product.maxPrice && product.minPrice !== product.maxPrice) {
-      return `$${product.minPrice} - $${product.maxPrice}`;
+    if (!product.variants || product.variants.length === 0) {
+      return "$0";
     }
-    return `$${product.minPrice || product.variants?.[0]?.price || 0}`;
+    
+    const prices = product.variants.map(v => v.price || 0).filter(p => p > 0);
+    if (prices.length === 0) return "$0";
+    
+    const minPrice = Math.min(...prices);
+    const maxPrice = Math.max(...prices);
+    
+    if (minPrice === maxPrice) {
+      return `$${minPrice}`;
+    } else {
+      return `$${minPrice} - $${maxPrice}`;
+    }
+  };
+
+  // Get variant with best deal (considering original price vs current price)
+  const getBestVariantDeal = (product: Product) => {
+    if (!product.variants || product.variants.length === 0) return null;
+    
+    return product.variants.reduce((best, variant) => {
+      const currentDiscount = variant.originalPrice && variant.price 
+        ? ((variant.originalPrice - variant.price) / variant.originalPrice) * 100 
+        : 0;
+      
+      const bestDiscount = best?.originalPrice && best?.price 
+        ? ((best.originalPrice - best.price) / best.originalPrice) * 100 
+        : 0;
+      
+      return currentDiscount > bestDiscount ? variant : best;
+    }, product.variants[0]);
   };
 
   const renderStars = (rating: number = 0) => {
@@ -255,19 +334,32 @@ const Shop: React.FC = () => {
   };
 
   const handleAddToCart = (product: Product) => {
-    const defaultVariant = product.variants?.[0];
+    // Get the best variant (default or first available)
+    const defaultVariant = product.variants?.find(v => v.isDefault) || product.variants?.[0];
     if (!defaultVariant) {
-      toast.error("Product variant not found");
+      toast.error("Product variant not available");
+      return;
+    }
+
+    // Check stock availability
+    if ((defaultVariant.countInStock || 0) <= 0) {
+      toast.error("Product is out of stock");
       return;
     }
 
     const cartItem = {
-      id: product.id || 0,
-      name: product.name || "",
+      id: defaultVariant.id || product.id || 0,
+      productId: product.id || 0,
+      variantId: defaultVariant.id || 0,
+      name: `${product.name}${defaultVariant.name ? ` - ${defaultVariant.name}` : ""}`,
       price: defaultVariant.price || 0,
+      originalPrice: defaultVariant.originalPrice,
+      sku: defaultVariant.sku,
       quantity: 1,
       image: getProductImage(product),
-      type: product.category?.name || "product"
+      type: product.category?.name || "product",
+      maxQuantity: defaultVariant.countInStock || 0,
+      attributes: defaultVariant.attributes
     };
 
     dispatch(addToCart(cartItem));
@@ -637,75 +729,117 @@ const Shop: React.FC = () => {
                 </div>
               ) : (
                 <>
-                  {/* Product Cards */}
+                  {/* Product Cards - Now properly showing variants */}
                   <div className="row tea-cards g-5">
-                    {filteredProducts.map((product) => (
-                      <div key={product.id} className="col-xl-4 col-md-4 col-sm-6 col-12">
-                        <div className="tea-card-inner position-relative">
-                          {product.variants?.[0]?.originalPrice && 
-                           product.variants[0].originalPrice > (product.variants[0].price || 0) && (
-                            <span className="sale-badge">Sale</span>
-                          )}
-                          {product.isFeatured && <span className="new-badge">Featured</span>}
-                          <Link to={`/product/${product.id}`}>
-                            <img
-                              src={getProductImage(product)}
-                              className="tea-img w-100"
-                              alt={product.name}
-                              onError={(e) => {
-                                (e.target as HTMLImageElement).src = "/images/shop-img-01.jpg";
-                              }}
-                            />
-                          </Link>
-                          <div className="hover-icons gap-2">
-                            <i 
-                              className="bi bi-eye"
-                              title="Quick View"
-                              onClick={(e) => {
-                                e.preventDefault();
-                                handleQuickView(product);
-                              }}
-                            ></i>
-                            <i 
-                              className="bi bi-heart"
-                              title="Add to Wishlist"
-                              onClick={(e) => {
-                                e.preventDefault();
-                                handleWishlist(product);
-                              }}
-                            ></i>
-                            <i 
-                              className="bi bi-cart3"
-                              title="Add to Cart"
-                              onClick={(e) => {
-                                e.preventDefault();
-                                handleAddToCart(product);
-                              }}
-                            ></i>
-                          </div>
-                        </div>
-                        <div className="mt-2">
-                          <div className="d-flex justify-content-between">
-                            <Link 
-                              to={`/product/${product.id}`}
-                              className="tea-title text-decoration-none text-dark"
-                            >
-                              {product.name}
-                            </Link>
-                            <span className="tea-price">{getProductPrice(product)}</span>
-                          </div>
-                          <div className="tea-stars text-warning">
-                            {renderStars(product.averageRating || 0)}
-                            {product.reviewCount && (
-                              <span className="text-muted ms-2">({product.reviewCount})</span>
+                    {filteredProducts.map((product) => {
+                      const bestVariant = getBestVariantDeal(product);
+                      const hasDiscount = bestVariant?.originalPrice && 
+                                         bestVariant.originalPrice > (bestVariant.price || 0);
+                      const discountPercent = hasDiscount 
+                        ? Math.round(((bestVariant.originalPrice! - (bestVariant.price || 0)) / bestVariant.originalPrice!) * 100)
+                        : 0;
+
+                      return (
+                        <div key={product.id} className="col-xl-4 col-md-4 col-sm-6 col-12">
+                          <div className="tea-card-inner position-relative">
+                            {hasDiscount && discountPercent > 0 && (
+                              <span className="sale-badge">-{discountPercent}%</span>
                             )}
+                            {/* Check if any variant is featured */}
+                            {product.variants?.some(variant => variant.isFeatured) && (
+                              <span className="new-badge">Featured</span>
+                            )}
+                            
+                            {/* Stock status indicator */}
+                            {bestVariant && (bestVariant.countInStock || 0) <= (bestVariant.lowStockThreshold || 5) && (
+                              <span className="stock-badge bg-warning text-dark">
+                                {(bestVariant.countInStock || 0) <= 0 ? 'Out of Stock' : 'Low Stock'}
+                              </span>
+                            )}
+                            
+                            <Link to={`/product/${product.id}`}>
+                              <img
+                                src={getProductImage(product)}
+                                className="tea-img w-100"
+                                alt={product.name}
+                                onError={(e) => {
+                                  (e.target as HTMLImageElement).src = "/images/shop-img-01.jpg";
+                                }}
+                              />
+                            </Link>
+                            <div className="hover-icons gap-2">
+                              <i 
+                                className="bi bi-eye"
+                                title="Quick View"
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  handleQuickView(product);
+                                }}
+                              ></i>
+                              <i 
+                                className="bi bi-heart"
+                                title="Add to Wishlist"
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  handleWishlist(product);
+                                }}
+                              ></i>
+                              <i 
+                                className={`bi bi-cart3 ${(bestVariant?.countInStock || 0) <= 0 ? 'text-muted' : ''}`}
+                                title={(bestVariant?.countInStock || 0) <= 0 ? "Out of Stock" : "Add to Cart"}
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  if ((bestVariant?.countInStock || 0) > 0) {
+                                    handleAddToCart(product);
+                                  }
+                                }}
+                                style={{ 
+                                  cursor: (bestVariant?.countInStock || 0) <= 0 ? 'not-allowed' : 'pointer',
+                                  opacity: (bestVariant?.countInStock || 0) <= 0 ? 0.5 : 1
+                                }}
+                              ></i>
+                            </div>
                           </div>
-                          {product.brand && (
-                            <small className="text-muted">by {product.brand.name}</small>
-                          )}
+                          <div className="mt-2">
+                            <div className="d-flex justify-content-between align-items-start">
+                              <Link 
+                                to={`/product/${product.id}`}
+                                className="tea-title text-decoration-none text-dark flex-grow-1"
+                              >
+                                {product.name}
+                                {bestVariant?.name && bestVariant.name !== product.name && (
+                                  <small className="text-muted d-block">{bestVariant.name}</small>
+                                )}
+                              </Link>
+                              <div className="text-end">
+                                <span className="tea-price fw-bold">{getProductPrice(product)}</span>
+                                {hasDiscount && (
+                                  <div>
+                                    <small className="text-muted text-decoration-line-through">
+                                      ${bestVariant?.originalPrice}
+                                    </small>
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                            <div className="tea-stars text-warning">
+                              {renderStars(product.averageRating || 0)}
+                              {product.reviewCount && (
+                                <span className="text-muted ms-2">({product.reviewCount})</span>
+                              )}
+                            </div>
+                            <div className="d-flex justify-content-between align-items-center mt-1">
+                              {product.brand && (
+                                <small className="text-muted">by {product.brand.name}</small>
+                              )}
+                              {bestVariant?.sku && (
+                                <small className="text-muted">SKU: {bestVariant.sku}</small>
+                              )}
+                            </div>
+                          </div>
                         </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
 
                   {/* Pagination */}

@@ -7,11 +7,13 @@ import PasswordInput from "../../components/ui/PasswordInput";
 import { toast } from "react-toastify";
 
 interface RegisterFormInputs {
-  first_name: string;
-  last_name: string;
+  firstName: string;
+  lastName: string;
   email: string;
   password: string;
   confirm_password: string;
+  phoneNumber?: string;
+  dateOfBirth?: string;
 }
 
 const Register: React.FC = () => {
@@ -32,15 +34,26 @@ const Register: React.FC = () => {
 
   const onSubmit = async (data: RegisterFormInputs) => {
     try {
-      const response = await api.post("/auth/signup", data);
+      // Format date of birth to DD/MM/YYYY if provided
+      const formattedData = {
+        ...data,
+        dateOfBirth: data.dateOfBirth ? 
+          new Date(data.dateOfBirth).toLocaleDateString('en-GB', {
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric'
+          }) : undefined
+      };
+
+      const response = await api.post("/auth/customer-signup", formattedData);
       // check if the response is successful and contains the token
       if (response.status === 201) {
-        toast.success("Signup successful!");
-        navigate("/auth/login"); // Redirect to dashboard after successful login
+        toast.success("Account created successfully!");
+        navigate("/auth/login"); // Redirect to login after successful registration
       }
     } catch (error) {
       toast.error(
-        error.response?.data.msg || "Signup failed. Please try again."
+        error.response?.data.msg || "Registration failed. Please try again."
       );
     }
   };
@@ -54,14 +67,14 @@ const Register: React.FC = () => {
             <input
               type="text"
               className={`form-control ${
-                errors.first_name ? "is-invalid" : ""
+                errors.firstName ? "is-invalid" : ""
               }`}
               placeholder="First Name"
-              {...register("first_name", {
+              {...register("firstName", {
                 required: "First name is required",
               })}
             />
-            {errors.first_name && (
+            {errors.firstName && (
               <span className="invalid-feedback">First Name is required</span>
             )}
           </div>
@@ -69,11 +82,11 @@ const Register: React.FC = () => {
             <label className="fs-14">Last Name</label>
             <input
               type="text"
-              className={`form-control ${errors.last_name ? "is-invalid" : ""}`}
+              className={`form-control ${errors.lastName ? "is-invalid" : ""}`}
               placeholder="Last Name"
-              {...register("last_name", { required: "Last name is required" })}
+              {...register("lastName", { required: "Last name is required" })}
             />
-            {errors.last_name && (
+            {errors.lastName && (
               <span className="invalid-feedback">Last Name is required</span>
             )}
           </div>
@@ -102,6 +115,34 @@ const Register: React.FC = () => {
           register={register}
           error={errors.confirm_password}
         />
+        <div className="mb-3">
+          <label className="fs-14">Phone Number (Optional)</label>
+          <input
+            type="tel"
+            className={`form-control ${errors.phoneNumber ? "is-invalid" : ""}`}
+            placeholder="Enter your phone number"
+            {...register("phoneNumber", {
+              pattern: {
+                value: /^\+?[\d\s\-\(\)]{10,20}$/,
+                message: "Invalid phone number format"
+              }
+            })}
+          />
+          {errors.phoneNumber && (
+            <span className="invalid-feedback">{errors.phoneNumber.message}</span>
+          )}
+        </div>
+        <div className="mb-3">
+          <label className="fs-14">Date of Birth (Optional)</label>
+          <input
+            type="date"
+            className={`form-control ${errors.dateOfBirth ? "is-invalid" : ""}`}
+            {...register("dateOfBirth")}
+          />
+          {errors.dateOfBirth && (
+            <span className="invalid-feedback">{errors.dateOfBirth.message}</span>
+          )}
+        </div>
         <div className="mb-5">
           <p className="fs-14 titillium-web-semibold">
             Password must have at least{" "}
@@ -111,7 +152,7 @@ const Register: React.FC = () => {
           </p>
         </div>
         <button type="submit" className="login-button w-100">
-          Login
+          Register
         </button>
         <div className="text-center mt-4">
           <p className="fs-14 ">

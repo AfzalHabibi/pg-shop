@@ -17,6 +17,7 @@ export interface ProductVariant {
   name?: string
   price?: number
   originalPrice?: number
+  compareAtPrice?: number // Compare at price for discounts
   sku?: string
   countInStock?: number
   lowStockThreshold?: number
@@ -25,17 +26,17 @@ export interface ProductVariant {
   weight?: number
   dimensions?: any // JSON object for dimensions
   status?: string
-  productVariantImages?: Array<{
+  variantImages?: Array<{
     id: number
     url: string
   }>
 
   // NEW FIELDS - Added for enhanced functionality
   slug?: string // SEO: For individual variant pages
-  compareAtPrice?: number // Compare at price for discounts
   costPrice?: number // Cost price for profit calculation
   isDefault?: boolean // Performance: Default variant
   isDigital?: boolean // Digital variant
+  isFeatured?: boolean // Performance: Featured variant
   downloadUrl?: string // For digital products
   downloadLimit?: number // Download limit for digital products
   isVisible?: boolean // Performance: Hide/show variant
@@ -167,10 +168,16 @@ export const fetchProducts = createAsyncThunk(
       limit?: number
       search?: string
       categoryId?: number
+      subcategoryId?: number
       brandId?: number
       isVisible?: boolean
       isFeatured?: boolean
       status?: string
+      sortBy?: string
+      sortOrder?: 'asc' | 'desc'
+      minPrice?: number
+      maxPrice?: number
+      featured?: boolean
     } = {},
     { rejectWithValue }
   ) => {
@@ -180,10 +187,16 @@ export const fetchProducts = createAsyncThunk(
       if (args.limit) queryParams.append("limit", args.limit.toString())
       if (args.search) queryParams.append("search", args.search)
       if (args.categoryId) queryParams.append("categoryId", args.categoryId.toString())
+      if (args.subcategoryId) queryParams.append("subcategoryId", args.subcategoryId.toString())
       if (args.brandId) queryParams.append("brandId", args.brandId.toString())
       if (args.isVisible !== undefined) queryParams.append("isVisible", args.isVisible.toString())
       if (args.isFeatured !== undefined) queryParams.append("isFeatured", args.isFeatured.toString())
+      if (args.featured !== undefined) queryParams.append("featured", args.featured.toString())
       if (args.status) queryParams.append("status", args.status)
+      if (args.sortBy) queryParams.append("sortBy", args.sortBy)
+      if (args.sortOrder) queryParams.append("sortOrder", args.sortOrder)
+      if (args.minPrice) queryParams.append("minPrice", args.minPrice.toString())
+      if (args.maxPrice) queryParams.append("maxPrice", args.maxPrice.toString())
 
       const response = await api.get(`product?${queryParams.toString()}`)
       return response.data.data

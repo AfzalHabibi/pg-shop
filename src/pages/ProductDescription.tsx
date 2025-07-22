@@ -131,6 +131,8 @@ const ProductsDescription: React.FC = () => {
       dispatch(
         addToCart({
           id: drone.id,
+          productId: drone.id,
+          variantId: drone.id, // Assuming drone id can serve as variantId for now
           name: drone.name,
           price: drone.price,
           discount: drone.discount,
@@ -144,13 +146,15 @@ const ProductsDescription: React.FC = () => {
       dispatch(
         addToCart({
           id: part.id,
+          productId: part.id,
+          variantId: part.id, // Assuming part id can serve as variantId for now
           name: part.name,
           price: part.price,
           discount: part.discount,
           type: "part",
           quantity: quantity,
           image: part.main_image || "/images/ProductsDescription/image15.png",
-        } as any)
+        })
       );
       toast.success(`${part.name} has been added to the cart!`);
     } else {

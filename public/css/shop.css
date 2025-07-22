@@ -59,7 +59,8 @@
 }
 
 .sale-badge,
-.new-badge {
+.new-badge,
+.stock-badge {
   position: absolute;
   top: 10px;
   left: 10px;
@@ -74,6 +75,12 @@
 
 .new-badge {
   background: var(--primary-color);
+}
+
+.stock-badge {
+  top: 45px;
+  font-size: 0.65rem;
+  padding: 3px 8px;
 }
 
 .tea-title {
