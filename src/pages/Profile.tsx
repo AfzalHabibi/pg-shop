@@ -110,14 +110,11 @@ const Profile: React.FC = () => {
     return {};
   }, [user?.addresses]);
   
-  // Initialize profile image
+  // Initialize profile image only once when component mounts or user changes
   useEffect(() => {
-    if (user?.profileImage?.url) {
-      setCurrentProfileImage(user.profileImage.url);
-    } else {
-      setCurrentProfileImage("https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTSLU5_eUUGBfxfxRd4IquPiEwLbt4E_6RYMw&s");
-    }
-  }, [user?.profileImage?.url]); // Only depend on the specific value that matters
+    const imageUrl = user?.profileImage?.url || "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTSLU5_eUUGBfxfxRd4IquPiEwLbt4E_6RYMw&s";
+    setCurrentProfileImage(imageUrl);
+  }, [user?.id]); // Only depend on user ID to avoid conflicts
 
   // Fetch orders by user ID
   useEffect(() => {
@@ -204,11 +201,19 @@ const Profile: React.FC = () => {
 
       if (response.data.success) {
         const newImageUrl = response.data.data.url;
+        
+        // Update the current profile image state immediately
         setCurrentProfileImage(newImageUrl);
         
         // Update user data in context
         const updatedUser = { ...user, profileImage: { url: newImageUrl } };
         updateUser(updatedUser);
+        
+        // Clear the file input to allow re-uploading the same file if needed
+        const fileInput = document.getElementById('profileImage') as HTMLInputElement;
+        if (fileInput) {
+          fileInput.value = '';
+        }
         
         toast.success('Profile image updated successfully!');
       } else {
@@ -319,7 +324,7 @@ const Profile: React.FC = () => {
     }).then((result) => {
       if (result.isConfirmed) {
         api
-          .put(`order/${orderId}`, { status: "Cancelled" })
+          .put(`order/${orderId}`, { status: "CANCELLED" })
           .then((res) => {
             if (res?.data?.success) {
               toast.success("Order Cancelled Successfully!");
@@ -473,8 +478,29 @@ const Profile: React.FC = () => {
                   }}
                 >
                   {profileImageUploading ? (
-                    <div className="spinner-border spinner-border-sm text-white" role="status">
-                      <span className="visually-hidden">Loading...</span>
+                    <div className="d-flex align-items-center justify-content-center" style={{ width: 30, height: 30 }}>
+                      <svg
+                      width="24"
+                      height="24"
+                      viewBox="0 0 44 44"
+                      xmlns="http://www.w3.org/2000/svg"
+                      stroke="#fff"
+                      aria-label="Loading"
+                      >
+                      <g fill="none" fillRule="evenodd" strokeWidth="4">
+                        <circle cx="22" cy="22" r="20" strokeOpacity=".3" />
+                        <path d="M42 22c0-11.046-8.954-20-20-20">
+                        <animateTransform
+                          attributeName="transform"
+                          type="rotate"
+                          from="0 22 22"
+                          to="360 22 22"
+                          dur="0.8s"
+                          repeatCount="indefinite"
+                        />
+                        </path>
+                      </g>
+                      </svg>
                     </div>
                   ) : (
                     <Camera size={16} className="text-white" />
