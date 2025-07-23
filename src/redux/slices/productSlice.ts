@@ -157,6 +157,9 @@ interface ProductState {
   selectedProduct?: Product | null
   selectedProductLoading: boolean
   selectedProductError: string | null
+  featuredProducts: Product[]
+  featuredProductsLoading: boolean
+  featuredProductsError: string | null
 }
 
 // Initial State
@@ -168,6 +171,9 @@ const initialState: ProductState = {
   selectedProduct: null,
   selectedProductLoading: false,
   selectedProductError: null,
+  featuredProducts: [],
+  featuredProductsLoading: false,
+  featuredProductsError: null,
 }
 
 // Async Thunk for fetching products
@@ -213,6 +219,39 @@ export const fetchProducts = createAsyncThunk(
       return response.data.data
     } catch (error: any) {
       return rejectWithValue(error.response?.data?.message || "Failed to load products.")
+    }
+  },
+)
+
+// NEW: Async Thunk for fetching featured product variants
+export const fetchFeaturedProductVariants = createAsyncThunk(
+  "product/fetchFeaturedProductVariants",
+  async (
+    args: {
+      limit?: number
+      variantIsFeatured?: boolean
+    } = {},
+    { rejectWithValue }
+  ) => {
+    try {
+      const queryParams = new URLSearchParams()
+      if (args.limit) queryParams.append("limit", args.limit.toString())
+      if (args.variantIsFeatured !== undefined) queryParams.append("variantIsFeatured", args.variantIsFeatured.toString())
+      
+      const response = await api.get(`product?${queryParams.toString()}`)
+      
+      // Filter products that have featured variants
+      const productsWithFeaturedVariants = response.data.data?.products || response.data.data || []
+      const filteredProducts = productsWithFeaturedVariants.filter((product: Product) => 
+        product.variants && product.variants.some(variant => variant.isFeatured === true)
+      )
+      
+      return {
+        products: filteredProducts,
+        pagination: response.data.data?.pagination
+      }
+    } catch (error: any) {
+      return rejectWithValue(error.response?.data?.message || "Failed to load featured products.")
     }
   },
 )
@@ -423,6 +462,24 @@ const productSlice = createSlice({
       })
       .addCase(updateProduct.rejected, (state) => {
         state.loading = false
+      })
+      .addCase(fetchFeaturedProductVariants.pending, (state) => {
+        state.featuredProductsLoading = true
+        state.featuredProductsError = null
+      })
+      .addCase(fetchFeaturedProductVariants.fulfilled, (state, action) => {
+        state.featuredProductsLoading = false
+        state.featuredProductsError = null
+        if (action.payload && action.payload.products) {
+          state.featuredProducts = action.payload.products
+        } else {
+          state.featuredProducts = Array.isArray(action.payload) ? action.payload : []
+        }
+      })
+      .addCase(fetchFeaturedProductVariants.rejected, (state, action) => {
+        state.featuredProductsLoading = false
+        state.featuredProductsError = action.payload as string
+        state.featuredProducts = []
       })
   },
 })

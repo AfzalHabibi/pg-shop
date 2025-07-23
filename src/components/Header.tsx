@@ -3,15 +3,19 @@ import { useLocation } from "react-router-dom";
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { useSelector } from "react-redux";
-import { RootState } from "../redux/store";
+import { useSelector, useDispatch } from "react-redux";
+import { RootState, AppDispatch } from "../redux/store";
 import CartSidebar from "./CartSidebar";
 import { ShoppingCart } from "lucide-react";
 import SearchModal from "./SearchModal";
 import { useEffect, useRef } from "react";
+import { fetchWishlistCount, fetchWishlist } from "../redux/slices/wishlistSlice";
 
 const Header: React.FC = () => {
   const location = useLocation();
+  const dispatch = useDispatch<AppDispatch>();
+  const { isAuthenticated, userInformation, logout } = useAuth();
+  
   const isAboutPage =
     location.pathname === "/about-us" ||
     location.pathname === "/contact" ||
@@ -28,14 +32,26 @@ const Header: React.FC = () => {
     location.pathname.startsWith("/checkout/cart");
 
   const [isScrolled, setIsScrolled] = useState(false);
-
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [showSearchModal, setShowSearchModal] = useState(false);
 
-  const { isAuthenticated, logout } = useAuth();
   const cartItemsCount = useSelector(
     (state: RootState) => state.cart.items.length
   );
+  const wishlistItemsCount = useSelector(
+    (state: RootState) => state.wishlist.count
+  );
+
+  const user = userInformation() as any;
+
+  // Fetch wishlist count when user is authenticated
+  useEffect(() => {
+    if (isAuthenticated && user?.id) {
+      dispatch(fetchWishlistCount(user.id));
+      dispatch(fetchWishlist(user.id));
+    }
+  }, [dispatch, isAuthenticated, user?.id]);
+
   const brandRef = useRef<HTMLAnchorElement | null>(null);
   useEffect(() => {
     const updateLogoPosition = () => {
@@ -163,9 +179,19 @@ const Header: React.FC = () => {
             </div>
 
             <div className="navbar-nav ms-auto d-flex align-items-center gap-3">
-              <Link className="nav-link" to="/wishlist">
-                Wishlist
-              </Link>
+              <div className="position-relative">
+                <Link className="nav-link" to="/wishlist">
+                  <span
+                    className={isAboutPage && !isScrolled ? "text-white" : ""}
+                  >
+                    <i className="bi bi-heart me-1"></i>
+                    Wishlist
+                  </span>
+                  {wishlistItemsCount > 0 && (
+                    <span className="cart-badge">{wishlistItemsCount}</span>
+                  )}
+                </Link>
+              </div>
 
               <div className="position-relative">
                 <button

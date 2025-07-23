@@ -7,6 +7,7 @@ import { fetchProducts } from "../redux/slices/productSlice";
 import { fetchCategories } from "../redux/slices/categorySlice";
 import { fetchBrands } from "../redux/slices/brandSlice";
 import { addToCart } from "../redux/slices/cartSlice";
+import { useWishlist } from "../hooks/useWishlist";
 import type { RootState, AppDispatch } from "../redux/store";
 import type { Product } from "../redux/slices/productSlice";
 import "../../public/css/shop.css";
@@ -16,6 +17,7 @@ const Shop: React.FC = () => {
   const { products, loading, error, pagination } = useSelector((state: RootState) => state.products);
   const { categories } = useSelector((state: RootState) => state.categories);
   const { brands } = useSelector((state: RootState) => state.brands);
+  const { isInWishlist, toggleWishlist } = useWishlist();
   
   const [searchParams, setSearchParams] = useSearchParams();
   const [minPrice, setMinPrice] = useState(10);
@@ -373,8 +375,14 @@ const Shop: React.FC = () => {
   };
 
   const handleWishlist = (product: Product) => {
-    // Implement wishlist functionality here
-    toast.info(`${product.name} added to wishlist!`);
+    // Get the featured variant or first available variant
+    const featuredVariant = product.variants?.find(v => v.isFeatured) || product.variants?.[0];
+    if (!featuredVariant) {
+      toast.error("Product variant not available");
+      return;
+    }
+    
+    toggleWishlist(featuredVariant.id);
   };
   const handleMinChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newMin = parseInt(e.target.value);
@@ -777,8 +785,8 @@ const Shop: React.FC = () => {
                                 }}
                               ></i>
                               <i 
-                                className="bi bi-heart"
-                                title="Add to Wishlist"
+                                className={`bi ${bestVariant && isInWishlist(bestVariant.id) ? 'bi-heart-fill text-danger' : 'bi-heart'}`}
+                                title={bestVariant && isInWishlist(bestVariant.id) ? "Remove from Wishlist" : "Add to Wishlist"}
                                 onClick={(e) => {
                                   e.preventDefault();
                                   handleWishlist(product);

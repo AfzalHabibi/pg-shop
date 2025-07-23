@@ -9,6 +9,7 @@ import { fetchProductById } from "../redux/slices/productSlice";
 import { addToCart } from "../redux/slices/cartSlice";
 import { createReview } from "../redux/slices/reviewSlice";
 import { useAuth } from "../context/AuthContext";
+import { useWishlist } from "../hooks/useWishlist";
 import Loader from "../components/ui/Loader";
 
 // Add styles for hiding scrollbar
@@ -25,6 +26,7 @@ const ShopDetail: React.FC = () => {
   
   const { selectedProduct: product, selectedProductLoading: loading, selectedProductError: error } = useSelector((state: RootState) => state.products);
   const { isAuthenticated } = useAuth();
+  const { isInWishlist, toggleWishlist } = useWishlist();
   
   const [mainImage, setMainImage] = useState("");
   const [showPopup, setShowPopup] = useState(false);
@@ -188,6 +190,14 @@ const ShopDetail: React.FC = () => {
   const buyNow = () => {
     handleAddToCart();
     navigate("/checkout/cart");
+  };
+
+  const handleWishlistToggle = () => {
+    if (!selectedVariant) {
+      toast.error("Please select a variant");
+      return;
+    }
+    toggleWishlist(selectedVariant.id);
   };
 
   const renderStars = (rating: number) => {
@@ -483,9 +493,14 @@ const ShopDetail: React.FC = () => {
                 <button className="btn btn-primary" onClick={buyNow}>Buy Now</button>
               </div>
               <div>
-                <a href="#" className="add-to-wishlist">
-                  <i className="bi bi-heart"></i> Add to wishlist
-                </a>
+                <button 
+                  className={`add-to-wishlist btn btn-link p-0 ${selectedVariant && isInWishlist(selectedVariant.id) ? 'text-danger' : ''}`}
+                  onClick={handleWishlistToggle}
+                  disabled={!selectedVariant}
+                >
+                  <i className={`bi ${selectedVariant && isInWishlist(selectedVariant.id) ? 'bi-heart-fill' : 'bi-heart'}`}></i> 
+                  {selectedVariant && isInWishlist(selectedVariant.id) ? 'Remove from wishlist' : 'Add to wishlist'}
+                </button>
               </div>
 
               <ul className="list-unstyled mt-3 product-meta">

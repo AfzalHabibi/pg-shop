@@ -9,6 +9,7 @@ import userReducer from "./slices/userSlice";
 import notificationReducer from "./slices/notificationSlice";
 import contact_formReducer from "./slices/contact_formSlice";
 import cartReducer from "./slices/cartSlice";
+import wishlistReducer from "./slices/wishlistSlice";
 
 export const store = configureStore({
   reducer: {
@@ -22,6 +23,7 @@ export const store = configureStore({
     notifications: notificationReducer,
     contact_forms: contact_formReducer,
     cart: cartReducer,
+    wishlist: wishlistReducer,
   },
 });
 

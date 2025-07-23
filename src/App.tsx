@@ -39,6 +39,7 @@ const Home = React.lazy(() => import("./pages/Home"));
 const AboutUs = React.lazy(() => import("./pages/AboutUs"));
 const Contact = React.lazy(() => import("./pages/Contact"));
 const Shop = React.lazy(() => import("./pages/Shop"));
+const Wishlist = React.lazy(() => import("./pages/Wishlist"));
 import ShopDetail from "./pages/ShopDetail";
 const ProductListing = React.lazy(() => import("./pages/ProductListing"));
 const PartsList = React.lazy(() => import("./pages/PartsList"));
@@ -58,6 +59,7 @@ const App: React.FC = () => {
                 <Route path="about-us" element={<AboutUs />} />
                 <Route path="shop" element={<Shop />} />
                 <Route path="/shop-detail/:id" element={<ShopDetail />} />
+                <Route path="wishlist" element={<Wishlist />} />
                 <Route path="contact" element={<Contact />} />
                 <Route path="/blog" element={<Blog />} />
                 <Route path="/blog/single" element={<BlogSingle />} />

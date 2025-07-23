@@ -1,11 +1,33 @@
 import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import { toast } from "react-toastify";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 import $ from "jquery";
 import "slick-carousel";
+import { AppDispatch, RootState } from "../redux/store";
+import { fetchFeaturedProductVariants, Product } from "../redux/slices/productSlice";
+import { addToCart } from "../redux/slices/cartSlice";
+import { useWishlist } from "../hooks/useWishlist";
+
+// Type declaration for jQuery Slick plugin
+declare global {
+  interface JQuery {
+    slick(options?: any): JQuery;
+  }
+}
 
 const Landing: React.FC = () => {
+  const dispatch = useDispatch<AppDispatch>();
+  const { featuredProducts, featuredProductsLoading } = useSelector((state: RootState) => state.products);
+  const { isInWishlist, toggleWishlist } = useWishlist();
+
+  useEffect(() => {
+    // Fetch featured products on component mount
+    dispatch(fetchFeaturedProductVariants({ limit: 10, variantIsFeatured: true }));
+  }, [dispatch]);
+
   useEffect(() => {
     const interval = setTimeout(() => {
       if ($(".product-slider-cards").length > 0) {
@@ -26,10 +48,102 @@ const Landing: React.FC = () => {
           ],
         });
       }
-    }, 0);
+    }, 100); // Increased timeout to ensure data is loaded
 
     return () => clearTimeout(interval);
-  }, []);
+  }, [featuredProducts]); // Re-run when featured products change
+
+  // Helper function to get product image
+  const getProductImage = (product: Product) => {
+    if (product.variants && product.variants.length > 0) {
+      // Get the featured variant or first variant
+      const featuredVariant = product.variants.find(v => v.isFeatured) || product.variants[0];
+      
+      // Check for variant images first - prioritize variantImages[0].url
+      if (featuredVariant.variantImages && featuredVariant.variantImages.length > 0) {
+        return featuredVariant.variantImages[0].url;
+      }
+      
+      // Check for images array in variant as fallback
+      if (featuredVariant.images) {
+        const images = Array.isArray(featuredVariant.images) ? featuredVariant.images : JSON.parse(featuredVariant.images || '[]');
+        if (images.length > 0) {
+          return images[0];
+        }
+      }
+    }
+    
+    // Fallback to a default image
+    return "/images/04-product-01.jpg";
+  };
+
+  // Helper function to get product price
+  const getProductPrice = (product: Product) => {
+    if (!product.variants || product.variants.length === 0) {
+      return "$0";
+    }
+    
+    // Get the featured variant or first variant
+    const featuredVariant = product.variants.find(v => v.isFeatured) || product.variants[0];
+    return `$${featuredVariant.price || 0}`;
+  };
+
+  // Helper function to get product name
+  const getProductName = (product: Product) => {
+    if (!product.variants || product.variants.length === 0) {
+      return product.name || "Product";
+    }
+    
+    // Get the featured variant or first variant
+    const featuredVariant = product.variants.find(v => v.isFeatured) || product.variants[0];
+    return featuredVariant.name || product.name || "Product";
+  };
+
+  // Handle add to cart functionality
+  const handleAddToCart = (product: Product) => {
+    // Get the featured variant or first available variant
+    const featuredVariant = product.variants?.find(v => v.isFeatured) || product.variants?.[0];
+    if (!featuredVariant) {
+      toast.error("Product variant not available");
+      return;
+    }
+
+    // Check stock availability
+    if ((featuredVariant.countInStock || 0) <= 0) {
+      toast.error("Product is out of stock");
+      return;
+    }
+
+    const cartItem = {
+      id: featuredVariant.id || product.id || 0,
+      productId: product.id || 0,
+      variantId: featuredVariant.id || 0,
+      name: `${product.name}${featuredVariant.name ? ` - ${featuredVariant.name}` : ""}`,
+      price: featuredVariant.price || 0,
+      originalPrice: featuredVariant.originalPrice,
+      sku: featuredVariant.sku,
+      quantity: 1,
+      image: getProductImage(product),
+      type: product.category?.name || "product",
+      maxQuantity: featuredVariant.countInStock || 0,
+      attributes: featuredVariant.attributes
+    };
+
+    dispatch(addToCart(cartItem));
+    toast.success(`${product.name} added to cart!`);
+  };
+
+  // Handle wishlist functionality
+  const handleWishlistToggle = (product: Product) => {
+    // Get the featured variant or first available variant
+    const featuredVariant = product.variants?.find(v => v.isFeatured) || product.variants?.[0];
+    if (!featuredVariant) {
+      toast.error("Product variant not available");
+      return;
+    }
+    
+    toggleWishlist(featuredVariant.id);
+  };
 
   const images = [
     "h4-insta-img1.jpg",
@@ -103,33 +217,114 @@ const Landing: React.FC = () => {
       <section className="product-slider py-5">
         <div className="container">
           <div className="product-slider-cards row">
-            {[
-              "bay-leaf.jpg",
-              "04-product-01.jpg",
-              "04-product-02.jpg",
-              "04-product-03.jpg",
-              "04-product-05.jpg",
-              "04-product-06.jpg",
-              "04-product-06.jpg",
-            ].map((img, index) => (
-              <div
-                className="product-slider-card col-6 col-sm-4 col-md-3 col-lg-2 col-xxl-2"
-                key={index}
-              >
-                <div className="image-wrapper">
-                  <img src={`/images/${img}`} alt="product" />
-                  <div className="hover-cart-icon">
-                    <i className="bi bi-cart2"></i>
+            {featuredProductsLoading ? (
+              // Loading skeleton
+              Array.from({ length: 6 }).map((_, index) => (
+                <div
+                  className="product-slider-card col-6 col-sm-4 col-md-3 col-lg-2 col-xxl-2"
+                  key={`loading-${index}`}
+                >
+                  <div className="image-wrapper">
+                    <div 
+                      style={{ 
+                        width: '100%', 
+                        height: '200px', 
+                        backgroundColor: '#f0f0f0',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center'
+                      }}
+                    >
+                      <div className="spinner-border text-secondary" role="status">
+                        <span className="visually-hidden">Loading...</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="product-slider-card-title">
+                    <span>Loading...</span>
+                  </div>
+                  <div className="product-slider-card-price">
+                    <span>$--</span>
                   </div>
                 </div>
-                <div className="product-slider-card-title">
-                  <span>Bay Leaf</span>
+              ))
+            ) : featuredProducts.length > 0 ? (
+              // Actual featured products
+              featuredProducts.map((product, index) => (
+                <div
+                  className="product-slider-card col-6 col-sm-4 col-md-3 col-lg-2 col-xxl-2"
+                  key={product.id || index}
+                >
+                  <div className="image-wrapper">
+                    <img 
+                      src={getProductImage(product)} 
+                      alt={getProductName(product)}
+                      onError={(e) => {
+                        e.currentTarget.src = "/images/04-product-01.jpg";
+                      }}
+                    />
+                    <div className="hover-icons">
+                      <div 
+                        className="hover-cart-icon"
+                        onClick={() => handleAddToCart(product)}
+                        style={{ cursor: 'pointer' }}
+                        title="Add to Cart"
+                      >
+                        <i className="bi bi-cart2"></i>
+                      </div>
+                      <div 
+                        className="hover-wishlist-icon"
+                        onClick={() => handleWishlistToggle(product)}
+                        style={{ cursor: 'pointer' }}
+                        title={(() => {
+                          const featuredVariant = product.variants?.find(v => v.isFeatured) || product.variants?.[0];
+                          return featuredVariant && isInWishlist(featuredVariant.id) ? "Remove from Wishlist" : "Add to Wishlist";
+                        })()}
+                      >
+                        <i className={`bi ${(() => {
+                          const featuredVariant = product.variants?.find(v => v.isFeatured) || product.variants?.[0];
+                          return featuredVariant && isInWishlist(featuredVariant.id) ? 'bi-heart-fill text-danger' : 'bi-heart';
+                        })()}`}></i>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="product-slider-card-title">
+                    <span>{getProductName(product)}</span>
+                  </div>
+                  <div className="product-slider-card-price">
+                    <span>{getProductPrice(product)}</span>
+                  </div>
                 </div>
-                <div className="product-slider-card-price">
-                  <span>$21</span>
+              ))
+            ) : (
+              // Fallback when no featured products
+              [
+                "bay-leaf.jpg",
+                "04-product-01.jpg",
+                "04-product-02.jpg",
+                "04-product-03.jpg",
+                "04-product-05.jpg",
+                "04-product-06.jpg",
+              ].map((img, index) => (
+                <div
+                  className="product-slider-card col-6 col-sm-4 col-md-3 col-lg-2 col-xxl-2"
+                  key={index}
+                >
+                  <div className="image-wrapper">
+                    <img src={`/images/${img}`} alt="product" />
+                    <div className="hover-cart-icon">
+                      <i className="bi bi-cart2"></i>
+                    </div>
+                  </div>
+                  <div className="product-slider-card-title">
+                    <span>Bay Leaf</span>
+                  </div>
+                  <div className="product-slider-card-price">
+                    <span>$21</span>
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))
+            )}
           </div>
         </div>
       </section>
@@ -298,7 +493,7 @@ const Landing: React.FC = () => {
               />
               <div className="shop-section-info-shop">
                 <h2>Paradise on your plate</h2>
-                <Link to="#" className="shop-section-info-shop-btn">
+                <Link to="/shop" className="shop-section-info-shop-btn">
                   Shop now
                 </Link>
               </div>
