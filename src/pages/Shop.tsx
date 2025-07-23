@@ -20,8 +20,8 @@ const Shop: React.FC = () => {
   const { isInWishlist, toggleWishlist } = useWishlist();
   
   const [searchParams, setSearchParams] = useSearchParams();
-  const [minPrice, setMinPrice] = useState(10);
-  const [maxPrice, setMaxPrice] = useState(250);
+  const [minPrice, setMinPrice] = useState(0);  // Changed from 10 to 0
+  const [maxPrice, setMaxPrice] = useState(1000); // Changed from 250 to 1000
   const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(null);
   const [selectedSubCategoryId, setSelectedSubCategoryId] = useState<number | null>(null);
   const [selectedBrandId, setSelectedBrandId] = useState<number | null>(null);
@@ -29,6 +29,36 @@ const Shop: React.FC = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchInput, setSearchInput] = useState(""); // For immediate UI update
+
+  // Calculate dynamic price range from all products
+  const priceRange = useMemo(() => {
+    if (!products || products.length === 0) return { min: 0, max: 1000 };
+    
+    const allPrices: number[] = [];
+    products.forEach(product => {
+      if (product.variants && product.variants.length > 0) {
+        product.variants.forEach(variant => {
+          if (variant.status === "ACTIVE" && variant.isVisible !== false && variant.price) {
+            allPrices.push(variant.price);
+          }
+        });
+      }
+    });
+    
+    if (allPrices.length === 0) return { min: 0, max: 1000 };
+    
+    const min = Math.floor(Math.min(...allPrices));
+    const max = Math.ceil(Math.max(...allPrices));
+    return { min, max };
+  }, [products]);
+
+  // Update price range when products load
+  useEffect(() => {
+    if (priceRange.min !== undefined && priceRange.max !== undefined) {
+      setMinPrice(priceRange.min);
+      setMaxPrice(priceRange.max);
+    }
+  }, [priceRange]);
 
   // Debounced search effect
   useEffect(() => {
@@ -68,8 +98,16 @@ const Shop: React.FC = () => {
   // Filter products by price, subcategory, and other filters (all client-side)
   const filteredProducts = useMemo(() => {
     let filtered = products.filter((product: Product) => {
-      // Basic checks
+      // Basic checks - ensure product has valid variants
       if (!product.variants || product.variants.length === 0) return false;
+      
+      // Check if product has at least one valid variant (same logic as counting functions)
+      const hasValidVariants = product.variants.some(variant => 
+        variant.status === "ACTIVE" &&
+        variant.isVisible !== false &&
+        (variant.countInStock !== undefined ? variant.countInStock >= 0 : true)
+      );
+      if (!hasValidVariants) return false;
       
       // Search filter - search in product and variant data
       if (searchQuery.trim()) {
@@ -90,23 +128,26 @@ const Shop: React.FC = () => {
         if (!productMatches && !variantMatches) return false;
       }
 
-      // Category filter
+      // Category filter - ensure categoryId matches
       if (selectedCategoryId && product.categoryId !== selectedCategoryId) {
         return false;
       }
 
-      // Subcategory filter
+      // Subcategory filter - ensure subCategoryId matches
       if (selectedSubCategoryId && product.subCategoryId !== selectedSubCategoryId) {
         return false;
       }
 
-      // Brand filter
+      // Brand filter - ensure brandId matches
       if (selectedBrandId && product.brandId !== selectedBrandId) {
         return false;
       }
 
-      // Price range filter - check all variants for price within range
+      // Price range filter - check all VALID variants for price within range
       const hasVariantInPriceRange = product.variants.some(variant => {
+        // Only check variants that are active and visible
+        if (variant.status !== "ACTIVE" || variant.isVisible === false) return false;
+        
         const price = variant.price || 0;
         return price >= minPrice && price <= maxPrice;
       });
@@ -161,44 +202,97 @@ const Shop: React.FC = () => {
   // Get featured products for sidebar - now based on featured variants
   const featuredProducts = useMemo(() => {
     return products.filter((product: Product) => {
-      // Check if any variant is featured
-      return product.variants?.some(variant => variant.isFeatured);
+      // Check if any variant is featured and product has valid variants
+      return product.variants?.some(variant => 
+        variant.isFeatured && 
+        variant.status === "ACTIVE" &&
+        variant.isVisible !== false &&
+        (variant.countInStock !== undefined ? variant.countInStock >= 0 : true)
+      );
     }).slice(0, 3);
   }, [products]);
 
-  // Get subcategories for selected category with product counts
+  // Get subcategories for selected category with product counts - only show subcategories with products that have variants
   const subcategories = useMemo(() => {
     if (!selectedCategoryId) return [];
     const category = categories.find(cat => cat.id === selectedCategoryId);
-    return category?.subCategories || [];
-  }, [categories, selectedCategoryId]);
+    const availableSubCategories = category?.subCategories || [];
+    
+    // Filter subcategories that have products with variants
+    return availableSubCategories.filter(subCategory => {
+      const productCount = products.filter(product => 
+        product.subCategoryId === subCategory.id && 
+        product.variants && 
+        product.variants.length > 0 &&
+        product.variants.some(variant => 
+          variant.status === "ACTIVE" &&
+          variant.isVisible !== false &&
+          (variant.countInStock !== undefined ? variant.countInStock >= 0 : true) &&
+          // Check if variant price is within current price range
+          (variant.price || 0) >= minPrice && (variant.price || 0) <= maxPrice
+        )
+      ).length;
+      return productCount > 0;
+    });
+  }, [categories, selectedCategoryId, products, minPrice, maxPrice]);
 
-  // Calculate product counts for categories (client-side)
+  // Calculate product counts for categories (client-side) - only count products with valid variants
   const getCategoryProductCount = (categoryId: number) => {
     return products.filter(product => 
       product.categoryId === categoryId && 
       product.variants && 
-      product.variants.length > 0
+      product.variants.length > 0 &&
+      product.variants.some(variant => 
+        variant.status === "ACTIVE" &&
+        variant.isVisible !== false &&
+        (variant.countInStock !== undefined ? variant.countInStock >= 0 : true) &&
+        // Check if variant price is within current price range
+        (variant.price || 0) >= minPrice && (variant.price || 0) <= maxPrice
+      )
     ).length;
   };
 
-  // Calculate product counts for subcategories (client-side)
+  // Calculate product counts for subcategories (client-side) - only count products with valid variants
   const getSubCategoryProductCount = (subCategoryId: number) => {
     return products.filter(product => 
       product.subCategoryId === subCategoryId && 
       product.variants && 
-      product.variants.length > 0
+      product.variants.length > 0 &&
+      product.variants.some(variant => 
+        variant.status === "ACTIVE" &&
+        variant.isVisible !== false &&
+        (variant.countInStock !== undefined ? variant.countInStock >= 0 : true) &&
+        // Check if variant price is within current price range
+        (variant.price || 0) >= minPrice && (variant.price || 0) <= maxPrice
+      )
     ).length;
   };
 
-  // Calculate product counts for brands (client-side)
+  // Calculate product counts for brands (client-side) - only count products with valid variants
   const getBrandProductCount = (brandId: number) => {
     return products.filter(product => 
       product.brandId === brandId && 
       product.variants && 
-      product.variants.length > 0
+      product.variants.length > 0 &&
+      product.variants.some(variant => 
+        variant.status === "ACTIVE" &&
+        variant.isVisible !== false &&
+        (variant.countInStock !== undefined ? variant.countInStock >= 0 : true) &&
+        // Check if variant price is within current price range
+        (variant.price || 0) >= minPrice && (variant.price || 0) <= maxPrice
+      )
     ).length;
   };
+
+  // Filter categories that have products with variants
+  const availableCategories = useMemo(() => {
+    return categories.filter(category => getCategoryProductCount(category.id) > 0);
+  }, [categories, products, minPrice, maxPrice]);
+
+  // Filter brands that have products with variants
+  const availableBrands = useMemo(() => {
+    return brands.filter(brand => getBrandProductCount(brand.id) > 0);
+  }, [brands, products, minPrice, maxPrice]);
 
   // Update URL params when filters change
   const updateUrlParams = (newParams: Record<string, string | number | null>) => {
@@ -244,8 +338,8 @@ const Shop: React.FC = () => {
   };
 
   const resetFilters = () => {
-    setMinPrice(10);
-    setMaxPrice(250);
+    setMinPrice(priceRange.min);
+    setMaxPrice(priceRange.max);
     setSelectedCategoryId(null);
     setSelectedSubCategoryId(null);
     setSelectedBrandId(null);
@@ -255,6 +349,33 @@ const Shop: React.FC = () => {
     setSearchInput("");
     setSearchParams({});
   };
+
+  // Auto-reset invalid filters when categories/brands change
+  useEffect(() => {
+    // Check if selected category still exists and has products with variants
+    if (selectedCategoryId && !availableCategories.find(cat => cat.id === selectedCategoryId)) {
+      setSelectedCategoryId(null);
+      setSelectedSubCategoryId(null);
+    }
+    
+    // Check if selected subcategory still exists
+    if (selectedSubCategoryId && !subcategories.find(sub => sub.id === selectedSubCategoryId)) {
+      setSelectedSubCategoryId(null);
+    }
+    
+    // Check if selected brand still exists and has products with variants
+    if (selectedBrandId && !availableBrands.find(brand => brand.id === selectedBrandId)) {
+      setSelectedBrandId(null);
+    }
+  }, [selectedCategoryId, selectedSubCategoryId, selectedBrandId, availableCategories, subcategories, availableBrands]);
+
+  // Reset page to 1 when filtered products change but current page is beyond available pages
+  useEffect(() => {
+    if (currentPage > totalPages && totalPages > 0) {
+      setCurrentPage(1);
+      updateUrlParams({ page: 1 });
+    }
+  }, [currentPage, totalPages]);
 
   const getProductImage = (product: Product) => {
     if (product.variants && product.variants.length > 0) {
@@ -386,8 +507,9 @@ const Shop: React.FC = () => {
   };
   const handleMinChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newMin = parseInt(e.target.value);
-    if (maxPrice - newMin <= 10) {
-      setMinPrice(maxPrice - 10);
+    const minGap = 5; // Minimum gap between min and max
+    if (maxPrice - newMin <= minGap) {
+      setMinPrice(maxPrice - minGap);
     } else {
       setMinPrice(newMin);
     }
@@ -395,8 +517,9 @@ const Shop: React.FC = () => {
   
   const handleMaxChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newMax = parseInt(e.target.value);
-    if (newMax - minPrice <= 10) {
-      setMaxPrice(minPrice + 10);
+    const minGap = 5; // Minimum gap between min and max
+    if (newMax - minPrice <= minGap) {
+      setMaxPrice(minPrice + minGap);
     } else {
       setMaxPrice(newMax);
     }
@@ -441,7 +564,7 @@ const Shop: React.FC = () => {
                       All Categories
                     </button>
                   </li>
-                  {categories.map((category) => (
+                  {availableCategories.map((category) => (
                     <li key={category.id}>
                       <button
                         className={`btn btn-link text-start p-0 ${selectedCategoryId === category.id ? 'text-secondary fw-bold' : ''}`}
@@ -469,7 +592,7 @@ const Shop: React.FC = () => {
               </div>
 
               {/* Brands */}
-              {brands.length > 0 && (
+              {availableBrands.length > 0 && (
                 <div className="mb-4">
                   <h5 className="fw-bold">Brands</h5>
                   <ul className="list-unstyled">
@@ -481,7 +604,7 @@ const Shop: React.FC = () => {
                         All Brands
                       </button>
                     </li>
-                    {brands.map((brand) => (
+                    {availableBrands.map((brand) => (
                       <li key={brand.id}>
                         <button
                           className={`btn btn-link text-start p-0 ${selectedBrandId === brand.id ? 'text-secondary fw-bold' : ''}`}
@@ -536,15 +659,15 @@ const Shop: React.FC = () => {
                   <div className="track"></div>
                   <input
                     type="range"
-                    min={10}
-                    max={250}
+                    min={priceRange.min}
+                    max={priceRange.max}
                     value={minPrice}
                     onChange={handleMinChange}
                   />
                   <input
                     type="range"
-                    min={10}
-                    max={250}
+                    min={priceRange.min}
+                    max={priceRange.max}
                     value={maxPrice}
                     onChange={handleMaxChange}
                   />
@@ -561,8 +684,8 @@ const Shop: React.FC = () => {
                   <button
                     className="btn"
                     onClick={() => {
-                      setMinPrice(10);
-                      setMaxPrice(250);
+                      setMinPrice(priceRange.min);
+                      setMaxPrice(priceRange.max);
                     }}
                   >
                     Reset
@@ -657,7 +780,7 @@ const Shop: React.FC = () => {
                         ></button>
                       </span>
                     )}
-                    {selectedCategoryId && (
+                    {selectedCategoryId && categories.find(cat => cat.id === selectedCategoryId) && (
                       <span className="badge bg-secondary d-flex align-items-center">
                         {categories.find(cat => cat.id === selectedCategoryId)?.name}
                         <button 
@@ -667,7 +790,7 @@ const Shop: React.FC = () => {
                         ></button>
                       </span>
                     )}
-                    {selectedSubCategoryId && (
+                    {selectedSubCategoryId && subcategories.find(sub => sub.id === selectedSubCategoryId) && (
                       <span className="badge bg-secondary d-flex align-items-center">
                         {subcategories.find(sub => sub.id === selectedSubCategoryId)?.name}
                         <button 
@@ -677,7 +800,7 @@ const Shop: React.FC = () => {
                         ></button>
                       </span>
                     )}
-                    {selectedBrandId && (
+                    {selectedBrandId && brands.find(brand => brand.id === selectedBrandId) && (
                       <span className="badge bg-secondary d-flex align-items-center">
                         {brands.find(brand => brand.id === selectedBrandId)?.name}
                         <button 
@@ -694,8 +817,8 @@ const Shop: React.FC = () => {
               {/* Top Bar */}
               <div className="d-flex justify-content-between align-items-center mb-4 flex-wrap">
                 <div>
-                  Showing {filteredProducts.length > 0 ? 1 : 0}–{Math.min(filteredProducts.length, 9)} of {pagination?.total || filteredProducts.length} results
-                  {selectedCategoryId && (
+                  Showing {paginatedProducts.length > 0 ? startIndex + 1 : 0}–{startIndex + paginatedProducts.length} of {filteredProducts.length} results
+                  {selectedCategoryId && categories.find(cat => cat.id === selectedCategoryId) && (
                     <span className="text-muted ms-2">
                       in {categories.find(cat => cat.id === selectedCategoryId)?.name}
                     </span>
@@ -851,7 +974,7 @@ const Shop: React.FC = () => {
                   </div>
 
                   {/* Pagination */}
-                  {pagination && pagination.pages > 1 && (
+                  {totalPages > 1 && (
                     <nav className="mt-5 d-flex justify-content-center">
                       <ul className="pagination">
                         {currentPage > 1 && (
@@ -868,7 +991,7 @@ const Shop: React.FC = () => {
                           </li>
                         )}
                         
-                        {Array.from({ length: Math.min(pagination.pages, 5) }, (_, i) => {
+                        {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
                           const pageNum = i + 1;
                           return (
                             <li key={pageNum} className={`page-item ${currentPage === pageNum ? 'active' : ''}`}>
@@ -885,13 +1008,27 @@ const Shop: React.FC = () => {
                           );
                         })}
                         
-                        {pagination.pages > 5 && currentPage < pagination.pages - 2 && (
+                        {totalPages > 5 && currentPage < totalPages - 2 && (
                           <li className="page-item disabled">
                             <span className="page-link">...</span>
                           </li>
                         )}
                         
-                        {currentPage < pagination.pages && (
+                        {totalPages > 5 && (
+                          <li className={`page-item ${currentPage === totalPages ? 'active' : ''}`}>
+                            <button
+                              className="page-link"
+                              onClick={() => {
+                                setCurrentPage(totalPages);
+                                updateUrlParams({ page: totalPages });
+                              }}
+                            >
+                              {totalPages}
+                            </button>
+                          </li>
+                        )}
+                        
+                        {currentPage < totalPages && (
                           <li className="page-item">
                             <button
                               className="page-link"
