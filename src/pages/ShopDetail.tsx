@@ -1,11 +1,11 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { Link, useParams, useNavigate } from "react-router-dom";
+import { Link, useParams, useNavigate, useLocation } from "react-router-dom";
 import { Container } from "react-bootstrap";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { RootState, AppDispatch } from "../redux/store";
-import { fetchProductById } from "../redux/slices/productSlice";
+import { fetchProductById, fetchProducts } from "../redux/slices/productSlice";
 import { addToCart } from "../redux/slices/cartSlice";
 import { createReview } from "../redux/slices/reviewSlice";
 import { useAuth } from "../context/AuthContext";
@@ -22,9 +22,10 @@ const thumbnailContainerStyle = `
 const ShopDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const location = useLocation();
   const dispatch = useDispatch<AppDispatch>();
   
-  const { selectedProduct: product, selectedProductLoading: loading, selectedProductError: error } = useSelector((state: RootState) => state.products);
+  const { selectedProduct: product, selectedProductLoading: loading, selectedProductError: error, products } = useSelector((state: RootState) => state.products);
   const { isAuthenticated } = useAuth();
   const { isInWishlist, toggleWishlist } = useWishlist();
   
@@ -48,6 +49,8 @@ const ShopDetail: React.FC = () => {
     if (id) {
       dispatch(fetchProductById(parseInt(id)));
     }
+    // Also fetch all products for related products section
+    dispatch(fetchProducts({}));
   }, [dispatch, id]);
 
   // Set default variant and main image when product loads
@@ -114,6 +117,27 @@ const ShopDetail: React.FC = () => {
     // If no images found, return fallback
     return imageUrls.length > 0 ? imageUrls : ["/images/shop-img-01.jpg"];
   }, [selectedVariant]);
+
+  // Get related products (same brand, excluding current product)
+  const relatedProducts = useMemo(() => {
+    if (!product || !products || !product.brandId) return [];
+    
+    // Filter products with same brand, excluding current product
+    const sameBrandProducts = products.filter((p: any) => 
+      p.brandId === product.brandId && 
+      p.id !== product.id &&
+      p.variants && 
+      p.variants.length > 0 &&
+      p.variants.some((variant: any) => 
+        variant.status === "ACTIVE" &&
+        variant.isVisible !== false &&
+        (variant.countInStock !== undefined ? variant.countInStock >= 0 : true)
+      )
+    );
+    
+    // Return first 4 related products
+    return sameBrandProducts.slice(0, 4);
+  }, [product, products]);
 
   // Get product price
   const getProductPrice = () => {
@@ -272,6 +296,105 @@ const ShopDetail: React.FC = () => {
 
   const handleLoginToWriteReview = () => {
     navigate("/auth/login", { state: { redirectTo: `/shop-detail/${id}`, scrollTo: 'reviews' } });
+  };
+
+  // Utility functions for related products
+  const getRelatedProductImage = (product: any) => {
+    if (product.variants && product.variants.length > 0) {
+      const variant = product.variants.find((v: any) => v.isDefault) || product.variants[0];
+      const variantImages = variant.variantImages || variant.images;
+      if (variantImages && variantImages.length > 0) {
+        return Array.isArray(variantImages) ? variantImages[0].url || variantImages[0] : variantImages;
+      }
+    }
+    return "/images/shop-img-01.jpg";
+  };
+
+  const getRelatedProductPrice = (product: any) => {
+    if (!product.variants || product.variants.length === 0) {
+      return { price: 0, originalPrice: 0 };
+    }
+    
+    const prices = product.variants.map((v: any) => v.price || 0).filter((p: number) => p > 0);
+    if (prices.length === 0) return { price: 0, originalPrice: 0 };
+    
+    const minPrice = Math.min(...prices);
+    const maxPrice = Math.max(...prices);
+    
+    // Check for original/compare prices for discounts
+    const originalPrices = product.variants.map((v: any) => v.originalPrice || v.compareAtPrice || v.price || 0);
+    const maxOriginalPrice = Math.max(...originalPrices);
+    
+    return {
+      price: minPrice === maxPrice ? minPrice : minPrice,
+      originalPrice: maxOriginalPrice > minPrice ? maxOriginalPrice : 0,
+      priceRange: minPrice !== maxPrice ? `$${minPrice} - $${maxPrice}` : `$${minPrice}`
+    };
+  };
+
+  const handleRelatedProductAddToCart = (relatedProduct: any) => {
+    const defaultVariant = relatedProduct.variants?.find((v: any) => v.isDefault) || relatedProduct.variants?.[0];
+    if (!defaultVariant) {
+      toast.error("Product variant not available.");
+      return;
+    }
+
+    if ((defaultVariant.countInStock || 0) <= 0) {
+      toast.error("Product is out of stock.");
+      return;
+    }
+
+    const { price, originalPrice } = getRelatedProductPrice(relatedProduct);
+    
+    dispatch(
+      addToCart({
+        id: defaultVariant.id || relatedProduct.id || Date.now(),
+        productId: relatedProduct.id,
+        variantId: defaultVariant.id,
+        name: relatedProduct.name || 'Unknown Product',
+        price: price,
+        discount: originalPrice > price ? originalPrice - price : 0,
+        type: "product",
+        quantity: 1,
+        image: getRelatedProductImage(relatedProduct),
+        sku: defaultVariant.sku || relatedProduct.sku || '',
+      })
+    );
+    toast.success(`${relatedProduct.name} has been added to the cart!`);
+  };
+
+  const handleRelatedProductQuickView = (relatedProduct: any) => {
+    navigate(`/shop-detail/${relatedProduct.id}`);
+  };
+
+  const handleRelatedProductWishlist = (relatedProduct: any) => {
+    const defaultVariant = relatedProduct.variants?.find((v: any) => v.isDefault) || relatedProduct.variants?.[0];
+    if (!defaultVariant) {
+      toast.error("Product variant not available.");
+      return;
+    }
+    toggleWishlist(defaultVariant.id);
+  };
+
+  const renderRelatedProductStars = (rating: number = 0) => {
+    const stars = [];
+    const fullStars = Math.floor(rating);
+    const hasHalfStar = rating % 1 !== 0;
+    
+    for (let i = 0; i < fullStars; i++) {
+      stars.push(<i key={`full-${i}`} className="bi bi-star-fill"></i>);
+    }
+    
+    if (hasHalfStar) {
+      stars.push(<i key="half" className="bi bi-star-half"></i>);
+    }
+    
+    const remainingStars = 5 - Math.ceil(rating);
+    for (let i = 0; i < remainingStars; i++) {
+      stars.push(<i key={`empty-${i}`} className="bi bi-star"></i>);
+    }
+    
+    return stars;
   };
 
   if (loading) {
@@ -808,40 +931,80 @@ const ShopDetail: React.FC = () => {
       <section className="tea-collection-section">
         <div className="container">
           <h1 className="section-heading">Related Products</h1>
-          <div className="row tea-cards">
-            {[
-              "shop-img-01.jpg",
-              "shop-img-03.jpg",
-              "h1-product-01.jpg",
-              "shop-img-09.jpg",
-            ].map((img, i) => (
-              <div key={i} className="col-md-3 col-sm-6 tea-card">
-                <div className="tea-card-inner">
-                  <img
-                    src={`../images/${img}`}
-                    alt="Black Tea"
-                    className="tea-img"
-                  />
-                  <div className="hover-icons">
-                    <i className="bi bi-eye"></i>
-                    <i className="bi bi-heart"></i>
-                    <i className="bi bi-cart3"></i>
+          {relatedProducts.length > 0 ? (
+            <div className="row tea-cards">
+              {relatedProducts.map((relatedProduct: any) => {
+                const { price, originalPrice, priceRange } = getRelatedProductPrice(relatedProduct);
+                const hasDiscount = originalPrice > 0 && originalPrice > price;
+                const defaultVariant = relatedProduct.variants?.find((v: any) => v.isDefault) || relatedProduct.variants?.[0];
+                const isInRelatedWishlist = defaultVariant ? isInWishlist(defaultVariant.id) : false;
+                const averageRating = relatedProduct.averageRating || 0;
+                
+                return (
+                  <div key={relatedProduct.id} className="col-md-3 col-sm-6 tea-card">
+                    <div className="tea-card-inner">
+                      {hasDiscount && (
+                        <span className="sale-badge">
+                          -{Math.round(((originalPrice - price) / originalPrice) * 100)}%
+                        </span>
+                      )}
+                      <img
+                        src={getRelatedProductImage(relatedProduct)}
+                        alt={relatedProduct.name || "Product"}
+                        className="tea-img"
+                        onError={(e) => {
+                          const target = e.target as HTMLImageElement;
+                          target.src = "/images/shop-img-01.jpg";
+                        }}
+                      />
+                      <div className="hover-icons">
+                        <i 
+                          className="bi bi-eye"
+                          onClick={() => handleRelatedProductQuickView(relatedProduct)}
+                          title="Quick View"
+                        ></i>
+                        <i 
+                          className={`bi ${isInRelatedWishlist ? 'bi-heart-fill' : 'bi-heart'}`}
+                          onClick={() => handleRelatedProductWishlist(relatedProduct)}
+                          title={isInRelatedWishlist ? "Remove from Wishlist" : "Add to Wishlist"}
+                          style={{ color: isInRelatedWishlist ? '#e74c3c' : '' }}
+                        ></i>
+                        <i 
+                          className="bi bi-cart3"
+                          onClick={() => handleRelatedProductAddToCart(relatedProduct)}
+                          title="Add to Cart"
+                        ></i>
+                      </div>
+                    </div>
+                    <div className="tea-info">
+                      <span className="tea-title">{relatedProduct.name || 'Unknown Product'}</span>
+                      <span className="tea-price">
+                        {hasDiscount ? (
+                          <>
+                            <span className="text-decoration-line-through text-muted me-2">
+                              ${originalPrice}
+                            </span>
+                            <span className="text-danger fw-bold">${price}</span>
+                          </>
+                        ) : (
+                          priceRange || `$${price}`
+                        )}
+                      </span>
+                    </div>
+                    <div className="tea-stars">
+                      {renderRelatedProductStars(averageRating)}
+                    </div>
                   </div>
-                </div>
-                <div className="tea-info">
-                  <span className="tea-title">Nilgiri</span>
-                  <span className="tea-price">$45</span>
-                </div>
-                <div className="tea-stars">
-                  <i className="bi bi-star-fill"></i>
-                  <i className="bi bi-star-fill"></i>
-                  <i className="bi bi-star-fill"></i>
-                  <i className="bi bi-star-fill"></i>
-                  <i className="bi bi-star"></i>
-                </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="row">
+              <div className="col-12 text-center">
+                <p className="text-muted">No related products found from the same brand.</p>
               </div>
-            ))}
-          </div>
+            </div>
+          )}
         </div>
       </section>
     </>

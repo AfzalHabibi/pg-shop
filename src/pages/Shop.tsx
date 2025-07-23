@@ -861,7 +861,7 @@ const Shop: React.FC = () => {
               ) : (
                 <>
                   {/* Product Cards - Now properly showing variants */}
-                  <div className="row tea-cards g-5">
+                  <div className="row tea-cards g-2">
                     {filteredProducts.map((product) => {
                       const bestVariant = getBestVariantDeal(product);
                       const hasDiscount = bestVariant?.originalPrice && 
