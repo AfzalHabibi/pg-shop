@@ -8,6 +8,7 @@ import {
     fetchWishlist,
     removeFromWishlist,
     removeFromWishlistByVariant,
+    WishlistItem,
 } from "../redux/slices/wishlistSlice";
 import { addToCart } from "../redux/slices/cartSlice";
 import Loader from "../components/ui/Loader";
@@ -28,55 +29,30 @@ const Wishlist: React.FC = () => {
     }, [dispatch, isAuthenticated, user?.id]);
 
     // Helper function to get product image
-    const getProductImage = (item: any) => {
+    const getProductImage = (item: WishlistItem) => {
         if (item.variant?.variantImages && item.variant.variantImages.length > 0) {
             return item.variant.variantImages[0].url;
-        }
-        if (item.variant?.media && item.variant.media.length > 0) {
-            return item.variant.media[0].url;
-        }
-        if (item.variant?.images) {
-            const images = Array.isArray(item.variant.images)
-                ? item.variant.images
-                : JSON.parse(item.variant.images || "[]");
-            if (images.length > 0) {
-                return typeof images[0] === "string" ? images[0] : images[0].url;
-            }
-        }
-        if (item.productImage) {
-            return item.productImage;
         }
         return "/images/04-product-01.jpg";
     };
 
     // Helper function to get product name
-    const getProductName = (item: any) => {
-        return (
-            item.variant?.name ||
-            item.variant?.product?.name ||
-            item.productName ||
-            "Product"
-        );
+    const getProductName = (item: WishlistItem) => {
+        return item.variant?.name || item.productName || "Product";
     };
 
     // Helper function to get product price
-    const getProductPrice = (item: any) => {
+    const getProductPrice = (item: WishlistItem) => {
         return item.variant?.price || item.variantPrice || 0;
     };
 
     // Helper function to get original price
-    const getOriginalPrice = (item: any) => {
-        return (
-            item.variant?.originalPrice ||
-            item.variant?.compareAtPrice ||
-            item.variant?.price ||
-            item.variantPrice ||
-            0
-        );
+    const getOriginalPrice = (item: WishlistItem) => {
+        return item.variant?.originalPrice || item.variant?.price || item.variantPrice || 0;
     };
 
     // Handle remove from wishlist
-    const handleRemoveFromWishlist = async (item: any) => {
+    const handleRemoveFromWishlist = async (item: WishlistItem) => {
         try {
             if (item.id) {
                 await dispatch(removeFromWishlist(item.id)).unwrap();
@@ -90,15 +66,9 @@ const Wishlist: React.FC = () => {
     };
 
     // Handle add to cart
-    const handleAddToCart = (item: any) => {
+    const handleAddToCart = (item: WishlistItem) => {
         if (!item.variant) {
             toast.error("Product variant not available");
-            return;
-        }
-
-        // Check stock availability
-        if ((item.variant.countInStock || 0) <= 0) {
-            toast.error("Product is out of stock");
             return;
         }
 
@@ -109,12 +79,12 @@ const Wishlist: React.FC = () => {
             name: getProductName(item),
             price: getProductPrice(item),
             originalPrice: getOriginalPrice(item),
-            sku: item?.variant?.sku || item.variantSku,
+            sku: item.variant.sku || item.variantSku,
             quantity: 1,
             image: getProductImage(item),
             type: "product",
-            maxQuantity: item.variant.countInStock || 0,
-            attributes: item.variant.attributes,
+            maxQuantity: 100, // Default since countInStock is not in the new interface
+            attributes: {},
         };
 
         dispatch(addToCart(cartItem));
@@ -169,7 +139,7 @@ const Wishlist: React.FC = () => {
                             </Link>
                         </div>
                     ) : (
-                        <div className="row">
+                        <div className="row py-50">
                             <table className="table cart-table">
                                 <thead>
                                     <tr>
@@ -177,12 +147,11 @@ const Wishlist: React.FC = () => {
                                         <th scope="col">Name</th>
                                         <th scope="col">SKU</th>
                                         <th scope="col">Price</th>
-                                        <th scope="col">Description</th>
                                         <th scope="col">Action</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {wishlistItems.map((item: any) => (
+                                    {wishlistItems.map((item: WishlistItem) => (
                                         <tr key={item.id || item.variantId}>
                                             <td>
                                                 <div className="d-flex align-items-center gap-3 pro-info">
@@ -192,17 +161,21 @@ const Wishlist: React.FC = () => {
                                                         className="img-fluid m-0"
                                                         style={{ width: "60px", height: "60px", objectFit: "cover" }}
                                                     />
-                                                    <span>{item.name}</span>
                                                 </div>
                                             </td>
                                             <td className="align-middle">
                                                 {getProductName(item)}
+                                                 <p className="card-text text-muted small">
+                                                    {(item.variant?.detailDescription && item.variant.detailDescription.length > 30)
+                                                        ? item.variant.detailDescription.slice(0, 30) + "..."
+                                                        : item.variant?.detailDescription || "-"}
+                                                </p>
                                             </td>
                                             <td className="align-middle">
-                                                {item?.variant?.sku}
+                                                {item.variant?.sku || item.variantSku}
                                             </td>
                                              <td className="align-middle">
-                                                <span className="fw-bold text-white fs-5">
+                                                <span className="fw-bold fs-5">
                                                     ${getProductPrice(item)}
                                                 </span>
                                                 {getOriginalPrice(item) > getProductPrice(item) && (
@@ -212,28 +185,29 @@ const Wishlist: React.FC = () => {
                                                 )}
                                             </td>
                                             <td className="align-middle">
-                                                {item.variant?.product?.description && (
-                                                    <p className="card-text text-muted small">
-                                                        {item.variant.product.description.substring(0, 100)}
-                                                        {item.variant.product.description.length > 100 && "..."}
-                                                    </p>
-                                                )}
-                                            </td>
-                                            <td className="align-middle">
-                                                <button
-                                                    className="btn btn-custom flex-fill"
-                                                    onClick={() => handleAddToCart(item)}
-                                                >
-                                                    <i className="bi bi-cart-plus me-2"></i>
-                                                    Add to Cart
-                                                </button>
-                                                <Link
-                                                    to={`/shop-detail/${item.variant?.product?.id || item.variant?.id}`}
-                                                    className="btn btn-outline-light"
-                                                    title="View Details"
-                                                >
-                                                    <i className="bi bi-eye"></i>
-                                                </Link>
+                                                <div className="d-flex gap-2">
+                                                    <button
+                                                        className="btn btn-custom"
+                                                        onClick={() => handleAddToCart(item)}
+                                                    >
+                                                        <i className="bi bi-cart-plus me-2"></i>
+                                                        Add to Cart
+                                                    </button>
+                                                    <Link
+                                                        to={`/shop-detail/${item.variant?.product?.id || item.variantId}`}
+                                                        className="btn btn-outline-light"
+                                                        title="View Details"
+                                                    >
+                                                        <i className="bi bi-eye"></i>
+                                                    </Link>
+                                                    <button
+                                                        className="btn btn-outline-danger"
+                                                        onClick={() => handleRemoveFromWishlist(item)}
+                                                        title="Remove from Wishlist"
+                                                    >
+                                                        <i className="bi bi-trash"></i>
+                                                    </button>
+                                                </div>
                                             </td>
                                            
                                         </tr>

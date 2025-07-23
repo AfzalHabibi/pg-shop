@@ -6,6 +6,7 @@ import {
   addToWishlist,
   removeFromWishlistByVariant,
   fetchWishlistCount,
+  WishlistItem,
 } from "../redux/slices/wishlistSlice";
 
 export const useWishlist = () => {
@@ -18,8 +19,8 @@ export const useWishlist = () => {
   const user = userInformation() as any;
 
   // Check if item is in wishlist
-  const isInWishlist = (variantId: number) => {
-    return wishlistItems.some(item => item.variantId === variantId);
+  const isInWishlist = (variantId: number): boolean => {
+    return wishlistItems.some((item: WishlistItem) => item.variantId === variantId);
   };
 
   // Add item to wishlist

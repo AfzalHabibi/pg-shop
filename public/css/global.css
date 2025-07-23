@@ -1745,6 +1745,7 @@ table {
   transition: transform 0.3s ease, opacity 0.3s ease;
 }
 
+
 .popup-transition {
   transform: scale(1);
   opacity: 1;

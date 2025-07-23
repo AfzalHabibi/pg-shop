@@ -28,10 +28,29 @@ const Landing: React.FC = () => {
     dispatch(fetchFeaturedProductVariants({ limit: 10, variantIsFeatured: true }));
   }, [dispatch]);
 
+  // Cleanup slick on component unmount
   useEffect(() => {
-    const interval = setTimeout(() => {
-      if ($(".product-slider-cards").length > 0) {
-        $(".product-slider-cards").slick({
+    return () => {
+      const $slider = $(".product-slider-cards");
+      if ($slider.hasClass('slick-initialized')) {
+        $slider.slick('unslick');
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    let timeoutId: number;
+    
+    const initializeSlick = () => {
+      const $slider = $(".product-slider-cards");
+      
+      // Check if slick is already initialized and destroy it
+      if ($slider.hasClass('slick-initialized')) {
+        $slider.slick('unslick');
+      }
+      
+      if ($slider.length > 0 && featuredProducts.length > 0) {
+        $slider.slick({
           slidesToShow: 6,
           slidesToScroll: 1,
           autoplay: true,
@@ -48,10 +67,24 @@ const Landing: React.FC = () => {
           ],
         });
       }
-    }, 100); // Increased timeout to ensure data is loaded
+    };
 
-    return () => clearTimeout(interval);
-  }, [featuredProducts]); // Re-run when featured products change
+    // Only initialize slick if we have featured products
+    if (featuredProducts.length > 0) {
+      timeoutId = setTimeout(initializeSlick, 100);
+    }
+
+    return () => {
+      if (timeoutId) {
+        clearTimeout(timeoutId);
+      }
+      // Cleanup slick on component unmount or before re-initialization
+      const $slider = $(".product-slider-cards");
+      if ($slider.hasClass('slick-initialized')) {
+        $slider.slick('unslick');
+      }
+    };
+  }, [featuredProducts]);
 
   // Helper function to get product image
   const getProductImage = (product: Product) => {

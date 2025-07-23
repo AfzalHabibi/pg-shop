@@ -80,96 +80,119 @@ const Cart: React.FC<CartProps> = ({
   };
 
   return (
-    <table className="table cart-table">
-      <thead>
-        <tr>
-          <th scope="col">Product Info</th>
-          <th scope="col">Quantity</th>
-          <th scope="col" colSpan={2}>
-            Price
-          </th>
-          {!showGoToShopping && <th>Action</th>}
-        </tr>
-      </thead>
-      <tbody>
-        {cartItems.map((item) => (
-          <tr key={item.id}>
-            <td>
-              <div className="d-flex align-items-center gap-3 pro-info">
-                <img
-                  src={item.image}
-                  alt={item.name}
-                  className="img-fluid m-0"
-                  style={{ width: "60px", height: "60px", objectFit: "cover" }}
-                />
-                <span>{item.name}</span>
-              </div>
-            </td>
-            <td className="align-middle">
-              <div className="d-flex align-items-Contact Numbernter justify-content-center">
-                <button
-                  className="cart-plus-btn"
-                  onClick={() => handleQuantityChange(item.id, "decrement")}
-                  disabled={item.quantity <= 1}
-                >
-                  <i className="fa-solid fa-minus small"></i>
-                </button>
-                <span className="cart-numbering">{item.quantity}</span>
-                <button
-                  className="cart-plus-btn"
-                  onClick={() => handleQuantityChange(item.id, "increment")}
-                >
-                  <i className="fa-solid fa-plus small"></i>
-                </button>
-              </div>
-            </td>
-            <td className="align-middle">
-              Rs{" "}
-              {(
-                (item.price - (item.discount || 0)) *
-                item.quantity
-              ).toLocaleString(undefined, { minimumFractionDigits: 2 })}
-            </td>
-            <td className="align-middle" colSpan={2}>
-              <button
-                className="btn text-danger"
-                onClick={() => handleDelete(item.id)}
-              >
-                <Trash size={18} />
-              </button>
-            </td>
-          </tr>
-        ))}
-        {cartItems.length > 0 && showGoToShopping && (
-          <tr className="border-0">
-            <td className="pt-5 border-0 align-middle">
-              <button
-                className="login-button cart w-100 py-2"
-                onClick={handleGoToShopping}
-              >
-                Shop Now
-              </button>
-            </td>
-            <td className="pt-5 border-0 align-middle">
-              <span className="ms-2">{cartItems.length} Items</span>
-            </td>
-            <td className="pt-5 border-0 align-middle" colSpan={2}>
-              <span>
-                Rs
-                {cartItems
-                  .reduce(
-                    (total, item) =>
-                      total +
-                      (item.price - (item.discount || 0)) * item.quantity,
-                    0
-                  )
-                  .toLocaleString(undefined, { minimumFractionDigits: 2 })}
-              </span>
-            </td>
-          </tr>
-        )}
-      </tbody>
-    </table>
+    <>
+      {cartItems.length === 0 ? (
+        <div className="text-center py-5">
+          <div className="mb-3">
+            <i className="bi bi-cart3 fs-1 text-muted"></i>
+          </div>
+          <h5 className="text-muted mb-3">Your cart is empty</h5>
+          <p className="text-muted mb-4">Add some items to get started!</p>
+          {showGoToShopping && (
+            <button
+              className="login-button cart px-4 py-2"
+              onClick={() => {
+                if (onGoToShopping) onGoToShopping();
+                navigate("/shop");
+              }}
+            >
+              Continue Shopping
+            </button>
+          )}
+        </div>
+      ) : (
+        <table className="table cart-table">
+          <thead>
+            <tr>
+              <th scope="col">Product Info</th>
+              <th scope="col">Quantity</th>
+              <th scope="col" colSpan={2}>
+                Price
+              </th>
+              {!showGoToShopping && <th>Action</th>}
+            </tr>
+          </thead>
+          <tbody>
+            {cartItems.map((item) => (
+              <tr key={item.id}>
+                <td>
+                  <div className="d-flex align-items-center gap-3 pro-info">
+                    <img
+                      src={item.image}
+                      alt={item.name}
+                      className="img-fluid m-0"
+                      style={{ width: "60px", height: "60px", objectFit: "cover" }}
+                    />
+                    <span>{item.name}</span>
+                  </div>
+                </td>
+                <td className="align-middle">
+                  <div className="d-flex align-items-Contact Numbernter justify-content-center">
+                    <button
+                      className="cart-plus-btn"
+                      onClick={() => handleQuantityChange(item.id, "decrement")}
+                      disabled={item.quantity <= 1}
+                    >
+                      <i className="fa-solid fa-minus small"></i>
+                    </button>
+                    <span className="cart-numbering">{item.quantity}</span>
+                    <button
+                      className="cart-plus-btn"
+                      onClick={() => handleQuantityChange(item.id, "increment")}
+                    >
+                      <i className="fa-solid fa-plus small"></i>
+                    </button>
+                  </div>
+                </td>
+                <td className="align-middle">
+                  Rs{" "}
+                  {(
+                    (item.price - (item.discount || 0)) *
+                    item.quantity
+                  ).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                </td>
+                <td className="align-middle" colSpan={2}>
+                  <button
+                    className="btn text-danger"
+                    onClick={() => handleDelete(item.id)}
+                  >
+                    <Trash size={18} />
+                  </button>
+                </td>
+              </tr>
+            ))}
+            {cartItems.length > 0 && showGoToShopping && (
+              <tr className="border-0">
+                <td className="pt-5 border-0 align-middle">
+                  <button
+                    className="login-button cart w-100 py-2"
+                    onClick={handleGoToShopping}
+                  >
+                    Shop Now
+                  </button>
+                </td>
+                <td className="pt-5 border-0 align-middle">
+                  <span className="ms-2">{cartItems.length} Items</span>
+                </td>
+                <td className="pt-5 border-0 align-middle" colSpan={2}>
+                  <span>
+                    Rs
+                    {cartItems
+                      .reduce(
+                        (total, item) =>
+                          total +
+                          (item.price - (item.discount || 0)) * item.quantity,
+                        0
+                      )
+                      .toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                  </span>
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      )}
+    </>
   );
 };
 

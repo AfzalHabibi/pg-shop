@@ -1,6 +1,8 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
+import { useSelector } from "react-redux";
+import { RootState } from "../redux/store";
 import Cart from "./Cart";
 
 interface CartSidebarProps {
@@ -9,6 +11,17 @@ interface CartSidebarProps {
 }
 
 const CartSidebar: React.FC<CartSidebarProps> = ({ isOpen, onClose }) => {
+  const cartItemsCount = useSelector(
+    (state: RootState) => state.cart.items.length
+  );
+
+  // Auto-close sidebar when cart becomes empty
+  useEffect(() => {
+    if (cartItemsCount === 0 && isOpen) {
+      onClose();
+    }
+  }, [cartItemsCount, isOpen, onClose]);
+
   return (
     <>
       {/* Overlay */}

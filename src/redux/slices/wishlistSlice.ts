@@ -6,43 +6,32 @@ export interface WishlistItem {
   id: number;
   userId: number;
   variantId: number;
-  createdAt?: string;
-  updatedAt?: string;
-  productName?: string;
-  productImage?: string;
-  variantPrice?: number;
-  variantSku?: string;
+  createdAt: string;
+  user: {
+    id: number;
+    firstName: string;
+    lastName: string;
+    email: string;
+  };
   variant?: {
     id: number;
     name: string;
-    price: number;
-    originalPrice?: number;
-    compareAtPrice?: number;
     sku: string;
-    countInStock: number;
-    isFeatured?: boolean;
-    attributes?: any;
-    variantImages?: Array<{
-      id: number;
-      url: string;
-      type: string;
-    }>;
-    images?: any;
-    media?: Array<{
-      id: number;
-      url: string;
-      type: string;
-    }>;
+    price: number;
+    detailDescription: string;
+    originalPrice?: number;
     product: {
       id: number;
       name: string;
-      description?: string;
-      sku: string;
-      status: string;
-      categoryId?: number;
-      brandId?: number;
     };
+    variantImages: Array<{
+      id: number;
+      url: string;
+    }>;
   };
+  productName: string;
+  variantPrice: number;
+  variantSku: string;
 }
 
 interface WishlistState {

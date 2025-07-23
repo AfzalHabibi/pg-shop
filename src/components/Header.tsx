@@ -44,6 +44,20 @@ const Header: React.FC = () => {
 
   const user = userInformation() as any;
 
+  // Auto-close cart sidebar when cart becomes empty
+  useEffect(() => {
+    if (cartItemsCount === 0 && isCartOpen) {
+      setIsCartOpen(false);
+    }
+  }, [cartItemsCount, isCartOpen]);
+
+  // Handle cart button click - only open if cart has items
+  const handleCartClick = () => {
+    if (cartItemsCount > 0) {
+      setIsCartOpen(true);
+    }
+  };
+
   // Fetch wishlist count when user is authenticated
   useEffect(() => {
     if (isAuthenticated && user?.id) {
@@ -184,8 +198,7 @@ const Header: React.FC = () => {
                   <span
                     className={isAboutPage && !isScrolled ? "text-white" : ""}
                   >
-                    <i className="bi bi-heart me-1"></i>
-                    Wishlist
+                    <i className="bi bi-heart me-1" style={{fontSize: '20px'}}></i>
                   </span>
                   {wishlistItemsCount > 0 && (
                     <span className="cart-badge">{wishlistItemsCount}</span>
@@ -195,8 +208,13 @@ const Header: React.FC = () => {
 
               <div className="position-relative">
                 <button
-                  onClick={() => setIsCartOpen(true)}
-                  className="nav-link bg-transparent border-0"
+                  onClick={handleCartClick}
+                  className={`nav-link bg-transparent border-0 ${cartItemsCount === 0 ? 'disabled-cart' : ''}`}
+                  disabled={cartItemsCount === 0}
+                  style={{
+                    opacity: cartItemsCount === 0 ? 0.5 : 1,
+                    cursor: cartItemsCount === 0 ? 'not-allowed' : 'pointer'
+                  }}
                 >
                   <span
                     className={isAboutPage && !isScrolled ? "text-white" : ""}
