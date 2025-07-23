@@ -369,7 +369,7 @@ const Shop: React.FC = () => {
   const handleQuickView = (product: Product) => {
     // This would open a modal with quick product details
     // For now, we'll just navigate to the product detail page
-    window.location.href = `/product/${product.id}`;
+    window.location.href = `/shop-detail/${product.id}`;
   };
 
   const handleWishlist = (product: Product) => {
@@ -505,7 +505,7 @@ const Shop: React.FC = () => {
                         />
                         <div>
                           <small>
-                            <Link to={`/product/${product.id}`} className="text-decoration-none">
+                            <Link to={`/shop-detail/${product.id}`} className="text-decoration-none">
                               {product.name}
                             </Link>
                           </small>
@@ -757,7 +757,7 @@ const Shop: React.FC = () => {
                               </span>
                             )}
                             
-                            <Link to={`/product/${product.id}`}>
+                            <Link to={`/shop-detail/${product.id}`}>
                               <img
                                 src={getProductImage(product)}
                                 className="tea-img w-100"
@@ -803,7 +803,7 @@ const Shop: React.FC = () => {
                           <div className="mt-2">
                             <div className="d-flex justify-content-between align-items-start">
                               <Link 
-                                to={`/product/${product.id}`}
+                                to={`/shop-detail/${product.id}`}
                                 className="tea-title text-decoration-none text-dark flex-grow-1"
                               >
                                 {product.name}

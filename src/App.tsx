@@ -57,7 +57,7 @@ const App: React.FC = () => {
                 <Route index element={<Home />} />
                 <Route path="about-us" element={<AboutUs />} />
                 <Route path="shop" element={<Shop />} />
-                <Route path="/shop-detail" element={<ShopDetail />} />
+                <Route path="/shop-detail/:id" element={<ShopDetail />} />
                 <Route path="contact" element={<Contact />} />
                 <Route path="/blog" element={<Blog />} />
                 <Route path="/blog/single" element={<BlogSingle />} />
