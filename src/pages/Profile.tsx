@@ -15,15 +15,22 @@ import * as bootstrap from "bootstrap"; // Import bootstrap for modal control
 import { addToCart, clearCart } from "../redux/slices/cartSlice";
 import ReviewHistory from "../components/ReviewHistory";
 import { fetchReviews } from "../redux/slices/reviewSlice"
+import { Camera } from "lucide-react";
+import { useMemo } from "react";
 interface ProfileFormInputs {
+  id?: number;
   firstName: string;
   lastName: string;
   email: string;
+  address: string;
   phoneNumber: string;
+  city: string;
+  state: string;
+  country: string;
+  postalCode: string;
   dateOfBirth: string;
-  timezone?: string;
-  language?: string;
-  preferences?: any;
+  timezone: string;
+  language: string;
 }
 
 interface OrderItem {
@@ -67,7 +74,7 @@ const Profile: React.FC = () => {
   const { reviews } = useSelector((state: RootState) => state.reviews)
   // @ts-ignore
   const navigate = useNavigate();
-  const { userInformation } = useAuth();
+  const { userInformation, updateUser } = useAuth();
   const [showOrderTable, setShowOrderTable] = useState(true);
   const [showReviewTable, setShowReviewTable] = useState(false);
   const [showReviewItemTable, setShowReviewItemTable] = useState(false);
@@ -79,14 +86,39 @@ const Profile: React.FC = () => {
   const [reviewComment, setReviewComment] = useState<string>(""); // Review comment
   const [hoveredRating, setHoveredRating] = useState<number | null>(null); // For star hover effect
   const [itemReviewStatus, setItemReviewStatus] = useState<{ [key: number]: boolean }>({}); // Track reviewed items
+  const [profileImageUploading, setProfileImageUploading] = useState(false);
+  const [currentProfileImage, setCurrentProfileImage] = useState<string>("");
 
   const toggleOrderTable = () => setShowOrderTable((prev) => !prev);
   const toggleReviewTable = () => setShowReviewTable((prev) => !prev);
   const toggleReviewItemTable = () => setShowReviewItemTable((prev) => !prev);
 
-  const user = userInformation() as any;
+  // Memoize user object to prevent infinite loops
+  const user = useMemo(() => {
+    return userInformation() as any;
+  }, [userInformation]);
+
+  console.log("user logged in", user);
   const userId = user?.id;
   const userReviews = reviews.filter((review: any) => review.user_id === userId)
+  
+  // Get default address from user's addresses
+  const defaultAddress = useMemo(() => {
+    if (user?.addresses && Array.isArray(user.addresses)) {
+      return user.addresses.find((addr: any) => addr.isDefault) || user.addresses[0] || {};
+    }
+    return {};
+  }, [user?.addresses]);
+  
+  // Initialize profile image
+  useEffect(() => {
+    if (user?.profileImage?.url) {
+      setCurrentProfileImage(user.profileImage.url);
+    } else {
+      setCurrentProfileImage("https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTSLU5_eUUGBfxfxRd4IquPiEwLbt4E_6RYMw&s");
+    }
+  }, [user?.profileImage?.url]); // Only depend on the specific value that matters
+
   // Fetch orders by user ID
   useEffect(() => {
     if (userId) {
@@ -103,6 +135,8 @@ const Profile: React.FC = () => {
   const {
     register,
     handleSubmit,
+    setValue,
+    reset,
     formState: { errors },
   } = useForm<ProfileFormInputs>({
     defaultValues: {
@@ -110,11 +144,83 @@ const Profile: React.FC = () => {
       lastName: user?.lastName || "",
       email: user?.email?.toLowerCase() || "",
       phoneNumber: user?.phoneNumber || "",
+      address: defaultAddress?.addressLine1 || "",
+      city: defaultAddress?.city || "",
+      state: defaultAddress?.state || "",
+      country: defaultAddress?.country || "",
+      postalCode: defaultAddress?.postalCode || "",
       dateOfBirth: formatDateToYYYYMMDD(user?.dateOfBirth),
       timezone: user?.timezone || "",
       language: user?.language || "en",
     },
   });
+
+  // Update form when user data changes
+  useEffect(() => {
+    if (user) {
+      reset({
+        firstName: user?.firstName || "",
+        lastName: user?.lastName || "",
+        email: user?.email?.toLowerCase() || "",
+        phoneNumber: user?.phoneNumber || "",
+        address: defaultAddress?.addressLine1 || "",
+        city: defaultAddress?.city || "",
+        state: defaultAddress?.state || "",
+        country: defaultAddress?.country || "",
+        postalCode: defaultAddress?.postalCode || "",
+        dateOfBirth: formatDateToYYYYMMDD(user?.dateOfBirth),
+        timezone: user?.timezone || "",
+        language: user?.language || "en",
+      });
+    }
+  }, [user?.id, user?.firstName, user?.lastName, user?.email, user?.phoneNumber, defaultAddress?.addressLine1, defaultAddress?.city, defaultAddress?.state, defaultAddress?.country, defaultAddress?.postalCode, user?.dateOfBirth, user?.timezone, user?.language, reset]); // Only depend on specific user fields
+
+  const handleProfileImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    // Validate file type
+    if (!file.type.startsWith('image/')) {
+      toast.error('Please select a valid image file');
+      return;
+    }
+
+    // Validate file size (5MB limit)
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error('File size should be less than 5MB');
+      return;
+    }
+
+    setProfileImageUploading(true);
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+
+      const response = await api.post(`/media/upload?type=profile&sub_type=${user?.id}`, formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      });
+
+      if (response.data.success) {
+        const newImageUrl = response.data.data.url;
+        setCurrentProfileImage(newImageUrl);
+        
+        // Update user data in context
+        const updatedUser = { ...user, profileImage: { url: newImageUrl } };
+        updateUser(updatedUser);
+        
+        toast.success('Profile image updated successfully!');
+      } else {
+        toast.error('Failed to upload image');
+      }
+    } catch (error: any) {
+      console.error('Profile image upload failed:', error);
+      toast.error(error.response?.data?.message || 'Failed to upload image');
+    } finally {
+      setProfileImageUploading(false);
+    }
+  };
 
   const onSubmit = async (data: ProfileFormInputs) => {
     try {
@@ -124,6 +230,9 @@ const Profile: React.FC = () => {
       };
       const response = await api.put("auth/update_profile", formattedData);
       if (response.status === 200) {
+        // Update user data in context
+        const updatedUser = { ...user, ...response.data.data };
+        updateUser(updatedUser);
         toast.success("Profile Updated!");
       }
     } catch (error: any) {
@@ -345,11 +454,42 @@ const Profile: React.FC = () => {
         <div className="col-lg-4 col-12">
           {/* Profile Summary Section */}
           <div className="profile-card flex-column">
-            <img
-              src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTSLU5_eUUGBfxfxRd4IquPiEwLbt4E_6RYMw&s"
-              alt="Profile"
-              className="m-0 profie-img"
-            />
+            <div className="position-relative d-inline-block">
+              <label htmlFor="profileImage" className="cursor-pointer position-relative" style={{ cursor: "pointer" }}>
+                <img
+                  src={currentProfileImage}
+                  alt="Profile"
+                  className="m-0 profie-img rounded-circle"
+                  style={{ width: "120px", height: "120px", objectFit: "cover" }}
+                />
+                <div 
+                  className="position-absolute bg-dark bg-opacity-75 rounded-circle d-flex align-items-center justify-content-center"
+                  style={{ 
+                    width: "30px", 
+                    height: "30px", 
+                    bottom: "5px", 
+                    right: "5px",
+                    cursor: "pointer"
+                  }}
+                >
+                  {profileImageUploading ? (
+                    <div className="spinner-border spinner-border-sm text-white" role="status">
+                      <span className="visually-hidden">Loading...</span>
+                    </div>
+                  ) : (
+                    <Camera size={16} className="text-white" />
+                  )}
+                </div>
+              </label>
+              <input 
+                type="file" 
+                id="profileImage" 
+                className="d-none" 
+                accept="image/*"
+                onChange={handleProfileImageUpload}
+                disabled={profileImageUploading}
+              />
+            </div>
             <div className="profile-info w-100">
               <h1 className="text-center">
                 {user?.firstName?.toUpperCase() || "GUEST"}{" "}
@@ -362,27 +502,114 @@ const Profile: React.FC = () => {
                     <input
                       type="text"
                       id="first_name"
-                      className="form-control custom-input"
-                      {...register("firstName")}
+                      className={`form-control custom-input ${errors.firstName ? 'is-invalid' : ''}`}
+                      {...register("firstName", { required: "First name is required" })}
                     />
+                    {errors.firstName && (
+                      <div className="invalid-feedback">{errors.firstName.message}</div>
+                    )}
                   </div>
                   <div className="mb-2 col-md-6">
                     <label htmlFor="last_name">Last Name:</label>
                     <input
                       type="text"
                       id="last_name"
-                      className="form-control custom-input"
-                      {...register("lastName")}
+                      className={`form-control custom-input ${errors.lastName ? 'is-invalid' : ''}`}
+                      {...register("lastName", { required: "Last name is required" })}
                     />
+                    {errors.lastName && (
+                      <div className="invalid-feedback">{errors.lastName.message}</div>
+                    )}
                   </div>
                   <div className="mb-2 col-md-6">
                     <label htmlFor="email">Email:</label>
                     <input
                       type="email"
                       id="email"
-                      className="form-control custom-input"
-                      {...register("email")}
+                      className={`form-control custom-input ${errors.email ? 'is-invalid' : ''}`}
+                      {...register("email", { 
+                        required: "Email is required",
+                        pattern: {
+                          value: /^\S+@\S+\.\S+$/,
+                          message: "Invalid email format"
+                        }
+                      })}
                     />
+                    {errors.email && (
+                      <div className="invalid-feedback">{errors.email.message}</div>
+                    )}
+                  </div>
+                  <div className="mb-2 col-md-6">
+                    <label htmlFor="phone">Phone:</label>
+                    <input
+                      type="text"
+                      id="phone"
+                      className={`form-control custom-input ${errors.phoneNumber ? 'is-invalid' : ''}`}
+                      {...register("phoneNumber")}
+                    />
+                    {errors.phoneNumber && (
+                      <div className="invalid-feedback">{errors.phoneNumber.message}</div>
+                    )}
+                  </div>
+                  <div className="mb-2 col-12">
+                    <label htmlFor="address">Address:</label>
+                    <input
+                      type="text"
+                      id="address"
+                      className={`form-control custom-input ${errors.address ? 'is-invalid' : ''}`}
+                      {...register("address")}
+                    />
+                    {errors.address && (
+                      <div className="invalid-feedback">{errors.address.message}</div>
+                    )}
+                  </div>
+                  <div className="mb-2 col-md-4">
+                    <label htmlFor="city">City:</label>
+                    <input
+                      type="text"
+                      id="city"
+                      className={`form-control custom-input ${errors.city ? 'is-invalid' : ''}`}
+                      {...register("city")}
+                    />
+                    {errors.city && (
+                      <div className="invalid-feedback">{errors.city.message}</div>
+                    )}
+                  </div>
+                  <div className="mb-2 col-md-4">
+                    <label htmlFor="state">State:</label>
+                    <input
+                      type="text"
+                      id="state"
+                      className={`form-control custom-input ${errors.state ? 'is-invalid' : ''}`}
+                      {...register("state")}
+                    />
+                    {errors.state && (
+                      <div className="invalid-feedback">{errors.state.message}</div>
+                    )}
+                  </div>
+                  <div className="mb-2 col-md-4">
+                    <label htmlFor="country">Country:</label>
+                    <input
+                      type="text"
+                      id="country"
+                      className={`form-control custom-input ${errors.country ? 'is-invalid' : ''}`}
+                      {...register("country")}
+                    />
+                    {errors.country && (
+                      <div className="invalid-feedback">{errors.country.message}</div>
+                    )}
+                  </div>
+                  <div className="mb-2 col-md-6">
+                    <label htmlFor="postalCode">Postal Code:</label>
+                    <input
+                      type="text"
+                      id="postalCode"
+                      className={`form-control custom-input ${errors.postalCode ? 'is-invalid' : ''}`}
+                      {...register("postalCode")}
+                    />
+                    {errors.postalCode && (
+                      <div className="invalid-feedback">{errors.postalCode.message}</div>
+                    )}
                   </div>
                   <div className="mb-2 col-md-6">
                     <label htmlFor="timezone">Timezone:</label>
@@ -392,15 +619,6 @@ const Profile: React.FC = () => {
                       className="form-control custom-input"
                       placeholder="e.g. UTC, PST, etc."
                       {...register("timezone")}
-                    />
-                  </div>
-                  <div className="mb-2 col-md-6">
-                    <label htmlFor="phone">Phone:</label>
-                    <input
-                      type="text"
-                      id="phone"
-                      className="form-control custom-input"
-                      {...register("phoneNumber")}
                     />
                   </div>
                   <div className="mb-2 col-md-6">
@@ -417,7 +635,7 @@ const Profile: React.FC = () => {
                       <option value="ur">Urdu</option>
                     </select>
                   </div>
-                  <div className="mb-3 col-12">
+                  <div className="mb-3 col-md-6">
                     <label htmlFor="dateOfBirth">Date of Birth:</label>
                     <input
                       type="date"
@@ -428,7 +646,7 @@ const Profile: React.FC = () => {
                   </div>
                   <div className="mb-3 col-12 text-end">
                     <button type="submit" className="btn btn-primary">
-                      Update
+                      Update Profile
                     </button>
                   </div>
                 </div>
@@ -478,7 +696,7 @@ const Profile: React.FC = () => {
                         <ul className="nav nav-tabs">
                           <li className="nav-item">
                             <button
-                              className={`nav-link tab-link ${activeTab === "pendingOrder" ? "active" : ""}`}
+                              className={`nav-link tab-link w-100 ${activeTab === "pendingOrder" ? "active" : ""}`}
                               onClick={() => setActiveTab("pendingOrder")}
                             >
                               Pending Orders
@@ -486,7 +704,7 @@ const Profile: React.FC = () => {
                           </li>
                           <li className="nav-item">
                             <button
-                              className={`nav-link tab-link ${activeTab === "completedOrder" ? "active" : ""}`}
+                              className={`nav-link tab-link w-100 ${activeTab === "completedOrder" ? "active" : ""}`}
                               onClick={() => setActiveTab("completedOrder")}
                             >
                               Completed Orders

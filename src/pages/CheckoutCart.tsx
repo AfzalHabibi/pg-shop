@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react"; // Import useEffect
+import React, { useState, useEffect, useMemo } from "react"; // Import useEffect and useMemo
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../redux/store";
 import { createOrder } from "../redux/slices/orderSlice";
@@ -36,8 +36,18 @@ const CheckoutCart: React.FC = () => {
     0
   );
 
+  // Memoize user object to prevent infinite loops
+  const user = useMemo(() => {
+    return userInformation() as any;
+  }, [userInformation]);
 
-  const user = userInformation() as any; // Assuming userInformation is a function that returns user data
+  // Get default address from user's addresses
+  const defaultAddress = useMemo(() => {
+    if (user?.addresses && Array.isArray(user.addresses)) {
+      return user.addresses.find((addr: any) => addr.isDefault) || user.addresses[0] || {};
+    }
+    return {};
+  }, [user?.addresses]);
 
   // user is already retrieved from useAuth
   // Redirect to "/" if the cart is empty
@@ -172,13 +182,13 @@ const CheckoutCart: React.FC = () => {
               <div className="col-md-6">
                 <label htmlFor="firstName" className="form-label">First Name</label>
                 <input type="text" className="form-control" id="firstName" name="firstName"
-                defaultValue={user?.first_name} // Assuming user is an object with first_name property
+                defaultValue={user?.firstName || ""} 
                  placeholder="FIRST NAME" required />
               </div>
               <div className="col-md-6">
                 <label htmlFor="lastName" className="form-label">Last Name</label>
                 <input type="text" className="form-control" id="lastName" name="lastName" 
-                defaultValue={user?.last_name} // Assuming user is an object with last_name property
+                defaultValue={user?.lastName || ""} 
                 placeholder="LAST NAME" required />
               </div>
             </div>
@@ -186,13 +196,13 @@ const CheckoutCart: React.FC = () => {
               <div className="col-md-6">
                 <label htmlFor="email" className="form-label">Email Address</label>
                 <input type="email" className="form-control" id="email" name="email"
-                defaultValue={user?.email} // Assuming user is an object with email property
+                defaultValue={user?.email || ""} 
                  placeholder="EMAIL ADDRESS" required />
               </div>
               <div className="col-md-6">
                 <label htmlFor="contactNumber" className="form-label">Contact Number</label>
                 <input type="tel" className="form-control" id="contactNumber" name="contactNumber" 
-                  defaultValue={user?.phone} // Assuming user is an object with phone property
+                  defaultValue={user?.phoneNumber || ""} 
                   placeholder="CONTACT NUMBER" required />
               </div>
             </div>
@@ -200,13 +210,15 @@ const CheckoutCart: React.FC = () => {
               <div className="col-md-4">
                 <label htmlFor="Country" className="form-label">Country/Region</label>
                 <select className="form-select" id="Country" name="Country" 
+                defaultValue={defaultAddress?.country || "Pakistan"}
                 required>
                   <option value="Pakistan">Pakistan</option>
                 </select>
               </div>
               <div className="col-md-4">
                 <label htmlFor="state" className="form-label">State/Province</label>
-                <select className="form-select" id="state" name="state" defaultValue="" required>
+                <select className="form-select" id="state" name="state" 
+                defaultValue={defaultAddress?.state || ""} required>
                   <option value="" disabled>STATE/PROVINCE</option>
                   <option value="Punjab">Punjab</option> {/* Added new option for Pakistan */}
                   <option value="Sindh">Sindh</option> {/* Added new option for Pakistan */}
@@ -218,7 +230,7 @@ const CheckoutCart: React.FC = () => {
               <div className="col-md-4">
                 <label htmlFor="city" className="form-label">City</label>
                 <input type="text" className="form-control" id="city" name="city" 
-                defaultValue={user?.city} // Assuming user is an object with city property
+                defaultValue={defaultAddress?.city || ""} 
                  placeholder="CITY" required />
               </div>
             </div>
@@ -226,13 +238,13 @@ const CheckoutCart: React.FC = () => {
               <div className="col-md-8">
                 <label htmlFor="address" className="form-label">Address</label>
                 <input type="text" className="form-control" id="address" name="address"
-                defaultValue={user?.address} // Assuming user is an object with address property
+                defaultValue={defaultAddress?.addressLine1 || ""} 
                  placeholder="ADDRESS" required />
               </div>
               <div className="col-md-4">
                 <label htmlFor="zipCode" className="form-label">Zip/Postal Code</label>
                 <input type="text" className="form-control" id="zipCode" name="zipCode" 
-                defaultValue={user?.postal_code} // Assuming user is an object with postal_code property
+                defaultValue={defaultAddress?.postalCode || ""} 
                  placeholder="ZIP/POSTAL CODE" required />
               </div>
             </div>

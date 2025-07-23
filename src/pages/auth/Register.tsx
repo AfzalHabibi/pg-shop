@@ -14,6 +14,11 @@ interface RegisterFormInputs {
   confirm_password: string;
   phoneNumber?: string;
   dateOfBirth?: string;
+  address?: string;
+  city?: string;
+  state?: string;
+  country?: string;
+  postalCode?: string;
 }
 
 const Register: React.FC = () => {
@@ -119,34 +124,7 @@ const Register: React.FC = () => {
           register={register}
           error={errors.confirm_password}
         />
-        <div className="mb-3">
-          <label className="fs-14">Phone Number (Optional)</label>
-          <input
-            type="tel"
-            className={`form-control ${errors.phoneNumber ? "is-invalid" : ""}`}
-            placeholder="Enter your phone number"
-            {...register("phoneNumber", {
-              pattern: {
-                value: /^\+?[\d\s\-\(\)]{10,20}$/,
-                message: "Invalid phone number format"
-              }
-            })}
-          />
-          {errors.phoneNumber && (
-            <span className="invalid-feedback">{errors.phoneNumber.message}</span>
-          )}
-        </div>
-        <div className="mb-3">
-          <label className="fs-14">Date of Birth (Optional)</label>
-          <input
-            type="date"
-            className={`form-control ${errors.dateOfBirth ? "is-invalid" : ""}`}
-            {...register("dateOfBirth")}
-          />
-          {errors.dateOfBirth && (
-            <span className="invalid-feedback">{errors.dateOfBirth.message}</span>
-          )}
-        </div>
+        
         <div className="mb-5">
           <p className="fs-14 titillium-web-semibold">
             Password must have at least{" "}

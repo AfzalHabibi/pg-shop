@@ -43,6 +43,102 @@ body {
   font-family: Marcellus, serif;
 }
 
+.py-100 {
+  padding-top: 100px;
+  padding-bottom: 100px;
+}
+.py-50 {
+  padding-top: 50px;
+  padding-bottom: 50px;
+}
+.py-25 {
+  padding-top: 25px;
+  padding-bottom: 25px;
+}
+
+.pt-100 {
+  padding-top: 100px;
+}
+.pt-50 {
+  padding-top: 50px;
+}
+.pt-25 {
+  padding-top: 25px;
+}
+.pb-100 {
+  padding-bottom: 100px;
+}
+.pb-50 {
+  padding-bottom: 50px;
+}
+.pb-25 {
+  padding-bottom: 25px;
+}
+
+/* font size */
+.fs-60 {
+  font-size: 60px;
+}
+.fs-50 {
+  font-size: 50px;
+}
+.fs-40 {
+  font-size: 40px;
+}
+.fs-36 {
+  font-size: 36px;
+}
+.fs-30 {
+  font-size: 30px;
+}
+.fs-28 {
+  font-size: 28px;
+}
+.fs-24 {
+  font-size: 24px;
+}
+.fs-20 {
+  font-size: 20px;
+}
+.fs-18 {
+  font-size: 18px;
+}
+.fs-16 {
+  font-size: 16px;
+}
+.fs-14 {
+  font-size: 14px;
+}
+.fs-12 {
+  font-size: 12px;
+}
+.fs-10 {
+  font-size: 10px;
+}
+.line-height-1 {
+  line-height: 1;
+}
+
+.rounded-16 {
+  border-radius: 16px !important;
+}
+.rounded--tl16 {
+  border-radius: 16px 0 0 0 !important;
+}
+.rounded--tr16 {
+  border-radius: 0 16px 0 0 !important;
+}
+.rounded--bl16 {
+  border-radius: 0 0 16px 0 !important;
+}
+.rounded--br16 {
+  border-radius: 0 0 0 16px !important;
+}
+.rounded-24 {
+  border-radius: 24px !important;
+}
+
+
 .main-container {
   width: 100%;
   overflow-x: hidden;
@@ -92,6 +188,27 @@ body {
   background-color: var(--primaryColor);
   width: 95%; /* Let container-fluid handle width */
 }
+
+.profile-card {
+  /* background: var(--primary-color); */
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+  border-radius: 8px;
+  padding: 24px;
+  margin-bottom: 32px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.profile-card > .profie-img {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center;
+  border: 2px solid var(--lightGreenColor);
+}
+
 
 /* about page top (transparent) */
 .about-top {

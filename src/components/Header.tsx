@@ -23,6 +23,7 @@ const Header: React.FC = () => {
 
   const isShopOrBlogPage =
     location.pathname.startsWith("/shop") ||
+    location.pathname.startsWith("/profile") ||
     location.pathname.startsWith("/blog") ||
     location.pathname.startsWith("/checkout/cart");
 
