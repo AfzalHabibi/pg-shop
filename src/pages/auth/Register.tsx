@@ -34,15 +34,19 @@ const Register: React.FC = () => {
 
   const onSubmit = async (data: RegisterFormInputs) => {
     try {
-      // Format date of birth to DD/MM/YYYY if provided
+      // Format date of birth to DD/MM/YYYY format as required by backend
+      const formatDateToDDMMYYYY = (dateString: string): string => {
+        const date = new Date(dateString);
+        const day = date.getDate().toString().padStart(2, '0');
+        const month = (date.getMonth() + 1).toString().padStart(2, '0');
+        const year = date.getFullYear().toString();
+        return `${day}/${month}/${year}`;
+      };
+
       const formattedData = {
         ...data,
         dateOfBirth: data.dateOfBirth ? 
-          new Date(data.dateOfBirth).toLocaleDateString('en-GB', {
-            day: '2-digit',
-            month: '2-digit',
-            year: 'numeric'
-          }) : undefined
+          formatDateToDDMMYYYY(data.dateOfBirth) : undefined
       };
 
       const response = await api.post("/auth/customer-signup", formattedData);
