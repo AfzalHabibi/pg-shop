@@ -52,6 +52,17 @@ export interface ProductVariant {
   updatedAt?: string
 }
 
+
+export interface Review {
+  id: number;
+  productId: number;
+  userId: number;
+  variantId?: number | null;
+  rating: number;
+  title?: string | null;
+  comment?: string | null;
+  isApproved?: boolean;
+}
 export interface Product {
   id?: number
   name?: string
@@ -125,7 +136,7 @@ export interface Product {
     id: number
     url: string
   }
-  reviews?: any[]
+  reviews?: Review[]
   _count?: {
     reviews: number
     variants: number
