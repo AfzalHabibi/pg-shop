@@ -36,6 +36,7 @@ const ShopDetail: React.FC = () => {
   const [rating, setRating] = useState(0);
   const [hoverRating, setHoverRating] = useState(0);
   const [selectedVariant, setSelectedVariant] = useState<any>(null);
+  const [activeThumbnailIndex, setActiveThumbnailIndex] = useState(0);
   
   // Review form state
   const [reviewTitle, setReviewTitle] = useState("");
@@ -62,11 +63,14 @@ const ShopDetail: React.FC = () => {
         
         // Set main image from variant or product
         const variantImages = defaultVariant.variantImages || defaultVariant.images;
+        let imgUrl = "/images/shop-img-01.jpg";
         if (variantImages && variantImages.length > 0) {
-          setMainImage(Array.isArray(variantImages) ? variantImages[0].url || variantImages[0] : variantImages);
-        } else {
-          setMainImage("/images/shop-img-01.jpg"); // fallback
+          imgUrl = Array.isArray(variantImages)
+            ? (variantImages[0].url || variantImages[0])
+            : variantImages;
         }
+        setMainImage(imgUrl);
+        setActiveThumbnailIndex(0);
       } else {
         // If no variants, create a default variant from product data
         const defaultVariant = {
@@ -81,6 +85,7 @@ const ShopDetail: React.FC = () => {
         };
         setSelectedVariant(defaultVariant);
         setMainImage("/images/shop-img-01.jpg"); // fallback
+        setActiveThumbnailIndex(0);
       }
     }
   }, [product]);
@@ -117,6 +122,20 @@ const ShopDetail: React.FC = () => {
     // If no images found, return fallback
     return imageUrls.length > 0 ? imageUrls : ["/images/shop-img-01.jpg"];
   }, [selectedVariant]);
+
+  // Keep mainImage and activeThumbnailIndex in sync
+  useEffect(() => {
+    if (allImages.length > 0) {
+      // If mainImage is not in allImages, reset to first
+      const idx = allImages.findIndex(img => img === mainImage);
+      if (idx === -1) {
+        setMainImage(allImages[0]);
+        setActiveThumbnailIndex(0);
+      } else {
+        setActiveThumbnailIndex(idx);
+      }
+    }
+  }, [allImages]);
 
   // Get related products (same brand, excluding current product)
   const relatedProducts = useMemo(() => {
@@ -155,8 +174,9 @@ const ShopDetail: React.FC = () => {
   const handleStarMouseOver = (value: number) => setHoverRating(value);
   const handleStarMouseOut = () => setHoverRating(0);
 
-  const handleImageClick = (imageUrl: string) => {
+  const handleImageClick = (imageUrl: string, idx?: number) => {
     setMainImage(imageUrl);
+    if (typeof idx === 'number') setActiveThumbnailIndex(idx);
   };
 
   const handlePopup = (src: string) => {
@@ -477,18 +497,19 @@ const ShopDetail: React.FC = () => {
                       {allImages.map((src, idx) => (
                         <div
                           key={idx}
-                          className="thumbnail-img flex-shrink-0"
+                          className={`thumbnail-img flex-shrink-0${activeThumbnailIndex === idx ? ' active' : ''}`}
                           onClick={() => {
-                            handleImageClick(src);
+                            handleImageClick(src, idx);
                             handlePopup(src);
                           }}
                           style={{ 
                             cursor: 'pointer',
                             width: '80px',
                             height: '80px',
-                            border: mainImage === src ? '2px solid #007bff' : '1px solid #ddd',
+                            border: activeThumbnailIndex === idx ? '2px solid #007bff' : '1px solid #ddd',
                             borderRadius: '4px',
-                            overflow: 'hidden'
+                            overflow: 'hidden',
+                            boxShadow: activeThumbnailIndex === idx ? '0 0 0 2px #007bff33' : undefined
                           }}
                         >
                           <img 
@@ -512,9 +533,16 @@ const ShopDetail: React.FC = () => {
                       <button 
                         className="btn btn-sm btn-outline-secondary ms-2"
                         onClick={() => {
+                          if (allImages.length === 0) return;
+                          let nextIdx = activeThumbnailIndex + 1;
+                          if (nextIdx >= allImages.length) nextIdx = 0;
+                          setActiveThumbnailIndex(nextIdx);
+                          setMainImage(allImages[nextIdx]);
+                          // Scroll to the new thumbnail
                           const container = document.getElementById('thumbnail-container');
                           if (container) {
-                            container.scrollBy({ left: 120, behavior: 'smooth' });
+                            const thumb = container.children[nextIdx] as HTMLElement;
+                            if (thumb) thumb.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
                           }
                         }}
                         style={{ minWidth: '35px', height: '35px' }}
