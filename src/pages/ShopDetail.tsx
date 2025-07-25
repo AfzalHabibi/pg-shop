@@ -559,28 +559,166 @@ const ShopDetail: React.FC = () => {
               {/* Variant Selection if multiple variants */}
               {product.variants && product.variants.length > 1 && (
                 <div className="mb-3">
-                  <label className="form-label">Select Variant:</label>
-                  <select 
-                    className="form-select"
-                    value={selectedVariant?.id || ''}
-                    onChange={(e) => {
-                      const variant = product.variants?.find(v => v.id === parseInt(e.target.value));
-                      if (variant) {
-                        setSelectedVariant(variant);
-                        const variantImages = variant.variantImages || variant.images;
-                        if (variantImages && variantImages.length > 0) {
-                          const imageUrl = Array.isArray(variantImages) ? variantImages[0].url || variantImages[0] : variantImages;
-                          setMainImage(imageUrl || "/images/shop-img-01.jpg");
+                  <label className="form-label">Select Color:</label>
+                  <div className="mb-2 d-flex flex-wrap gap-2">
+                    {(() => {
+                      // Define the color palette
+                      const DEFAULT_COLORS = [
+                        { value: "red", label: "Red", hex: "#dc3545" },
+                        { value: "blue", label: "Blue", hex: "#007bff" },
+                        { value: "green", label: "Green", hex: "#28a745" },
+                        { value: "yellow", label: "Yellow", hex: "#ffc107" },
+                        { value: "orange", label: "Orange", hex: "#fd7e14" },
+                        { value: "purple", label: "Purple", hex: "#6f42c1" },
+                        { value: "pink", label: "Pink", hex: "#e83e8c" },
+                        { value: "black", label: "Black", hex: "#000000" },
+                        { value: "white", label: "White", hex: "#ffffff" },
+                        { value: "gray", label: "Gray", hex: "#6c757d" },
+                        { value: "grey", label: "Grey", hex: "#adb5bd" },
+                        { value: "brown", label: "Brown", hex: "#795548" },
+                        { value: "beige", label: "Beige", hex: "#f5f5dc" },
+                        { value: "khaki", label: "Khaki", hex: "#f0e68c" },
+                        { value: "olive", label: "Olive", hex: "#808000" },
+                        { value: "tan", label: "Tan", hex: "#d2b48c" },
+                        { value: "camel", label: "Camel", hex: "#c19a6b" },
+                        { value: "sand", label: "Sand", hex: "#e4d6a7" },
+                        { value: "charcoal", label: "Charcoal", hex: "#36454f" },
+                        { value: "cream", label: "Cream", hex: "#fffdd0" },
+                        { value: "off-white", label: "Off-White", hex: "#f8f9f4" },
+                        { value: "taupe", label: "Taupe", hex: "#483c32" },
+                        { value: "navy-blue", label: "Navy Blue", hex: "#001f3f" },
+                        { value: "sky-blue", label: "Sky Blue", hex: "#87ceeb" },
+                        { value: "turquoise", label: "Turquoise", hex: "#40e0d0" },
+                        { value: "teal", label: "Teal", hex: "#008080" },
+                        { value: "indigo", label: "Indigo", hex: "#4b0082" },
+                        { value: "aqua", label: "Aqua", hex: "#00ffff" },
+                        { value: "mint-green", label: "Mint Green", hex: "#98ff98" },
+                        { value: "sea-green", label: "Sea Green", hex: "#2e8b57" },
+                        { value: "coral", label: "Coral", hex: "#ff7f50" },
+                        { value: "maroon", label: "Maroon", hex: "#800000" },
+                        { value: "burgundy", label: "Burgundy", hex: "#800020" },
+                        { value: "mustard", label: "Mustard", hex: "#ffdb58" },
+                        { value: "peach", label: "Peach", hex: "#ffe5b4" },
+                        { value: "rust", label: "Rust", hex: "#b7410e" },
+                        { value: "gold", label: "Gold", hex: "#ffd700" },
+                        { value: "silver", label: "Silver", hex: "#c0c0c0" },
+                        { value: "rose-gold", label: "Rose Gold", hex: "#b76e79" },
+                        { value: "bronze", label: "Bronze", hex: "#cd7f32" },
+                        { value: "copper", label: "Copper", hex: "#b87333" },
+                        { value: "gunmetal", label: "Gunmetal", hex: "#2a3439" },
+                        { value: "striped", label: "Striped", hex: "#d3d3d3" },
+                        { value: "checked", label: "Checked", hex: "#d3d3d3" },
+                        { value: "plaid", label: "Plaid", hex: "#d3d3d3" },
+                        { value: "floral", label: "Floral", hex: "#d3d3d3" },
+                        { value: "polka-dot", label: "Polka Dot", hex: "#d3d3d3" },
+                        { value: "camouflage", label: "Camouflage", hex: "#78866b" },
+                        { value: "animal-print", label: "Animal Print", hex: "#8b4513" },
+                        { value: "multicolor", label: "Multicolor", hex: "#ff69b4" },
+                        { value: "transparent", label: "Transparent", hex: "#ffffff00" },
+                        { value: "neon", label: "Neon", hex: "#39ff14" },
+                        { value: "metallic", label: "Metallic", hex: "#aaa9ad" },
+                        { value: "matte", label: "Matte", hex: "#888888" },
+                        { value: "glossy", label: "Glossy", hex: "#eeeeee" },
+                        { value: "NA", label: "Not Applicable", hex: "#6c757d" }
+                      ];
+                      // Get unique colors from variants
+                      const variantColors = [...new Set(product.variants.map(v => v.color).filter(Boolean))];
+                      return variantColors.map((color) => {
+                        const colorObj = DEFAULT_COLORS.find(c => c.value.toLowerCase() === String(color).toLowerCase()) || { hex: '#eee', label: color };
+                        // Determine text color for contrast
+                        const hex = colorObj.hex;
+                        // Simple luminance check for text color
+                        function getContrastYIQ(hexcolor: string) {
+                          let hexVal = hexcolor.replace('#', '');
+                          if (hexVal.length === 8) hexVal = hexVal.slice(0, 6); // handle #ffffff00
+                          if (hexVal.length === 3) hexVal = hexVal.split('').map(x => x + x).join('');
+                          const r = parseInt(hexVal.substr(0,2),16);
+                          const g = parseInt(hexVal.substr(2,2),16);
+                          const b = parseInt(hexVal.substr(4,2),16);
+                          const yiq = ((r*299)+(g*587)+(b*114))/1000;
+                          return yiq >= 128 ? '#222' : '#fff';
                         }
-                      }
-                    }}
-                  >
-                    {product.variants.map(variant => (
-                      <option key={variant.id} value={variant.id}>
-                        {variant.name || `Variant ${variant.id}`} - ${variant.price || 0}
-                      </option>
+                        const isActive = selectedVariant?.color === color;
+                        return (
+                          <button
+                            key={color}
+                            type="button"
+                            className={`btn btn-sm`}
+                            style={{
+                              minWidth: 40,
+                              background: hex,
+                              color: getContrastYIQ(hex),
+                              border: isActive ? '2.5px solid white' : '1.5px solid #ccc',
+                              boxShadow: isActive ? '0 0 0 2px #0a58ca' : undefined,
+                              fontWeight: isActive ? 700 : 500,
+                              outline: isActive ? '2px solid #0a58ca' : undefined,
+                              transition: 'all 0.2s',
+                            }}
+                            onClick={() => {
+                              // If size is also selected, try to find variant with both
+                              const size = selectedVariant?.size;
+                              let variant;
+                              if (size) {
+                                variant = product.variants.find(v => v.color === color && v.size === size);
+                              }
+                              // If not found, fallback to first with color
+                              if (!variant) {
+                                variant = product.variants.find(v => v.color === color);
+                              }
+                              if (variant) {
+                                setSelectedVariant(variant);
+                                const variantImages = variant.variantImages || variant.images;
+                                if (variantImages && variantImages.length > 0) {
+                                  const imageUrl = Array.isArray(variantImages) ? variantImages[0].url || variantImages[0] : variantImages;
+                                  setMainImage(imageUrl || "/images/shop-img-01.jpg");
+                                }
+                              }
+                            }}
+                          >
+                            {colorObj.label || color}
+                          </button>
+                        );
+                      });
+                    })()}
+                  </div>
+                  <label className="form-label">Select Size:</label>
+                  <div className="mb-2 d-flex flex-wrap gap-2">
+                    {[...new Set(product.variants.map(v => v.size).filter(Boolean))].map((size) => (
+                      <button
+                        key={size}
+                        type="button"
+                        className={`btn btn-sm ${selectedVariant?.size === size ? 'btn-primary' : 'btn-outline-secondary'}`}
+                        style={{ minWidth: 40 }}
+                        onClick={() => {
+                          // If color is also selected, try to find variant with both
+                          const color = selectedVariant?.color;
+                          let variant;
+                          if (color) {
+                            variant = product.variants.find(v => v.size === size && v.color === color);
+                          }
+                          // If not found, fallback to first with size
+                          if (!variant) {
+                            variant = product.variants.find(v => v.size === size);
+                          }
+                          if (variant) {
+                            setSelectedVariant(variant);
+                            const variantImages = variant.variantImages || variant.images;
+                            if (variantImages && variantImages.length > 0) {
+                              const imageUrl = Array.isArray(variantImages) ? variantImages[0].url || variantImages[0] : variantImages;
+                              setMainImage(imageUrl || "/images/shop-img-01.jpg");
+                            }
+                          }
+                        }}
+                      >
+                        {size}
+                      </button>
                     ))}
-                  </select>
+                  </div>
+                  {/* Optionally show a message if no variant matches both color and size */}
+                  {selectedVariant &&
+                    !product.variants.some(v => v.color === selectedVariant.color && v.size === selectedVariant.size) && (
+                      <div className="text-danger small">No variant found for selected color and size.</div>
+                  )}
                 </div>
               )}
 
