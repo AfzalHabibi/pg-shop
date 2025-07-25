@@ -175,6 +175,7 @@ body {
   color: var(--black-color);
   border-radius: 0 !important;
   transition: all 0.3s ease-in-out;
+  z-index: 1000000 !important;
 }
 .navBar {
   z-index: 1001;

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { Container } from "react-bootstrap";
+import { Container, Row, Col, Card, Button, Form, Badge, Modal, Spinner } from "react-bootstrap";
 import { Link, useSearchParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
@@ -10,43 +10,45 @@ import { addToCart } from "../redux/slices/cartSlice";
 import { useWishlist } from "../hooks/useWishlist";
 import type { RootState, AppDispatch } from "../redux/store";
 import type { Product } from "../redux/slices/productSlice";
-import "../../public/css/shop.css";
+import "../styles/modern-shop.css"; // Import your custom styles for the shop page
 
 const Shop: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
-  const { products, loading, error, pagination } = useSelector((state: RootState) => state.products);
+  const { products, loading, error } = useSelector((state: RootState) => state.products);
   const { categories } = useSelector((state: RootState) => state.categories);
   const { brands } = useSelector((state: RootState) => state.brands);
   const { isInWishlist, toggleWishlist } = useWishlist();
-  
+
   const [searchParams, setSearchParams] = useSearchParams();
-  const [minPrice, setMinPrice] = useState(0);  // Changed from 10 to 0
-  const [maxPrice, setMaxPrice] = useState(1000); // Changed from 250 to 1000
+  const [minPrice, setMinPrice] = useState(0);
+  const [maxPrice, setMaxPrice] = useState(1000);
   const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(null);
   const [selectedSubCategoryId, setSelectedSubCategoryId] = useState<number | null>(null);
   const [selectedBrandId, setSelectedBrandId] = useState<number | null>(null);
   const [sortBy, setSortBy] = useState("default");
   const [currentPage, setCurrentPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState("");
-  const [searchInput, setSearchInput] = useState(""); // For immediate UI update
+  const [searchInput, setSearchInput] = useState("");
+  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+  const [showMobileFilters, setShowMobileFilters] = useState(false);
 
   // Calculate dynamic price range from all products
   const priceRange = useMemo(() => {
     if (!products || products.length === 0) return { min: 0, max: 1000 };
-    
+
     const allPrices: number[] = [];
-    products.forEach(product => {
+    products.forEach((product) => {
       if (product.variants && product.variants.length > 0) {
-        product.variants.forEach(variant => {
+        product.variants.forEach((variant) => {
           if (variant.status === "ACTIVE" && variant.isVisible !== false && variant.price) {
             allPrices.push(variant.price);
           }
         });
       }
     });
-    
+
     if (allPrices.length === 0) return { min: 0, max: 1000 };
-    
+
     const min = Math.floor(Math.min(...allPrices));
     const max = Math.ceil(Math.max(...allPrices));
     return { min, max };
@@ -64,19 +66,18 @@ const Shop: React.FC = () => {
   useEffect(() => {
     const timer = setTimeout(() => {
       setSearchQuery(searchInput);
-    }, 500); // 500ms delay
-
+    }, 500);
     return () => clearTimeout(timer);
   }, [searchInput]);
 
   // Initialize filters from URL params
   useEffect(() => {
-    const categoryParam = searchParams.get('category');
-    const subCategoryParam = searchParams.get('subcategory');
-    const brandParam = searchParams.get('brand');
-    const pageParam = searchParams.get('page');
-    const searchParam = searchParams.get('search');
-    
+    const categoryParam = searchParams.get("category");
+    const subCategoryParam = searchParams.get("subcategory");
+    const brandParam = searchParams.get("brand");
+    const pageParam = searchParams.get("page");
+    const searchParam = searchParams.get("search");
+
     if (categoryParam) setSelectedCategoryId(parseInt(categoryParam));
     if (subCategoryParam) setSelectedSubCategoryId(parseInt(subCategoryParam));
     if (brandParam) setSelectedBrandId(parseInt(brandParam));
@@ -87,67 +88,63 @@ const Shop: React.FC = () => {
     }
   }, [searchParams]);
 
-  // Fetch initial data - get all products and do filtering client-side
+  // Fetch initial data
   useEffect(() => {
-    dispatch(fetchProducts({})); // Get all products without server-side filters
+    dispatch(fetchProducts({}));
     dispatch(fetchCategories());
     dispatch(fetchBrands());
   }, [dispatch]);
 
-  // No need for server-side filtering effect since we handle everything client-side
-  // Filter products by price, subcategory, and other filters (all client-side)
+  // Filter products
   const filteredProducts = useMemo(() => {
     let filtered = products.filter((product: Product) => {
-      // Basic checks - ensure product has valid variants
       if (!product.variants || product.variants.length === 0) return false;
-      
-      // Check if product has at least one valid variant (same logic as counting functions)
-      const hasValidVariants = product.variants.some(variant => 
-        variant.status === "ACTIVE" &&
-        variant.isVisible !== false &&
-        (variant.countInStock !== undefined ? variant.countInStock >= 0 : true)
+
+      const hasValidVariants = product.variants.some(
+        (variant) =>
+          variant.status === "ACTIVE" &&
+          variant.isVisible !== false &&
+          (variant.countInStock !== undefined ? variant.countInStock >= 0 : true)
       );
       if (!hasValidVariants) return false;
-      
-      // Search filter - search in product and variant data
+
+      // Search filter
       if (searchQuery.trim()) {
         const searchTerm = searchQuery.toLowerCase();
-        const productMatches = 
+        const productMatches =
           product.name?.toLowerCase().includes(searchTerm) ||
           product.description?.toLowerCase().includes(searchTerm) ||
           product.shortDescription?.toLowerCase().includes(searchTerm) ||
           product.sku?.toLowerCase().includes(searchTerm) ||
           product.brand?.name?.toLowerCase().includes(searchTerm) ||
           product.category?.name?.toLowerCase().includes(searchTerm);
-        
-        const variantMatches = product.variants.some(variant => 
-          variant.name?.toLowerCase().includes(searchTerm) ||
-          variant.sku?.toLowerCase().includes(searchTerm)
+
+        const variantMatches = product.variants.some(
+          (variant) =>
+            variant.name?.toLowerCase().includes(searchTerm) || variant.sku?.toLowerCase().includes(searchTerm)
         );
-        
+
         if (!productMatches && !variantMatches) return false;
       }
 
-      // Category filter - ensure categoryId matches
+      // Category filter
       if (selectedCategoryId && product.categoryId !== selectedCategoryId) {
         return false;
       }
 
-      // Subcategory filter - ensure subCategoryId matches
+      // Subcategory filter
       if (selectedSubCategoryId && product.subCategoryId !== selectedSubCategoryId) {
         return false;
       }
 
-      // Brand filter - ensure brandId matches
+      // Brand filter
       if (selectedBrandId && product.brandId !== selectedBrandId) {
         return false;
       }
 
-      // Price range filter - check all VALID variants for price within range
-      const hasVariantInPriceRange = product.variants.some(variant => {
-        // Only check variants that are active and visible
+      // Price range filter
+      const hasVariantInPriceRange = product.variants.some((variant) => {
         if (variant.status !== "ACTIVE" || variant.isVisible === false) return false;
-        
         const price = variant.price || 0;
         return price >= minPrice && price <= maxPrice;
       });
@@ -155,19 +152,19 @@ const Shop: React.FC = () => {
 
       return true;
     });
-    
-    // Sort products client-side
+
+    // Sort products
     switch (sortBy) {
       case "price-low":
         return filtered.sort((a, b) => {
-          const aPrice = Math.min(...(a.variants?.map(v => v.price || 0) || [0]));
-          const bPrice = Math.min(...(b.variants?.map(v => v.price || 0) || [0]));
+          const aPrice = Math.min(...(a.variants?.map((v) => v.price || 0) || [0]));
+          const bPrice = Math.min(...(b.variants?.map((v) => v.price || 0) || [0]));
           return aPrice - bPrice;
         });
       case "price-high":
         return filtered.sort((a, b) => {
-          const aPrice = Math.max(...(a.variants?.map(v => v.price || 0) || [0]));
-          const bPrice = Math.max(...(b.variants?.map(v => v.price || 0) || [0]));
+          const aPrice = Math.max(...(a.variants?.map((v) => v.price || 0) || [0]));
+          const bPrice = Math.max(...(b.variants?.map((v) => v.price || 0) || [0]));
           return bPrice - aPrice;
         });
       case "name":
@@ -183,121 +180,117 @@ const Shop: React.FC = () => {
     }
   }, [products, minPrice, maxPrice, selectedCategoryId, selectedSubCategoryId, selectedBrandId, searchQuery, sortBy]);
 
-  // Client-side pagination
-  const itemsPerPage = 9;
+  // Pagination
+  const itemsPerPage = viewMode === "grid" ? 12 : 8;
   const totalFilteredProducts = filteredProducts.length;
   const totalPages = Math.ceil(totalFilteredProducts / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
   const endIndex = startIndex + itemsPerPage;
   const paginatedProducts = filteredProducts.slice(startIndex, endIndex);
 
-  // Update pagination info
-  const paginationInfo = {
-    total: totalFilteredProducts,
-    pages: totalPages,
-    page: currentPage,
-    limit: itemsPerPage,
-  };
-
-  // Get featured products for sidebar - now based on featured variants
+  // Get featured products
   const featuredProducts = useMemo(() => {
-    return products.filter((product: Product) => {
-      // Check if any variant is featured and product has valid variants
-      return product.variants?.some(variant => 
-        variant.isFeatured && 
-        variant.status === "ACTIVE" &&
-        variant.isVisible !== false &&
-        (variant.countInStock !== undefined ? variant.countInStock >= 0 : true)
-      );
-    }).slice(0, 3);
+    return products
+      .filter((product: Product) => {
+        return product.variants?.some(
+          (variant) =>
+            variant.isFeatured &&
+            variant.status === "ACTIVE" &&
+            variant.isVisible !== false &&
+            (variant.countInStock !== undefined ? variant.countInStock >= 0 : true)
+        );
+      })
+      .slice(0, 3);
   }, [products]);
 
-  // Get subcategories for selected category with product counts - only show subcategories with products that have variants
+  // Get subcategories
   const subcategories = useMemo(() => {
     if (!selectedCategoryId) return [];
-    const category = categories.find(cat => cat.id === selectedCategoryId);
+    const category = categories.find((cat) => cat.id === selectedCategoryId);
     const availableSubCategories = category?.subCategories || [];
-    
-    // Filter subcategories that have products with variants
-    return availableSubCategories.filter(subCategory => {
-      const productCount = products.filter(product => 
-        product.subCategoryId === subCategory.id && 
-        product.variants && 
-        product.variants.length > 0 &&
-        product.variants.some(variant => 
-          variant.status === "ACTIVE" &&
-          variant.isVisible !== false &&
-          (variant.countInStock !== undefined ? variant.countInStock >= 0 : true) &&
-          // Check if variant price is within current price range
-          (variant.price || 0) >= minPrice && (variant.price || 0) <= maxPrice
-        )
+
+    return availableSubCategories.filter((subCategory) => {
+      const productCount = products.filter(
+        (product) =>
+          product.subCategoryId === subCategory.id &&
+          product.variants &&
+          product.variants.length > 0 &&
+          product.variants.some(
+            (variant) =>
+              variant.status === "ACTIVE" &&
+              variant.isVisible !== false &&
+              (variant.countInStock !== undefined ? variant.countInStock >= 0 : true) &&
+              (variant.price || 0) >= minPrice &&
+              (variant.price || 0) <= maxPrice
+          )
       ).length;
       return productCount > 0;
     });
   }, [categories, selectedCategoryId, products, minPrice, maxPrice]);
 
-  // Calculate product counts for categories (client-side) - only count products with valid variants
+  // Helper functions
   const getCategoryProductCount = (categoryId: number) => {
-    return products.filter(product => 
-      product.categoryId === categoryId && 
-      product.variants && 
-      product.variants.length > 0 &&
-      product.variants.some(variant => 
-        variant.status === "ACTIVE" &&
-        variant.isVisible !== false &&
-        (variant.countInStock !== undefined ? variant.countInStock >= 0 : true) &&
-        // Check if variant price is within current price range
-        (variant.price || 0) >= minPrice && (variant.price || 0) <= maxPrice
-      )
+    return products.filter(
+      (product) =>
+        product.categoryId === categoryId &&
+        product.variants &&
+        product.variants.length > 0 &&
+        product.variants.some(
+          (variant) =>
+            variant.status === "ACTIVE" &&
+            variant.isVisible !== false &&
+            (variant.countInStock !== undefined ? variant.countInStock >= 0 : true) &&
+            (variant.price || 0) >= minPrice &&
+            (variant.price || 0) <= maxPrice
+        )
     ).length;
   };
 
-  // Calculate product counts for subcategories (client-side) - only count products with valid variants
   const getSubCategoryProductCount = (subCategoryId: number) => {
-    return products.filter(product => 
-      product.subCategoryId === subCategoryId && 
-      product.variants && 
-      product.variants.length > 0 &&
-      product.variants.some(variant => 
-        variant.status === "ACTIVE" &&
-        variant.isVisible !== false &&
-        (variant.countInStock !== undefined ? variant.countInStock >= 0 : true) &&
-        // Check if variant price is within current price range
-        (variant.price || 0) >= minPrice && (variant.price || 0) <= maxPrice
-      )
+    return products.filter(
+      (product) =>
+        product.subCategoryId === subCategoryId &&
+        product.variants &&
+        product.variants.length > 0 &&
+        product.variants.some(
+          (variant) =>
+            variant.status === "ACTIVE" &&
+            variant.isVisible !== false &&
+            (variant.countInStock !== undefined ? variant.countInStock >= 0 : true) &&
+            (variant.price || 0) >= minPrice &&
+            (variant.price || 0) <= maxPrice
+        )
     ).length;
   };
 
-  // Calculate product counts for brands (client-side) - only count products with valid variants
   const getBrandProductCount = (brandId: number) => {
-    return products.filter(product => 
-      product.brandId === brandId && 
-      product.variants && 
-      product.variants.length > 0 &&
-      product.variants.some(variant => 
-        variant.status === "ACTIVE" &&
-        variant.isVisible !== false &&
-        (variant.countInStock !== undefined ? variant.countInStock >= 0 : true) &&
-        // Check if variant price is within current price range
-        (variant.price || 0) >= minPrice && (variant.price || 0) <= maxPrice
-      )
+    return products.filter(
+      (product) =>
+        product.brandId === brandId &&
+        product.variants &&
+        product.variants.length > 0 &&
+        product.variants.some(
+          (variant) =>
+            variant.status === "ACTIVE" &&
+            variant.isVisible !== false &&
+            (variant.countInStock !== undefined ? variant.countInStock >= 0 : true) &&
+            (variant.price || 0) >= minPrice &&
+            (variant.price || 0) <= maxPrice
+        )
     ).length;
   };
 
-  // Filter categories that have products with variants
   const availableCategories = useMemo(() => {
-    return categories.filter(category => getCategoryProductCount(category.id) > 0);
+    return categories.filter((category) => getCategoryProductCount(category.id) > 0);
   }, [categories, products, minPrice, maxPrice]);
 
-  // Filter brands that have products with variants
   const availableBrands = useMemo(() => {
-    return brands.filter(brand => getBrandProductCount(brand.id) > 0);
+    return brands.filter((brand) => getBrandProductCount(brand.id) > 0);
   }, [brands, products, minPrice, maxPrice]);
 
-  // Update URL params when filters change
   const updateUrlParams = (newParams: Record<string, string | number | null>) => {
     const params = new URLSearchParams(searchParams);
-    
+
     Object.entries(newParams).forEach(([key, value]) => {
       if (value) {
         params.set(key, value.toString());
@@ -305,13 +298,13 @@ const Shop: React.FC = () => {
         params.delete(key);
       }
     });
-    
+
     setSearchParams(params);
   };
 
   const handleCategoryChange = (categoryId: number | null) => {
     setSelectedCategoryId(categoryId);
-    setSelectedSubCategoryId(null); // Reset subcategory
+    setSelectedSubCategoryId(null);
     setCurrentPage(1);
     updateUrlParams({ category: categoryId, subcategory: null, page: 1 });
   };
@@ -328,15 +321,6 @@ const Shop: React.FC = () => {
     updateUrlParams({ brand: brandId, page: 1 });
   };
 
-  const handlePriceFilter = () => {
-    setCurrentPage(1);
-    // Price filtering is done client-side
-  };
-
-  const handleSortChange = (newSort: string) => {
-    setSortBy(newSort);
-  };
-
   const resetFilters = () => {
     setMinPrice(priceRange.min);
     setMaxPrice(priceRange.max);
@@ -350,53 +334,24 @@ const Shop: React.FC = () => {
     setSearchParams({});
   };
 
-  // Auto-reset invalid filters when categories/brands change
-  useEffect(() => {
-    // Check if selected category still exists and has products with variants
-    if (selectedCategoryId && !availableCategories.find(cat => cat.id === selectedCategoryId)) {
-      setSelectedCategoryId(null);
-      setSelectedSubCategoryId(null);
-    }
-    
-    // Check if selected subcategory still exists
-    if (selectedSubCategoryId && !subcategories.find(sub => sub.id === selectedSubCategoryId)) {
-      setSelectedSubCategoryId(null);
-    }
-    
-    // Check if selected brand still exists and has products with variants
-    if (selectedBrandId && !availableBrands.find(brand => brand.id === selectedBrandId)) {
-      setSelectedBrandId(null);
-    }
-  }, [selectedCategoryId, selectedSubCategoryId, selectedBrandId, availableCategories, subcategories, availableBrands]);
-
-  // Reset page to 1 when filtered products change but current page is beyond available pages
-  useEffect(() => {
-    if (currentPage > totalPages && totalPages > 0) {
-      setCurrentPage(1);
-      updateUrlParams({ page: 1 });
-    }
-  }, [currentPage, totalPages]);
-
   const getProductImage = (product: Product) => {
     if (product.variants && product.variants.length > 0) {
-      // Get the default variant or first variant
-      const defaultVariant = product.variants.find(v => v.isDefault) || product.variants[0];
-      
-      // Check for variant images first - prioritize variantImages[0].url
+      const defaultVariant = product.variants.find((v) => v.isDefault) || product.variants[0];
+
       if (defaultVariant.variantImages && defaultVariant.variantImages.length > 0) {
         return defaultVariant.variantImages[0].url;
       }
-      
-      // Check for images array in variant as fallback
+
       if (defaultVariant.images) {
-        const images = Array.isArray(defaultVariant.images) ? defaultVariant.images : JSON.parse(defaultVariant.images || '[]');
+        const images = Array.isArray(defaultVariant.images)
+          ? defaultVariant.images
+          : JSON.parse(defaultVariant.images || "[]");
         if (images.length > 0) {
           return images[0];
         }
       }
     }
-    
-    // Fallback to a default image
+
     return "/images/shop-img-01.jpg";
   };
 
@@ -404,13 +359,13 @@ const Shop: React.FC = () => {
     if (!product.variants || product.variants.length === 0) {
       return "$0";
     }
-    
-    const prices = product.variants.map(v => v.price || 0).filter(p => p > 0);
+
+    const prices = product.variants.map((v) => v.price || 0).filter((p) => p > 0);
     if (prices.length === 0) return "$0";
-    
+
     const minPrice = Math.min(...prices);
     const maxPrice = Math.max(...prices);
-    
+
     if (minPrice === maxPrice) {
       return `$${minPrice}`;
     } else {
@@ -418,53 +373,50 @@ const Shop: React.FC = () => {
     }
   };
 
-  // Get variant with best deal (considering original price vs current price)
   const getBestVariantDeal = (product: Product) => {
     if (!product.variants || product.variants.length === 0) return null;
-    
+
     return product.variants.reduce((best, variant) => {
-      const currentDiscount = variant.originalPrice && variant.price 
-        ? ((variant.originalPrice - variant.price) / variant.originalPrice) * 100 
-        : 0;
-      
-      const bestDiscount = best?.originalPrice && best?.price 
-        ? ((best.originalPrice - best.price) / best.originalPrice) * 100 
-        : 0;
-      
+      const currentDiscount =
+        variant.originalPrice && variant.price
+          ? ((variant.originalPrice - variant.price) / variant.originalPrice) * 100
+          : 0;
+
+      const bestDiscount =
+        best?.originalPrice && best?.price ? ((best.originalPrice - best.price) / best.originalPrice) * 100 : 0;
+
       return currentDiscount > bestDiscount ? variant : best;
     }, product.variants[0]);
   };
 
-  const renderStars = (rating: number = 0) => {
+  const renderStars = (rating = 0) => {
     const stars = [];
     const fullStars = Math.floor(rating);
     const hasHalfStar = rating % 1 !== 0;
-    
+
     for (let i = 0; i < fullStars; i++) {
-      stars.push(<i key={i} className="bi bi-star-fill"></i>);
+      stars.push(<i key={i} className="bi bi-star-fill text-warning"></i>);
     }
-    
+
     if (hasHalfStar) {
-      stars.push(<i key="half" className="bi bi-star-half"></i>);
+      stars.push(<i key="half" className="bi bi-star-half text-warning"></i>);
     }
-    
+
     const remainingStars = 5 - Math.ceil(rating);
     for (let i = 0; i < remainingStars; i++) {
-      stars.push(<i key={`empty-${i}`} className="bi bi-star"></i>);
+      stars.push(<i key={`empty-${i}`} className="bi bi-star text-muted"></i>);
     }
-    
+
     return stars;
   };
 
   const handleAddToCart = (product: Product) => {
-    // Get the best variant (default or first available)
-    const defaultVariant = product.variants?.find(v => v.isDefault) || product.variants?.[0];
+    const defaultVariant = product.variants?.find((v) => v.isDefault) || product.variants?.[0];
     if (!defaultVariant) {
       toast.error("Product variant not available");
       return;
     }
 
-    // Check stock availability
     if ((defaultVariant.countInStock || 0) <= 0) {
       toast.error("Product is out of stock");
       return;
@@ -482,42 +434,36 @@ const Shop: React.FC = () => {
       image: getProductImage(product),
       type: product.category?.name || "product",
       maxQuantity: defaultVariant.countInStock || 0,
-      attributes: defaultVariant.attributes
+      attributes: defaultVariant.attributes,
     };
 
     dispatch(addToCart(cartItem));
     toast.success(`${product.name} added to cart!`);
   };
 
-  const handleQuickView = (product: Product) => {
-    // This would open a modal with quick product details
-    // For now, we'll just navigate to the product detail page
-    window.location.href = `/shop-detail/${product.id}`;
-  };
-
   const handleWishlist = (product: Product) => {
-    // Get the featured variant or first available variant
-    const featuredVariant = product.variants?.find(v => v.isFeatured) || product.variants?.[0];
+    const featuredVariant = product.variants?.find((v) => v.isFeatured) || product.variants?.[0];
     if (!featuredVariant) {
       toast.error("Product variant not available");
       return;
     }
-    
+
     toggleWishlist(featuredVariant.id);
   };
+
   const handleMinChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newMin = parseInt(e.target.value);
-    const minGap = 5; // Minimum gap between min and max
+    const minGap = 5;
     if (maxPrice - newMin <= minGap) {
       setMinPrice(maxPrice - minGap);
     } else {
       setMinPrice(newMin);
     }
   };
-  
+
   const handleMaxChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newMax = parseInt(e.target.value);
-    const minGap = 5; // Minimum gap between min and max
+    const minGap = 5;
     if (newMax - minPrice <= minGap) {
       setMaxPrice(minPrice + minGap);
     } else {
@@ -525,532 +471,793 @@ const Shop: React.FC = () => {
     }
   };
 
+  // Sidebar content component
+  const SidebarContent = () => (
+    <div className="modern-sidebar">
+      {/* Search */}
+      <div className="filter-section">
+        <h6 className="filter-title">Search Products</h6>
+        <div className="search-wrapper">
+          <Form.Control
+            type="text"
+            placeholder="Search products..."
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+            className="modern-search-input"
+            onKeyPress={(e) => {
+              if (e.key === "Enter") {
+                setSearchQuery(searchInput);
+                setCurrentPage(1);
+                updateUrlParams({ search: searchInput, page: 1 });
+              }
+            }}
+          />
+          <i className="bi bi-search search-icon"></i>
+          {(searchQuery || searchInput) && (
+            <Button
+              variant="link"
+              size="sm"
+              className="clear-search-btn"
+              onClick={() => {
+                setSearchQuery("");
+                setSearchInput("");
+                setCurrentPage(1);
+                updateUrlParams({ search: null, page: 1 });
+              }}
+            >
+              <i className="bi bi-x"></i>
+            </Button>
+          )}
+        </div>
+      </div>
+
+      {/* Categories */}
+      <div className="filter-section">
+        <h6 className="filter-title">Categories</h6>
+        <div className="filter-options">
+          <Form.Check
+            type="radio"
+            id="all-categories"
+            name="category"
+            label="All Categories"
+            checked={!selectedCategoryId}
+            onChange={() => handleCategoryChange(null)}
+            className="modern-checkbox"
+          />
+          {availableCategories.map((category) => (
+            <div key={category.id} className="category-item">
+              <Form.Check
+                type="radio"
+                id={`category-${category.id}`}
+                name="category"
+                label={
+                  <div className="d-flex justify-content-between align-items-center w-100">
+                    <span>{category.name}</span>
+                    <Badge bg="secondary" className="ms-2">
+                      {getCategoryProductCount(category.id)}
+                    </Badge>
+                  </div>
+                }
+                checked={selectedCategoryId === category.id}
+                onChange={() => handleCategoryChange(category.id)}
+                className="modern-checkbox"
+              />
+              {selectedCategoryId === category.id && subcategories.length > 0 && (
+                <div className="subcategory-list">
+                  {subcategories.map((subCategory) => (
+                    <Form.Check
+                      key={subCategory.id}
+                      type="radio"
+                      id={`subcategory-${subCategory.id}`}
+                      name="subcategory"
+                      label={
+                        <div className="d-flex justify-content-between align-items-center w-100">
+                          <span>{subCategory.name}</span>
+                          <Badge bg="outline-secondary" className="ms-2">
+                            {getSubCategoryProductCount(subCategory.id)}
+                          </Badge>
+                        </div>
+                      }
+                      checked={selectedSubCategoryId === subCategory.id}
+                      onChange={() => handleSubCategoryChange(subCategory.id)}
+                      className="modern-checkbox subcategory-checkbox"
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Brands */}
+      {availableBrands.length > 0 && (
+        <div className="filter-section">
+          <h6 className="filter-title">Brands</h6>
+          <div className="filter-options">
+            <Form.Check
+              type="radio"
+              id="all-brands"
+              name="brand"
+              label="All Brands"
+              checked={!selectedBrandId}
+              onChange={() => handleBrandChange(null)}
+              className="modern-checkbox"
+            />
+            {availableBrands.map((brand) => (
+              <Form.Check
+                key={brand.id}
+                type="radio"
+                id={`brand-${brand.id}`}
+                name="brand"
+                label={
+                  <div className="d-flex justify-content-between align-items-center w-100">
+                    <span>{brand.name}</span>
+                    <Badge bg="secondary" className="ms-2">
+                      {getBrandProductCount(brand.id)}
+                    </Badge>
+                  </div>
+                }
+                checked={selectedBrandId === brand.id}
+                onChange={() => handleBrandChange(brand.id)}
+                className="modern-checkbox"
+              />
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Price Range */}
+      <div className="filter-section">
+        <h6 className="filter-title">Price Range</h6>
+        <div className="price-range-wrapper">
+          <div className="dual-range-slider">
+            <div className="slider">
+              <div className="track"></div>
+              <input
+                type="range"
+                min={priceRange.min}
+                max={priceRange.max}
+                value={minPrice}
+                onChange={handleMinChange}
+                className="range-input"
+              />
+              <input
+                type="range"
+                min={priceRange.min}
+                max={priceRange.max}
+                value={maxPrice}
+                onChange={handleMaxChange}
+                className="range-input"
+              />
+            </div>
+            <div className="price-values">
+              <span>${minPrice}</span>
+              <span>${maxPrice}</span>
+            </div>
+          </div>
+          <Button
+            variant="outline-secondary"
+            size="sm"
+            onClick={() => {
+              setMinPrice(priceRange.min);
+              setMaxPrice(priceRange.max);
+            }}
+            className="mt-2"
+          >
+            Reset Price
+          </Button>
+        </div>
+      </div>
+
+      {/* Featured Products */}
+      {featuredProducts.length > 0 && (
+        <div className="filter-section">
+          <h6 className="filter-title">Featured Products</h6>
+          <div className="featured-products">
+            {featuredProducts.map((product) => (
+              <Card key={product.id} className="featured-product-card mb-3">
+                <Card.Body className="p-3">
+                  <div className="d-flex gap-3">
+                    <img
+                      src={getProductImage(product) || "/placeholder.svg"}
+                      alt={product.name}
+                      className="featured-product-img"
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).src = "/images/shop-img-01.jpg";
+                      }}
+                    />
+                    <div className="flex-grow-1">
+                      <Link
+                        to={`/shop-detail/${product.id}`}
+                        className="featured-product-title text-decoration-none"
+                      >
+                        {product.name}
+                      </Link>
+                      <div className="featured-product-rating mt-1">
+                        {renderStars(product.averageRating || 0)}
+                      </div>
+                      <div className="featured-product-price mt-1 fw-bold text-primary">
+                        {getProductPrice(product)}
+                      </div>
+                    </div>
+                  </div>
+                </Card.Body>
+              </Card>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Clear Filters */}
+      {(selectedCategoryId || selectedSubCategoryId || selectedBrandId || searchQuery) && (
+        <div className="filter-section">
+          <Button variant="outline-danger" onClick={resetFilters} className="w-100">
+            <i className="bi bi-x-circle me-2"></i>
+            Clear All Filters
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+
   if (loading && products.length === 0) {
     return (
-      <div className="d-flex justify-content-center align-items-center" style={{ minHeight: '400px' }}>
-        <div className="spinner-border text-secondary" role="status">
-          <span className="visually-hidden">Loading...</span>
-        </div>
+      <div className="modern-shop-wrapper">
+        {/* Breadcrumb */}
+        <section className="breadcrum-area py-3">
+          <Container>
+            <div className="main-area">
+              <Link to="/">Home</Link>
+              <span> / Shop</span>
+            </div>
+          </Container>
+        </section>
+
+        {/* Loading State */}
+        <Container className="py-5">
+          <div className="d-flex justify-content-center align-items-center" style={{ minHeight: "400px" }}>
+            <div className="text-center">
+              <Spinner animation="border" variant="primary" className="mb-3" />
+              <p className="text-muted">Loading products...</p>
+            </div>
+          </div>
+        </Container>
       </div>
     );
   }
 
   return (
-    <>
-      {/* Breadcrumb Area */}
+    <div className="modern-shop-wrapper">
+      {/* Breadcrumb */}
       <section className="breadcrum-area py-3">
-        <div className="container ps-0">
-          <div className="main-area ps-0">
+        <Container>
+          <div className="main-area">
             <Link to="/">Home</Link>
             <span> / Shop</span>
           </div>
-        </div>
+        </Container>
       </section>
 
-      <section className="shop-section py-5">
-        <div className="container">
-          <div className="row gx-5 gy-4">
-            {/* Sidebar (Left Column) */}
-            <div className="col-lg-3 mb-4 shop-section-side-bar order-2 order-lg-1">
-              {/* Categories */}
-              <div className="mb-4">
-                <h5 className="fw-bold">Categories</h5>
-                <ul className="list-unstyled">
-                  <li>
-                    <button
-                      className={`btn btn-link text-start p-0 ${!selectedCategoryId ? 'text-secondary fw-bold' : ''}`}
-                      onClick={() => handleCategoryChange(null)}
-                    >
-                      All Categories
-                    </button>
-                  </li>
-                  {availableCategories.map((category) => (
-                    <li key={category.id}>
-                      <button
-                        className={`btn btn-link text-start p-0 ${selectedCategoryId === category.id ? 'text-secondary fw-bold' : ''}`}
-                        onClick={() => handleCategoryChange(category.id)}
+      <Container className="py-5">
+        <Row className="g-4">
+          {/* Desktop Sidebar */}
+          <Col lg={3} className="d-none d-lg-block">
+            <Card className="modern-sidebar-card sticky-top">
+              <Card.Body>
+                <SidebarContent />
+              </Card.Body>
+            </Card>
+          </Col>
+
+          {/* Main Content */}
+          <Col lg={9}>
+            {/* Header */}
+            <Card className="modern-header-card mb-4">
+              <Card.Body>
+                <Row className="align-items-center">
+                  <Col md={6}>
+                    <h1 className="modern-page-title mb-2">Shop</h1>
+                    <p className="text-muted mb-0">Discover our amazing collection of products</p>
+                  </Col>
+                  <Col md={6}>
+                    <div className="d-flex justify-content-md-end gap-3 mt-3 mt-md-0">
+                      {/* Mobile Filter Button */}
+                      <Button
+                        variant="outline-primary"
+                        className="d-lg-none"
+                        onClick={() => setShowMobileFilters(true)}
                       >
-                        {category.name} ({getCategoryProductCount(category.id)})
-                      </button>
-                      {selectedCategoryId === category.id && subcategories.length > 0 && (
-                        <ul className="ms-3">
-                          {subcategories.map((subCategory) => (
-                            <li key={subCategory.id}>
-                              <button
-                                className={`btn btn-link text-start p-0 ${selectedSubCategoryId === subCategory.id ? 'text-secondary fw-bold' : ''}`}
-                                onClick={() => handleSubCategoryChange(subCategory.id)}
-                              >
-                                {subCategory.name} ({getSubCategoryProductCount(subCategory.id)})
-                              </button>
-                            </li>
-                          ))}
-                        </ul>
+                        <i className="bi bi-funnel me-2"></i>
+                        Filters
+                      </Button>
+
+                      {/* View Mode Toggle */}
+                      <div className="btn-group" role="group">
+                        <Button
+                          variant={viewMode === "grid" ? "primary" : "outline-primary"}
+                          size="sm"
+                          onClick={() => setViewMode("grid")}
+                        >
+                          <i className="bi bi-grid-3x3-gap"></i>
+                        </Button>
+                        <Button
+                          variant={viewMode === "list" ? "primary" : "outline-primary"}
+                          size="sm"
+                          onClick={() => setViewMode("list")}
+                        >
+                          <i className="bi bi-list"></i>
+                        </Button>
+                      </div>
+
+                      {/* Sort Dropdown */}
+                      <Form.Select
+                        value={sortBy}
+                        onChange={(e) => setSortBy(e.target.value)}
+                        className="modern-sort-select"
+                        style={{ width: "200px" }}
+                      >
+                        <option value="default">Default sorting</option>
+                        <option value="price-low">Price: Low to High</option>
+                        <option value="price-high">Price: High to Low</option>
+                        <option value="name">Name: A to Z</option>
+                        <option value="rating">Rating: High to Low</option>
+                        <option value="newest">Newest First</option>
+                        <option value="sales">Best Selling</option>
+                      </Form.Select>
+                    </div>
+                  </Col>
+                </Row>
+
+                {/* Active Filters */}
+                {(selectedCategoryId || selectedSubCategoryId || selectedBrandId || searchQuery) && (
+                  <div className="active-filters mt-4 pt-3 border-top">
+                    <div className="d-flex align-items-center gap-2 flex-wrap">
+                      <span className="fw-medium text-muted">Active filters:</span>
+                      {searchQuery && (
+                        <Badge bg="secondary" className="d-flex align-items-center gap-1">
+                          Search: "{searchQuery}"
+                          <Button
+                            variant="link"
+                            size="sm"
+                            className="p-0 text-white"
+                            onClick={() => {
+                              setSearchQuery("");
+                              setSearchInput("");
+                              setCurrentPage(1);
+                              updateUrlParams({ search: null, page: 1 });
+                            }}
+                          >
+                            <i className="bi bi-x"></i>
+                          </Button>
+                        </Badge>
                       )}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* Brands */}
-              {availableBrands.length > 0 && (
-                <div className="mb-4">
-                  <h5 className="fw-bold">Brands</h5>
-                  <ul className="list-unstyled">
-                    <li>
-                      <button
-                        className={`btn btn-link text-start p-0 ${!selectedBrandId ? 'text-secondary fw-bold' : ''}`}
-                        onClick={() => handleBrandChange(null)}
-                      >
-                        All Brands
-                      </button>
-                    </li>
-                    {availableBrands.map((brand) => (
-                      <li key={brand.id}>
-                        <button
-                          className={`btn btn-link text-start p-0 ${selectedBrandId === brand.id ? 'text-secondary fw-bold' : ''}`}
-                          onClick={() => handleBrandChange(brand.id)}
-                        >
-                          {brand.name} ({getBrandProductCount(brand.id)})
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {/* Featured Products */}
-              {featuredProducts.length > 0 && (
-                <div className="mb-4">
-                  <h5 className="fw-bold">Featured products</h5>
-                  <ul className="list-unstyled">
-                    {featuredProducts.map((product) => (
-                      <li key={product.id} className="d-flex align-items-center mb-3">
-                        <img
-                          src={getProductImage(product)}
-                          width="76"
-                          className="me-2"
-                          alt={product.name}
-                          onError={(e) => {
-                            (e.target as HTMLImageElement).src = "/images/shop-img-01.jpg";
-                          }}
-                        />
-                        <div>
-                          <small>
-                            <Link to={`/shop-detail/${product.id}`} className="text-decoration-none">
-                              {product.name}
-                            </Link>
-                          </small>
-                          <br />
-                          <div className="tea-stars text-warning" style={{ lineHeight: 0 }}>
-                            {renderStars(product.averageRating || 0)}
-                          </div>
-                          <strong>{getProductPrice(product)}</strong>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {/* Price Filter */}
-              <div className="dual-range-slider">
-                <label>Price Range</label>
-                <div className="slider">
-                  <div className="track"></div>
-                  <input
-                    type="range"
-                    min={priceRange.min}
-                    max={priceRange.max}
-                    value={minPrice}
-                    onChange={handleMinChange}
-                  />
-                  <input
-                    type="range"
-                    min={priceRange.min}
-                    max={priceRange.max}
-                    value={maxPrice}
-                    onChange={handleMaxChange}
-                  />
-                </div>
-                <div className="price-values mt-2">
-                  <span>
-                    $<span id="minValue">{minPrice}</span>
-                  </span>
-                  <span>
-                    $<span id="maxValue">{maxPrice}</span>
-                  </span>
-                </div>
-                <div className="buttons border-buttons">
-                  <button
-                    className="btn"
-                    onClick={() => {
-                      setMinPrice(priceRange.min);
-                      setMaxPrice(priceRange.max);
-                    }}
-                  >
-                    Reset
-                  </button>
-                  <button className="btn" onClick={handlePriceFilter}>
-                    Apply
-                  </button>
-                </div>
-              </div>
-
-              {/* Clear All Filters */}
-              {(selectedCategoryId || selectedSubCategoryId || selectedBrandId || searchQuery || searchInput) && (
-                <div className="mt-3">
-                  <button 
-                    className="btn btn-outline-secondary btn-sm w-100"
-                    onClick={resetFilters}
-                  >
-                    Clear All Filters
-                  </button>
-                </div>
-              )}
-            </div>
-
-            {/* Product Grid (Right Column) */}
-            <div className="col-lg-9 shop-section-list order-1 order-lg-2">
-              {/* Search Bar */}
-              <div className="mb-4">
-                <div className="row">
-                  <div className="col-md-8">
-                    <div className="input-group">
-                      <input
-                        type="text"
-                        className="form-control"
-                        placeholder="Search products..."
-                        value={searchInput}
-                        onChange={(e) => setSearchInput(e.target.value)}
-                        onKeyPress={(e) => {
-                          if (e.key === 'Enter') {
-                            setSearchQuery(searchInput);
-                            setCurrentPage(1);
-                            updateUrlParams({ search: searchInput, page: 1 });
-                          }
-                        }}
-                      />
-                      <button 
-                        className="btn btn-outline-secondary" 
-                        type="button"
-                        onClick={() => {
-                          setSearchQuery(searchInput);
-                          setCurrentPage(1);
-                          updateUrlParams({ search: searchInput, page: 1 });
-                        }}
-                      >
-                        <i className="bi bi-search"></i>
-                      </button>
-                      {(searchQuery || searchInput) && (
-                        <button 
-                          className="btn btn-outline-secondary" 
-                          type="button"
-                          onClick={() => {
-                            setSearchQuery("");
-                            setSearchInput("");
-                            setCurrentPage(1);
-                            updateUrlParams({ search: null, page: 1 });
-                          }}
-                        >
-                          <i className="bi bi-x"></i>
-                        </button>
+                      {selectedCategoryId && categories.find((cat) => cat.id === selectedCategoryId) && (
+                        <Badge bg="secondary" className="d-flex align-items-center gap-1">
+                          {categories.find((cat) => cat.id === selectedCategoryId)?.name}
+                          <Button
+                            variant="link"
+                            size="sm"
+                            className="p-0 text-white"
+                            onClick={() => handleCategoryChange(null)}
+                          >
+                            <i className="bi bi-x"></i>
+                          </Button>
+                        </Badge>
+                      )}
+                      {selectedSubCategoryId && subcategories.find((sub) => sub.id === selectedSubCategoryId) && (
+                        <Badge bg="secondary" className="d-flex align-items-center gap-1">
+                          {subcategories.find((sub) => sub.id === selectedSubCategoryId)?.name}
+                          <Button
+                            variant="link"
+                            size="sm"
+                            className="p-0 text-white"
+                            onClick={() => handleSubCategoryChange(null)}
+                          >
+                            <i className="bi bi-x"></i>
+                          </Button>
+                        </Badge>
+                      )}
+                      {selectedBrandId && brands.find((brand) => brand.id === selectedBrandId) && (
+                        <Badge bg="secondary" className="d-flex align-items-center gap-1">
+                          {brands.find((brand) => brand.id === selectedBrandId)?.name}
+                          <Button
+                            variant="link"
+                            size="sm"
+                            className="p-0 text-white"
+                            onClick={() => handleBrandChange(null)}
+                          >
+                            <i className="bi bi-x"></i>
+                          </Button>
+                        </Badge>
                       )}
                     </div>
                   </div>
-                </div>
-              </div>
+                )}
 
-              {/* Active Filters Summary */}
-              {(selectedCategoryId || selectedSubCategoryId || selectedBrandId || searchQuery) && (
-                <div className="mb-4">
-                  <h6 className="fw-bold mb-3">Active Filters</h6>
-                  <div className="d-flex flex-wrap gap-2">
-                    {searchQuery && (
-                      <span className="badge bg-secondary d-flex align-items-center">
-                        Search: "{searchQuery}"
-                        <button 
-                          className="btn-close btn-close-white ms-2" 
-                          style={{ fontSize: '0.6rem' }}
-                          onClick={() => {
-                            setSearchQuery("");
-                            setSearchInput("");
-                            setCurrentPage(1);
-                            updateUrlParams({ search: null, page: 1 });
-                          }}
-                        ></button>
-                      </span>
+                {/* Results Count */}
+                <div className="results-count mt-3 pt-3 border-top">
+                  <p className="text-muted mb-0">
+                    Showing {paginatedProducts.length > 0 ? startIndex + 1 : 0}–{startIndex + paginatedProducts.length}{" "}
+                    of {filteredProducts.length} results
+                    {selectedCategoryId && categories.find((cat) => cat.id === selectedCategoryId) && (
+                      <span className="ms-2">in {categories.find((cat) => cat.id === selectedCategoryId)?.name}</span>
                     )}
-                    {selectedCategoryId && categories.find(cat => cat.id === selectedCategoryId) && (
-                      <span className="badge bg-secondary d-flex align-items-center">
-                        {categories.find(cat => cat.id === selectedCategoryId)?.name}
-                        <button 
-                          className="btn-close btn-close-white ms-2" 
-                          style={{ fontSize: '0.6rem' }}
-                          onClick={() => handleCategoryChange(null)}
-                        ></button>
-                      </span>
-                    )}
-                    {selectedSubCategoryId && subcategories.find(sub => sub.id === selectedSubCategoryId) && (
-                      <span className="badge bg-secondary d-flex align-items-center">
-                        {subcategories.find(sub => sub.id === selectedSubCategoryId)?.name}
-                        <button 
-                          className="btn-close btn-close-white ms-2" 
-                          style={{ fontSize: '0.6rem' }}
-                          onClick={() => handleSubCategoryChange(null)}
-                        ></button>
-                      </span>
-                    )}
-                    {selectedBrandId && brands.find(brand => brand.id === selectedBrandId) && (
-                      <span className="badge bg-secondary d-flex align-items-center">
-                        {brands.find(brand => brand.id === selectedBrandId)?.name}
-                        <button 
-                          className="btn-close btn-close-white ms-2" 
-                          style={{ fontSize: '0.6rem' }}
-                          onClick={() => handleBrandChange(null)}
-                        ></button>
-                      </span>
-                    )}
-                  </div>
+                  </p>
                 </div>
-              )}
+              </Card.Body>
+            </Card>
 
-              {/* Top Bar */}
-              <div className="d-flex justify-content-between align-items-center mb-4 flex-wrap">
-                <div>
-                  Showing {paginatedProducts.length > 0 ? startIndex + 1 : 0}–{startIndex + paginatedProducts.length} of {filteredProducts.length} results
-                  {selectedCategoryId && categories.find(cat => cat.id === selectedCategoryId) && (
-                    <span className="text-muted ms-2">
-                      in {categories.find(cat => cat.id === selectedCategoryId)?.name}
-                    </span>
-                  )}
-                </div>
-                <select 
-                  className="form-select w-auto"
-                  value={sortBy}
-                  onChange={(e) => handleSortChange(e.target.value)}
-                >
-                  <option value="default">Default sorting</option>
-                  <option value="price-low">Price: Low to High</option>
-                  <option value="price-high">Price: High to Low</option>
-                  <option value="name">Name: A to Z</option>
-                  <option value="rating">Rating: High to Low</option>
-                  <option value="newest">Newest First</option>
-                  <option value="sales">Best Selling</option>
-                </select>
-              </div>
+            {/* Error State */}
+            {error && (
+              <Card className="mb-4">
+                <Card.Body className="text-center text-danger">
+                  <i className="bi bi-exclamation-triangle fs-1 mb-3"></i>
+                  <h5>Error loading products</h5>
+                  <p>{error}</p>
+                </Card.Body>
+              </Card>
+            )}
 
-              {/* Error State */}
-              {error && (
-                <div className="alert alert-danger" role="alert">
-                  {error}
-                </div>
-              )}
-
-              {/* No Products Found */}
-              {filteredProducts.length === 0 && !loading ? (
-                <div className="text-center py-5">
+            {/* No Products Found */}
+            {filteredProducts.length === 0 && !loading ? (
+              <Card className="text-center py-5">
+                <Card.Body>
+                  <i className="bi bi-search fs-1 text-muted mb-3"></i>
                   <h3>No products found</h3>
-                  <p className="text-muted">Try adjusting your filters or search terms.</p>
-                  <button 
-                    className="btn btn-secondary"
-                    onClick={resetFilters}
-                  >
-                    Clear Filters
-                  </button>
-                </div>
-              ) : (
-                <>
-                  {/* Product Cards - Now properly showing variants */}
-                  <div className="row tea-cards g-2">
-                    {filteredProducts.map((product) => {
-                      const bestVariant = getBestVariantDeal(product);
-                      const hasDiscount = bestVariant?.originalPrice && 
-                                         bestVariant.originalPrice > (bestVariant.price || 0);
-                      const discountPercent = hasDiscount 
-                        ? Math.round(((bestVariant.originalPrice! - (bestVariant.price || 0)) / bestVariant.originalPrice!) * 100)
-                        : 0;
+                  <p className="text-muted mb-4">Try adjusting your filters or search terms.</p>
+                  <Button variant="primary" onClick={resetFilters}>
+                    Clear All Filters
+                  </Button>
+                </Card.Body>
+              </Card>
+            ) : (
+              <>
+                {/* Product Grid/List */}
+                <Row className={viewMode === "grid" ? "g-4" : "g-3"}>
+                  {paginatedProducts.map((product) => {
+                    const bestVariant = getBestVariantDeal(product);
+                    const hasDiscount =
+                      bestVariant?.originalPrice && bestVariant.originalPrice > (bestVariant.price || 0);
+                    const discountPercent = hasDiscount
+                      ? Math.round(
+                          ((bestVariant.originalPrice! - (bestVariant.price || 0)) / bestVariant.originalPrice!) * 100
+                        )
+                      : 0;
 
+                    if (viewMode === "list") {
                       return (
-                        <div key={product.id} className="col-xl-4 col-md-4 col-sm-6 col-12">
-                          <div className="tea-card-inner position-relative">
+                        <Col key={product.id} xs={12}>
+                          <Card className="modern-product-card-list h-100">
+                            <Row className="g-0">
+                              <Col md={4}>
+                                <div className="product-image-wrapper-list">
+                                  {hasDiscount && discountPercent > 0 && (
+                                    <Badge bg="danger" className="discount-badge">
+                                      -{discountPercent}%
+                                    </Badge>
+                                  )}
+                                  {product.variants?.some((variant) => variant.isFeatured) && (
+                                    <Badge bg="primary" className="featured-badge">
+                                      Featured
+                                    </Badge>
+                                  )}
+                                  <Link to={`/shop-detail/${product.id}`}>
+                                    <img
+                                      src={getProductImage(product) || "/placeholder.svg"}
+                                      alt={product.name}
+                                      className="product-image-list"
+                                      onError={(e) => {
+                                        (e.target as HTMLImageElement).src = "/images/shop-img-01.jpg";
+                                      }}
+                                    />
+                                  </Link>
+                                </div>
+                              </Col>
+                              <Col md={8}>
+                                <Card.Body className="d-flex flex-column h-100">
+                                  <div className="flex-grow-1">
+                                    <div className="d-flex justify-content-between align-items-start mb-2">
+                                      <div className="flex-grow-1">
+                                        <Link
+                                          to={`/shop-detail/${product.id}`}
+                                          className="product-title-list text-decoration-none"
+                                        >
+                                          {product.name}
+                                        </Link>
+                                        {bestVariant?.name && bestVariant.name !== product.name && (
+                                          <p className="text-muted small mb-0">{bestVariant.name}</p>
+                                        )}
+                                      </div>
+                                      <div className="text-end">
+                                        <div className="product-price-list fw-bold text-primary">
+                                          {getProductPrice(product)}
+                                        </div>
+                                        {hasDiscount && (
+                                          <div className="text-muted small text-decoration-line-through">
+                                            ${bestVariant?.originalPrice}
+                                          </div>
+                                        )}
+                                      </div>
+                                    </div>
+
+                                    <div className="product-rating mb-2">
+                                      {renderStars(product.averageRating || 0)}
+                                      {product.reviewCount && (
+                                        <span className="text-muted small ms-2">({product.reviewCount})</span>
+                                      )}
+                                    </div>
+
+                                    <p className="text-muted small mb-3 product-description">
+                                      {product.shortDescription || product.description}
+                                    </p>
+
+                                    <div className="product-meta small text-muted mb-3">
+                                      {product.brand && <span>by {product.brand.name}</span>}
+                                      {bestVariant?.sku && <span> • SKU: {bestVariant.sku}</span>}
+                                    </div>
+                                  </div>
+
+                                  <div className="product-actions d-flex gap-2">
+                                    <Button
+                                      variant="outline-secondary"
+                                      size="sm"
+                                      onClick={() => handleWishlist(product)}
+                                    >
+                                      <i
+                                        className={`bi ${
+                                          bestVariant && isInWishlist(bestVariant.id) ? "bi-heart-fill text-danger" : "bi-heart"
+                                        }`}
+                                      ></i>
+                                    </Button>
+                                    <Button
+                                      variant="outline-secondary"
+                                      size="sm"
+                                      onClick={() => (window.location.href = `/shop-detail/${product.id}`)}
+                                    >
+                                      <i className="bi bi-eye"></i>
+                                    </Button>
+                                    <Button
+                                      variant="primary"
+                                      size="sm"
+                                      className="flex-grow-1"
+                                      onClick={() => handleAddToCart(product)}
+                                      disabled={(bestVariant?.countInStock || 0) <= 0}
+                                    >
+                                      <i className="bi bi-cart3 me-2"></i>
+                                      {(bestVariant?.countInStock || 0) <= 0 ? "Out of Stock" : "Add to Cart"}
+                                    </Button>
+                                  </div>
+                                </Card.Body>
+                              </Col>
+                            </Row>
+                          </Card>
+                        </Col>
+                      );
+                    }
+
+                    return (
+                      <Col key={product.id} xl={4} md={6} sm={6} xs={12}>
+                        <Card className="modern-product-card h-100">
+                          <div className="product-image-wrapper">
                             {hasDiscount && discountPercent > 0 && (
-                              <span className="sale-badge">-{discountPercent}%</span>
+                              <Badge bg="danger" className="discount-badge">
+                                -{discountPercent}%
+                              </Badge>
                             )}
-                            {/* Check if any variant is featured */}
-                            {product.variants?.some(variant => variant.isFeatured) && (
-                              <span className="new-badge">Featured</span>
+                            {product.variants?.some((variant) => variant.isFeatured) && (
+                              <Badge bg="primary" className="featured-badge">
+                                Featured
+                              </Badge>
                             )}
-                            
-                            {/* Stock status indicator */}
                             {bestVariant && (bestVariant.countInStock || 0) <= (bestVariant.lowStockThreshold || 5) && (
-                              <span className="stock-badge bg-warning text-dark">
-                                {(bestVariant.countInStock || 0) <= 0 ? 'Out of Stock' : 'Low Stock'}
-                              </span>
+                              <Badge bg="warning" text="dark" className="stock-badge">
+                                {(bestVariant.countInStock || 0) <= 0 ? "Out of Stock" : "Low Stock"}
+                              </Badge>
                             )}
-                            
+
                             <Link to={`/shop-detail/${product.id}`}>
                               <img
-                                src={getProductImage(product)}
-                                className="tea-img w-100"
+                                src={getProductImage(product) || "/placeholder.svg"}
                                 alt={product.name}
+                                className="product-image"
                                 onError={(e) => {
                                   (e.target as HTMLImageElement).src = "/images/shop-img-01.jpg";
                                 }}
                               />
                             </Link>
-                            <div className="hover-icons gap-2">
-                              <i 
-                                className="bi bi-eye"
-                                title="Quick View"
-                                onClick={(e) => {
-                                  e.preventDefault();
-                                  handleQuickView(product);
-                                }}
-                              ></i>
-                              <i 
-                                className={`bi ${bestVariant && isInWishlist(bestVariant.id) ? 'bi-heart-fill text-danger' : 'bi-heart'}`}
-                                title={bestVariant && isInWishlist(bestVariant.id) ? "Remove from Wishlist" : "Add to Wishlist"}
-                                onClick={(e) => {
-                                  e.preventDefault();
-                                  handleWishlist(product);
-                                }}
-                              ></i>
-                              <i 
-                                className={`bi bi-cart3 ${(bestVariant?.countInStock || 0) <= 0 ? 'text-muted' : ''}`}
-                                title={(bestVariant?.countInStock || 0) <= 0 ? "Out of Stock" : "Add to Cart"}
-                                onClick={(e) => {
-                                  e.preventDefault();
-                                  if ((bestVariant?.countInStock || 0) > 0) {
-                                    handleAddToCart(product);
-                                  }
-                                }}
-                                style={{ 
-                                  cursor: (bestVariant?.countInStock || 0) <= 0 ? 'not-allowed' : 'pointer',
-                                  opacity: (bestVariant?.countInStock || 0) <= 0 ? 0.5 : 1
-                                }}
-                              ></i>
-                            </div>
-                          </div>
-                          <div className="mt-2">
-                            <div className="d-flex justify-content-between align-items-start">
-                              <Link 
-                                to={`/shop-detail/${product.id}`}
-                                className="tea-title text-decoration-none text-dark flex-grow-1"
-                              >
-                                {product.name}
-                                {bestVariant?.name && bestVariant.name !== product.name && (
-                                  <small className="text-muted d-block">{bestVariant.name}</small>
-                                )}
-                              </Link>
-                              <div className="text-end">
-                                <span className="tea-price fw-bold">{getProductPrice(product)}</span>
-                                {hasDiscount && (
-                                  <div>
-                                    <small className="text-muted text-decoration-line-through">
-                                      ${bestVariant?.originalPrice}
-                                    </small>
-                                  </div>
-                                )}
+
+                            <div className="product-overlay">
+                              <div className="product-actions">
+                                <Button
+                                  variant="light"
+                                  size="sm"
+                                  className="action-btn"
+                                  onClick={(e) => {
+                                    e.preventDefault();
+                                    window.location.href = `/shop-detail/${product.id}`;
+                                  }}
+                                >
+                                  <i className="bi bi-eye"></i>
+                                </Button>
+                                <Button
+                                  variant="light"
+                                  size="sm"
+                                  className="action-btn"
+                                  onClick={(e) => {
+                                    e.preventDefault();
+                                    handleWishlist(product);
+                                  }}
+                                >
+                                  <i
+                                    className={`bi ${
+                                      bestVariant && isInWishlist(bestVariant.id)
+                                        ? "bi-heart-fill text-danger"
+                                        : "bi-heart"
+                                    }`}
+                                  ></i>
+                                </Button>
+                                <Button
+                                  variant="primary"
+                                  size="sm"
+                                  className="action-btn"
+                                  onClick={(e) => {
+                                    e.preventDefault();
+                                    if ((bestVariant?.countInStock || 0) > 0) {
+                                      handleAddToCart(product);
+                                    }
+                                  }}
+                                  disabled={(bestVariant?.countInStock || 0) <= 0}
+                                >
+                                  <i className="bi bi-cart3"></i>
+                                </Button>
                               </div>
                             </div>
-                            <div className="tea-stars text-warning">
-                              {renderStars(product.averageRating || 0)}
-                              {product.reviewCount && (
-                                <span className="text-muted ms-2">({product.reviewCount})</span>
-                              )}
-                            </div>
-                            <div className="d-flex justify-content-between align-items-center mt-1">
-                              {product.brand && (
-                                <small className="text-muted">by {product.brand.name}</small>
-                              )}
-                              {bestVariant?.sku && (
-                                <small className="text-muted">SKU: {bestVariant.sku}</small>
-                              )}
-                            </div>
                           </div>
-                        </div>
-                      );
-                    })}
-                  </div>
 
-                  {/* Pagination */}
-                  {totalPages > 1 && (
-                    <nav className="mt-5 d-flex justify-content-center">
-                      <ul className="pagination">
-                        {currentPage > 1 && (
-                          <li className="page-item">
-                            <button
-                              className="page-link"
-                              onClick={() => {
-                                setCurrentPage(currentPage - 1);
-                                updateUrlParams({ page: currentPage - 1 });
-                              }}
-                            >
-                              &lt;
-                            </button>
-                          </li>
-                        )}
-                        
-                        {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
-                          const pageNum = i + 1;
-                          return (
-                            <li key={pageNum} className={`page-item ${currentPage === pageNum ? 'active' : ''}`}>
-                              <button
+                          <Card.Body className="d-flex flex-column">
+                            <div className="flex-grow-1">
+                              <div className="d-flex justify-content-between align-items-start mb-2">
+                                <div className="flex-grow-1">
+                                  <Link
+                                    to={`/shop-detail/${product.id}`}
+                                    className="product-title text-decoration-none"
+                                  >
+                                    {product.name}
+                                  </Link>
+                                  {bestVariant?.name && bestVariant.name !== product.name && (
+                                    <p className="text-muted small mb-0">{bestVariant.name}</p>
+                                  )}
+                                </div>
+                                <div className="text-end">
+                                  <div className="product-price fw-bold text-primary">{getProductPrice(product)}</div>
+                                  {hasDiscount && (
+                                    <div className="text-muted small text-decoration-line-through">
+                                      ${bestVariant?.originalPrice}
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+
+                              <div className="product-rating mb-2">
+                                {renderStars(product.averageRating || 0)}
+                                {product.reviewCount && (
+                                  <span className="text-muted small ms-2">({product.reviewCount})</span>
+                                )}
+                              </div>
+
+                              <div className="product-meta small text-muted">
+                                {product.brand && <span>by {product.brand.name}</span>}
+                                {bestVariant?.sku && <span> • SKU: {bestVariant.sku}</span>}
+                              </div>
+                            </div>
+                          </Card.Body>
+                        </Card>
+                      </Col>
+                    );
+                  })}
+                </Row>
+
+                {/* Pagination */}
+                {totalPages > 1 && (
+                  <Card className="mt-4">
+                    <Card.Body>
+                      <div className="d-flex justify-content-center">
+                        <nav>
+                          <ul className="pagination mb-0">
+                            <li className={`page-item ${currentPage <= 1 ? "disabled" : ""}`}>
+                              <Button
+                                variant="link"
                                 className="page-link"
                                 onClick={() => {
-                                  setCurrentPage(pageNum);
-                                  updateUrlParams({ page: pageNum });
+                                  setCurrentPage(currentPage - 1);
+                                  updateUrlParams({ page: currentPage - 1 });
                                 }}
+                                disabled={currentPage <= 1}
                               >
-                                {pageNum}
-                              </button>
+                                <i className="bi bi-chevron-left"></i> Previous
+                              </Button>
                             </li>
-                          );
-                        })}
-                        
-                        {totalPages > 5 && currentPage < totalPages - 2 && (
-                          <li className="page-item disabled">
-                            <span className="page-link">...</span>
-                          </li>
-                        )}
-                        
-                        {totalPages > 5 && (
-                          <li className={`page-item ${currentPage === totalPages ? 'active' : ''}`}>
-                            <button
-                              className="page-link"
-                              onClick={() => {
-                                setCurrentPage(totalPages);
-                                updateUrlParams({ page: totalPages });
-                              }}
-                            >
-                              {totalPages}
-                            </button>
-                          </li>
-                        )}
-                        
-                        {currentPage < totalPages && (
-                          <li className="page-item">
-                            <button
-                              className="page-link"
-                              onClick={() => {
-                                setCurrentPage(currentPage + 1);
-                                updateUrlParams({ page: currentPage + 1 });
-                              }}
-                            >
-                              &gt;
-                            </button>
-                          </li>
-                        )}
-                      </ul>
-                    </nav>
-                  )}
-                </>
-              )}
-            </div>
-          </div>
-        </div>
-      </section>
-    </>
+
+                            {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
+                              const pageNum = i + 1;
+                              return (
+                                <li key={pageNum} className={`page-item ${currentPage === pageNum ? "active" : ""}`}>
+                                  <Button
+                                    variant={currentPage === pageNum ? "primary" : "link"}
+                                    className="page-link"
+                                    onClick={() => {
+                                      setCurrentPage(pageNum);
+                                      updateUrlParams({ page: pageNum });
+                                    }}
+                                  >
+                                    {pageNum}
+                                  </Button>
+                                </li>
+                              );
+                            })}
+
+                            {totalPages > 5 && currentPage < totalPages - 2 && (
+                              <li className="page-item disabled">
+                                <span className="page-link">...</span>
+                              </li>
+                            )}
+
+                            {totalPages > 5 && (
+                              <li className={`page-item ${currentPage === totalPages ? "active" : ""}`}>
+                                <Button
+                                  variant={currentPage === totalPages ? "primary" : "link"}
+                                  className="page-link"
+                                  onClick={() => {
+                                    setCurrentPage(totalPages);
+                                    updateUrlParams({ page: totalPages });
+                                  }}
+                                >
+                                  {totalPages}
+                                </Button>
+                              </li>
+                            )}
+
+                            <li className={`page-item ${currentPage >= totalPages ? "disabled" : ""}`}>
+                              <Button
+                                variant="link"
+                                className="page-link"
+                                onClick={() => {
+                                  setCurrentPage(currentPage + 1);
+                                  updateUrlParams({ page: currentPage + 1 });
+                                }}
+                                disabled={currentPage >= totalPages}
+                              >
+                                Next <i className="bi bi-chevron-right"></i>
+                              </Button>
+                            </li>
+                          </ul>
+                        </nav>
+                      </div>
+                    </Card.Body>
+                  </Card>
+                )}
+              </>
+            )}
+          </Col>
+        </Row>
+      </Container>
+
+      {/* Mobile Filter Modal */}
+      <Modal show={showMobileFilters} onHide={() => setShowMobileFilters(false)} size="lg">
+        <Modal.Header closeButton>
+          <Modal.Title>Filters</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          <SidebarContent />
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="secondary" onClick={() => setShowMobileFilters(false)}>
+            Close
+          </Button>
+        </Modal.Footer>
+      </Modal>
+    </div>
   );
 };
 
