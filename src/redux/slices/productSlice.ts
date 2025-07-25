@@ -17,8 +17,9 @@ export interface ProductVariant {
   name?: string
   price?: number
   originalPrice?: number
-  compareAtPrice?: number // Compare at price for discounts
   sku?: string
+  size?: string
+  color?: string
   countInStock?: number
   lowStockThreshold?: number
   images?: any // JSON array of image URLs
@@ -33,10 +34,11 @@ export interface ProductVariant {
 
   // NEW FIELDS - Added for enhanced functionality
   slug?: string // SEO: For individual variant pages
+  compareAtPrice?: number // Compare at price for discounts
   costPrice?: number // Cost price for profit calculation
   isDefault?: boolean // Performance: Default variant
   isDigital?: boolean // Digital variant
-  isFeatured?: boolean // Performance: Featured variant
+  isFeatured?: boolean
   downloadUrl?: string // For digital products
   downloadLimit?: number // Download limit for digital products
   isVisible?: boolean // Performance: Hide/show variant
