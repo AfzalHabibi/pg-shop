@@ -1,0 +1,263 @@
+/* Enhanced styles to complement your existing CSS */
+
+/* Smooth transitions for all interactive elements */
+* {
+  transition: all 0.3s ease;
+}
+
+/* Enhanced hover effects */
+.hover-lift {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.hover-lift:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15) !important;
+}
+
+.hover-scale {
+  transition: transform 0.5s ease;
+}
+
+.hover-scale:hover {
+  transform: scale(1.05);
+}
+
+.hover-opacity-100:hover {
+  opacity: 1 !important;
+}
+
+.transition-all {
+  transition: all 0.3s ease;
+}
+
+/* Enhanced product cards */
+.product-card {
+  transition: all 0.3s ease;
+  border-radius: 15px !important;
+}
+
+.product-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1) !important;
+}
+
+.product-card:hover .hover-icons {
+  opacity: 1 !important;
+}
+
+.product-card .hover-icons {
+  transition: opacity 0.3s ease;
+}
+
+/* Enhanced image wrapper */
+.image-wrapper {
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  border: 3px solid #fff;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s ease;
+}
+
+.image-wrapper:hover {
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+  transform: scale(1.02);
+}
+
+/* Enhanced carousel */
+.carousel-indicators button {
+  width: 12px !important;
+  height: 12px !important;
+  border-radius: 50% !important;
+  margin: 0 5px !important;
+  transition: all 0.3s ease !important;
+}
+
+.carousel-indicators button.active {
+  transform: scale(1.2);
+}
+
+/* Enhanced buttons */
+.btn {
+  transition: all 0.3s ease;
+  font-weight: 500;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+}
+
+.btn-white {
+  background-color: #fff !important;
+  border: 1px solid #e9ecef !important;
+}
+
+.btn-white:hover {
+  background-color: #f8f9fa !important;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1) !important;
+}
+
+/* Enhanced cards */
+.card {
+  border-radius: 15px !important;
+  transition: all 0.3s ease;
+}
+
+.card:hover {
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1) !important;
+}
+
+/* Enhanced collection section */
+.collection-section-box-img {
+  background: linear-gradient(135deg, #8c3b22 0%, #a0472a 100%);
+  border-radius: 20px !important;
+  transition: all 0.3s ease;
+}
+
+.collection-section-box-img:hover {
+  transform: scale(1.02);
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+}
+
+/* Enhanced client cards */
+.client-card img {
+  transition: all 0.3s ease;
+  border-radius: 10px;
+}
+
+.client-card:hover img {
+  transform: scale(1.05);
+}
+
+/* Enhanced picture cards */
+.picture-card {
+  border-radius: 15px !important;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.picture-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+}
+
+/* Enhanced line section */
+.line-img {
+  width: 60px;
+  height: 60px;
+  transition: all 0.3s ease;
+}
+
+.line-img:hover {
+  transform: scale(1.1) rotate(5deg);
+}
+
+.line-text {
+  color: var(--greenColor);
+  font-family: "Marcellus", serif;
+}
+
+/* Enhanced backgrounds */
+.bg-gradient-green {
+  background: linear-gradient(135deg, var(--greenColor) 0%, var(--lightGreenColor) 100%) !important;
+}
+
+.bg-gradient-light {
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%) !important;
+}
+
+/* Enhanced shadows */
+.shadow-soft {
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08) !important;
+}
+
+.shadow-medium {
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1) !important;
+}
+
+.shadow-strong {
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15) !important;
+}
+
+/* Enhanced typography */
+.tracking-wider {
+  letter-spacing: 0.1em;
+}
+
+.lh-lg {
+  line-height: 1.8 !important;
+}
+
+/* Enhanced responsive design */
+@media (max-width: 768px) {
+  .display-4 {
+    font-size: 2.5rem !important;
+  }
+
+  .display-5 {
+    font-size: 2rem !important;
+  }
+
+  .display-6 {
+    font-size: 1.75rem !important;
+  }
+
+  .product-card:hover {
+    transform: none;
+  }
+
+  .hover-lift:hover {
+    transform: none;
+  }
+}
+
+/* Loading animations */
+@keyframes shimmer {
+  0% {
+    background-position: -200px 0;
+  }
+  100% {
+    background-position: calc(200px + 100%) 0;
+  }
+}
+
+.placeholder-glow .placeholder {
+  animation: shimmer 2s infinite linear;
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200px 100%;
+}
+
+/* Enhanced focus states for accessibility */
+.btn:focus,
+.card:focus,
+button:focus {
+  outline: 2px solid var(--lightGreenColor);
+  outline-offset: 2px;
+}
+
+/* Enhanced animations */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate__fadeInUp {
+  animation: fadeInUp 0.8s ease-out;
+}
+
+/* Enhanced carousel controls */
+.carousel-control-prev,
+.carousel-control-next {
+  width: 5% !important;
+}
+
+.carousel-control-prev:hover div,
+.carousel-control-next:hover div {
+  background-color: rgba(255, 255, 255, 0.4) !important;
+  transform: scale(1.1);
+}

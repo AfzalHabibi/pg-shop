@@ -14,6 +14,7 @@ import { useAuth } from "../context/AuthContext"
 import { useWishlist } from "../hooks/useWishlist"
 import Loader from "../components/ui/Loader"
 import "../styles/modern-shop-detail.css" // Import your custom styles for the shop page
+import { DEFAULT_COLORS } from "../constants/productConstants"
 
 const ShopDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>()
@@ -590,20 +591,8 @@ const ShopDetail: React.FC = () => {
                       <label className="variant-label">Color:</label>
                       <div className="color-options">
                         {(() => {
-                          const DEFAULT_COLORS = [
-                            { value: "red", label: "Red", hex: "#dc3545" },
-                            { value: "blue", label: "Blue", hex: "#007bff" },
-                            { value: "green", label: "Green", hex: "#28a745" },
-                            { value: "yellow", label: "Yellow", hex: "#ffc107" },
-                            { value: "orange", label: "Orange", hex: "#fd7e14" },
-                            { value: "purple", label: "Purple", hex: "#6f42c1" },
-                            { value: "pink", label: "Pink", hex: "#e83e8c" },
-                            { value: "black", label: "Black", hex: "#000000" },
-                            { value: "white", label: "White", hex: "#ffffff" },
-                            { value: "gray", label: "Gray", hex: "#6c757d" },
-                            { value: "grey", label: "Grey", hex: "#adb5bd" },
-                            { value: "brown", label: "Brown", hex: "#795548" },
-                          ]
+                        
+
 
                           const variantColors = [...new Set(product.variants.map((v) => v.color).filter(Boolean))]
                           return variantColors.map((color) => {
@@ -747,16 +736,14 @@ const ShopDetail: React.FC = () => {
               <div className="wishlist-section mb-4">
                 <Button
                   variant="link"
-                  className={`wishlist-btn ${
-                    selectedVariant && isInWishlist(selectedVariant.id) ? "active" : ""
-                  }`}
+                  className={`wishlist-btn ${selectedVariant && isInWishlist(selectedVariant.id) ? "active" : ""
+                    }`}
                   onClick={handleWishlistToggle}
                   disabled={!selectedVariant}
                 >
                   <i
-                    className={`bi ${
-                      selectedVariant && isInWishlist(selectedVariant.id) ? "bi-heart-fill" : "bi-heart"
-                    } me-2`}
+                    className={`bi ${selectedVariant && isInWishlist(selectedVariant.id) ? "bi-heart-fill" : "bi-heart"
+                      } me-2`}
                   ></i>
                   {selectedVariant && isInWishlist(selectedVariant.id) ? "Remove from wishlist" : "Add to wishlist"}
                 </Button>
@@ -795,10 +782,10 @@ const ShopDetail: React.FC = () => {
                       <div className="meta-tags">
                         {Array.isArray(product.tags)
                           ? product.tags.map((tag, index) => (
-                              <Badge key={index} bg="secondary" className="me-1">
-                                {tag}
-                              </Badge>
-                            ))
+                            <Badge key={index} bg="secondary" className="me-1">
+                              {tag}
+                            </Badge>
+                          ))
                           : <Badge bg="secondary">{product.tags}</Badge>}
                       </div>
                     </div>
@@ -858,9 +845,8 @@ const ShopDetail: React.FC = () => {
                             </Col>
                             <Col md={9}>
                               {typeof selectedVariant.dimensions === "object" && selectedVariant.dimensions !== null
-                                ? `${selectedVariant.dimensions.length || 0} x ${
-                                    selectedVariant.dimensions.width || 0
-                                  } x ${selectedVariant.dimensions.height || 0} cm`
+                                ? `${selectedVariant.dimensions.length || 0} x ${selectedVariant.dimensions.width || 0
+                                } x ${selectedVariant.dimensions.height || 0} cm`
                                 : selectedVariant.dimensions}
                             </Col>
                           </>
@@ -1006,9 +992,8 @@ const ShopDetail: React.FC = () => {
                                         {[1, 2, 3, 4, 5].map((val) => (
                                           <i
                                             key={val}
-                                            className={`bi ${
-                                              val <= (hoverRating || rating) ? "bi-star-fill" : "bi-star"
-                                            } rating-star`}
+                                            className={`bi ${val <= (hoverRating || rating) ? "bi-star-fill" : "bi-star"
+                                              } rating-star`}
                                             onClick={() => handleStarClick(val)}
                                             onMouseOver={() => handleStarMouseOver(val)}
                                             onMouseOut={handleStarMouseOut}

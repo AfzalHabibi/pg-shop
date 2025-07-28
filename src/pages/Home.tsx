@@ -1,103 +1,52 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
-import "slick-carousel/slick/slick.css";
-import "slick-carousel/slick/slick-theme.css";
-import $ from "jquery";
-import "slick-carousel";
 import { AppDispatch, RootState } from "../redux/store";
 import { fetchFeaturedProductVariants, Product } from "../redux/slices/productSlice";
 import { addToCart } from "../redux/slices/cartSlice";
 import { useWishlist } from "../hooks/useWishlist";
-
-// Type declaration for jQuery Slick plugin
-declare global {
-  interface JQuery {
-    slick(options?: any): JQuery;
-  }
-}
+import "../styles/home.css"
 
 const Landing: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
   const { featuredProducts, featuredProductsLoading } = useSelector((state: RootState) => state.products);
   const { isInWishlist, toggleWishlist } = useWishlist();
+  
+  const [currentSlide, setCurrentSlide] = useState(0);
+  const [isAutoPlaying, setIsAutoPlaying] = useState(true);
+
+  const carouselImages = [
+    "h4-rev-img.jpg",
+    "h4-rev-img2.jpg", 
+    "h4-rev-img3.jpg"
+  ];
 
   useEffect(() => {
     // Fetch featured products on component mount
     dispatch(fetchFeaturedProductVariants({ limit: 10, variantIsFeatured: true }));
   }, [dispatch]);
 
-  // Cleanup slick on component unmount
+  // Auto-advance carousel
   useEffect(() => {
-    return () => {
-      const $slider = $(".product-slider-cards");
-      if ($slider.hasClass('slick-initialized')) {
-        $slider.slick('unslick');
-      }
-    };
-  }, []);
-
-  useEffect(() => {
-    let timeoutId: number;
+    if (!isAutoPlaying) return;
     
-    const initializeSlick = () => {
-      const $slider = $(".product-slider-cards");
-      
-      // Check if slick is already initialized and destroy it
-      if ($slider.hasClass('slick-initialized')) {
-        $slider.slick('unslick');
-      }
-      
-      if ($slider.length > 0 && featuredProducts.length > 0) {
-        $slider.slick({
-          slidesToShow: 6,
-          slidesToScroll: 1,
-          autoplay: true,
-          autoplaySpeed: 2000,
-          arrows: false,
-          dots: false,
-          infinite: true,
-          responsive: [
-            { breakpoint: 1400, settings: { slidesToShow: 6 } },
-            { breakpoint: 1200, settings: { slidesToShow: 4 } },
-            { breakpoint: 992, settings: { slidesToShow: 3 } },
-            { breakpoint: 768, settings: { slidesToShow: 2 } },
-            { breakpoint: 576, settings: { slidesToShow: 1 } },
-          ],
-        });
-      }
-    };
-
-    // Only initialize slick if we have featured products
-    if (featuredProducts.length > 0) {
-      timeoutId = setTimeout(initializeSlick, 100);
-    }
-
-    return () => {
-      if (timeoutId) {
-        clearTimeout(timeoutId);
-      }
-      // Cleanup slick on component unmount or before re-initialization
-      const $slider = $(".product-slider-cards");
-      if ($slider.hasClass('slick-initialized')) {
-        $slider.slick('unslick');
-      }
-    };
-  }, [featuredProducts]);
+    const timer = setInterval(() => {
+      setCurrentSlide((prev) => (prev + 1) % carouselImages.length);
+    }, 4000);
+    
+    return () => clearInterval(timer);
+  }, [isAutoPlaying, carouselImages.length]);
 
   // Helper function to get product image
   const getProductImage = (product: Product) => {
     if (product.variants && product.variants.length > 0) {
-      // Get the featured variant or first variant
       const featuredVariant = product.variants.find(v => v.isFeatured) || product.variants[0];
       
-      // Check for variant images first - prioritize variantImages[0].url
       if (featuredVariant.variantImages && featuredVariant.variantImages.length > 0) {
         return featuredVariant.variantImages[0].url;
       }
       
-      // Check for images array in variant as fallback
       if (featuredVariant.images) {
         const images = Array.isArray(featuredVariant.images) ? featuredVariant.images : JSON.parse(featuredVariant.images || '[]');
         if (images.length > 0) {
@@ -106,7 +55,6 @@ const Landing: React.FC = () => {
       }
     }
     
-    // Fallback to a default image
     return "/images/04-product-01.jpg";
   };
 
@@ -116,7 +64,6 @@ const Landing: React.FC = () => {
       return "$0";
     }
     
-    // Get the featured variant or first variant
     const featuredVariant = product.variants.find(v => v.isFeatured) || product.variants[0];
     return `$${featuredVariant.price || 0}`;
   };
@@ -127,21 +74,18 @@ const Landing: React.FC = () => {
       return product.name || "Product";
     }
     
-    // Get the featured variant or first variant
     const featuredVariant = product.variants.find(v => v.isFeatured) || product.variants[0];
     return featuredVariant.name || product.name || "Product";
   };
 
   // Handle add to cart functionality
   const handleAddToCart = (product: Product) => {
-    // Get the featured variant or first available variant
     const featuredVariant = product.variants?.find(v => v.isFeatured) || product.variants?.[0];
     if (!featuredVariant) {
       toast.error("Product variant not available");
       return;
     }
 
-    // Check stock availability
     if ((featuredVariant.countInStock || 0) <= 0) {
       toast.error("Product is out of stock");
       return;
@@ -168,7 +112,6 @@ const Landing: React.FC = () => {
 
   // Handle wishlist functionality
   const handleWishlistToggle = (product: Product) => {
-    // Get the featured variant or first available variant
     const featuredVariant = product.variants?.find(v => v.isFeatured) || product.variants?.[0];
     if (!featuredVariant) {
       toast.error("Product variant not available");
@@ -190,147 +133,200 @@ const Landing: React.FC = () => {
     "h4-insta-img9.jpg",
     "h4-insta-img10.jpg",
   ];
+
   return (
     <main>
-      {/* Carousel Section */}
+      {/* Enhanced Carousel Section */}
       <div
         id="carouselExampleIndicators"
-        className="carousel slide"
+        className="carousel slide position-relative"
         data-bs-ride="carousel"
-        data-bs-interval="3000"
+        data-bs-interval="4000"
         style={{ marginTop: 0 }}
+        onMouseEnter={() => setIsAutoPlaying(false)}
+        onMouseLeave={() => setIsAutoPlaying(true)}
       >
         {/* Indicators */}
         <div className="carousel-indicators">
-          {["h4-rev-img.jpg", "h4-rev-img2.jpg", "h4-rev-img3.jpg"].map(
-            (_, index) => (
-              <button
-                key={index}
-                type="button"
-                data-bs-target="#carouselExampleIndicators"
-                data-bs-slide-to={index}
-                className={index === 0 ? "active" : ""}
-                aria-current={index === 0 ? "true" : undefined}
-                aria-label={`Slide ${index + 1}`}
-              />
-            )
-          )}
+          {carouselImages.map((_, index) => (
+            <button
+              key={index}
+              type="button"
+              data-bs-target="#carouselExampleIndicators"
+              data-bs-slide-to={index}
+              className={`${index === currentSlide ? "active" : ""} rounded-pill`}
+              aria-current={index === currentSlide ? "true" : undefined}
+              aria-label={`Slide ${index + 1}`}
+              onClick={() => setCurrentSlide(index)}
+            />
+          ))}
         </div>
 
         {/* Slides */}
         <div className="carousel-inner">
-          {["h4-rev-img.jpg", "h4-rev-img2.jpg", "h4-rev-img3.jpg"].map(
-            (img, index) => (
-              <div
-                className={`carousel-item ${index === 0 ? "active" : ""}`}
-                key={index}
-              >
+          {carouselImages.map((img, index) => (
+            <div
+              className={`carousel-item ${index === currentSlide ? "active" : ""}`}
+              key={index}
+            >
+              <div className="position-relative ">
                 <img
                   src={`/images/${img}`}
                   className="d-block w-100"
                   alt={`Slide ${index + 1}`}
+                  style={{ height: '100vh', objectFit: 'cover' }}
                 />
-
-                {/* Caption Overlay */}
-                <div className=" mainSection">
-                  <h1>
+                {/* Enhanced overlay */}
+                <div className="position-absolute top-0 start-0 w-100 h-100" 
+                     style={{ background: 'linear-gradient(45deg, rgba(0,0,0,0.4), rgba(0,0,0,0.2))' }}>
+                </div>
+              </div>
+              
+              {/* Enhanced Caption Overlay */}
+              <div className="position-absolute top-50 start-0 translate-middle-y ps-5 text-white" style={{ zIndex: 10,marginLeft:"10%" ,maxWidth: '600px' }}>
+                <div className="animate__animated animate__fadeInUp">
+                  <h1 className="display-4 fw-bold mb-4 lh-1">
                     Grinding spice can really give your food authentic taste
                   </h1>
-                  <div className="button">
-                    <button className="btn">Read More</button>
+                  <p className="lead mb-4 opacity-90">
+                    Discover our premium collection of authentic spices sourced from the finest gardens around the world.
+                  </p>
+                  <div className="d-flex gap-3">
+                    <button className="btn btn-light btn-lg rounded-pill px-4 py-2 fw-semibold">
+                      Explore Collection
+                    </button>
+                    <button className="btn btn-outline-light btn-lg rounded-pill px-4 py-2">
+                      Learn More
+                    </button>
                   </div>
                 </div>
               </div>
-            )
-          )}
+            </div>
+          ))}
         </div>
+
+        {/* Enhanced Navigation Arrows */}
+        <button 
+          className="carousel-control-prev" 
+          type="button" 
+          data-bs-target="#carouselExampleIndicators" 
+          data-bs-slide="prev"
+          style={{ width: '5%' }}
+        >
+          <div className="bg-white bg-opacity-25 rounded-circle p-3 hover-lift">
+            <span className="carousel-control-prev-icon" aria-hidden="true"></span>
+          </div>
+          <span className="visually-hidden">Previous</span>
+        </button>
+        <button 
+          className="carousel-control-next" 
+          type="button" 
+          data-bs-target="#carouselExampleIndicators" 
+          data-bs-slide="next"
+          style={{ width: '5%' }}
+        >
+          <div className="bg-white bg-opacity-25 rounded-circle p-3 hover-lift">
+            <span className="carousel-control-next-icon" aria-hidden="true"></span>
+          </div>
+          <span className="visually-hidden">Next</span>
+        </button>
       </div>
 
-      {/* Product Slider */}
-      <section className="product-slider py-5">
+      {/* Enhanced Product Slider */}
+      <section className="product-slider py-5 bg-light">
         <div className="container">
-          <div className="product-slider-cards row">
+          <div className="text-center mb-5">
+            <h2 className="display-5 fw-bold mb-3">Featured Products</h2>
+            <p className="lead text-muted">Handpicked selection of our finest spices and herbs</p>
+          </div>
+
+          <div className="row g-4">
             {featuredProductsLoading ? (
-              // Loading skeleton
+              // Enhanced Loading skeleton
               Array.from({ length: 6 }).map((_, index) => (
-                <div
-                  className="product-slider-card col-6 col-sm-4 col-md-3 col-lg-2 col-xxl-2"
-                  key={`loading-${index}`}
-                >
-                  <div className="image-wrapper">
-                    <div 
-                      style={{ 
-                        width: '100%', 
-                        height: '200px', 
-                        backgroundColor: '#f0f0f0',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center'
-                      }}
-                    >
-                      <div className="spinner-border text-secondary" role="status">
-                        <span className="visually-hidden">Loading...</span>
+                <div className="col-6 col-sm-4 col-md-3 col-lg-2" key={`loading-${index}`}>
+                  <div className="card border-0 shadow-sm h-100">
+                    <div className="card-body p-3">
+                      <div className="placeholder-glow">
+                        <div className="placeholder bg-secondary rounded-circle mx-auto mb-3" 
+                             style={{ width: '120px', height: '120px' }}></div>
+                        <div className="placeholder col-8 mx-auto mb-2"></div>
+                        <div className="placeholder col-6 mx-auto"></div>
                       </div>
                     </div>
-                  </div>
-                  <div className="product-slider-card-title">
-                    <span>Loading...</span>
-                  </div>
-                  <div className="product-slider-card-price">
-                    <span>$--</span>
                   </div>
                 </div>
               ))
             ) : featuredProducts.length > 0 ? (
-              // Actual featured products
+              // Enhanced Featured products
               featuredProducts.map((product, index) => (
-                <div
-                  className="product-slider-card col-6 col-sm-4 col-md-3 col-lg-2 col-xxl-2"
-                  key={product.id || index}
-                >
-                  <div className="image-wrapper">
-                    <img 
-                      src={getProductImage(product)} 
-                      alt={getProductName(product)}
-                      onError={(e) => {
-                        e.currentTarget.src = "/images/04-product-01.jpg";
-                      }}
-                    />
-                    <div className="hover-icons">
-                      <div 
-                        className="hover-cart-icon"
-                        onClick={() => handleAddToCart(product)}
-                        style={{ cursor: 'pointer' }}
-                        title="Add to Cart"
-                      >
-                        <i className="bi bi-cart2"></i>
+                <div className="col-6 col-sm-4 col-md-3 col-lg-2" key={product.id || index}>
+                  <div className="card border-0 shadow-sm h-100 product-card position-relative overflow-hidden">
+                    {/* Sale/New badges */}
+                    {product.variants?.[0]?.originalPrice && product.variants[0].originalPrice > (product.variants[0].price || 0) && (
+                      <div className="position-absolute top-0 start-0 m-2" style={{ zIndex: 5 }}>
+                        <span className="badge bg-danger rounded-pill">Featured</span>
                       </div>
-                      <div 
-                        className="hover-wishlist-icon"
-                        onClick={() => handleWishlistToggle(product)}
-                        style={{ cursor: 'pointer' }}
-                        title={(() => {
-                          const featuredVariant = product.variants?.find(v => v.isFeatured) || product.variants?.[0];
-                          return featuredVariant && isInWishlist(featuredVariant.id) ? "Remove from Wishlist" : "Add to Wishlist";
-                        })()}
-                      >
-                        <i className={`bi ${(() => {
-                          const featuredVariant = product.variants?.find(v => v.isFeatured) || product.variants?.[0];
-                          return featuredVariant && isInWishlist(featuredVariant.id) ? 'bi-heart-fill text-danger' : 'bi-heart';
-                        })()}`}></i>
+                    )}
+                    
+                    <div className="card-body p-3 text-center">
+                      <div className="position-relative mb-3">
+                        <div className="image-wrapper mx-auto position-relative" style={{ width: '120px', height: '120px' }}>
+                          <img
+                            src={getProductImage(product) || "/placeholder.svg"}
+                            alt={getProductName(product)}
+                            className="img-fluid rounded-circle"
+                            style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                            onError={(e) => {
+                              e.currentTarget.src = "/images/04-product-01.jpg";
+                            }}
+                          />
+                          
+                          {/* Enhanced hover icons */}
+                          <div className="hover-icons position-absolute top-50 start-50 translate-middle d-flex gap-2 opacity-0">
+                            <button
+                              className="btn btn-white btn-sm rounded-circle shadow-sm hover-lift"
+                              onClick={() => handleAddToCart(product)}
+                              title="Add to Cart"
+                              style={{ width: '40px', height: '40px' }}
+                            >
+                              <i className="bi bi-cart2 text-dark"></i>
+                            </button>
+                            <button
+                              className="btn btn-white btn-sm rounded-circle shadow-sm hover-lift"
+                              onClick={() => handleWishlistToggle(product)}
+                              title={(() => {
+                                const featuredVariant = product.variants?.find(v => v.isFeatured) || product.variants?.[0];
+                                return featuredVariant && isInWishlist(featuredVariant.id) ? "Remove from Wishlist" : "Add to Wishlist";
+                              })()}
+                              style={{ width: '40px', height: '40px' }}
+                            >
+                              <i className={`bi ${(() => {
+                                const featuredVariant = product.variants?.find(v => v.isFeatured) || product.variants?.[0];
+                                return featuredVariant && isInWishlist(featuredVariant.id) ? 'bi-heart-fill text-danger' : 'bi-heart text-dark';
+                              })()}`}></i>
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                      
+                      <h6 className="card-title mb-2 fw-semibold text-truncate">
+                        {getProductName(product)}
+                      </h6>
+                      <div className="d-flex align-items-center justify-content-center gap-2">
+                        <span className="fw-bold text-success fs-5">{getProductPrice(product)}</span>
+                        {product.variants?.[0]?.originalPrice && product.variants[0].originalPrice > (product.variants[0].price || 0) && (
+                          <span className="text-muted text-decoration-line-through small">
+                            ${product.variants[0].originalPrice}
+                          </span>
+                        )}
                       </div>
                     </div>
-                  </div>
-                  <div className="product-slider-card-title">
-                    <span>{getProductName(product)}</span>
-                  </div>
-                  <div className="product-slider-card-price">
-                    <span>{getProductPrice(product)}</span>
                   </div>
                 </div>
               ))
             ) : (
-              // Fallback when no featured products
+              // Enhanced Fallback products
               [
                 "bay-leaf.jpg",
                 "04-product-01.jpg",
@@ -339,21 +335,25 @@ const Landing: React.FC = () => {
                 "04-product-05.jpg",
                 "04-product-06.jpg",
               ].map((img, index) => (
-                <div
-                  className="product-slider-card col-6 col-sm-4 col-md-3 col-lg-2 col-xxl-2"
-                  key={index}
-                >
-                  <div className="image-wrapper">
-                    <img src={`/images/${img}`} alt="product" />
-                    <div className="hover-cart-icon">
-                      <i className="bi bi-cart2"></i>
+                <div className="col-6 col-sm-4 col-md-3 col-lg-2" key={index}>
+                  <div className="card border-0 shadow-sm h-100 product-card">
+                    <div className="card-body p-3 text-center">
+                      <div className="image-wrapper mx-auto mb-3" style={{ width: '120px', height: '120px' }}>
+                        <img 
+                          src={`/images/${img}`} 
+                          alt="product" 
+                          className="img-fluid rounded-circle"
+                          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                        />
+                        <div className="hover-icons position-absolute top-50 start-50 translate-middle opacity-0">
+                          <button className="btn btn-white btn-sm rounded-circle shadow-sm">
+                            <i className="bi bi-cart2 text-dark"></i>
+                          </button>
+                        </div>
+                      </div>
+                      <h6 className="card-title mb-2 fw-semibold">Bay Leaf</h6>
+                      <span className="fw-bold text-success fs-5">$21</span>
                     </div>
-                  </div>
-                  <div className="product-slider-card-title">
-                    <span>Bay Leaf</span>
-                  </div>
-                  <div className="product-slider-card-price">
-                    <span>$21</span>
                   </div>
                 </div>
               ))
@@ -362,122 +362,150 @@ const Landing: React.FC = () => {
         </div>
       </section>
 
-      {/* About Section */}
+      {/* Enhanced About Section */}
       <section className="about-section py-5">
         <div className="container">
-          <div className="row">
-            <div className="about-section-info col-md-6">
-              <p className="about-section-info-start">since 1982</p>
-              <h2 className="about-section-info-title">Peony Spices</h2>
-              <p className="about-section-info-descrip">
-                Pellentesque elit eget gravida cum sociis natoque penatibus.
-                Quis viverra nibh cras pulvinar. Nulla facilisi nullam vehicula
-                ipsum. Turpis massa sed elementum tempus. Lorem sed risus
-                ultricies tristique nulla aliquet enim. Urna id volutpat lacus
-                laoreet dolore.
-              </p>
-              <Link to="#" className="about-section-btn">
-                <span>Read more</span>
-              </Link>
+          <div className="row align-items-center g-5">
+            <div className="col-md-6">
+              <div className="pe-lg-4">
+                <p className="text-uppercase text-muted fw-semibold mb-2 tracking-wider">since 1982</p>
+                <h2 className="display-4 fw-bold mb-4 text-dark">Peony Spices</h2>
+                <p className="lead text-muted mb-4 lh-lg">
+                  Pellentesque elit eget gravida cum sociis natoque penatibus. Quis viverra nibh cras pulvinar. 
+                  Nulla facilisi nullam vehicula ipsum. Turpis massa sed elementum tempus. Lorem sed risus 
+                  ultricies tristique nulla aliquet enim. Urna id volutpat lacus laoreet dolore.
+                </p>
+                <Link to="#" className="btn btn-outline-success btn-lg rounded-pill px-4 py-2 hover-lift">
+                  <span>Read more</span>
+                </Link>
+              </div>
             </div>
-            <div className="about-section-img col-md-6">
-              <img width="280" height="380" src="/images/bg-1.jpg" alt="bg-1" />
-              <img
-                className="hide-below-1025"
-                width="280"
-                height="380"
-                src="/images/bg-2.jpg"
-                alt="bg-2"
-              />
+            <div className="col-md-6">
+              <div className="row g-3">
+                <div className="col-6">
+                  <img 
+                    src="/images/bg-1.jpg" 
+                    alt="bg-1" 
+                    className="img-fluid rounded-3 shadow hover-lift"
+                    style={{ height: '400px', objectFit: 'cover' }}
+                  />
+                </div>
+                <div className="col-6">
+                  <img 
+                    src="/images/bg-2.jpg" 
+                    alt="bg-2" 
+                    className="img-fluid rounded-3 shadow hover-lift mt-4"
+                    style={{ height: '400px', objectFit: 'cover' }}
+                  />
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Intro Section */}
-      <section className="intro-section py-5">
-        <div className="container">
-          <div className="row align-items-center">
-            <div className="col-lg-6 p-0">
-              <div className="intro-section-img w-100 h-100">
+      {/* Enhanced Intro Section */}
+      <section className="intro-section py-5 bg-light">
+        <div className="container-fluid p-0">
+          <div className="row g-0">
+            <div className="col-lg-6">
+              <div className="h-100">
                 <img
                   src="/images/h4-img3.jpg"
                   alt="Herbs on spoons"
-                  className="img-fluid w-100 h-100 object-fit-cover"
+                  className="img-fluid w-100 h-100"
+                  style={{ objectFit: 'cover', minHeight: '500px' }}
                 />
               </div>
             </div>
-
-            <div className="col-lg-6 intro-section-info bg-light">
-              <div className="text-center px-4 intro-section-info-main">
-                <img
-                  src="/images/testimonials-img1.jpg"
-                  alt="Anna Maria Loren"
-                  className="rounded-circle mb-3"
-                  style={{ width: "60px", height: "60px", objectFit: "cover" }}
-                />
-                <p className="fs-5 fst-italic">
-                  "Lorem ipsum dolor sit amet este, consecte adipiscing elit,
-                  sed do eiusmod tempor incid"
-                </p>
-                <span className="fw-bold d-block mt-2">Anna Maria Loren</span>
-              </div>
-              <div className="intro-section-info-bottom d-flex align-items-center ps-4">
-                <div className="me-2">
+            <div className="col-lg-6 d-flex align-items-center" 
+                 style={{ 
+                   background: 'linear-gradient(135deg, #eaf6ec 0%, #f8f9fa 100%)',
+                   minHeight: '500px'
+                 }}>
+              <div className="p-5 text-center w-100">
+                <div className="mb-4">
+                  <img
+                    src="/images/testimonials-img1.jpg"
+                    alt="Anna Maria Loren"
+                    className="rounded-circle border border-3 border-white shadow-sm"
+                    style={{ width: "80px", height: "80px", objectFit: "cover" }}
+                  />
+                </div>
+                <blockquote className="blockquote mb-4">
+                  <p className="fs-4 fst-italic text-muted lh-lg">
+                    "Lorem ipsum dolor sit amet este, consecte adipiscing elit, sed do eiusmod tempor incid"
+                  </p>
+                </blockquote>
+                <div className="mb-3">
+                  {[...Array(5)].map((_, i) => (
+                    <i key={i} className="bi bi-star-fill text-warning me-1"></i>
+                  ))}
+                </div>
+                <cite className="fw-bold fs-5 text-dark">Anna Maria Loren</cite>
+                <div className="d-flex align-items-center justify-content-center mt-4 pt-3 border-top">
                   <img
                     src="/images/h4-icon-img-100x100.png"
                     alt="Leaf Icon"
-                    style={{ width: "35px", height: "35px" }}
+                    className="me-3"
+                    style={{ width: "40px", height: "40px" }}
                   />
+                  <span className="text-muted">Verified Customer</span>
                 </div>
-                <span className="px-2 py-1">Anna Maria Loren</span>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Collection Section */}
+      {/* Enhanced Collection Section */}
       <section className="collection-section py-5">
         <div className="container">
-          <h2 className="text-center mb-3">SPICES COLLECTION</h2>
-          <h6 className="text-center mb-5">
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do
-            eiusmod tempor incididunt ut labore et dolore magna aliqua
-          </h6>
-
+          <div className="text-center mb-5">
+            <h2 className="display-4 fw-bold mb-3">SPICES COLLECTION</h2>
+            <p className="lead text-muted mx-auto" style={{ maxWidth: '600px' }}>
+              Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua
+            </p>
+          </div>
+          
           <div className="row g-4">
             <div className="col-12 col-lg-6">
-              <div className="collection-section-box-img">
+              <div className="collection-section-box-img rounded-3 shadow-lg overflow-hidden">
                 <img
                   src="/images/h4-img9-600x796.png"
                   alt="Main Collection"
-                  className="img-fluid w-100"
+                  className="img-fluid w-100 hover-scale"
                 />
               </div>
             </div>
-
             <div className="col-12 col-lg-6">
               <div className="row g-4">
                 {[1, 2, 3, 4].map((_, idx) => (
-                  <div
-                    className="col-6 col-sm-4 col-md-6 hover-effect position-relative"
-                    style={{ cursor: "pointer" }}
-                    key={`item-${idx}`}
-                  >
-                    <div className="hover-icons">
-                      <i className="bi bi-cart2"></i>
-                      <i className="bi bi-heart"></i>
-                      <i className="bi bi-eye"></i>
-                    </div>
-                    <img
-                      src="/images/04-product-10.jpg"
-                      alt="Dry Basil"
-                      className="img-fluid mb-2"
-                    />
-                    <div className="collection-section-box-info text-center">
-                      <div className="title">Dry Basil</div>
-                      <div className="price">$37</div>
+                  <div className="col-6" key={`item-${idx}`}>
+                    <div className="card border-0 shadow-sm hover-lift position-relative overflow-hidden">
+                      <div className="position-relative">
+                        <img
+                          src="/images/04-product-10.jpg"
+                          alt="Dry Basil"
+                          className="card-img-top"
+                          style={{ height: '200px', objectFit: 'cover' }}
+                        />
+                        <div className="hover-icons position-absolute top-0 end-0 m-3 d-flex flex-column gap-2 opacity-0" style={{ zIndex: 15 }}>
+                          <button className="btn btn-white btn-sm rounded-circle shadow-sm">
+                            <i className="bi bi-cart2"></i>
+                          </button>
+                          <button className="btn btn-white btn-sm rounded-circle shadow-sm">
+                            <i className="bi bi-heart"></i>
+                          </button>
+                          <button className="btn btn-white btn-sm rounded-circle shadow-sm">
+                            <i className="bi bi-eye"></i>
+                          </button>
+                        </div>
+                      </div>
+                      <div className="card-body text-center">
+                        <h6 className="card-title fw-semibold">Dry Basil</h6>
+                        <span className="fw-bold text-success fs-5">$37</span>
+                      </div>
                     </div>
                   </div>
                 ))}
@@ -487,14 +515,17 @@ const Landing: React.FC = () => {
         </div>
       </section>
 
-      {/* Clients Section */}
-      <section className="client-section py-5">
+      {/* Enhanced Clients Section */}
+      <section className="client-section py-5 bg-light">
         <div className="container text-center">
-          <h4 className="mb-4">
-            “From classic blends to rare and exotic finds, we strive to offer
-            something for everyone to enjoy.”
-          </h4>
-          <div className="client-section-list d-flex justify-content-center flex-wrap gap-3">
+          <div className="row justify-content-center">
+            <div className="col-lg-8">
+              <h3 className="display-6 fw-normal mb-5 text-muted lh-lg">
+                "From classic blends to rare and exotic finds, we strive to offer something for everyone to enjoy."
+              </h3>
+            </div>
+          </div>
+          <div className="row align-items-center justify-content-center g-4">
             {[
               "h4-client1.png",
               "h4-client2.png",
@@ -502,69 +533,105 @@ const Landing: React.FC = () => {
               "h4-client4.png",
               "h4-client5.png",
             ].map((img, index) => (
-              <div className="client-card" key={index}>
-                <img src={`/images/${img}`} alt={`Client ${index + 1}`} />
+              <div className="col-6 col-md-4 col-lg-2" key={index}>
+                <div className="client-card p-3">
+                  <img 
+                    src={`/images/${img}`} 
+                    alt={`Client ${index + 1}`} 
+                    className="img-fluid opacity-75 hover-opacity-100 transition-all"
+                    style={{ filter: 'grayscale(100%)', transition: 'all 0.3s ease' }}
+                    onMouseEnter={(e) => e.currentTarget.style.filter = 'grayscale(0%)'}
+                    onMouseLeave={(e) => e.currentTarget.style.filter = 'grayscale(100%)'}
+                  />
+                </div>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Shop Section */}
-      <section className="shop-section">
-        <div className="container">
-          <div className="shop-row">
-            <div className="shop-col">
-              <img src="/images/h4-img5.jpg" alt="Left Image" />
-            </div>
-
-            <div className="middle">
-              <img
-                src="/images/h4-img6.png"
-                alt="Center Plate"
-                className="center-image"
+      {/* Enhanced Shop Section */}
+      <section className="shop-section py-5">
+        <div className="container-fluid p-0">
+          <div className="row g-0 shadow-lg rounded-3 overflow-hidden mx-3">
+            <div className="col-lg-4">
+              <img 
+                src="/images/h4-img5.jpg" 
+                alt="Left Image" 
+                className="img-fluid w-100 h-100"
+                style={{ objectFit: 'cover', minHeight: '400px' }}
               />
-              <div className="shop-section-info-shop">
-                <h2>Paradise on your plate</h2>
-                <Link to="/shop" className="shop-section-info-shop-btn">
+            </div>
+            <div className="col-lg-4 d-flex align-items-center justify-content-center text-center text-white"
+                 style={{ 
+                   background: 'linear-gradient(135deg, #18534b 0%, #2d6a5f 100%)',
+                   minHeight: '400px'
+                 }}>
+              <div className="p-4">
+                <img
+                  src="/images/h4-img6.png"
+                  alt="Center Plate"
+                  className="rounded-circle mb-4 border border-3 border-white shadow"
+                  style={{ width: '150px', height: '150px', objectFit: 'cover' }}
+                />
+                <h2 className="display-6 fw-bold mb-4">Paradise on your plate</h2>
+                <Link 
+                  to="/shop" 
+                  className="btn btn-light btn-lg rounded-pill px-4 py-2 fw-semibold hover-lift"
+                >
                   Shop now
                 </Link>
               </div>
             </div>
-
-            <div className="shop-col">
-              <img src="/images/h4-img7.jpg" alt="Right Image" />
+            <div className="col-lg-4">
+              <img 
+                src="/images/h4-img7.jpg" 
+                alt="Right Image" 
+                className="img-fluid w-100 h-100"
+                style={{ objectFit: 'cover', minHeight: '400px' }}
+              />
             </div>
           </div>
         </div>
       </section>
-      {/* Line Section */}
-      <section className="line-section py-5">
+
+      {/* Enhanced Line Section */}
+      <section className="line-section py-5 bg-light">
         <div className="container">
-          <div className="line-section-content d-flex flex-wrap justify-content-center align-items-center gap-3 text-center">
-            <img src="/images/h1-img4.jpg" alt="img1" className="line-img" />
-            <span className="line-text">PEONY SPICES</span>
-
-            <img src="/images/h1-img6.jpg" alt="img2" className="line-img" />
-            <span className="line-text">ARE MADE FROM 100% PURE</span>
-
-            <img src="/images/h1-img3.jpg" alt="img3" className="line-img" />
-            <span className="line-text">
-              ORGANIC INGREDIENS FROM CHINE, CHILE, ARABICA
-            </span>
-
-            <img src="/images/h1-img5.jpg" alt="img4" className="line-img" />
-            <span className="line-text">PEONY SPICES</span>
+          <div className="d-flex flex-wrap justify-content-center align-items-center gap-4 text-center">
+            <img src="/images/h1-img4.jpg" alt="img1" className="line-img rounded-circle shadow-sm" />
+            <span className="line-text fw-semibold fs-4">PEONY SPICES</span>
+            <img src="/images/h1-img6.jpg" alt="img2" className="line-img rounded-circle shadow-sm" />
+            <span className="line-text fw-semibold fs-4">ARE MADE FROM 100% PURE</span>
+            <img src="/images/h1-img3.jpg" alt="img3" className="line-img rounded-circle shadow-sm" />
+            <span className="line-text fw-semibold fs-4">ORGANIC INGREDIENTS FROM CHINA, CHILE, ARABICA</span>
+            <img src="/images/h1-img5.jpg" alt="img4" className="line-img rounded-circle shadow-sm" />
+            <span className="line-text fw-semibold fs-4">PEONY SPICES</span>
           </div>
         </div>
       </section>
-      {/* Picture Section */}
-      <section className="pictures-section">
+
+      {/* Enhanced Picture Section */}
+      <section className="pictures-section py-5">
         <div className="container">
-          <div className="picture-cards">
+          <div className="text-center mb-5">
+            <h2 className="display-5 fw-bold mb-3">Follow Us on Instagram</h2>
+            <p className="lead text-muted">@peonysices</p>
+          </div>
+          <div className="row g-3">
             {images.map((img, idx) => (
-              <div className="picture-card" key={idx}>
-                <img src={`/images/${img}`} alt={`pic-${idx + 1}`} />
+              <div className="col-6 col-sm-4 col-md-3 col-lg-2" key={idx}>
+                <div className="picture-card position-relative overflow-hidden rounded-3 shadow-sm hover-lift">
+                  <img 
+                    src={`/images/${img}`} 
+                    alt={`pic-${idx + 1}`} 
+                    className="img-fluid w-100"
+                    style={{ aspectRatio: '1/1', objectFit: 'cover' }}
+                  />
+                  <div className="position-absolute top-0 start-0 w-100 h-100 bg-dark bg-opacity-25 opacity-0 hover-opacity-100 d-flex align-items-center justify-content-center transition-all">
+                    <i className="bi bi-instagram text-white fs-3"></i>
+                  </div>
+                </div>
               </div>
             ))}
           </div>
