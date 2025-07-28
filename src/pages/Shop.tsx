@@ -1050,11 +1050,11 @@ const Shop: React.FC = () => {
                                 Featured
                               </Badge>
                             )}
-                            {bestVariant && (bestVariant.countInStock || 0) <= (bestVariant.lowStockThreshold || 5) && (
+                            {/* {bestVariant && (bestVariant.countInStock || 0) <= (bestVariant.lowStockThreshold || 5) && (
                               <Badge bg="warning" text="dark" className="stock-badge">
                                 {(bestVariant.countInStock || 0) <= 0 ? "Out of Stock" : "Low Stock"}
                               </Badge>
-                            )}
+                            )} */}
 
                             <Link to={`/shop-detail/${product.id}`}>
                               <img
