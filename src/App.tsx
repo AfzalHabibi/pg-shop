@@ -23,10 +23,7 @@ import AuthLayout from "./components/layouts/AuthLayout";
 // PRIVATE ROUTE
 import PrivateRoute from "./components/common/PrivateRoute";
 import CheckoutCart from "./pages/CheckoutCart";
-import ProductsDescription from "./pages/ProductDescription";
-import ProductDetail from "./pages/ProductDetail";
 import Profile from "./pages/Profile";
-import Playground from "./pages/Playground";
 import ForgotPassword from "./pages/auth/ForgotPassword";
 import ResetPassword from "./pages/auth/ResetPassword";
 import ReturnDelivery from "./components/ReturnDelivery";
@@ -41,8 +38,6 @@ const Contact = React.lazy(() => import("./pages/Contact"));
 const Shop = React.lazy(() => import("./pages/Shop"));
 const Wishlist = React.lazy(() => import("./pages/Wishlist"));
 import ShopDetail from "./pages/ShopDetail";
-const ProductListing = React.lazy(() => import("./pages/ProductListing"));
-const PartsList = React.lazy(() => import("./pages/PartsList"));
 const Login = React.lazy(() => import("./pages/auth/Login"));
 const Register = React.lazy(() => import("./pages/auth/Register"));
 
@@ -63,14 +58,6 @@ const App: React.FC = () => {
                 <Route path="contact" element={<Contact />} />
                 <Route path="/blog" element={<Blog />} />
                 <Route path="/blog/single" element={<BlogSingle />} />
-                <Route path="/products" element={<ProductListing />} />
-                <Route path="playground" element={<Playground />} />
-                <Route path="parts" element={<PartsList />} />
-                <Route
-                  path="product-description/:type/:id"
-                  element={<ProductsDescription />}
-                />
-                <Route path="product-detail/:id" element={<ProductDetail />} />
                 {/* Protected routes */}
                 <Route element={<PrivateRoute />}>
                   <Route path="checkout/cart" element={<CheckoutCart />} />
