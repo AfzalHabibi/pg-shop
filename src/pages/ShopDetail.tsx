@@ -496,7 +496,7 @@ const ShopDetail: React.FC = () => {
                 <div className="main-image-wrapper">
                   {hasDiscount && (
                     <Badge bg="danger" className="discount-badge">
-                      -{Math.round(((originalPrice - price) / originalPrice) * 100)}% OFF
+                      {Math.round(((originalPrice - price) / originalPrice) * 100)}% OFF
                     </Badge>
                   )}
                   {selectedVariant &&
@@ -546,258 +546,7 @@ const ShopDetail: React.FC = () => {
                 )}
               </Card.Body>
             </Card>
-          </Col>
-
-          {/* Right Column - Product Info */}
-          <Col lg={6}>
-            <div className="product-info">
-              {/* Product Title */}
-              <div className="product-header mb-4">
-                <h1 className="product-title">{product.name || "Product Name"}</h1>
-                <div className="product-rating-wrapper">
-                  <div className="product-rating">{renderStars(averageRating)}</div>
-                  <span className="rating-text">
-                    ({product.reviews?.length || 0} review{(product.reviews?.length || 0) !== 1 ? "s" : ""})
-                  </span>
-                </div>
-              </div>
-
-              {/* Price */}
-              <div className="price-wrapper mb-4">
-                <div className="price-container">
-                  {hasDiscount && (
-                    <span className="original-price">${originalPrice?.toFixed(2) || "0.00"}</span>
-                  )}
-                  <span className="current-price">${price?.toFixed(2) || "0.00"}</span>
-                  {hasDiscount && originalPrice > 0 && (
-                    <Badge bg="success" className="savings-badge">
-                      Save ${(originalPrice - price).toFixed(2)}
-                    </Badge>
-                  )}
-                </div>
-              </div>
-
-              {/* Description */}
-              <div className="product-description mb-4">
-                <p>{product.description || product.shortDescription || "No description available."}</p>
-              </div>
-
-              {/* Variant Selection */}
-              {product.variants && product.variants.length > 1 && (
-                <div className="variant-selection mb-4">
-                  {/* Color Selection */}
-                  {[...new Set(product.variants.map((v) => v.color).filter(Boolean))].length > 0 && (
-                    <div className="variant-group mb-3">
-                      <label className="variant-label">Color:</label>
-                      <div className="color-options">
-                        {(() => {
-                        
-
-
-                          const variantColors = [...new Set(product.variants.map((v) => v.color).filter(Boolean))]
-                          return variantColors.map((color) => {
-                            const colorObj =
-                              DEFAULT_COLORS.find((c) => c.value.toLowerCase() === String(color).toLowerCase()) || {
-                                hex: "#eee",
-                                label: color,
-                              }
-
-                            function getContrastYIQ(hexcolor: string) {
-                              let hexVal = hexcolor.replace("#", "")
-                              if (hexVal.length === 8) hexVal = hexVal.slice(0, 6)
-                              if (hexVal.length === 3) hexVal = hexVal.split("").map((x) => x + x).join("")
-                              const r = parseInt(hexVal.substr(0, 2), 16)
-                              const g = parseInt(hexVal.substr(2, 2), 16)
-                              const b = parseInt(hexVal.substr(4, 2), 16)
-                              const yiq = (r * 299 + g * 587 + b * 114) / 1000
-                              return yiq >= 128 ? "#222" : "#fff"
-                            }
-
-                            const isActive = selectedVariant?.color === color
-                            return (
-                              <button
-                                key={color}
-                                type="button"
-                                className={`color-option ${isActive ? "active" : ""}`}
-                                style={{
-                                  backgroundColor: colorObj.hex,
-                                  color: getContrastYIQ(colorObj.hex),
-                                }}
-                                onClick={() => {
-                                  const size = selectedVariant?.size
-                                  let variant
-                                  if (size) {
-                                    variant = product.variants.find((v) => v.color === color && v.size === size)
-                                  }
-                                  if (!variant) {
-                                    variant = product.variants.find((v) => v.color === color)
-                                  }
-                                  if (variant) {
-                                    setSelectedVariant(variant)
-                                    const variantImages = variant.variantImages || variant.images
-                                    if (variantImages && variantImages.length > 0) {
-                                      const imageUrl = Array.isArray(variantImages)
-                                        ? variantImages[0].url || variantImages[0]
-                                        : variantImages
-                                      setMainImage(imageUrl || "/images/shop-img-01.jpg")
-                                    }
-                                  }
-                                }}
-                                title={colorObj.label || color}
-                              >
-                                {colorObj.label || color}
-                              </button>
-                            )
-                          })
-                        })()}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Size Selection */}
-                  {[...new Set(product.variants.map((v) => v.size).filter(Boolean))].length > 0 && (
-                    <div className="variant-group mb-3">
-                      <label className="variant-label">Size:</label>
-                      <div className="size-options">
-                        {[...new Set(product.variants.map((v) => v.size).filter(Boolean))].map((size) => (
-                          <button
-                            key={size}
-                            type="button"
-                            className={`size-option ${selectedVariant?.size === size ? "active" : ""}`}
-                            onClick={() => {
-                              const color = selectedVariant?.color
-                              let variant
-                              if (color) {
-                                variant = product.variants.find((v) => v.size === size && v.color === color)
-                              }
-                              if (!variant) {
-                                variant = product.variants.find((v) => v.size === size)
-                              }
-                              if (variant) {
-                                setSelectedVariant(variant)
-                                const variantImages = variant.variantImages || variant.images
-                                if (variantImages && variantImages.length > 0) {
-                                  const imageUrl = Array.isArray(variantImages)
-                                    ? variantImages[0].url || variantImages[0]
-                                    : variantImages
-                                  setMainImage(imageUrl || "/images/shop-img-01.jpg")
-                                }
-                              }
-                            }}
-                          >
-                            {size}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* Quantity and Add to Cart */}
-              <div className="purchase-section mb-4">
-                <div className="quantity-wrapper">
-                  <label className="quantity-label">Quantity:</label>
-                  <div className="quantity-controls">
-                    <Button variant="outline-secondary" size="sm" onClick={decreaseQty} disabled={quantity <= 1}>
-                      <i className="bi bi-dash"></i>
-                    </Button>
-                    <span className="quantity-display">{quantity}</span>
-                    <Button variant="outline-secondary" size="sm" onClick={increaseQty}>
-                      <i className="bi bi-plus"></i>
-                    </Button>
-                  </div>
-                </div>
-
-                <div className="action-buttons">
-                  <Button
-                    variant="outline-primary"
-                    size="lg"
-                    className="add-to-cart-btn"
-                    onClick={handleAddToCart}
-                    disabled={selectedVariant?.countInStock === 0}
-                  >
-                    <i className="bi bi-cart3 me-2"></i>
-                    Add to Cart
-                  </Button>
-                  <Button
-                    variant="primary"
-                    size="lg"
-                    className="buy-now-btn"
-                    onClick={buyNow}
-                    disabled={selectedVariant?.countInStock === 0}
-                  >
-                    Buy Now
-                  </Button>
-                </div>
-              </div>
-
-              {/* Wishlist */}
-              <div className="wishlist-section mb-4">
-                <Button
-                  variant="link"
-                  className={`wishlist-btn ${selectedVariant && isInWishlist(selectedVariant.id) ? "active" : ""
-                    }`}
-                  onClick={handleWishlistToggle}
-                  disabled={!selectedVariant}
-                >
-                  <i
-                    className={`bi ${selectedVariant && isInWishlist(selectedVariant.id) ? "bi-heart-fill" : "bi-heart"
-                      } me-2`}
-                  ></i>
-                  {selectedVariant && isInWishlist(selectedVariant.id) ? "Remove from wishlist" : "Add to wishlist"}
-                </Button>
-              </div>
-
-              {/* Product Meta */}
-              <Card className="product-meta-card">
-                <Card.Body>
-                  <div className="meta-item">
-                    <span className="meta-label">SKU:</span>
-                    <span className="meta-value">{selectedVariant?.sku || product.sku || "N/A"}</span>
-                  </div>
-                  <div className="meta-item">
-                    <span className="meta-label">Category:</span>
-                    <span className="meta-value">{product.category?.name || "N/A"}</span>
-                  </div>
-                  <div className="meta-item">
-                    <span className="meta-label">Brand:</span>
-                    <span className="meta-value">{product.brand?.name || "N/A"}</span>
-                  </div>
-                  {selectedVariant &&
-                    selectedVariant.countInStock !== undefined &&
-                    selectedVariant.countInStock !== null && (
-                      <div className="meta-item">
-                        <span className="meta-label">Stock:</span>
-                        <span className={`meta-value ${selectedVariant.countInStock <= 5 ? "text-warning" : ""}`}>
-                          {selectedVariant.countInStock > 0
-                            ? `${selectedVariant.countInStock} in stock`
-                            : "Out of stock"}
-                        </span>
-                      </div>
-                    )}
-                  {product.tags && (
-                    <div className="meta-item">
-                      <span className="meta-label">Tags:</span>
-                      <div className="meta-tags">
-                        {Array.isArray(product.tags)
-                          ? product.tags.map((tag, index) => (
-                            <Badge key={index} bg="secondary" className="me-1">
-                              {tag}
-                            </Badge>
-                          ))
-                          : <Badge bg="secondary">{product.tags}</Badge>}
-                      </div>
-                    </div>
-                  )}
-                </Card.Body>
-              </Card>
-            </div>
-          </Col>
-        </Row>
-
-        {/* Product Details Tabs */}
-        <Row className="mt-5">
+            <Row className="mt-5">
           <Col>
             <Card className="product-tabs-card">
               <Card.Header className="bg-transparent border-0">
@@ -1077,6 +826,258 @@ const ShopDetail: React.FC = () => {
             </Card>
           </Col>
         </Row>
+          </Col>
+
+          {/* Right Column - Product Info */}
+          <Col lg={6}>
+            <div className="product-info">
+              {/* Product Title */}
+              <div className="product-header mb-4">
+                <h1 className="product-title">{product.name || "Product Name"}</h1>
+                <div className="product-rating-wrapper">
+                  <div className="product-rating">{renderStars(averageRating)}</div>
+                  <span className="rating-text">
+                    ({product.reviews?.length || 0} review{(product.reviews?.length || 0) !== 1 ? "s" : ""})
+                  </span>
+                </div>
+              </div>
+
+              {/* Price */}
+              <div className="price-wrapper mb-4">
+                <div className="price-container">
+                  {hasDiscount && (
+                    <span className="original-price">${originalPrice?.toFixed(2) || "0.00"}</span>
+                  )}
+                  <span className="current-price">${price?.toFixed(2) || "0.00"}</span>
+                  {hasDiscount && originalPrice > 0 && (
+                    <Badge bg="success" className="savings-badge">
+                      Save ${(originalPrice - price).toFixed(2)}
+                    </Badge>
+                  )}
+                </div>
+              </div>
+
+              {/* Description */}
+              <div className="product-description mb-4">
+                <p>{product.description || product.shortDescription || "No description available."}</p>
+              </div>
+
+              {/* Variant Selection */}
+              {product.variants && product.variants.length > 1 && (
+                <div className="variant-selection mb-4">
+                  {/* Color Selection */}
+                  {[...new Set(product.variants.map((v) => v.color).filter(Boolean))].length > 0 && (
+                    <div className="variant-group mb-3">
+                      <label className="variant-label">Color:</label>
+                      <div className="color-options">
+                        {(() => {
+                        
+
+
+                          const variantColors = [...new Set(product.variants.map((v) => v.color).filter(Boolean))]
+                          return variantColors.map((color) => {
+                            const colorObj =
+                              DEFAULT_COLORS.find((c) => c.value.toLowerCase() === String(color).toLowerCase()) || {
+                                hex: "#eee",
+                                label: color,
+                              }
+
+                            function getContrastYIQ(hexcolor: string) {
+                              let hexVal = hexcolor.replace("#", "")
+                              if (hexVal.length === 8) hexVal = hexVal.slice(0, 6)
+                              if (hexVal.length === 3) hexVal = hexVal.split("").map((x) => x + x).join("")
+                              const r = parseInt(hexVal.substr(0, 2), 16)
+                              const g = parseInt(hexVal.substr(2, 2), 16)
+                              const b = parseInt(hexVal.substr(4, 2), 16)
+                              const yiq = (r * 299 + g * 587 + b * 114) / 1000
+                              return yiq >= 128 ? "#222" : "#fff"
+                            }
+
+                            const isActive = selectedVariant?.color === color
+                            return (
+                              <button
+                                key={color}
+                                type="button"
+                                className={`color-option ${isActive ? "active" : ""}`}
+                                style={{
+                                  backgroundColor: colorObj.hex,
+                                  color: getContrastYIQ(colorObj.hex),
+                                }}
+                                onClick={() => {
+                                  const size = selectedVariant?.size
+                                  let variant
+                                  if (size) {
+                                    variant = product.variants.find((v) => v.color === color && v.size === size)
+                                  }
+                                  if (!variant) {
+                                    variant = product.variants.find((v) => v.color === color)
+                                  }
+                                  if (variant) {
+                                    setSelectedVariant(variant)
+                                    const variantImages = variant.variantImages || variant.images
+                                    if (variantImages && variantImages.length > 0) {
+                                      const imageUrl = Array.isArray(variantImages)
+                                        ? variantImages[0].url || variantImages[0]
+                                        : variantImages
+                                      setMainImage(imageUrl || "/images/shop-img-01.jpg")
+                                    }
+                                  }
+                                }}
+                                title={colorObj.label || color}
+                              >
+                                {colorObj.label || color}
+                              </button>
+                            )
+                          })
+                        })()}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Size Selection */}
+                  {[...new Set(product.variants.map((v) => v.size).filter(Boolean))].length > 0 && (
+                    <div className="variant-group mb-3">
+                      <label className="variant-label">Size:</label>
+                      <div className="size-options">
+                        {[...new Set(product.variants.map((v) => v.size).filter(Boolean))].map((size) => (
+                          <button
+                            key={size}
+                            type="button"
+                            className={`size-option ${selectedVariant?.size === size ? "active" : ""}`}
+                            onClick={() => {
+                              const color = selectedVariant?.color
+                              let variant
+                              if (color) {
+                                variant = product.variants.find((v) => v.size === size && v.color === color)
+                              }
+                              if (!variant) {
+                                variant = product.variants.find((v) => v.size === size)
+                              }
+                              if (variant) {
+                                setSelectedVariant(variant)
+                                const variantImages = variant.variantImages || variant.images
+                                if (variantImages && variantImages.length > 0) {
+                                  const imageUrl = Array.isArray(variantImages)
+                                    ? variantImages[0].url || variantImages[0]
+                                    : variantImages
+                                  setMainImage(imageUrl || "/images/shop-img-01.jpg")
+                                }
+                              }
+                            }}
+                          >
+                            {size}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Quantity and Add to Cart */}
+              <div className="purchase-section mb-4">
+                <div className="quantity-wrapper">
+                  <label className="quantity-label">Quantity:</label>
+                  <div className="quantity-controls">
+                    <Button variant="outline-secondary" size="sm" onClick={decreaseQty} disabled={quantity <= 1}>
+                      <i className="bi bi-dash"></i>
+                    </Button>
+                    <span className="quantity-display">{quantity}</span>
+                    <Button variant="outline-secondary" size="sm" onClick={increaseQty}>
+                      <i className="bi bi-plus"></i>
+                    </Button>
+                  </div>
+                </div>
+
+                <div className="action-buttons">
+                  <Button
+                    variant="outline-primary"
+                    size="lg"
+                    className="add-to-cart-btn"
+                    onClick={handleAddToCart}
+                    disabled={selectedVariant?.countInStock === 0}
+                  >
+                    <i className="bi bi-cart3 me-2"></i>
+                    Add to Cart
+                  </Button>
+                  <Button
+                    variant="primary"
+                    size="lg"
+                    className="buy-now-btn"
+                    onClick={buyNow}
+                    disabled={selectedVariant?.countInStock === 0}
+                  >
+                    Buy Now
+                  </Button>
+                </div>
+              </div>
+
+              {/* Wishlist */}
+              <div className="wishlist-section mb-4">
+                <Button
+                  variant="link"
+                  className={`wishlist-btn ${selectedVariant && isInWishlist(selectedVariant.id) ? "active" : ""
+                    }`}
+                  onClick={handleWishlistToggle}
+                  disabled={!selectedVariant}
+                >
+                  <i
+                    className={`bi ${selectedVariant && isInWishlist(selectedVariant.id) ? "bi-heart-fill" : "bi-heart"
+                      } me-2`}
+                  ></i>
+                  {selectedVariant && isInWishlist(selectedVariant.id) ? "Remove from wishlist" : "Add to wishlist"}
+                </Button>
+              </div>
+
+              {/* Product Meta */}
+              <Card className="product-meta-card">
+                <Card.Body>
+                  <div className="meta-item">
+                    <span className="meta-label">SKU:</span>
+                    <span className="meta-value">{selectedVariant?.sku || product.sku || "N/A"}</span>
+                  </div>
+                  <div className="meta-item">
+                    <span className="meta-label">Category:</span>
+                    <span className="meta-value">{product.category?.name || "N/A"}</span>
+                  </div>
+                  <div className="meta-item">
+                    <span className="meta-label">Brand:</span>
+                    <span className="meta-value">{product.brand?.name || "N/A"}</span>
+                  </div>
+                  {selectedVariant &&
+                    selectedVariant.countInStock !== undefined &&
+                    selectedVariant.countInStock !== null && (
+                      <div className="meta-item">
+                        <span className="meta-label">Stock:</span>
+                        <span className={`meta-value ${selectedVariant.countInStock <= 5 ? "text-warning" : ""}`}>
+                          {selectedVariant.countInStock > 0
+                            ? `${selectedVariant.countInStock} in stock`
+                            : "Out of stock"}
+                        </span>
+                      </div>
+                    )}
+                  {product.tags && (
+                    <div className="meta-item">
+                      <span className="meta-label">Tags:</span>
+                      <div className="meta-tags">
+                        {Array.isArray(product.tags)
+                          ? product.tags.map((tag, index) => (
+                            <Badge key={index} bg="secondary" className="me-1">
+                              {tag}
+                            </Badge>
+                          ))
+                          : <Badge bg="secondary">{product.tags}</Badge>}
+                      </div>
+                    </div>
+                  )}
+                </Card.Body>
+              </Card>
+            </div>
+          </Col>
+        </Row>
+
+        {/* Product Details Tabs */}
+        
       </Container>
 
       {/* Related Products */}
@@ -1102,7 +1103,7 @@ const ShopDetail: React.FC = () => {
                       <div className="related-product-image-wrapper">
                         {hasDiscount && (
                           <Badge bg="danger" className="discount-badge">
-                            -{Math.round(((originalPrice - price) / originalPrice) * 100)}%
+                            {Math.round(((originalPrice - price) / originalPrice) * 100)}%
                           </Badge>
                         )}
                         <img

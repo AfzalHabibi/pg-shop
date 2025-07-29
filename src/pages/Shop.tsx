@@ -934,7 +934,7 @@ const Shop: React.FC = () => {
                                 <div className="product-image-wrapper-list">
                                   {hasDiscount && discountPercent > 0 && (
                                     <Badge bg="danger" className="discount-badge">
-                                      -{discountPercent}%
+                                      {discountPercent}%
                                     </Badge>
                                   )}
                                   {product.variants?.some((variant) => variant.isFeatured) && (
@@ -1042,7 +1042,7 @@ const Shop: React.FC = () => {
                           <div className="product-image-wrapper">
                             {hasDiscount && discountPercent > 0 && (
                               <Badge bg="danger" className="discount-badge">
-                                -{discountPercent}%
+                                {discountPercent}%
                               </Badge>
                             )}
                             {product.variants?.some((variant) => variant.isFeatured) && (
