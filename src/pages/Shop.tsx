@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { Container, Row, Col, Card, Button, Form, Badge, Modal, Spinner } from "react-bootstrap";
 import { Link, useSearchParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
@@ -22,6 +22,9 @@ const Shop: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [minPrice, setMinPrice] = useState(0);
   const [maxPrice, setMaxPrice] = useState(1000);
+  // Debounced price range state
+  const [debouncedMinPrice, setDebouncedMinPrice] = useState(0);
+  const [debouncedMaxPrice, setDebouncedMaxPrice] = useState(1000);
   const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(null);
   const [selectedSubCategoryId, setSelectedSubCategoryId] = useState<number | null>(null);
   const [selectedBrandId, setSelectedBrandId] = useState<number | null>(null);
@@ -29,6 +32,10 @@ const Shop: React.FC = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchInput, setSearchInput] = useState("");
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  // For price range debounce
+  const minPriceRef = useRef(minPrice);
+  const maxPriceRef = useRef(maxPrice);
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [showMobileFilters, setShowMobileFilters] = useState(false);
 
@@ -59,16 +66,30 @@ const Shop: React.FC = () => {
     if (priceRange.min !== undefined && priceRange.max !== undefined) {
       setMinPrice(priceRange.min);
       setMaxPrice(priceRange.max);
+      setDebouncedMinPrice(priceRange.min);
+      setDebouncedMaxPrice(priceRange.max);
     }
   }, [priceRange]);
 
-  // Debounced search effect
+  // Debounced search effect (fix: allow multi-word typing, keep cursor position)
   useEffect(() => {
-    const timer = setTimeout(() => {
+    // Only update searchQuery after user stops typing for 400ms
+    const handler = setTimeout(() => {
       setSearchQuery(searchInput);
-    }, 500);
-    return () => clearTimeout(timer);
+    }, 400);
+    return () => clearTimeout(handler);
   }, [searchInput]);
+
+  // Debounced price range effect (UI always shows latest, debounce for filtering only)
+  useEffect(() => {
+    minPriceRef.current = minPrice;
+    maxPriceRef.current = maxPrice;
+    const handler = setTimeout(() => {
+      setDebouncedMinPrice(minPriceRef.current);
+      setDebouncedMaxPrice(maxPriceRef.current);
+    }, 400);
+    return () => clearTimeout(handler);
+  }, [minPrice, maxPrice]);
 
   // Initialize filters from URL params
   useEffect(() => {
@@ -142,11 +163,11 @@ const Shop: React.FC = () => {
         return false;
       }
 
-      // Price range filter
+      // Price range filter (debounced)
       const hasVariantInPriceRange = product.variants.some((variant) => {
         if (variant.status !== "ACTIVE" || variant.isVisible === false) return false;
         const price = variant.price || 0;
-        return price >= minPrice && price <= maxPrice;
+        return price >= debouncedMinPrice && price <= debouncedMaxPrice;
       });
       if (!hasVariantInPriceRange) return false;
 
@@ -178,7 +199,7 @@ const Shop: React.FC = () => {
       default:
         return filtered;
     }
-  }, [products, minPrice, maxPrice, selectedCategoryId, selectedSubCategoryId, selectedBrandId, searchQuery, sortBy]);
+  }, [products, debouncedMinPrice, debouncedMaxPrice, selectedCategoryId, selectedSubCategoryId, selectedBrandId, searchQuery, sortBy]);
 
   // Pagination
   const itemsPerPage = viewMode === "grid" ? 12 : 8;
@@ -482,9 +503,20 @@ const Shop: React.FC = () => {
             type="text"
             placeholder="Search products..."
             value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
+            ref={searchInputRef}
+            onChange={e => {
+              setSearchInput(e.target.value);
+              // keep cursor position
+              if (searchInputRef.current) {
+                const pos = e.target.selectionStart;
+                setTimeout(() => {
+                  if (searchInputRef.current) searchInputRef.current.setSelectionRange(pos, pos);
+                }, 0);
+              }
+            }}
             className="modern-search-input"
-            onKeyPress={(e) => {
+            autoComplete="off"
+            onKeyDown={e => {
               if (e.key === "Enter") {
                 setSearchQuery(searchInput);
                 setCurrentPage(1);
