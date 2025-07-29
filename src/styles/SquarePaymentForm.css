@@ -1,0 +1,127 @@
+.square-payment-form {
+  background: var(--primaryColor);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 24px;
+  margin-bottom: 20px;
+}
+
+.payment-form-header {
+  margin-bottom: 24px;
+  text-align: center;
+}
+
+.payment-form-header h4 {
+  color: var(--greenColor);
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.payment-form-header p {
+  color: var(--grey-text-color);
+  margin-bottom: 0;
+  font-size: 14px;
+}
+
+.square-card-container {
+  transition: border-color 0.3s ease;
+  position: relative;
+}
+
+.square-card-container:focus-within {
+  border-color: var(--greenColor) !important;
+  box-shadow: 0 0 0 2px rgba(24, 83, 75, 0.1);
+}
+
+.loading-indicator {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.payment-summary {
+  background: var(--darkWhiteColor);
+  border: 1px solid var(--secondarBorderColor);
+  border-radius: 6px;
+  padding: 16px;
+}
+
+.payment-summary .fw-bold {
+  color: var(--greenColor);
+}
+
+.security-notice {
+  text-align: center;
+  padding-top: 12px;
+  border-top: 1px solid var(--secondarBorderColor);
+}
+
+.security-notice i {
+  color: var(--lightGreenColor);
+}
+
+/* Button States */
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-success:hover:not(:disabled) {
+  background-color: var(--lightGreenColor) !important;
+  border-color: var(--lightGreenColor) !important;
+  transform: translateY(-1px);
+  transition: all 0.2s ease;
+}
+
+/* Alert Styling */
+.alert-danger {
+  background-color: #fff5f5;
+  border-color: #fed7d7;
+  color: #c53030;
+  border-radius: 6px;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .square-payment-form {
+    padding: 16px;
+    margin: 0 -15px 20px -15px;
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+  }
+
+  .payment-form-header h4 {
+    font-size: 18px;
+  }
+
+  .btn {
+    font-size: 14px;
+  }
+}
+
+/* Square.js specific styling */
+#sq-card-number,
+#sq-expiration-date,
+#sq-cvv,
+#sq-postal-code {
+  font-size: 16px;
+  font-family: inherit;
+  color: var(--black-color);
+}
+
+.sq-input {
+  border: none !important;
+  outline: none !important;
+  background: transparent !important;
+}
+
+.sq-input--error {
+  color: #c53030 !important;
+}
+
+.sq-input--focus {
+  color: var(--greenColor) !important;
+}
