@@ -12,7 +12,6 @@ import { addToCart } from "../redux/slices/cartSlice"
 import { createReview } from "../redux/slices/reviewSlice"
 import { useAuth } from "../context/AuthContext"
 import { useWishlist } from "../hooks/useWishlist"
-import Loader from "../components/ui/Loader"
 import "../styles/modern-shop-detail.css" // Import your custom styles for the shop page
 import { DEFAULT_COLORS } from "../constants/productConstants"
 
@@ -46,6 +45,9 @@ const ShopDetail: React.FC = () => {
   const [reviewComment, setReviewComment] = useState("")
   const [reviewPros, setReviewPros] = useState("")
   const [reviewCons, setReviewCons] = useState("")
+
+  // Modal state for review form
+  const [showReviewModal, setShowReviewModal] = useState(false)
   const [isSubmittingReview, setIsSubmittingReview] = useState(false)
 
   // Fetch product data when component mounts or id changes
@@ -698,9 +700,17 @@ const ShopDetail: React.FC = () => {
                         )}
                       </div>
 
-                      {/* Add Review Form */}
-                      <div className="review-form-section" id="review-form-section">
-                        <Card className="review-form-card">
+                      {/* Add Review Modal Trigger Button */}
+                      <div className="text-center mb-4">
+                        <Button variant="primary" size="lg" onClick={() => setShowReviewModal(true)}>
+                          <i className="bi bi-pencil-square me-2"></i>
+                          Write a Review
+                        </Button>
+                      </div>
+
+                      {/* Add Review Modal */}
+                      <Modal show={showReviewModal} onHide={() => setShowReviewModal(false)} centered>
+                        <Card className="review-form-card mb-0">
                           <Card.Header>
                             <h5 className="mb-0">
                               <i className="bi bi-pencil-square me-2"></i>
@@ -713,7 +723,7 @@ const ShopDetail: React.FC = () => {
                                 <i className="bi bi-person-circle text-muted fs-1 mb-3"></i>
                                 <h6>Login Required</h6>
                                 <p className="text-muted mb-3">Please login to write a review for this product.</p>
-                                <Button variant="primary" onClick={handleLoginToWriteReview}>
+                                <Button variant="primary" onClick={() => { setShowReviewModal(false); handleLoginToWriteReview(); }}>
                                   <i className="bi bi-box-arrow-in-right me-2"></i>
                                   Login to Write Review
                                 </Button>
@@ -741,8 +751,7 @@ const ShopDetail: React.FC = () => {
                                         {[1, 2, 3, 4, 5].map((val) => (
                                           <i
                                             key={val}
-                                            className={`bi ${val <= (hoverRating || rating) ? "bi-star-fill" : "bi-star"
-                                              } rating-star`}
+                                            className={`bi ${val <= (hoverRating || rating) ? "bi-star-fill" : "bi-star"} rating-star`}
                                             onClick={() => handleStarClick(val)}
                                             onMouseOver={() => handleStarMouseOver(val)}
                                             onMouseOut={handleStarMouseOut}
@@ -818,7 +827,7 @@ const ShopDetail: React.FC = () => {
                             )}
                           </Card.Body>
                         </Card>
-                      </div>
+                      </Modal>
                     </div>
                   )}
                 </Tab.Content>

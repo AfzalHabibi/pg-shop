@@ -5,7 +5,7 @@ import { fetchOrdersByUserId } from "../redux/slices/orderSlice"; // Ensure crea
 import { createReview } from "../redux/slices/reviewSlice"
 import { RootState } from "../redux/store";
 import { useAuth } from "../context/AuthContext";
-import Loader from "../components/ui/Loader";
+import Loader from "../components/ui/CustomLoader";
 import { useForm } from "react-hook-form";
 import api from "../api/axiosInstance";
 import { toast } from "react-toastify";

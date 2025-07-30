@@ -520,7 +520,6 @@ body {
   transition: background-color 0.3s ease;
 }
 .image-wrapper {
-  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -548,10 +547,6 @@ body {
   opacity: 0;
   transition: opacity 0.3s ease;
   cursor: pointer;
-}
-
-.image-wrapper:hover .hover-cart-icon {
-  opacity: 1;
 }
 
 .hover-cart-icon i {
@@ -768,23 +763,24 @@ body {
 
 .hover-icons {
   position: absolute;
-  top: 20px;
-  right: 25px;
+  top: 10px;
+  right: 10px;
+  /* right: 10px; */
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: 5px;
   opacity: 0;
   transform: translateY(-10px);
   transition: all 0.3s ease;
   z-index: 1;
 }
 
-.hover-effect:hover .hover-icons {
-  opacity: 1;
+.spice-card:hover .hover-icons {
+  opacity: 1 !important;
   transform: translateY(0);
 }
 
-.hover-icons i {
+/* .hover-icons i {
   background-color: var(--primaryColor);
   border-radius: 50%;
   padding: 8px 12px;
@@ -798,7 +794,7 @@ body {
 
 .hover-icons i:hover {
   background-color: var(--lightGreenColor);
-}
+} */
 
 .collection-section-box-info {
   text-align: center;

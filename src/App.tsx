@@ -15,7 +15,7 @@ import "slick-carousel/slick/slick-theme.css";
 // CONTEXT
 import { AuthProvider } from "./context/AuthContext";
 // COMMON
-import Loader from "./components/ui/Loader";
+import Loader from "./components/ui/CustomLoader";
 // import RouteLoader from "./components/common/RouteLoader"; // ✅ New loader for route changes
 // LAYOUTS
 import Layout from "./components/layouts/Layout";

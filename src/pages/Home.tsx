@@ -244,7 +244,7 @@ const Landing: React.FC = () => {
             {featuredProductsLoading ? (
               // Enhanced Loading skeleton
               Array.from({ length: 6 }).map((_, index) => (
-                <div className="col-6 col-sm-4 col-md-3 col-lg-2" key={`loading-${index}`}>
+                <div className="col-6 col-sm-4 col-md-3 col-lg-3" key={`loading-${index}`}>
                   <div className="card border-0 shadow-sm h-100">
                     <div className="card-body p-3">
                       <div className="placeholder-glow">
@@ -260,8 +260,8 @@ const Landing: React.FC = () => {
             ) : featuredProducts.length > 0 ? (
               // Enhanced Featured products
               featuredProducts.map((product, index) => (
-                <div className="col-6 col-sm-4 col-md-3 col-lg-2" key={product.id || index}>
-                  <div className="card border-0 shadow-sm h-100 product-card position-relative overflow-hidden">
+                <div className="col-6 col-sm-4 col-md-3 col-lg-3" key={product.id || index}>
+                  <div className="card border-0 shadow-sm h-100 product-card position-relative overflow-hidden featured-card">
                     {/* Sale/New badges */}
                     {product.variants?.[0]?.originalPrice && product.variants[0].originalPrice > (product.variants[0].price || 0) && (
                       <div className="position-absolute top-0 start-0 m-2" style={{ zIndex: 5 }}>
@@ -271,7 +271,7 @@ const Landing: React.FC = () => {
                     
                     <div className="card-body p-3 text-center">
                       <div className="position-relative mb-3">
-                        <div className="image-wrapper mx-auto position-relative" style={{ width: '120px', height: '120px' }}>
+                        <div className="image-wrapper mx-auto" style={{ width: '170px', height: '170px' }}>
                           <img
                             src={getProductImage(product) || "/placeholder.svg"}
                             alt={getProductName(product)}
@@ -283,12 +283,13 @@ const Landing: React.FC = () => {
                           />
                           
                           {/* Enhanced hover icons */}
-                          <div className="hover-icons position-absolute top-50 start-50 translate-middle d-flex gap-2 opacity-0">
+                         
+                        </div>
+                         <div className="hover-icons">
                             <button
                               className="btn btn-white btn-sm rounded-circle shadow-sm hover-lift"
                               onClick={() => handleAddToCart(product)}
                               title="Add to Cart"
-                              style={{ width: '40px', height: '40px' }}
                             >
                               <i className="bi bi-cart2 text-dark"></i>
                             </button>
@@ -299,15 +300,16 @@ const Landing: React.FC = () => {
                                 const featuredVariant = product.variants?.find(v => v.isFeatured) || product.variants?.[0];
                                 return featuredVariant && isInWishlist(featuredVariant.id) ? "Remove from Wishlist" : "Add to Wishlist";
                               })()}
-                              style={{ width: '40px', height: '40px' }}
                             >
                               <i className={`bi ${(() => {
                                 const featuredVariant = product.variants?.find(v => v.isFeatured) || product.variants?.[0];
                                 return featuredVariant && isInWishlist(featuredVariant.id) ? 'bi-heart-fill text-danger' : 'bi-heart text-dark';
                               })()}`}></i>
                             </button>
+                            <Link to={`/shop-detail/${product.id}`} className="btn btn-white btn-sm rounded-circle shadow-sm hover-lift" title="View Details">
+                              <i className="bi bi-eye"></i>
+                            </Link>
                           </div>
-                        </div>
                       </div>
                       
                       <h6 className="card-title mb-2 fw-semibold text-truncate">
@@ -335,22 +337,22 @@ const Landing: React.FC = () => {
                 "04-product-05.jpg",
                 "04-product-06.jpg",
               ].map((img, index) => (
-                <div className="col-6 col-sm-4 col-md-3 col-lg-2" key={index}>
+                <div className="col-6 col-sm-4 col-md-3 col-lg-3" key={index}>
                   <div className="card border-0 shadow-sm h-100 product-card">
-                    <div className="card-body p-3 text-center">
-                      <div className="image-wrapper mx-auto mb-3" style={{ width: '120px', height: '120px' }}>
+                    <div className="card-body p-3 text-center position-relative">
+                      <div className="image-wrapper mx-auto mb-3" style={{ width: '170px', height: '170px' }}>
                         <img 
                           src={`/images/${img}`} 
                           alt="product" 
                           className="img-fluid rounded-circle"
                           style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                         />
-                        <div className="hover-icons position-absolute top-50 start-50 translate-middle opacity-0">
+                      </div>
+                      <div className="hover-icons">
                           <button className="btn btn-white btn-sm rounded-circle shadow-sm">
                             <i className="bi bi-cart2 text-dark"></i>
                           </button>
                         </div>
-                      </div>
                       <h6 className="card-title mb-2 fw-semibold">Bay Leaf</h6>
                       <span className="fw-bold text-success fs-5">$21</span>
                     </div>
@@ -482,7 +484,7 @@ const Landing: React.FC = () => {
               <div className="row g-4">
                 {[1, 2, 3, 4].map((_, idx) => (
                   <div className="col-6" key={`item-${idx}`}>
-                    <div className="card border-0 shadow-sm hover-lift position-relative overflow-hidden">
+                    <div className="card border-0 shadow-sm hover-lift position-relative overflow-hidden spice-card">
                       <div className="position-relative">
                         <img
                           src="/images/04-product-10.jpg"
@@ -490,7 +492,7 @@ const Landing: React.FC = () => {
                           className="card-img-top"
                           style={{ height: '200px', objectFit: 'cover' }}
                         />
-                        <div className="hover-icons position-absolute top-0 end-0 m-3 d-flex flex-column gap-2 opacity-0" style={{ zIndex: 15 }}>
+                        <div className="hover-icons " style={{ zIndex: 15 }}>
                           <button className="btn btn-white btn-sm rounded-circle shadow-sm">
                             <i className="bi bi-cart2"></i>
                           </button>
@@ -620,7 +622,7 @@ const Landing: React.FC = () => {
           </div>
           <div className="row g-3">
             {images.map((img, idx) => (
-              <div className="col-6 col-sm-4 col-md-3 col-lg-2" key={idx}>
+              <div className="col-6 col-sm-4 col-md-3 col-lg-3" key={idx}>
                 <div className="picture-card position-relative overflow-hidden rounded-3 shadow-sm hover-lift">
                   <img 
                     src={`/images/${img}`} 

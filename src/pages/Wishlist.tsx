@@ -11,7 +11,7 @@ import {
     WishlistItem,
 } from "../redux/slices/wishlistSlice";
 import { addToCart } from "../redux/slices/cartSlice";
-import Loader from "../components/ui/Loader";
+import Loader from "../components/ui/CustomLoader";
 
 const Wishlist: React.FC = () => {
     const dispatch = useDispatch<AppDispatch>();
