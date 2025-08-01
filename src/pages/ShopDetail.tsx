@@ -1,77 +1,95 @@
-"use client"
+"use client";
 
-import React, { useState, useEffect, useMemo } from "react"
-import { Link, useParams, useNavigate, useLocation } from "react-router-dom"
-import { Container, Row, Col, Card, Button, Form, Badge, Modal, Spinner, Nav, Tab } from "react-bootstrap"
-import { useDispatch, useSelector } from "react-redux"
-import { toast } from "react-toastify"
-import "react-toastify/dist/ReactToastify.css"
-import { RootState, AppDispatch } from "../redux/store"
-import { fetchProductById, fetchProducts } from "../redux/slices/productSlice"
-import { addToCart } from "../redux/slices/cartSlice"
-import { createReview } from "../redux/slices/reviewSlice"
-import { useAuth } from "../context/AuthContext"
-import { useWishlist } from "../hooks/useWishlist"
-import "../styles/modern-shop-detail.css" // Import your custom styles for the shop page
-import { DEFAULT_COLORS } from "../constants/productConstants"
+import React, { useState, useEffect, useMemo, useRef } from "react";
+import { Link, useParams, useNavigate, useLocation } from "react-router-dom";
+import {
+  Container,
+  Row,
+  Col,
+  Card,
+  Button,
+  Form,
+  Badge,
+  Modal,
+  Spinner,
+  Nav,
+  Tab,
+} from "react-bootstrap";
+import { useDispatch, useSelector } from "react-redux";
+import { toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+import { RootState, AppDispatch } from "../redux/store";
+import { fetchProductById, fetchProducts } from "../redux/slices/productSlice";
+import { addToCart } from "../redux/slices/cartSlice";
+import { createReview } from "../redux/slices/reviewSlice";
+import { useAuth } from "../context/AuthContext";
+import { useWishlist } from "../hooks/useWishlist";
+import "../styles/modern-shop-detail.css"; // Import your custom styles for the shop page
+import { DEFAULT_COLORS } from "../constants/productConstants";
 
 const ShopDetail: React.FC = () => {
-  const { id } = useParams<{ id: string }>()
-  const navigate = useNavigate()
-  const location = useLocation()
-  const dispatch = useDispatch<AppDispatch>()
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const dispatch = useDispatch<AppDispatch>();
 
   const {
     selectedProduct: product,
     selectedProductLoading: loading,
     selectedProductError: error,
     products,
-  } = useSelector((state: RootState) => state.products)
-  const { isAuthenticated } = useAuth()
-  const { isInWishlist, toggleWishlist } = useWishlist()
+  } = useSelector((state: RootState) => state.products);
+  const { isAuthenticated } = useAuth();
+  const { isInWishlist, toggleWishlist } = useWishlist();
 
-  const [mainImage, setMainImage] = useState("")
-  const [showImageModal, setShowImageModal] = useState(false)
-  const [modalImage, setModalImage] = useState("")
-  const [quantity, setQuantity] = useState(1)
-  const [rating, setRating] = useState(0)
-  const [hoverRating, setHoverRating] = useState(0)
-  const [selectedVariant, setSelectedVariant] = useState<any>(null)
-  const [activeThumbnailIndex, setActiveThumbnailIndex] = useState(0)
-  const [activeTab, setActiveTab] = useState("description")
+  const [mainImage, setMainImage] = useState("");
+  const [showImageModal, setShowImageModal] = useState(false);
+  const [modalImage, setModalImage] = useState("");
+  const [quantity, setQuantity] = useState(1);
+  const [rating, setRating] = useState(0);
+  const [hoverRating, setHoverRating] = useState(0);
+  const [selectedVariant, setSelectedVariant] = useState<any>(null);
+  const [activeThumbnailIndex, setActiveThumbnailIndex] = useState(0);
+  const [activeTab, setActiveTab] = useState("description");
 
   // Review form state
-  const [reviewTitle, setReviewTitle] = useState("")
-  const [reviewComment, setReviewComment] = useState("")
-  const [reviewPros, setReviewPros] = useState("")
-  const [reviewCons, setReviewCons] = useState("")
+  const [reviewTitle, setReviewTitle] = useState("");
+  const [reviewComment, setReviewComment] = useState("");
+  const [reviewPros, setReviewPros] = useState("");
+  const [reviewCons, setReviewCons] = useState("");
+  const thumbnailContainerRef = useRef<HTMLDivElement>(null);
+  const thumbnailModalRef = useRef<HTMLDivElement>(null);
 
   // Modal state for review form
-  const [showReviewModal, setShowReviewModal] = useState(false)
-  const [isSubmittingReview, setIsSubmittingReview] = useState(false)
+  const [showReviewModal, setShowReviewModal] = useState(false);
+  const [isSubmittingReview, setIsSubmittingReview] = useState(false);
 
   // Fetch product data when component mounts or id changes
   useEffect(() => {
     if (id) {
-      dispatch(fetchProductById(parseInt(id)))
+      dispatch(fetchProductById(parseInt(id)));
     }
-    dispatch(fetchProducts({}))
-  }, [dispatch, id])
+    dispatch(fetchProducts({}));
+  }, [dispatch, id]);
 
   // Set default variant and main image when product loads
   useEffect(() => {
     if (product) {
       if (product.variants && product.variants.length > 0) {
-        const defaultVariant = product.variants.find((v) => v.isDefault) || product.variants[0]
-        setSelectedVariant(defaultVariant)
+        const defaultVariant =
+          product.variants.find((v) => v.isDefault) || product.variants[0];
+        setSelectedVariant(defaultVariant);
 
-        const variantImages = defaultVariant.variantImages || defaultVariant.images
-        let imgUrl = "/images/shop-img-01.jpg"
+        const variantImages =
+          defaultVariant.variantImages || defaultVariant.images;
+        let imgUrl = "/images/shop-img-01.jpg";
         if (variantImages && variantImages.length > 0) {
-          imgUrl = Array.isArray(variantImages) ? variantImages[0].url || variantImages[0] : variantImages
+          imgUrl = Array.isArray(variantImages)
+            ? variantImages[0].url || variantImages[0]
+            : variantImages;
         }
-        setMainImage(imgUrl)
-        setActiveThumbnailIndex(0)
+        setMainImage(imgUrl);
+        setActiveThumbnailIndex(0);
       } else {
         const defaultVariant = {
           id: product.id,
@@ -82,64 +100,68 @@ const ShopDetail: React.FC = () => {
           countInStock: 999,
           images: [],
           variantImages: [],
-        }
-        setSelectedVariant(defaultVariant)
-        setMainImage("/images/shop-img-01.jpg")
-        setActiveThumbnailIndex(0)
+        };
+        setSelectedVariant(defaultVariant);
+        setMainImage("/images/shop-img-01.jpg");
+        setActiveThumbnailIndex(0);
       }
     }
-  }, [product])
+  }, [product]);
 
   // Handle scroll to review form when redirected from login
   useEffect(() => {
     if (location.state?.scrollToReviews) {
       const timer = setTimeout(() => {
-        const reviewElement = document.getElementById("review-form-section")
+        const reviewElement = document.getElementById("review-form-section");
         if (reviewElement) {
-          reviewElement.scrollIntoView({ behavior: "smooth" })
+          reviewElement.scrollIntoView({ behavior: "smooth" });
         }
-      }, 100)
-      return () => clearTimeout(timer)
+      }, 100);
+      return () => clearTimeout(timer);
     }
-  }, [location.state])
+  }, [location.state]);
 
   // Calculate average rating from reviews
   const averageRating = useMemo(() => {
-    if (!product?.reviews || product.reviews.length === 0) return 0
-    const total = product.reviews.reduce((sum, review) => sum + (review.rating || 0), 0)
-    return Number((total / product.reviews.length).toFixed(1))
-  }, [product?.reviews])
+    if (!product?.reviews || product.reviews.length === 0) return 0;
+    const total = product.reviews.reduce(
+      (sum, review) => sum + (review.rating || 0),
+      0
+    );
+    return Number((total / product.reviews.length).toFixed(1));
+  }, [product?.reviews]);
 
   // Get all available images for thumbnails
   const allImages = useMemo(() => {
-    if (!selectedVariant) return ["/images/shop-img-01.jpg"]
+    if (!selectedVariant) return ["/images/shop-img-01.jpg"];
 
-    const variantImages = selectedVariant.variantImages || selectedVariant.images || []
+    const variantImages =
+      selectedVariant.variantImages || selectedVariant.images || [];
     const imageUrls = Array.isArray(variantImages)
       ? variantImages.map((img: any) => img.url || img).filter(Boolean)
       : variantImages
-        ? [variantImages]
-        : []
+      ? [variantImages]
+      : [];
 
-    return imageUrls.length > 0 ? imageUrls : ["/images/shop-img-01.jpg"]
-  }, [selectedVariant])
+    return imageUrls.length > 0 ? imageUrls : ["/images/shop-img-01.jpg"];
+  }, [selectedVariant]);
 
   // Keep mainImage and activeThumbnailIndex in sync
   useEffect(() => {
     if (allImages.length > 0) {
-      const idx = allImages.findIndex((img) => img === mainImage)
+      const idx = allImages.findIndex((img) => img === mainImage);
       if (idx === -1) {
-        setMainImage(allImages[0])
-        setActiveThumbnailIndex(0)
+        setMainImage(allImages[0]);
+        setActiveThumbnailIndex(0);
       } else {
-        setActiveThumbnailIndex(idx)
+        setActiveThumbnailIndex(idx);
       }
     }
-  }, [allImages])
+  }, [allImages]);
 
   // Get related products
   const relatedProducts = useMemo(() => {
-    if (!product || !products || !product.brandId) return []
+    if (!product || !products || !product.brandId) return [];
 
     const sameBrandProducts = products.filter(
       (p: any) =>
@@ -151,59 +173,66 @@ const ShopDetail: React.FC = () => {
           (variant: any) =>
             variant.status === "ACTIVE" &&
             variant.isVisible !== false &&
-            (variant.countInStock !== undefined ? variant.countInStock >= 0 : true),
-        ),
-    )
+            (variant.countInStock !== undefined
+              ? variant.countInStock >= 0
+              : true)
+        )
+    );
 
-    return sameBrandProducts.slice(0, 4)
-  }, [product, products])
+    return sameBrandProducts.slice(0, 4);
+  }, [product, products]);
 
   // Get product price
   const getProductPrice = () => {
-    if (!selectedVariant) return { price: 0, originalPrice: 0 }
+    if (!selectedVariant) return { price: 0, originalPrice: 0 };
     return {
       price: selectedVariant.price || 0,
       originalPrice:
-        selectedVariant.originalPrice || selectedVariant.compareAtPrice || selectedVariant.price || 0,
-    }
-  }
+        selectedVariant.originalPrice ||
+        selectedVariant.compareAtPrice ||
+        selectedVariant.price ||
+        0,
+    };
+  };
 
-  const { price, originalPrice } = getProductPrice()
-  const hasDiscount = originalPrice > price
+  const { price, originalPrice } = getProductPrice();
+  const hasDiscount = originalPrice > price;
 
-  const handleStarClick = (value: number) => setRating(value)
-  const handleStarMouseOver = (value: number) => setHoverRating(value)
-  const handleStarMouseOut = () => setHoverRating(0)
+  const handleStarClick = (value: number) => setRating(value);
+  const handleStarMouseOver = (value: number) => setHoverRating(value);
+  const handleStarMouseOut = () => setHoverRating(0);
 
   const handleImageClick = (imageUrl: string, idx?: number) => {
-    setMainImage(imageUrl)
-    if (typeof idx === "number") setActiveThumbnailIndex(idx)
-  }
+    setMainImage(imageUrl);
+    setModalImage(imageUrl); // updates modal image
+    setActiveThumbnailIndex(idx);
+    if (typeof idx === "number") setActiveThumbnailIndex(idx);
+  };
 
   const handleImageModal = (src: string) => {
-    setModalImage(src)
-    setShowImageModal(true)
-  }
+    setModalImage(src);
+    setShowImageModal(true);
+  };
 
   const increaseQty = () => {
-    const maxStock = selectedVariant?.countInStock
+    const maxStock = selectedVariant?.countInStock;
     if (maxStock && maxStock > 0 && quantity >= maxStock) {
-      toast.warning(`Maximum available quantity is ${maxStock}`)
-      return
+      toast.warning(`Maximum available quantity is ${maxStock}`);
+      return;
     }
-    setQuantity((prev) => prev + 1)
-  }
+    setQuantity((prev) => prev + 1);
+  };
 
-  const decreaseQty = () => setQuantity((prev) => (prev > 1 ? prev - 1 : 1))
+  const decreaseQty = () => setQuantity((prev) => (prev > 1 ? prev - 1 : 1));
 
   const handleAddToCart = () => {
     if (!product) {
-      toast.error("Product information not available.")
-      return
+      toast.error("Product information not available.");
+      return;
     }
     if (!selectedVariant) {
-      toast.error("Please select a product variant.")
-      return
+      toast.error("Please select a product variant.");
+      return;
     }
 
     if (
@@ -211,8 +240,8 @@ const ShopDetail: React.FC = () => {
       selectedVariant.countInStock !== null &&
       selectedVariant.countInStock < quantity
     ) {
-      toast.error("Insufficient stock available.")
-      return
+      toast.error("Insufficient stock available.");
+      return;
     }
 
     dispatch(
@@ -227,53 +256,62 @@ const ShopDetail: React.FC = () => {
         quantity: quantity,
         image: mainImage || "/images/shop-img-01.jpg",
         sku: selectedVariant.sku || product.sku || "",
-      }),
-    )
-    toast.success(`${selectedVariant.name || product.name} has been added to the cart!`)
-  }
+      })
+    );
+    toast.success(
+      `${selectedVariant.name || product.name} has been added to the cart!`
+    );
+  };
 
   const buyNow = () => {
-    handleAddToCart()
-    navigate("/checkout/cart")
-  }
+    handleAddToCart();
+    navigate("/checkout/cart");
+  };
 
   const handleWishlistToggle = () => {
     if (!selectedVariant) {
-      toast.error("Please select a variant")
-      return
+      toast.error("Please select a variant");
+      return;
     }
-    toggleWishlist(selectedVariant.id)
-  }
+    toggleWishlist(selectedVariant.id);
+  };
 
   const renderStars = (rating: number) => {
     return Array.from({ length: 5 }, (_, index) => (
-      <i key={index} className={`bi ${index < Math.floor(rating) ? "bi-star-fill" : "bi-star"} text-warning`}></i>
-    ))
-  }
+      <i
+        key={index}
+        className={`bi ${
+          index < Math.floor(rating) ? "bi-star-fill" : "bi-star"
+        } text-warning`}
+      ></i>
+    ));
+  };
 
   const handleReviewSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
+    e.preventDefault();
 
     if (!isAuthenticated) {
-      toast.error("Please login to submit a review.")
-      navigate("/auth/login", { state: { redirectTo: `/shop-detail/${id}`, scrollTo: "reviews" } })
-      return
+      toast.error("Please login to submit a review.");
+      navigate("/auth/login", {
+        state: { redirectTo: `/shop-detail/${id}`, scrollTo: "reviews" },
+      });
+      return;
     }
 
     if (!product || !product.id) {
-      toast.error("Product information not available.")
-      return
+      toast.error("Product information not available.");
+      return;
     }
     if (rating === 0) {
-      toast.error("Please select a rating.")
-      return
+      toast.error("Please select a rating.");
+      return;
     }
     if (!reviewComment.trim()) {
-      toast.error("Please write a review comment.")
-      return
+      toast.error("Please write a review comment.");
+      return;
     }
 
-    setIsSubmittingReview(true)
+    setIsSubmittingReview(true);
     try {
       const reviewData = {
         productId: product.id,
@@ -283,78 +321,89 @@ const ShopDetail: React.FC = () => {
         comment: reviewComment.trim(),
         pros: reviewPros.trim() || undefined,
         cons: reviewCons.trim() || undefined,
-      }
-      await dispatch(createReview(reviewData)).unwrap()
+      };
+      await dispatch(createReview(reviewData)).unwrap();
 
-      setRating(0)
-      setHoverRating(0)
-      setReviewTitle("")
-      setReviewComment("")
-      setReviewPros("")
-      setReviewCons("")
+      setRating(0);
+      setHoverRating(0);
+      setReviewTitle("");
+      setReviewComment("");
+      setReviewPros("");
+      setReviewCons("");
 
-      toast.success("Review submitted successfully!")
+      toast.success("Review submitted successfully!");
 
       if (id) {
-        dispatch(fetchProductById(parseInt(id)))
+        dispatch(fetchProductById(parseInt(id)));
       }
     } catch (error: any) {
-      toast.error(error || "Failed to submit review. Please try again.")
+      toast.error(error || "Failed to submit review. Please try again.");
     } finally {
-      setIsSubmittingReview(false)
+      setIsSubmittingReview(false);
     }
-  }
+  };
 
   const handleLoginToWriteReview = () => {
-    navigate("/auth/login", { state: { redirectTo: `/shop-detail/${id}`, scrollTo: "reviews" } })
-  }
+    navigate("/auth/login", {
+      state: { redirectTo: `/shop-detail/${id}`, scrollTo: "reviews" },
+    });
+  };
 
   // Utility functions for related products
   const getRelatedProductImage = (product: any) => {
     if (product.variants && product.variants.length > 0) {
-      const variant = product.variants.find((v: any) => v.isDefault) || product.variants[0]
-      const variantImages = variant.variantImages || variant.images
+      const variant =
+        product.variants.find((v: any) => v.isDefault) || product.variants[0];
+      const variantImages = variant.variantImages || variant.images;
       if (variantImages && variantImages.length > 0) {
-        return Array.isArray(variantImages) ? variantImages[0].url || variantImages[0] : variantImages
+        return Array.isArray(variantImages)
+          ? variantImages[0].url || variantImages[0]
+          : variantImages;
       }
     }
-    return "/images/shop-img-01.jpg"
-  }
+    return "/images/shop-img-01.jpg";
+  };
 
   const getRelatedProductPrice = (product: any) => {
     if (!product.variants || product.variants.length === 0) {
-      return { price: 0, originalPrice: 0 }
+      return { price: 0, originalPrice: 0 };
     }
 
-    const prices = product.variants.map((v: any) => v.price || 0).filter((p: number) => p > 0)
-    if (prices.length === 0) return { price: 0, originalPrice: 0 }
+    const prices = product.variants
+      .map((v: any) => v.price || 0)
+      .filter((p: number) => p > 0);
+    if (prices.length === 0) return { price: 0, originalPrice: 0 };
 
-    const minPrice = Math.min(...prices)
-    const maxPrice = Math.max(...prices)
+    const minPrice = Math.min(...prices);
+    const maxPrice = Math.max(...prices);
 
-    const originalPrices = product.variants.map((v: any) => v.originalPrice || v.compareAtPrice || v.price || 0)
-    const maxOriginalPrice = Math.max(...originalPrices)
+    const originalPrices = product.variants.map(
+      (v: any) => v.originalPrice || v.compareAtPrice || v.price || 0
+    );
+    const maxOriginalPrice = Math.max(...originalPrices);
 
     return {
       price: minPrice === maxPrice ? minPrice : minPrice,
       originalPrice: maxOriginalPrice > minPrice ? maxOriginalPrice : 0,
-      priceRange: minPrice !== maxPrice ? `$${minPrice} - $${maxPrice}` : `$${minPrice}`,
-    }
-  }
+      priceRange:
+        minPrice !== maxPrice ? `$${minPrice} - $${maxPrice}` : `$${minPrice}`,
+    };
+  };
 
   const handleRelatedProductAddToCart = (relatedProduct: any) => {
     const defaultVariant =
-      relatedProduct.variants?.find((v: any) => v.isDefault) || relatedProduct.variants?.[0]
+      relatedProduct.variants?.find((v: any) => v.isDefault) ||
+      relatedProduct.variants?.[0];
     if (!defaultVariant) {
-      toast.error("Product variant not available.")
-      return
+      toast.error("Product variant not available.");
+      return;
     }
     if ((defaultVariant.countInStock || 0) <= 0) {
-      toast.error("Product is out of stock.")
-      return
+      toast.error("Product is out of stock.");
+      return;
     }
 
-    const { price, originalPrice } = getRelatedProductPrice(relatedProduct)
+    const { price, originalPrice } = getRelatedProductPrice(relatedProduct);
 
     dispatch(
       addToCart({
@@ -368,51 +417,57 @@ const ShopDetail: React.FC = () => {
         quantity: 1,
         image: getRelatedProductImage(relatedProduct),
         sku: defaultVariant.sku || relatedProduct.sku || "",
-      }),
-    )
-    toast.success(`${relatedProduct.name} has been added to the cart!`)
-  }
+      })
+    );
+    toast.success(`${relatedProduct.name} has been added to the cart!`);
+  };
 
   const handleRelatedProductQuickView = (relatedProduct: any) => {
-    navigate(`/shop-detail/${relatedProduct.id}`)
-  }
+    navigate(`/shop-detail/${relatedProduct.id}`);
+  };
 
   const handleRelatedProductWishlist = (relatedProduct: any) => {
     const defaultVariant =
-      relatedProduct.variants?.find((v: any) => v.isDefault) || relatedProduct.variants?.[0]
+      relatedProduct.variants?.find((v: any) => v.isDefault) ||
+      relatedProduct.variants?.[0];
     if (!defaultVariant) {
-      toast.error("Product variant not available.")
-      return
+      toast.error("Product variant not available.");
+      return;
     }
-    toggleWishlist(defaultVariant.id)
-  }
+    toggleWishlist(defaultVariant.id);
+  };
 
   const renderRelatedProductStars = (rating: number = 0) => {
-    const stars = []
-    const fullStars = Math.floor(rating)
-    const hasHalfStar = rating % 1 !== 0
+    const stars = [];
+    const fullStars = Math.floor(rating);
+    const hasHalfStar = rating % 1 !== 0;
 
     for (let i = 0; i < fullStars; i++) {
-      stars.push(<i key={`full-${i}`} className="bi bi-star-fill text-warning"></i>)
+      stars.push(
+        <i key={`full-${i}`} className="bi bi-star-fill text-warning"></i>
+      );
     }
 
     if (hasHalfStar) {
-      stars.push(<i key="half" className="bi bi-star-half text-warning"></i>)
+      stars.push(<i key="half" className="bi bi-star-half text-warning"></i>);
     }
 
-    const remainingStars = 5 - Math.ceil(rating)
+    const remainingStars = 5 - Math.ceil(rating);
     for (let i = 0; i < remainingStars; i++) {
-      stars.push(<i key={`empty-${i}`} className="bi bi-star text-muted"></i>)
+      stars.push(<i key={`empty-${i}`} className="bi bi-star text-muted"></i>);
     }
 
-    return stars
-  }
+    return stars;
+  };
 
   if (loading) {
     return (
       <div className="modern-shop-detail-wrapper">
         <Container className="py-5">
-          <div className="d-flex justify-content-center align-items-center" style={{ minHeight: "400px" }}>
+          <div
+            className="d-flex justify-content-center align-items-center"
+            style={{ minHeight: "400px" }}
+          >
             <div className="text-center">
               <Spinner animation="border" variant="primary" className="mb-3" />
               <p className="text-muted">Loading product details...</p>
@@ -420,7 +475,7 @@ const ShopDetail: React.FC = () => {
           </div>
         </Container>
       </div>
-    )
+    );
   }
 
   if (error) {
@@ -439,7 +494,7 @@ const ShopDetail: React.FC = () => {
           </Card>
         </Container>
       </div>
-    )
+    );
   }
 
   if (!product) {
@@ -450,7 +505,9 @@ const ShopDetail: React.FC = () => {
             <Card.Body>
               <i className="bi bi-search text-muted fs-1 mb-3"></i>
               <h3>Product Not Found</h3>
-              <p className="text-muted">The product you're looking for doesn't exist.</p>
+              <p className="text-muted">
+                The product you're looking for doesn't exist.
+              </p>
               <Button variant="primary" onClick={() => navigate("/shop")}>
                 Back to Shop
               </Button>
@@ -458,8 +515,32 @@ const ShopDetail: React.FC = () => {
           </Card>
         </Container>
       </div>
-    )
+    );
   }
+  const scrollThumbnails = (direction: "next" | "prev") => {
+    const container = thumbnailContainerRef.current;
+    if (!container) return;
+
+    const scrollAmount = 100; // adjust scroll step as needed
+    const newScrollLeft =
+      direction === "next"
+        ? container.scrollLeft + scrollAmount
+        : container.scrollLeft - scrollAmount;
+
+    container.scrollTo({ left: newScrollLeft, behavior: "smooth" });
+  };
+  const scrollThumbnailsModal = (direction: "next" | "prev") => {
+    const container = thumbnailModalRef.current;
+    if (!container) return;
+
+    const scrollAmount = 100;
+    const newScrollLeft =
+      direction === "next"
+        ? container.scrollLeft + scrollAmount
+        : container.scrollLeft - scrollAmount;
+
+    container.scrollTo({ left: newScrollLeft, behavior: "smooth" });
+  };
 
   return (
     <div className="modern-shop-detail-wrapper">
@@ -470,7 +551,6 @@ const ShopDetail: React.FC = () => {
             <ol className="breadcrumb mb-0">
               <li className="breadcrumb-item">
                 <Link to="/" className="text-decoration-none">
-                  <i className="bi bi-house-door me-1"></i>
                   Home
                 </Link>
               </li>
@@ -479,7 +559,7 @@ const ShopDetail: React.FC = () => {
                   Shop
                 </Link>
               </li>
-              <li className="breadcrumb-item active" aria-current="page">
+              <li className="breadcrumb-item" aria-current="page">
                 {product.name || "Product"}
               </li>
             </ol>
@@ -498,24 +578,31 @@ const ShopDetail: React.FC = () => {
                 <div className="main-image-wrapper">
                   {hasDiscount && (
                     <Badge bg="danger" className="discount-badge">
-                      {Math.round(((originalPrice - price) / originalPrice) * 100)}% OFF
+                      {Math.round(
+                        ((originalPrice - price) / originalPrice) * 100
+                      )}
+                      % OFF
                     </Badge>
                   )}
                   {selectedVariant &&
                     selectedVariant.countInStock !== undefined &&
                     selectedVariant.countInStock <= 5 && (
                       <Badge bg="warning" text="dark" className="stock-badge">
-                        {selectedVariant.countInStock <= 0 ? "Out of Stock" : "Low Stock"}
+                        {selectedVariant.countInStock <= 0
+                          ? "Out of Stock"
+                          : "Low Stock"}
                       </Badge>
                     )}
                   <img
                     src={mainImage || "/images/shop-img-01.jpg"}
                     alt={product.name || "Product Image"}
                     className="main-product-image"
-                    onClick={() => handleImageModal(mainImage || "/images/shop-img-01.jpg")}
+                    onClick={() =>
+                      handleImageModal(mainImage || "/images/shop-img-01.jpg")
+                    }
                     onError={(e) => {
-                      const target = e.target as HTMLImageElement
-                      target.src = "/images/shop-img-01.jpg"
+                      const target = e.target as HTMLImageElement;
+                      target.src = "/images/shop-img-01.jpg";
                     }}
                   />
                   <div className="image-zoom-overlay">
@@ -525,316 +612,433 @@ const ShopDetail: React.FC = () => {
 
                 {/* Thumbnail Images */}
                 {allImages.length > 1 && (
-                  <div className="thumbnail-wrapper">
-                    <div className="thumbnail-container">
-                      {allImages.map((src, idx) => (
-                        <div
-                          key={idx}
-                          className={`thumbnail-item ${activeThumbnailIndex === idx ? "active" : ""}`}
-                          onClick={() => handleImageClick(src, idx)}
-                        >
-                          <img
-                            src={src || "/images/shop-img-01.jpg"}
-                            alt={`Thumbnail ${idx + 1}`}
-                            onError={(e) => {
-                              const target = e.target as HTMLImageElement
-                              target.src = "/images/shop-img-01.jpg"
-                            }}
-                          />
-                        </div>
-                      ))}
+                  <div
+                    className="thumbnail-wrapper"
+                    style={{ position: "relative" }}
+                  >
+                    <button
+                      className="thumb-nav prev rounded-circle btn-outline-light"
+                      onClick={() => scrollThumbnails("prev")}
+                    >
+                      <i className="bi bi-arrow-left"></i>
+                    </button>
+                    <div
+                      className="thumbnail-scroll-container"
+                      ref={thumbnailContainerRef}
+                    >
+                      <div className="thumbnail-container">
+                        {allImages.map((src, idx) => (
+                          <div
+                            key={idx}
+                            className={`thumbnail-item ${
+                              activeThumbnailIndex === idx ? "active" : ""
+                            }`}
+                            onClick={() => handleImageClick(src, idx)}
+                          >
+                            <img
+                              src={src || "/images/shop-img-01.jpg"}
+                              alt={`Thumbnail ${idx + 1}`}
+                              onError={(e) => {
+                                const target = e.target as HTMLImageElement;
+                                target.src = "/images/shop-img-01.jpg";
+                              }}
+                            />
+                          </div>
+                        ))}
+                      </div>
                     </div>
+                    <button
+                      className="thumb-nav next rounded-circle btn-outline-light"
+                      onClick={() => scrollThumbnails("next")}
+                    >
+                      <i className="bi bi-arrow-right"></i>
+                    </button>
                   </div>
                 )}
               </Card.Body>
             </Card>
             <Row className="mt-5">
-          <Col>
-            <Card className="product-tabs-card">
-              <Card.Header className="bg-transparent border-0">
-                <Nav variant="tabs" activeKey={activeTab} onSelect={(k) => setActiveTab(k || "description")}>
-                  <Nav.Item>
-                    <Nav.Link eventKey="description">Description</Nav.Link>
-                  </Nav.Item>
-                  <Nav.Item>
-                    <Nav.Link eventKey="additional">Additional Info</Nav.Link>
-                  </Nav.Item>
-                  <Nav.Item>
-                    <Nav.Link eventKey="reviews">Reviews ({product.reviews?.length || 0})</Nav.Link>
-                  </Nav.Item>
-                </Nav>
-              </Card.Header>
-              <Card.Body>
-                <Tab.Content>
-                  {/* Description Tab */}
-                  {activeTab === "description" && (
-                    <div className="tab-content-section">
-                      <p className="lead">
-                        {product.description ||
-                          product.shortDescription ||
-                          "No detailed description available for this product."}
-                      </p>
-                    </div>
-                  )}
+              <Col>
+                <Card className="product-tabs-card">
+                  <Card.Header className="bg-transparent border-0">
+                    <Nav
+                      variant="tabs"
+                      className="justify-content-between"
+                      activeKey={activeTab}
+                      onSelect={(k) => setActiveTab(k || "description")}
+                    >
+                      <Nav.Item>
+                        <Nav.Link eventKey="description">Description</Nav.Link>
+                      </Nav.Item>
+                      <Nav.Item>
+                        <Nav.Link eventKey="additional">
+                          Additional Info
+                        </Nav.Link>
+                      </Nav.Item>
+                      <Nav.Item>
+                        <Nav.Link eventKey="reviews">
+                          Reviews ({product.reviews?.length || 0})
+                        </Nav.Link>
+                      </Nav.Item>
+                    </Nav>
+                  </Card.Header>
+                  <Card.Body>
+                    <Tab.Content>
+                      {/* Description Tab */}
+                      {activeTab === "description" && (
+                        <div className="tab-content-section">
+                          <p className="lead">
+                            {product.description ||
+                              product.shortDescription ||
+                              "No detailed description available for this product."}
+                          </p>
+                        </div>
+                      )}
 
-                  {/* Additional Info Tab */}
-                  {activeTab === "additional" && (
-                    <div className="tab-content-section">
-                      <Row>
-                        {selectedVariant?.weight && (
-                          <>
-                            <Col md={3} className="fw-bold">
-                              Weight
-                            </Col>
-                            <Col md={9}>{selectedVariant.weight}kg</Col>
-                          </>
-                        )}
-                        {selectedVariant?.dimensions && (
-                          <>
-                            <Col md={3} className="fw-bold">
-                              Dimensions
-                            </Col>
-                            <Col md={9}>
-                              {typeof selectedVariant.dimensions === "object" && selectedVariant.dimensions !== null
-                                ? `${selectedVariant.dimensions.length || 0} x ${selectedVariant.dimensions.width || 0
-                                } x ${selectedVariant.dimensions.height || 0} cm`
-                                : selectedVariant.dimensions}
-                            </Col>
-                          </>
-                        )}
-                        {product?.brand?.name && (
-                          <>
-                            <Col md={3} className="fw-bold">
-                              Brand
-                            </Col>
-                            <Col md={9}>{product.brand.name}</Col>
-                          </>
-                        )}
-                        {product?.brand?.countryOfOrigin && (
-                          <>
-                            <Col md={3} className="fw-bold">
-                              Country of Origin
-                            </Col>
-                            <Col md={9}>{product.brand.countryOfOrigin}</Col>
-                          </>
-                        )}
-                        {product?.warranty && (
-                          <>
-                            <Col md={3} className="fw-bold">
-                              Warranty
-                            </Col>
-                            <Col md={9}>{product.warranty}</Col>
-                          </>
-                        )}
-                        {!selectedVariant?.weight &&
-                          !selectedVariant?.dimensions &&
-                          !product?.brand?.name &&
-                          !product?.brand?.countryOfOrigin &&
-                          !product?.warranty && (
-                            <Col>
-                              <p className="text-muted">No additional information available.</p>
-                            </Col>
-                          )}
-                      </Row>
-                    </div>
-                  )}
-
-                  {/* Reviews Tab */}
-                  {activeTab === "reviews" && (
-                    <div className="tab-content-section">
-                      {/* Existing Reviews */}
-                      <div className="reviews-section mb-5">
-                        {product.reviews && product.reviews.length > 0 ? (
+                      {/* Additional Info Tab */}
+                      {activeTab === "additional" && (
+                        <div className="tab-content-section">
                           <Row>
-                            {product.reviews.map((review: any, index: number) => (
-                              <Col key={review.id || index} md={6} className="mb-4">
-                                <Card className="review-card h-100">
-                                  <Card.Body>
-                                    <div className="review-header mb-3">
-                                      <div className="d-flex align-items-center mb-2">
-                                        <img
-                                          src="https://i.pravatar.cc/40"
-                                          className="rounded-circle me-3"
-                                          alt="Reviewer"
-                                          width="40"
-                                          height="40"
-                                        />
-                                        <div>
-                                          <h6 className="mb-0">
-                                            {review.user?.firstName && review.user?.lastName
-                                              ? `${review.user.firstName} ${review.user.lastName}`
-                                              : "Anonymous User"}
-                                          </h6>
-                                          <small className="text-muted">
-                                            {review.createdAt
-                                              ? new Date(review.createdAt).toLocaleDateString()
-                                              : "Date not available"}
-                                          </small>
-                                        </div>
-                                      </div>
-                                      <div className="review-rating mb-2">{renderStars(review.rating || 0)}</div>
-                                      {review.title && <h6 className="review-title">{review.title}</h6>}
-                                    </div>
-                                    <p className="review-comment">{review.comment || "No comment provided."}</p>
-                                    {review.pros && (
-                                      <div className="review-pros mb-2">
-                                        <strong className="text-success">Pros:</strong> {review.pros}
-                                      </div>
-                                    )}
-                                    {review.cons && (
-                                      <div className="review-cons">
-                                        <strong className="text-danger">Cons:</strong> {review.cons}
-                                      </div>
-                                    )}
-                                  </Card.Body>
-                                </Card>
-                              </Col>
-                            ))}
+                            {selectedVariant?.weight && (
+                              <>
+                                <Col md={3} className="fw-bold">
+                                  Weight
+                                </Col>
+                                <Col md={9}>{selectedVariant.weight}kg</Col>
+                              </>
+                            )}
+                            {selectedVariant?.dimensions && (
+                              <>
+                                <Col md={3} className="fw-bold">
+                                  Dimensions
+                                </Col>
+                                <Col md={9}>
+                                  {typeof selectedVariant.dimensions ===
+                                    "object" &&
+                                  selectedVariant.dimensions !== null
+                                    ? `${
+                                        selectedVariant.dimensions.length || 0
+                                      } x ${
+                                        selectedVariant.dimensions.width || 0
+                                      } x ${
+                                        selectedVariant.dimensions.height || 0
+                                      } cm`
+                                    : selectedVariant.dimensions}
+                                </Col>
+                              </>
+                            )}
+                            {product?.brand?.name && (
+                              <>
+                                <Col md={3} className="fw-bold">
+                                  Brand
+                                </Col>
+                                <Col md={9}>{product.brand.name}</Col>
+                              </>
+                            )}
+                            {product?.brand?.countryOfOrigin && (
+                              <>
+                                <Col md={3} className="fw-bold">
+                                  Country of Origin
+                                </Col>
+                                <Col md={9}>
+                                  {product.brand.countryOfOrigin}
+                                </Col>
+                              </>
+                            )}
+                            {product?.warranty && (
+                              <>
+                                <Col md={3} className="fw-bold">
+                                  Warranty
+                                </Col>
+                                <Col md={9}>{product.warranty}</Col>
+                              </>
+                            )}
+                            {!selectedVariant?.weight &&
+                              !selectedVariant?.dimensions &&
+                              !product?.brand?.name &&
+                              !product?.brand?.countryOfOrigin &&
+                              !product?.warranty && (
+                                <Col>
+                                  <p className="text-muted">
+                                    No additional information available.
+                                  </p>
+                                </Col>
+                              )}
                           </Row>
-                        ) : (
-                          <div className="no-reviews text-center py-5">
-                            <i className="bi bi-chat-dots text-muted fs-1 mb-3"></i>
-                            <h5>No reviews yet</h5>
-                            <p className="text-muted">Be the first to review this product!</p>
+                        </div>
+                      )}
+
+                      {/* Reviews Tab */}
+                      {activeTab === "reviews" && (
+                        <div className="tab-content-section">
+                          {/* Existing Reviews */}
+                          <div className="reviews-section mb-5">
+                            {product.reviews && product.reviews.length > 0 ? (
+                              <Row>
+                                {product.reviews.map(
+                                  (review: any, index: number) => (
+                                    <Col
+                                      key={review.id || index}
+                                      md={6}
+                                      className="mb-4"
+                                    >
+                                      <Card className="review-card h-100">
+                                        <Card.Body>
+                                          <div className="review-header mb-3">
+                                            <div className="d-flex align-items-center mb-2">
+                                              <img
+                                                src="https://i.pravatar.cc/40"
+                                                className="rounded-circle me-3"
+                                                alt="Reviewer"
+                                                width="40"
+                                                height="40"
+                                              />
+                                              <div>
+                                                <h6 className="mb-0">
+                                                  {review.user?.firstName &&
+                                                  review.user?.lastName
+                                                    ? `${review.user.firstName} ${review.user.lastName}`
+                                                    : "Anonymous User"}
+                                                </h6>
+                                                <small className="text-muted">
+                                                  {review.createdAt
+                                                    ? new Date(
+                                                        review.createdAt
+                                                      ).toLocaleDateString()
+                                                    : "Date not available"}
+                                                </small>
+                                              </div>
+                                            </div>
+                                            <div className="review-rating mb-2">
+                                              {renderStars(review.rating || 0)}
+                                            </div>
+                                            {review.title && (
+                                              <h6 className="review-title">
+                                                {review.title}
+                                              </h6>
+                                            )}
+                                          </div>
+                                          <p className="review-comment">
+                                            {review.comment ||
+                                              "No comment provided."}
+                                          </p>
+                                          {review.pros && (
+                                            <div className="review-pros mb-2">
+                                              <strong className="text-success">
+                                                Pros:
+                                              </strong>{" "}
+                                              {review.pros}
+                                            </div>
+                                          )}
+                                          {review.cons && (
+                                            <div className="review-cons">
+                                              <strong className="text-danger">
+                                                Cons:
+                                              </strong>{" "}
+                                              {review.cons}
+                                            </div>
+                                          )}
+                                        </Card.Body>
+                                      </Card>
+                                    </Col>
+                                  )
+                                )}
+                              </Row>
+                            ) : (
+                              <div className="no-reviews text-center py-5">
+                                <i className="bi bi-chat-dots text-muted fs-1 mb-3"></i>
+                                <h5>No reviews yet</h5>
+                                <p className="text-muted">
+                                  Be the first to review this product!
+                                </p>
+                              </div>
+                            )}
                           </div>
-                        )}
-                      </div>
 
-                      {/* Add Review Modal Trigger Button */}
-                      <div className="text-center mb-4">
-                        <Button variant="primary" size="lg" onClick={() => setShowReviewModal(true)}>
-                          <i className="bi bi-pencil-square me-2"></i>
-                          Write a Review
-                        </Button>
-                      </div>
-
-                      {/* Add Review Modal */}
-                      <Modal show={showReviewModal} onHide={() => setShowReviewModal(false)} centered>
-                        <Card className="review-form-card mb-0">
-                          <Card.Header>
-                            <h5 className="mb-0">
+                          {/* Add Review Modal Trigger Button */}
+                          <div className="text-center mb-4">
+                            <Button
+                              variant="primary"
+                              size="lg"
+                              onClick={() => setShowReviewModal(true)}
+                            >
                               <i className="bi bi-pencil-square me-2"></i>
                               Write a Review
-                            </h5>
-                          </Card.Header>
-                          <Card.Body>
-                            {!isAuthenticated ? (
-                              <div className="login-prompt text-center py-4">
-                                <i className="bi bi-person-circle text-muted fs-1 mb-3"></i>
-                                <h6>Login Required</h6>
-                                <p className="text-muted mb-3">Please login to write a review for this product.</p>
-                                <Button variant="primary" onClick={() => { setShowReviewModal(false); handleLoginToWriteReview(); }}>
-                                  <i className="bi bi-box-arrow-in-right me-2"></i>
-                                  Login to Write Review
-                                </Button>
-                              </div>
-                            ) : (
-                              <Form onSubmit={handleReviewSubmit}>
-                                <Row>
-                                  <Col md={6}>
-                                    <Form.Group className="mb-3">
-                                      <Form.Label>Review Title</Form.Label>
-                                      <Form.Control
-                                        type="text"
-                                        placeholder="Give your review a title"
-                                        value={reviewTitle}
-                                        onChange={(e) => setReviewTitle(e.target.value)}
-                                      />
-                                    </Form.Group>
-                                  </Col>
-                                  <Col md={6}>
+                            </Button>
+                          </div>
+
+                          {/* Add Review Modal */}
+                          <Modal
+                            show={showReviewModal}
+                            onHide={() => setShowReviewModal(false)}
+                            centered
+                          >
+                            <Card className="review-form-card mb-0">
+                              <Card.Header>
+                                <h5 className="mb-0">
+                                  <i className="bi bi-pencil-square me-2"></i>
+                                  Write a Review
+                                </h5>
+                              </Card.Header>
+                              <Card.Body>
+                                {!isAuthenticated ? (
+                                  <div className="login-prompt text-center py-4">
+                                    <i className="bi bi-person-circle text-muted fs-1 mb-3"></i>
+                                    <h6>Login Required</h6>
+                                    <p className="text-muted mb-3">
+                                      Please login to write a review for this
+                                      product.
+                                    </p>
+                                    <Button
+                                      variant="primary"
+                                      onClick={() => {
+                                        setShowReviewModal(false);
+                                        handleLoginToWriteReview();
+                                      }}
+                                    >
+                                      <i className="bi bi-box-arrow-in-right me-2"></i>
+                                      Login to Write Review
+                                    </Button>
+                                  </div>
+                                ) : (
+                                  <Form onSubmit={handleReviewSubmit}>
+                                    <Row>
+                                      <Col md={6}>
+                                        <Form.Group className="mb-3">
+                                          <Form.Label>Review Title</Form.Label>
+                                          <Form.Control
+                                            type="text"
+                                            placeholder="Give your review a title"
+                                            value={reviewTitle}
+                                            onChange={(e) =>
+                                              setReviewTitle(e.target.value)
+                                            }
+                                          />
+                                        </Form.Group>
+                                      </Col>
+                                      <Col md={6}>
+                                        <Form.Group className="mb-3">
+                                          <Form.Label>
+                                            Your Rating{" "}
+                                            <span className="text-danger">
+                                              *
+                                            </span>
+                                          </Form.Label>
+                                          <div className="rating-input">
+                                            {[1, 2, 3, 4, 5].map((val) => (
+                                              <i
+                                                key={val}
+                                                className={`bi ${
+                                                  val <= (hoverRating || rating)
+                                                    ? "bi-star-fill"
+                                                    : "bi-star"
+                                                } rating-star`}
+                                                onClick={() =>
+                                                  handleStarClick(val)
+                                                }
+                                                onMouseOver={() =>
+                                                  handleStarMouseOver(val)
+                                                }
+                                                onMouseOut={handleStarMouseOut}
+                                              ></i>
+                                            ))}
+                                          </div>
+                                        </Form.Group>
+                                      </Col>
+                                    </Row>
+
                                     <Form.Group className="mb-3">
                                       <Form.Label>
-                                        Your Rating <span className="text-danger">*</span>
+                                        Your Review{" "}
+                                        <span className="text-danger">*</span>
                                       </Form.Label>
-                                      <div className="rating-input">
-                                        {[1, 2, 3, 4, 5].map((val) => (
-                                          <i
-                                            key={val}
-                                            className={`bi ${val <= (hoverRating || rating) ? "bi-star-fill" : "bi-star"} rating-star`}
-                                            onClick={() => handleStarClick(val)}
-                                            onMouseOver={() => handleStarMouseOver(val)}
-                                            onMouseOut={handleStarMouseOut}
-                                          ></i>
-                                        ))}
-                                      </div>
-                                    </Form.Group>
-                                  </Col>
-                                </Row>
-
-                                <Form.Group className="mb-3">
-                                  <Form.Label>
-                                    Your Review <span className="text-danger">*</span>
-                                  </Form.Label>
-                                  <Form.Control
-                                    as="textarea"
-                                    rows={4}
-                                    placeholder="Share your experience with this product..."
-                                    value={reviewComment}
-                                    onChange={(e) => setReviewComment(e.target.value)}
-                                    required
-                                  />
-                                </Form.Group>
-
-                                <Row>
-                                  <Col md={6}>
-                                    <Form.Group className="mb-3">
-                                      <Form.Label>Pros (What you liked)</Form.Label>
                                       <Form.Control
                                         as="textarea"
-                                        rows={2}
-                                        placeholder="What did you like about this product?"
-                                        value={reviewPros}
-                                        onChange={(e) => setReviewPros(e.target.value)}
+                                        rows={4}
+                                        placeholder="Share your experience with this product..."
+                                        value={reviewComment}
+                                        onChange={(e) =>
+                                          setReviewComment(e.target.value)
+                                        }
+                                        required
                                       />
                                     </Form.Group>
-                                  </Col>
-                                  <Col md={6}>
-                                    <Form.Group className="mb-3">
-                                      <Form.Label>Cons (What could be improved)</Form.Label>
-                                      <Form.Control
-                                        as="textarea"
-                                        rows={2}
-                                        placeholder="What could be improved about this product?"
-                                        value={reviewCons}
-                                        onChange={(e) => setReviewCons(e.target.value)}
-                                      />
-                                    </Form.Group>
-                                  </Col>
-                                </Row>
 
-                                <div className="text-end">
-                                  <Button
-                                    type="submit"
-                                    variant="primary"
-                                    size="lg"
-                                    disabled={isSubmittingReview || rating === 0 || !reviewComment.trim()}
-                                  >
-                                    {isSubmittingReview ? (
-                                      <>
-                                        <Spinner animation="border" size="sm" className="me-2" />
-                                        Submitting...
-                                      </>
-                                    ) : (
-                                      <>
-                                        <i className="bi bi-send me-2"></i>
-                                        Submit Review
-                                      </>
-                                    )}
-                                  </Button>
-                                </div>
-                              </Form>
-                            )}
-                          </Card.Body>
-                        </Card>
-                      </Modal>
-                    </div>
-                  )}
-                </Tab.Content>
-              </Card.Body>
-            </Card>
-          </Col>
-        </Row>
+                                    <Row>
+                                      <Col md={6}>
+                                        <Form.Group className="mb-3">
+                                          <Form.Label>
+                                            Pros (What you liked)
+                                          </Form.Label>
+                                          <Form.Control
+                                            as="textarea"
+                                            rows={2}
+                                            placeholder="What did you like about this product?"
+                                            value={reviewPros}
+                                            onChange={(e) =>
+                                              setReviewPros(e.target.value)
+                                            }
+                                          />
+                                        </Form.Group>
+                                      </Col>
+                                      <Col md={6}>
+                                        <Form.Group className="mb-3">
+                                          <Form.Label>
+                                            Cons (What could be improved)
+                                          </Form.Label>
+                                          <Form.Control
+                                            as="textarea"
+                                            rows={2}
+                                            placeholder="What could be improved about this product?"
+                                            value={reviewCons}
+                                            onChange={(e) =>
+                                              setReviewCons(e.target.value)
+                                            }
+                                          />
+                                        </Form.Group>
+                                      </Col>
+                                    </Row>
+
+                                    <div className="text-end">
+                                      <Button
+                                        type="submit"
+                                        variant="primary"
+                                        size="lg"
+                                        disabled={
+                                          isSubmittingReview ||
+                                          rating === 0 ||
+                                          !reviewComment.trim()
+                                        }
+                                      >
+                                        {isSubmittingReview ? (
+                                          <>
+                                            <Spinner
+                                              animation="border"
+                                              size="sm"
+                                              className="me-2"
+                                            />
+                                            Submitting...
+                                          </>
+                                        ) : (
+                                          <>
+                                            <i className="bi bi-send me-2"></i>
+                                            Submit Review
+                                          </>
+                                        )}
+                                      </Button>
+                                    </div>
+                                  </Form>
+                                )}
+                              </Card.Body>
+                            </Card>
+                          </Modal>
+                        </div>
+                      )}
+                    </Tab.Content>
+                  </Card.Body>
+                </Card>
+              </Col>
+            </Row>
           </Col>
 
           {/* Right Column - Product Info */}
@@ -842,11 +1046,16 @@ const ShopDetail: React.FC = () => {
             <div className="product-info">
               {/* Product Title */}
               <div className="product-header mb-4">
-                <h1 className="product-title">{product.name || "Product Name"}</h1>
+                <h1 className="product-title">
+                  {product.name || "Product Name"}
+                </h1>
                 <div className="product-rating-wrapper">
-                  <div className="product-rating">{renderStars(averageRating)}</div>
+                  <div className="product-rating">
+                    {renderStars(averageRating)}
+                  </div>
                   <span className="rating-text">
-                    ({product.reviews?.length || 0} review{(product.reviews?.length || 0) !== 1 ? "s" : ""})
+                    ({product.reviews?.length || 0} review
+                    {(product.reviews?.length || 0) !== 1 ? "s" : ""})
                   </span>
                 </div>
               </div>
@@ -855,11 +1064,15 @@ const ShopDetail: React.FC = () => {
               <div className="price-wrapper mb-4">
                 <div className="price-container">
                   {hasDiscount && (
-                    <span className="original-price">${originalPrice?.toFixed(2) || "0.00"}</span>
+                    <span className="original-price">
+                      ${originalPrice?.toFixed(2) || "0.00"}
+                    </span>
                   )}
-                  <span className="current-price">${price?.toFixed(2) || "0.00"}</span>
+                  <span className="current-price">
+                    ${price?.toFixed(2) || "0.00"}
+                  </span>
                   {hasDiscount && originalPrice > 0 && (
-                    <Badge bg="success" className="savings-badge">
+                    <Badge className="savings-badge">
                       Save ${(originalPrice - price).toFixed(2)}
                     </Badge>
                   )}
@@ -868,67 +1081,102 @@ const ShopDetail: React.FC = () => {
 
               {/* Description */}
               <div className="product-description mb-4">
-                <p>{product.description || product.shortDescription || "No description available."}</p>
+                <p>
+                  {product.description ||
+                    product.shortDescription ||
+                    "No description available."}
+                </p>
               </div>
 
               {/* Variant Selection */}
               {product.variants && product.variants.length > 1 && (
                 <div className="variant-selection mb-4">
                   {/* Color Selection */}
-                  {[...new Set(product.variants.map((v) => v.color).filter(Boolean))].length > 0 && (
+                  {[
+                    ...new Set(
+                      product.variants.map((v) => v.color).filter(Boolean)
+                    ),
+                  ].length > 0 && (
                     <div className="variant-group mb-3">
                       <label className="variant-label">Color:</label>
                       <div className="color-options">
                         {(() => {
-                        
-
-
-                          const variantColors = [...new Set(product.variants.map((v) => v.color).filter(Boolean))]
+                          const variantColors = [
+                            ...new Set(
+                              product.variants
+                                .map((v) => v.color)
+                                .filter(Boolean)
+                            ),
+                          ];
                           return variantColors.map((color) => {
-                            const colorObj =
-                              DEFAULT_COLORS.find((c) => c.value.toLowerCase() === String(color).toLowerCase()) || {
-                                hex: "#eee",
-                                label: color,
-                              }
+                            const colorObj = DEFAULT_COLORS.find(
+                              (c) =>
+                                c.value.toLowerCase() ===
+                                String(color).toLowerCase()
+                            ) || {
+                              hex: "#eee",
+                              label: color,
+                            };
 
                             function getContrastYIQ(hexcolor: string) {
-                              let hexVal = hexcolor.replace("#", "")
-                              if (hexVal.length === 8) hexVal = hexVal.slice(0, 6)
-                              if (hexVal.length === 3) hexVal = hexVal.split("").map((x) => x + x).join("")
-                              const r = parseInt(hexVal.substr(0, 2), 16)
-                              const g = parseInt(hexVal.substr(2, 2), 16)
-                              const b = parseInt(hexVal.substr(4, 2), 16)
-                              const yiq = (r * 299 + g * 587 + b * 114) / 1000
-                              return yiq >= 128 ? "#222" : "#fff"
+                              let hexVal = hexcolor.replace("#", "");
+                              if (hexVal.length === 8)
+                                hexVal = hexVal.slice(0, 6);
+                              if (hexVal.length === 3)
+                                hexVal = hexVal
+                                  .split("")
+                                  .map((x) => x + x)
+                                  .join("");
+                              const r = parseInt(hexVal.substr(0, 2), 16);
+                              const g = parseInt(hexVal.substr(2, 2), 16);
+                              const b = parseInt(hexVal.substr(4, 2), 16);
+                              const yiq = (r * 299 + g * 587 + b * 114) / 1000;
+                              return yiq >= 128 ? "#222" : "#fff";
                             }
 
-                            const isActive = selectedVariant?.color === color
+                            const isActive = selectedVariant?.color === color;
                             return (
                               <button
                                 key={color}
                                 type="button"
-                                className={`color-option ${isActive ? "active" : ""}`}
+                                className={`color-option ${
+                                  isActive ? "active" : ""
+                                }`}
                                 style={{
                                   backgroundColor: colorObj.hex,
                                   color: getContrastYIQ(colorObj.hex),
                                 }}
                                 onClick={() => {
-                                  const size = selectedVariant?.size
-                                  let variant
+                                  const size = selectedVariant?.size;
+                                  let variant;
                                   if (size) {
-                                    variant = product.variants.find((v) => v.color === color && v.size === size)
+                                    variant = product.variants.find(
+                                      (v) =>
+                                        v.color === color && v.size === size
+                                    );
                                   }
                                   if (!variant) {
-                                    variant = product.variants.find((v) => v.color === color)
+                                    variant = product.variants.find(
+                                      (v) => v.color === color
+                                    );
                                   }
                                   if (variant) {
-                                    setSelectedVariant(variant)
-                                    const variantImages = variant.variantImages || variant.images
-                                    if (variantImages && variantImages.length > 0) {
-                                      const imageUrl = Array.isArray(variantImages)
-                                        ? variantImages[0].url || variantImages[0]
-                                        : variantImages
-                                      setMainImage(imageUrl || "/images/shop-img-01.jpg")
+                                    setSelectedVariant(variant);
+                                    const variantImages =
+                                      variant.variantImages || variant.images;
+                                    if (
+                                      variantImages &&
+                                      variantImages.length > 0
+                                    ) {
+                                      const imageUrl = Array.isArray(
+                                        variantImages
+                                      )
+                                        ? variantImages[0].url ||
+                                          variantImages[0]
+                                        : variantImages;
+                                      setMainImage(
+                                        imageUrl || "/images/shop-img-01.jpg"
+                                      );
                                     }
                                   }
                                 }}
@@ -936,40 +1184,57 @@ const ShopDetail: React.FC = () => {
                               >
                                 {colorObj.label || color}
                               </button>
-                            )
-                          })
+                            );
+                          });
                         })()}
                       </div>
                     </div>
                   )}
 
                   {/* Size Selection */}
-                  {[...new Set(product.variants.map((v) => v.size).filter(Boolean))].length > 0 && (
+                  {[
+                    ...new Set(
+                      product.variants.map((v) => v.size).filter(Boolean)
+                    ),
+                  ].length > 0 && (
                     <div className="variant-group mb-3">
                       <label className="variant-label">Size:</label>
                       <div className="size-options">
-                        {[...new Set(product.variants.map((v) => v.size).filter(Boolean))].map((size) => (
+                        {[
+                          ...new Set(
+                            product.variants.map((v) => v.size).filter(Boolean)
+                          ),
+                        ].map((size) => (
                           <button
                             key={size}
                             type="button"
-                            className={`size-option ${selectedVariant?.size === size ? "active" : ""}`}
+                            className={`size-option ${
+                              selectedVariant?.size === size ? "active" : ""
+                            }`}
                             onClick={() => {
-                              const color = selectedVariant?.color
-                              let variant
+                              const color = selectedVariant?.color;
+                              let variant;
                               if (color) {
-                                variant = product.variants.find((v) => v.size === size && v.color === color)
+                                variant = product.variants.find(
+                                  (v) => v.size === size && v.color === color
+                                );
                               }
                               if (!variant) {
-                                variant = product.variants.find((v) => v.size === size)
+                                variant = product.variants.find(
+                                  (v) => v.size === size
+                                );
                               }
                               if (variant) {
-                                setSelectedVariant(variant)
-                                const variantImages = variant.variantImages || variant.images
+                                setSelectedVariant(variant);
+                                const variantImages =
+                                  variant.variantImages || variant.images;
                                 if (variantImages && variantImages.length > 0) {
                                   const imageUrl = Array.isArray(variantImages)
                                     ? variantImages[0].url || variantImages[0]
-                                    : variantImages
-                                  setMainImage(imageUrl || "/images/shop-img-01.jpg")
+                                    : variantImages;
+                                  setMainImage(
+                                    imageUrl || "/images/shop-img-01.jpg"
+                                  );
                                 }
                               }
                             }}
@@ -988,11 +1253,20 @@ const ShopDetail: React.FC = () => {
                 <div className="quantity-wrapper">
                   <label className="quantity-label">Quantity:</label>
                   <div className="quantity-controls">
-                    <Button variant="outline-secondary" size="sm" onClick={decreaseQty} disabled={quantity <= 1}>
+                    <Button
+                      variant="outline-secondary"
+                      size="sm"
+                      onClick={decreaseQty}
+                      disabled={quantity <= 1}
+                    >
                       <i className="bi bi-dash"></i>
                     </Button>
                     <span className="quantity-display">{quantity}</span>
-                    <Button variant="outline-secondary" size="sm" onClick={increaseQty}>
+                    <Button
+                      variant="outline-secondary"
+                      size="sm"
+                      onClick={increaseQty}
+                    >
                       <i className="bi bi-plus"></i>
                     </Button>
                   </div>
@@ -1025,16 +1299,24 @@ const ShopDetail: React.FC = () => {
               <div className="wishlist-section mb-4">
                 <Button
                   variant="link"
-                  className={`wishlist-btn ${selectedVariant && isInWishlist(selectedVariant.id) ? "active" : ""
-                    }`}
+                  className={`wishlist-btn ${
+                    selectedVariant && isInWishlist(selectedVariant.id)
+                      ? "active"
+                      : ""
+                  }`}
                   onClick={handleWishlistToggle}
                   disabled={!selectedVariant}
                 >
                   <i
-                    className={`bi ${selectedVariant && isInWishlist(selectedVariant.id) ? "bi-heart-fill" : "bi-heart"
-                      } me-2`}
+                    className={`bi ${
+                      selectedVariant && isInWishlist(selectedVariant.id)
+                        ? "bi-heart-fill"
+                        : "bi-heart"
+                    } me-2`}
                   ></i>
-                  {selectedVariant && isInWishlist(selectedVariant.id) ? "Remove from wishlist" : "Add to wishlist"}
+                  {selectedVariant && isInWishlist(selectedVariant.id)
+                    ? "Remove from wishlist"
+                    : "Add to wishlist"}
                 </Button>
               </div>
 
@@ -1043,22 +1325,34 @@ const ShopDetail: React.FC = () => {
                 <Card.Body>
                   <div className="meta-item">
                     <span className="meta-label">SKU:</span>
-                    <span className="meta-value">{selectedVariant?.sku || product.sku || "N/A"}</span>
+                    <span className="meta-value">
+                      {selectedVariant?.sku || product.sku || "N/A"}
+                    </span>
                   </div>
                   <div className="meta-item">
                     <span className="meta-label">Category:</span>
-                    <span className="meta-value">{product.category?.name || "N/A"}</span>
+                    <span className="meta-value">
+                      {product.category?.name || "N/A"}
+                    </span>
                   </div>
                   <div className="meta-item">
                     <span className="meta-label">Brand:</span>
-                    <span className="meta-value">{product.brand?.name || "N/A"}</span>
+                    <span className="meta-value">
+                      {product.brand?.name || "N/A"}
+                    </span>
                   </div>
                   {selectedVariant &&
                     selectedVariant.countInStock !== undefined &&
                     selectedVariant.countInStock !== null && (
                       <div className="meta-item">
                         <span className="meta-label">Stock:</span>
-                        <span className={`meta-value ${selectedVariant.countInStock <= 5 ? "text-warning" : ""}`}>
+                        <span
+                          className={`meta-value ${
+                            selectedVariant.countInStock <= 5
+                              ? "text-warning"
+                              : ""
+                          }`}
+                        >
                           {selectedVariant.countInStock > 0
                             ? `${selectedVariant.countInStock} in stock`
                             : "Out of stock"}
@@ -1069,13 +1363,15 @@ const ShopDetail: React.FC = () => {
                     <div className="meta-item">
                       <span className="meta-label">Tags:</span>
                       <div className="meta-tags">
-                        {Array.isArray(product.tags)
-                          ? product.tags.map((tag, index) => (
-                            <Badge key={index} bg="secondary" className="me-1">
+                        {Array.isArray(product.tags) ? (
+                          product.tags.map((tag, index) => (
+                            <Badge key={index} className="me-1 tag-badge">
                               {tag}
                             </Badge>
                           ))
-                          : <Badge bg="secondary">{product.tags}</Badge>}
+                        ) : (
+                          <Badge bg="secondary">{product.tags}</Badge>
+                        )}
                       </div>
                     </div>
                   )}
@@ -1086,7 +1382,6 @@ const ShopDetail: React.FC = () => {
         </Row>
 
         {/* Product Details Tabs */}
-        
       </Container>
 
       {/* Related Products */}
@@ -1095,16 +1390,22 @@ const ShopDetail: React.FC = () => {
           <Container>
             <div className="section-header text-center mb-5">
               <h2 className="section-title">Related Products</h2>
-              <p className="section-subtitle text-muted">You might also like these products</p>
+              <p className="section-subtitle text-muted">
+                You might also like these products
+              </p>
             </div>
             <Row>
               {relatedProducts.map((relatedProduct: any) => {
-                const { price, originalPrice, priceRange } = getRelatedProductPrice(relatedProduct)
-                const hasDiscount = originalPrice > 0 && originalPrice > price
+                const { price, originalPrice, priceRange } =
+                  getRelatedProductPrice(relatedProduct);
+                const hasDiscount = originalPrice > 0 && originalPrice > price;
                 const defaultVariant =
-                  relatedProduct.variants?.find((v: any) => v.isDefault) || relatedProduct.variants?.[0]
-                const isInRelatedWishlist = defaultVariant ? isInWishlist(defaultVariant.id) : false
-                const averageRating = relatedProduct.averageRating || 0
+                  relatedProduct.variants?.find((v: any) => v.isDefault) ||
+                  relatedProduct.variants?.[0];
+                const isInRelatedWishlist = defaultVariant
+                  ? isInWishlist(defaultVariant.id)
+                  : false;
+                const averageRating = relatedProduct.averageRating || 0;
 
                 return (
                   <Col key={relatedProduct.id} lg={3} md={6} className="mb-4">
@@ -1112,16 +1413,22 @@ const ShopDetail: React.FC = () => {
                       <div className="related-product-image-wrapper">
                         {hasDiscount && (
                           <Badge bg="danger" className="discount-badge">
-                            {Math.round(((originalPrice - price) / originalPrice) * 100)}%
+                            {Math.round(
+                              ((originalPrice - price) / originalPrice) * 100
+                            )}
+                            %
                           </Badge>
                         )}
                         <img
-                          src={getRelatedProductImage(relatedProduct) || "/placeholder.svg"}
+                          src={
+                            getRelatedProductImage(relatedProduct) ||
+                            "/placeholder.svg"
+                          }
                           alt={relatedProduct.name || "Product"}
                           className="related-product-image"
                           onError={(e) => {
-                            const target = e.target as HTMLImageElement
-                            target.src = "/images/shop-img-01.jpg"
+                            const target = e.target as HTMLImageElement;
+                            target.src = "/images/shop-img-01.jpg";
                           }}
                         />
                         <div className="related-product-overlay">
@@ -1130,7 +1437,9 @@ const ShopDetail: React.FC = () => {
                               variant="light"
                               size="sm"
                               className="action-btn"
-                              onClick={() => handleRelatedProductQuickView(relatedProduct)}
+                              onClick={() =>
+                                handleRelatedProductQuickView(relatedProduct)
+                              }
                               title="Quick View"
                             >
                               <i className="bi bi-eye"></i>
@@ -1139,18 +1448,30 @@ const ShopDetail: React.FC = () => {
                               variant="light"
                               size="sm"
                               className="action-btn"
-                              onClick={() => handleRelatedProductWishlist(relatedProduct)}
-                              title={isInRelatedWishlist ? "Remove from Wishlist" : "Add to Wishlist"}
+                              onClick={() =>
+                                handleRelatedProductWishlist(relatedProduct)
+                              }
+                              title={
+                                isInRelatedWishlist
+                                  ? "Remove from Wishlist"
+                                  : "Add to Wishlist"
+                              }
                             >
                               <i
-                                className={`bi ${isInRelatedWishlist ? "bi-heart-fill text-danger" : "bi-heart"}`}
+                                className={`bi ${
+                                  isInRelatedWishlist
+                                    ? "bi-heart-fill text-danger"
+                                    : "bi-heart"
+                                }`}
                               ></i>
                             </Button>
                             <Button
                               variant="primary"
                               size="sm"
                               className="action-btn"
-                              onClick={() => handleRelatedProductAddToCart(relatedProduct)}
+                              onClick={() =>
+                                handleRelatedProductAddToCart(relatedProduct)
+                              }
                               title="Add to Cart"
                             >
                               <i className="bi bi-cart3"></i>
@@ -1173,17 +1494,23 @@ const ShopDetail: React.FC = () => {
                         <div className="related-product-price">
                           {hasDiscount ? (
                             <>
-                              <span className="text-decoration-line-through text-muted me-2">${originalPrice}</span>
-                              <span className="text-primary fw-bold">${price}</span>
+                              <span className="text-decoration-line-through text-muted me-2">
+                                ${originalPrice}
+                              </span>
+                              <span className="text-primary fw-bold">
+                                ${price}
+                              </span>
                             </>
                           ) : (
-                            <span className="text-primary fw-bold">{priceRange || `$${price}`}</span>
+                            <span className="text-primary fw-bold">
+                              {priceRange || `$${price}`}
+                            </span>
                           )}
                         </div>
                       </Card.Body>
                     </Card>
                   </Col>
-                )
+                );
               })}
             </Row>
           </Container>
@@ -1191,16 +1518,73 @@ const ShopDetail: React.FC = () => {
       )}
 
       {/* Image Modal */}
-      <Modal show={showImageModal} onHide={() => setShowImageModal(false)} size="lg" centered>
+      <Modal
+        show={showImageModal}
+        onHide={() => setShowImageModal(false)}
+        size="lg"
+        centered
+      >
         <Modal.Header closeButton className="border-0">
           <Modal.Title>Product Image</Modal.Title>
         </Modal.Header>
         <Modal.Body className="text-center p-0">
-          <img src={modalImage || "/placeholder.svg"} alt="Product" className="img-fluid" style={{ maxHeight: "70vh" }} />
+          <div className="main-image-wrapper modal-main-image-wrapper">
+            <img
+              src={modalImage || "/placeholder.svg"}
+              alt="Product"
+              className="img-fluid"
+              style={{ maxHeight: "70vh" }}
+            />
+          </div>
+
+          {allImages.length > 1 && (
+            <div
+              className="thumbnail-wrapper mt-3"
+              style={{ position: "relative" }}
+            >
+              <button
+                className="thumb-nav prev rounded-circle btn-outline-light"
+                onClick={() => scrollThumbnailsModal("prev")}
+              >
+                <i className="bi bi-arrow-left"></i>
+              </button>
+              <div
+                className="thumbnail-scroll-container"
+                ref={thumbnailModalRef}
+              >
+                <div className="thumbnail-container">
+                  {allImages.map((src, idx) => (
+                    <div
+                      key={idx}
+                      className={`thumbnail-item ${
+                        activeThumbnailIndex === idx ? "active" : ""
+                      }`}
+                      onClick={() => handleImageClick(src, idx)}
+                    >
+                      <img
+                        src={src || "/images/shop-img-01.jpg"}
+                        alt={`Thumbnail ${idx + 1}`}
+                        onError={(e) => {
+                          const target = e.target as HTMLImageElement;
+                          target.src = "/images/shop-img-01.jpg";
+                        }}
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <button
+                className="thumb-nav next rounded-circle btn-outline-light"
+                onClick={() => scrollThumbnailsModal("next")}
+              >
+                <i className="bi bi-arrow-right"></i>
+              </button>
+            </div>
+          )}
         </Modal.Body>
       </Modal>
     </div>
-  )
-}
+  );
+};
 
-export default ShopDetail
+export default ShopDetail;
