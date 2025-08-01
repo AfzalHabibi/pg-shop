@@ -124,7 +124,7 @@ const Landing: React.FC = () => {
   const images = [
     "h4-insta-img1.jpg",
     "h4-insta-img2.jpg",
-    "h4-insta-img3-300x300.jpg",
+    "h4-insta-img3.jpg",
     "h4-insta-img4.jpg",
     "h4-insta-img5.jpg",
     "h4-insta-img6.jpg",
@@ -186,10 +186,10 @@ const Landing: React.FC = () => {
               <div className="position-absolute top-50 start-0 translate-middle-y ps-5 text-white" style={{ zIndex: 10,marginLeft:"10%" ,maxWidth: '600px' }}>
                 <div className="animate__animated animate__fadeInUp">
                   <h1 className="display-4 fw-bold mb-4 lh-1">
-                    Grinding spice can really give your food authentic taste
+                    Pure, handcrafted smudge sticks for deep energy cleansing
                   </h1>
                   <p className="lead mb-4 opacity-90">
-                    Discover our premium collection of authentic spices sourced from the finest gardens around the world.
+                    Discover our premium collection of smudge sticks sourced from the finest gardens around the world.
                   </p>
                   <div className="d-flex gap-3">
                     <button className="btn btn-light btn-lg rounded-pill px-4 py-2 fw-semibold">
@@ -371,11 +371,13 @@ const Landing: React.FC = () => {
             <div className="col-md-6">
               <div className="pe-lg-4">
                 <p className="text-uppercase text-muted fw-semibold mb-2 tracking-wider">since 1982</p>
-                <h2 className="display-4 fw-bold mb-4 text-dark">Peony Spices</h2>
+                <h2 className="display-4 fw-bold mb-4 text-dark">Peony Apparel</h2>
                 <p className="lead text-muted mb-4 lh-lg">
-                  Pellentesque elit eget gravida cum sociis natoque penatibus. Quis viverra nibh cras pulvinar. 
-                  Nulla facilisi nullam vehicula ipsum. Turpis massa sed elementum tempus. Lorem sed risus 
-                  ultricies tristique nulla aliquet enim. Urna id volutpat lacus laoreet dolore.
+                  "Welcome to [Your Brand Name] – Where Comfort Meets Attitude
+                  We craft laid-back, statement-making apparel for free spirits who love bold vibes and effortless style. 
+                  From cheeky graphic tees to whimsical, flowy pants, every piece is designed for comfort, self-expression, 
+                  and everyday magic. Whether you’re lounging, running errands, or making a statement, our unisex fits and 
+                  playful designs have you covered. Sustainable fabrics, easy care, and vibes that speak for themselves."
                 </p>
                 <Link to="#" className="btn btn-outline-success btn-lg rounded-pill px-4 py-2 hover-lift">
                   <span>Read more</span>
@@ -558,7 +560,7 @@ const Landing: React.FC = () => {
           <div className="row g-0 shadow-lg rounded-3 overflow-hidden mx-3">
             <div className="col-lg-4">
               <img 
-                src="/images/h4-img5.jpg" 
+                src="/images/h4-img5.png" 
                 alt="Left Image" 
                 className="img-fluid w-100 h-100"
                 style={{ objectFit: 'cover', minHeight: '400px' }}
@@ -602,13 +604,13 @@ const Landing: React.FC = () => {
         <div className="container">
           <div className="d-flex flex-wrap justify-content-center align-items-center gap-4 text-center">
             <img src="/images/h1-img4.jpg" alt="img1" className="line-img rounded-circle shadow-sm" />
-            <span className="line-text fw-semibold fs-4">PEONY SPICES</span>
+            <span className="line-text fw-semibold fs-4">PEONY FRAGRANCES</span>
             <img src="/images/h1-img6.jpg" alt="img2" className="line-img rounded-circle shadow-sm" />
             <span className="line-text fw-semibold fs-4">ARE MADE FROM 100% PURE</span>
             <img src="/images/h1-img3.jpg" alt="img3" className="line-img rounded-circle shadow-sm" />
-            <span className="line-text fw-semibold fs-4">ORGANIC INGREDIENTS FROM CHINA, CHILE, ARABICA</span>
+            <span className="line-text fw-semibold fs-4">ORGANIC SAGES FROM CHINA, CHILE, ARABICA</span>
             <img src="/images/h1-img5.jpg" alt="img4" className="line-img rounded-circle shadow-sm" />
-            <span className="line-text fw-semibold fs-4">PEONY SPICES</span>
+            <span className="line-text fw-semibold fs-4">PEONY SAGES</span>
           </div>
         </div>
       </section>
