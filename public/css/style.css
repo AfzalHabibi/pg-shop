@@ -288,10 +288,13 @@ body {
 
 .carousel {
   margin-top: 0 !important;
-  height: 100vh;
+  min-height: 100vh !important;
+  height: 100% !important;
   position: relative;
 }
-
+.carousel-item{
+  padding: 2rem 0;
+}
 .carousel-item img {
   height: 100vh;
   object-fit: cover;

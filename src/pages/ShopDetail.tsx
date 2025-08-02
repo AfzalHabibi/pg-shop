@@ -24,7 +24,7 @@ import { addToCart } from "../redux/slices/cartSlice";
 import { createReview } from "../redux/slices/reviewSlice";
 import { useAuth } from "../context/AuthContext";
 import { useWishlist } from "../hooks/useWishlist";
-import "../styles/modern-shop-detail.css"; // Import your custom styles for the shop page
+import "../styles/modern-shop-detail.css";
 import { DEFAULT_COLORS } from "../constants/productConstants";
 
 const ShopDetail: React.FC = () => {
@@ -204,7 +204,7 @@ const ShopDetail: React.FC = () => {
 
   const handleImageClick = (imageUrl: string, idx?: number) => {
     setMainImage(imageUrl);
-    setModalImage(imageUrl); // updates modal image
+    setModalImage(imageUrl);
     setActiveThumbnailIndex(idx);
     if (typeof idx === "number") setActiveThumbnailIndex(idx);
   };
@@ -330,6 +330,7 @@ const ShopDetail: React.FC = () => {
       setReviewComment("");
       setReviewPros("");
       setReviewCons("");
+      setShowReviewModal(false);
 
       toast.success("Review submitted successfully!");
 
@@ -460,6 +461,32 @@ const ShopDetail: React.FC = () => {
     return stars;
   };
 
+  const scrollThumbnails = (direction: "next" | "prev") => {
+    const container = thumbnailContainerRef.current;
+    if (!container) return;
+
+    const scrollAmount = 100;
+    const newScrollLeft =
+      direction === "next"
+        ? container.scrollLeft + scrollAmount
+        : container.scrollLeft - scrollAmount;
+
+    container.scrollTo({ left: newScrollLeft, behavior: "smooth" });
+  };
+
+  const scrollThumbnailsModal = (direction: "next" | "prev") => {
+    const container = thumbnailModalRef.current;
+    if (!container) return;
+
+    const scrollAmount = 100;
+    const newScrollLeft =
+      direction === "next"
+        ? container.scrollLeft + scrollAmount
+        : container.scrollLeft - scrollAmount;
+
+    container.scrollTo({ left: newScrollLeft, behavior: "smooth" });
+  };
+
   if (loading) {
     return (
       <div className="modern-shop-detail-wrapper">
@@ -517,30 +544,6 @@ const ShopDetail: React.FC = () => {
       </div>
     );
   }
-  const scrollThumbnails = (direction: "next" | "prev") => {
-    const container = thumbnailContainerRef.current;
-    if (!container) return;
-
-    const scrollAmount = 100; // adjust scroll step as needed
-    const newScrollLeft =
-      direction === "next"
-        ? container.scrollLeft + scrollAmount
-        : container.scrollLeft - scrollAmount;
-
-    container.scrollTo({ left: newScrollLeft, behavior: "smooth" });
-  };
-  const scrollThumbnailsModal = (direction: "next" | "prev") => {
-    const container = thumbnailModalRef.current;
-    if (!container) return;
-
-    const scrollAmount = 100;
-    const newScrollLeft =
-      direction === "next"
-        ? container.scrollLeft + scrollAmount
-        : container.scrollLeft - scrollAmount;
-
-    container.scrollTo({ left: newScrollLeft, behavior: "smooth" });
-  };
 
   return (
     <div className="modern-shop-detail-wrapper">
@@ -872,165 +875,158 @@ const ShopDetail: React.FC = () => {
                             show={showReviewModal}
                             onHide={() => setShowReviewModal(false)}
                             centered
+                            size="md"
+                            className="custom-review-modal"
                           >
-                            <Card className="review-form-card mb-0">
-                              <Card.Header>
-                                <h5 className="mb-0">
+                            <Modal.Header closeButton className="border-0 pb-0">
+                              <Modal.Title className="w-100 text-center">
+                                <h5 className="mb-0 text-white">
                                   <i className="bi bi-pencil-square me-2"></i>
                                   Write a Review
                                 </h5>
-                              </Card.Header>
-                              <Card.Body>
-                                {!isAuthenticated ? (
-                                  <div className="login-prompt text-center py-4">
-                                    <i className="bi bi-person-circle text-muted fs-1 mb-3"></i>
-                                    <h6>Login Required</h6>
-                                    <p className="text-muted mb-3">
-                                      Please login to write a review for this
-                                      product.
-                                    </p>
+                              </Modal.Title>
+                            </Modal.Header>
+                            <Modal.Body className="pt-0 bg-light">
+                              {!isAuthenticated ? (
+                                <div className="login-prompt text-center py-4">
+                                  <i className="bi bi-person-circle text-muted fs-1 mb-3"></i>
+                                  <h6>Login Required</h6>
+                                  <p className="text-muted mb-3">
+                                    Please login to write a review for this
+                                    product.
+                                  </p>
+                                  <Button
+                                    variant="primary"
+                                    onClick={() => {
+                                      setShowReviewModal(false);
+                                      handleLoginToWriteReview();
+                                    }}
+                                  >
+                                    <i className="bi bi-box-arrow-in-right me-2"></i>
+                                    Login to Write Review
+                                  </Button>
+                                </div>
+                              ) : (
+                                <Form onSubmit={handleReviewSubmit}>
+                                  <Row>
+                                    <Col md={12}>
+                                      <Form.Group className="mb-3">
+                                        <Form.Label>Review Title</Form.Label>
+                                        <Form.Control
+                                          type="text"
+                                          placeholder="Give your review a title"
+                                          value={reviewTitle}
+                                          onChange={(e) =>
+                                            setReviewTitle(e.target.value)
+                                          }
+                                        />
+                                      </Form.Group>
+                                    </Col>
+                                    <Col md={12}>
+                                      <Form.Group className="mb-3">
+                                        <Form.Label>
+                                          Your Rating{" "}
+                                          <span className="text-danger">
+                                            *
+                                          </span>
+                                        </Form.Label>
+                                        <div className="rating-input">
+                                          {[1, 2, 3, 4, 5].map((val) => (
+                                            <i
+                                              key={val}
+                                              className={`bi ${
+                                                val <= (hoverRating || rating)
+                                                  ? "bi-star-fill"
+                                                  : "bi-star"
+                                              } rating-star`}
+                                              onClick={() =>
+                                                handleStarClick(val)
+                                              }
+                                              onMouseOver={() =>
+                                                handleStarMouseOver(val)
+                                              }
+                                              onMouseOut={handleStarMouseOut}
+                                            ></i>
+                                          ))}
+                                        </div>
+                                      </Form.Group>
+                                    </Col>
+                                  </Row>
+
+                                  <Form.Group className="mb-3">
+                                    <Form.Label>
+                                      Your Review{" "}
+                                      <span className="text-danger">*</span>
+                                    </Form.Label>
+                                    <Form.Control
+                                      as="textarea"
+                                      rows={4}
+                                      placeholder="Share your experience with this product..."
+                                      value={reviewComment}
+                                      onChange={(e) =>
+                                        setReviewComment(e.target.value)
+                                      }
+                                      required
+                                    />
+                                  </Form.Group>
+
+                                  <Form.Group className="mb-3">
+                                    <Form.Label>Pros (Optional)</Form.Label>
+                                    <Form.Control
+                                      as="textarea"
+                                      rows={2}
+                                      placeholder="What did you like about this product?"
+                                      value={reviewPros}
+                                      onChange={(e) =>
+                                        setReviewPros(e.target.value)
+                                      }
+                                    />
+                                  </Form.Group>
+
+                                  <Form.Group className="mb-3">
+                                    <Form.Label>Cons (Optional)</Form.Label>
+                                    <Form.Control
+                                      as="textarea"
+                                      rows={2}
+                                      placeholder="What could be improved?"
+                                      value={reviewCons}
+                                      onChange={(e) =>
+                                        setReviewCons(e.target.value)
+                                      }
+                                    />
+                                  </Form.Group>
+
+                                  <div className="text-end">
                                     <Button
+                                      type="submit"
                                       variant="primary"
-                                      onClick={() => {
-                                        setShowReviewModal(false);
-                                        handleLoginToWriteReview();
-                                      }}
+                                      size="lg"
+                                      disabled={
+                                        isSubmittingReview ||
+                                        rating === 0 ||
+                                        !reviewComment.trim()
+                                      }
                                     >
-                                      <i className="bi bi-box-arrow-in-right me-2"></i>
-                                      Login to Write Review
+                                      {isSubmittingReview ? (
+                                        <>
+                                          <Spinner
+                                            animation="border"
+                                            size="sm"
+                                            className="me-2"
+                                          />
+                                          Submitting...
+                                        </>
+                                      ) : (
+                                        <>
+                                          <i className="bi bi-send me-2"></i>
+                                          Submit Review
+                                        </>
+                                      )}
                                     </Button>
                                   </div>
-                                ) : (
-                                  <Form onSubmit={handleReviewSubmit}>
-                                    <Row>
-                                      <Col md={6}>
-                                        <Form.Group className="mb-3">
-                                          <Form.Label>Review Title</Form.Label>
-                                          <Form.Control
-                                            type="text"
-                                            placeholder="Give your review a title"
-                                            value={reviewTitle}
-                                            onChange={(e) =>
-                                              setReviewTitle(e.target.value)
-                                            }
-                                          />
-                                        </Form.Group>
-                                      </Col>
-                                      <Col md={6}>
-                                        <Form.Group className="mb-3">
-                                          <Form.Label>
-                                            Your Rating{" "}
-                                            <span className="text-danger">
-                                              *
-                                            </span>
-                                          </Form.Label>
-                                          <div className="rating-input">
-                                            {[1, 2, 3, 4, 5].map((val) => (
-                                              <i
-                                                key={val}
-                                                className={`bi ${
-                                                  val <= (hoverRating || rating)
-                                                    ? "bi-star-fill"
-                                                    : "bi-star"
-                                                } rating-star`}
-                                                onClick={() =>
-                                                  handleStarClick(val)
-                                                }
-                                                onMouseOver={() =>
-                                                  handleStarMouseOver(val)
-                                                }
-                                                onMouseOut={handleStarMouseOut}
-                                              ></i>
-                                            ))}
-                                          </div>
-                                        </Form.Group>
-                                      </Col>
-                                    </Row>
-
-                                    <Form.Group className="mb-3">
-                                      <Form.Label>
-                                        Your Review{" "}
-                                        <span className="text-danger">*</span>
-                                      </Form.Label>
-                                      <Form.Control
-                                        as="textarea"
-                                        rows={4}
-                                        placeholder="Share your experience with this product..."
-                                        value={reviewComment}
-                                        onChange={(e) =>
-                                          setReviewComment(e.target.value)
-                                        }
-                                        required
-                                      />
-                                    </Form.Group>
-
-                                    <Row>
-                                      <Col md={6}>
-                                        <Form.Group className="mb-3">
-                                          <Form.Label>
-                                            Pros (What you liked)
-                                          </Form.Label>
-                                          <Form.Control
-                                            as="textarea"
-                                            rows={2}
-                                            placeholder="What did you like about this product?"
-                                            value={reviewPros}
-                                            onChange={(e) =>
-                                              setReviewPros(e.target.value)
-                                            }
-                                          />
-                                        </Form.Group>
-                                      </Col>
-                                      <Col md={6}>
-                                        <Form.Group className="mb-3">
-                                          <Form.Label>
-                                            Cons (What could be improved)
-                                          </Form.Label>
-                                          <Form.Control
-                                            as="textarea"
-                                            rows={2}
-                                            placeholder="What could be improved about this product?"
-                                            value={reviewCons}
-                                            onChange={(e) =>
-                                              setReviewCons(e.target.value)
-                                            }
-                                          />
-                                        </Form.Group>
-                                      </Col>
-                                    </Row>
-
-                                    <div className="text-end">
-                                      <Button
-                                        type="submit"
-                                        variant="primary"
-                                        size="lg"
-                                        disabled={
-                                          isSubmittingReview ||
-                                          rating === 0 ||
-                                          !reviewComment.trim()
-                                        }
-                                      >
-                                        {isSubmittingReview ? (
-                                          <>
-                                            <Spinner
-                                              animation="border"
-                                              size="sm"
-                                              className="me-2"
-                                            />
-                                            Submitting...
-                                          </>
-                                        ) : (
-                                          <>
-                                            <i className="bi bi-send me-2"></i>
-                                            Submit Review
-                                          </>
-                                        )}
-                                      </Button>
-                                    </div>
-                                  </Form>
-                                )}
-                              </Card.Body>
-                            </Card>
+                                </Form>
+                              )}
+                            </Modal.Body>
                           </Modal>
                         </div>
                       )}
@@ -1380,8 +1376,6 @@ const ShopDetail: React.FC = () => {
             </div>
           </Col>
         </Row>
-
-        {/* Product Details Tabs */}
       </Container>
 
       {/* Related Products */}
