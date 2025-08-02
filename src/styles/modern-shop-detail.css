@@ -1,13 +1,11 @@
-Modern Shop Detail Styles
+/* Modern Shop Detail Styles*/
 .modern-shop-detail-wrapper {
-  background-color: #f8f9fa;
+  background-color: var(--darkWhiteColor);
   min-height: 100vh;
 }
 
 /* Breadcrumb */
 .modern-breadcrumb {
-  background-color: white;
-  border-bottom: 1px solid #e9ecef;
   padding: 1rem 0;
 }
 
@@ -17,18 +15,13 @@ Modern Shop Detail Styles
   margin: 0;
 }
 
-.breadcrumb-item + .breadcrumb-item::before {
-  content: ">";
-  color: #6c757d;
-}
-
 .breadcrumb-item a {
-  color: #007bff;
+  color: var(--black-color);
   transition: color 0.3s ease;
 }
 
 .breadcrumb-item a:hover {
-  color: #0056b3;
+  color: var(--lightGreenColor);
 }
 
 /* Image Section */
@@ -68,7 +61,7 @@ Modern Shop Detail Styles
   transform: translate(-50%, -50%);
   background: rgba(0, 0, 0, 0.7);
   color: white;
-  padding: 0.5rem;
+  padding: 10px 14px;
   border-radius: 50%;
   opacity: 0;
   transition: opacity 0.3s ease;
@@ -99,7 +92,7 @@ Modern Shop Detail Styles
 
 /* Thumbnail Section */
 .thumbnail-wrapper {
-  padding: 1rem;
+  padding: 1rem 3rem;
   background: white;
 }
 
@@ -128,13 +121,12 @@ Modern Shop Detail Styles
 }
 
 .thumbnail-item:hover {
-  border-color: #007bff;
+  border-color: var(--lightGreenColor);
   transform: translateY(-2px);
 }
 
 .thumbnail-item.active {
-  border-color: #007bff;
-  box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+  border-color: var(--lightGreenColor);
 }
 
 .thumbnail-item img {
@@ -174,7 +166,7 @@ Modern Shop Detail Styles
 }
 
 .rating-text {
-  color: #6c757d;
+  color: var(--lightGreenColor);
   font-size: 0.9rem;
 }
 
@@ -193,18 +185,18 @@ Modern Shop Detail Styles
 
 .original-price {
   font-size: 1.5rem;
-  color: #6c757d;
+  color: var(--lightGreenColor);
   text-decoration: line-through;
 }
 
 .current-price {
   font-size: 2.5rem;
   font-weight: 700;
-  color: #007bff;
 }
 
 .savings-badge {
   font-size: 0.9rem;
+  background-color: var(--greenColor) !important;
   padding: 0.5rem 0.75rem;
 }
 
@@ -217,7 +209,6 @@ Modern Shop Detail Styles
 .product-description p {
   font-size: 1.1rem;
   line-height: 1.6;
-  color: #495057;
   margin: 0;
 }
 
@@ -247,8 +238,8 @@ Modern Shop Detail Styles
 
 .color-option,
 .size-option {
+  border: none !important;
   padding: 0.5rem 1rem;
-  border: 2px solid #e9ecef;
   border-radius: 8px;
   background: white;
   cursor: pointer;
@@ -260,19 +251,13 @@ Modern Shop Detail Styles
 
 .color-option:hover,
 .size-option:hover {
-  border-color: #007bff;
   transform: translateY(-2px);
 }
 
-.color-option.active,
 .size-option.active {
-  border-color: #007bff;
-  box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
-}
-
-.size-option.active {
-  background-color: #007bff;
-  color: white;
+  background-color: var(--primaryColor);
+  color: var(--black-color);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
 }
 
 /* Purchase Section */
@@ -290,14 +275,13 @@ Modern Shop Detail Styles
 
 .quantity-label {
   font-weight: 600;
-  color: #2c3e50;
   margin: 0;
 }
 
 .quantity-controls {
   display: flex;
   align-items: center;
-  border: 2px solid #e9ecef;
+  border: 2px solid var(--greenColor);
   border-radius: 8px;
   overflow: hidden;
 }
@@ -305,9 +289,16 @@ Modern Shop Detail Styles
 .quantity-controls .btn {
   border: none;
   border-radius: 0;
-  padding: 0.5rem 0.75rem;
+  color: var(--black-color);
+  padding: 1rem 1rem;
 }
-
+.btn:focus {
+  box-shadow: none !important;
+}
+.quantity-controls .btn:hover {
+  background-color: var(--greenColor) !important;
+  color: var(--primaryColor);
+}
 .quantity-display {
   padding: 0.5rem 1rem;
   font-weight: 600;
@@ -320,7 +311,29 @@ Modern Shop Detail Styles
   display: flex;
   gap: 1rem;
 }
-
+.buy-now-btn {
+  border: none;
+  background-color: var(--lightGreenColor);
+}
+.buy-now-btn:hover {
+  background-color: var(--greenColor);
+}
+.add-to-cart-btn {
+  border-color: var(--lightGreenColor);
+  color: var(--lightGreenColor);
+}
+.add-to-cart-btn:hover {
+  background-color: var(--lightGreenColor);
+  border-color: var(--lightGreenColor);
+}
+.tag-badge {
+  background-color: var(--lightGreenColor) !important;
+  color: var(--primaryColor) !important;
+}
+.next i,
+.prev i {
+  font-size: 15px;
+}
 .add-to-cart-btn,
 .buy-now-btn {
   flex: 1;
@@ -330,12 +343,6 @@ Modern Shop Detail Styles
   transition: all 0.3s ease;
 }
 
-.add-to-cart-btn:hover,
-.buy-now-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-}
-
 /* Wishlist */
 .wishlist-section {
   border-bottom: 1px solid #e9ecef;
@@ -343,25 +350,25 @@ Modern Shop Detail Styles
 }
 
 .wishlist-btn {
-  color: #6c757d;
+  color: var(--black-color);
   text-decoration: none;
   font-weight: 500;
   transition: color 0.3s ease;
 }
 
 .wishlist-btn:hover {
-  color: #dc3545;
+  color: var(--lightGreenColor);
 }
 
 .wishlist-btn.active {
-  color: #dc3545;
+  color: var(--lightGreenColor);
 }
 
 /* Product Meta */
 .product-meta-card {
   border: none;
-  background: #f8f9fa;
-  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  border-radius: 16px;
 }
 
 .meta-item {
@@ -378,11 +385,6 @@ Modern Shop Detail Styles
 
 .meta-label {
   font-weight: 600;
-  color: #2c3e50;
-}
-
-.meta-value {
-  color: #495057;
 }
 
 .meta-tags {
@@ -398,10 +400,6 @@ Modern Shop Detail Styles
   border-radius: 16px;
 }
 
-.product-tabs-card .nav-tabs {
-  border-bottom: 2px solid #e9ecef;
-}
-
 .product-tabs-card .nav-tabs .nav-link {
   border: none;
   border-bottom: 3px solid transparent;
@@ -412,13 +410,11 @@ Modern Shop Detail Styles
 }
 
 .product-tabs-card .nav-tabs .nav-link:hover {
-  color: #007bff;
-  border-bottom-color: #007bff;
+  border-bottom-color: var(--lightGreenColor);
 }
 
 .product-tabs-card .nav-tabs .nav-link.active {
-  color: #007bff;
-  border-bottom-color: #007bff;
+  border-bottom-color: var(--lightGreenColor);
   background: none;
 }
 
