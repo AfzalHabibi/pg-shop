@@ -13,7 +13,7 @@ const Contact: React.FC = () => {
     "h1-insta-gallery-img6.jpg",
     "h1-insta-gallery-img5.jpg",
     "h1-insta-gallery-img4.jpg",
-    "p1-insta-img1.jpg",
+    "h1-insta-gallery-img3.jpg",
   ];
   return (
     <main>
@@ -40,9 +40,7 @@ const Contact: React.FC = () => {
               </p>
               <h1 className="display-5 mb-4">CONTACT US</h1>
               <p className="mb-4" style={{ maxWidth: "90%" }}>
-                Lorem ipsum dolor sit amet, conse ctetur adipi scing elit, sed
-                do eiusmod tempor incididunt ut labore et dolore magna aliqua.
-                Ut enim ad minim veniam, quis nostrud exercitation ullamco
+                We craft laid-back, statement-making apparel for free spirits who love bold vibes and effortless style. From cheeky graphic tees to whimsical, flowy pants, every piece is designed for comfort, self-expression, and everyday magic. Whether you’re lounging, running errands, or making a statement, our unisex fits and playful designs have you covered. Sustainable fabrics, easy care, and vibes that speak for themselves."
               </p>
               <p className="mb-1">27 Rue du Aire 60000 Tillé, France</p>
               <p className="mb-1">Monday to Friday: 9am to 8pm</p>

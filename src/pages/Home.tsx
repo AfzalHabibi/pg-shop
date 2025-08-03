@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import { AppDispatch, RootState } from "../redux/store";
-import { fetchFeaturedProductVariants, Product } from "../redux/slices/productSlice";
+import { fetchFeaturedProductVariants, fetchPopularProducts, Product } from "../redux/slices/productSlice";
 import { addToCart } from "../redux/slices/cartSlice";
 import { useWishlist } from "../hooks/useWishlist";
 import "../styles/home.css"
@@ -12,6 +12,7 @@ const Landing: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
   const { featuredProducts, featuredProductsLoading } = useSelector((state: RootState) => state.products);
   const { isInWishlist, toggleWishlist } = useWishlist();
+  const { popularProducts, popularProductsLoading } = useSelector((state: RootState) => state.products);
   
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
@@ -25,6 +26,8 @@ const Landing: React.FC = () => {
   useEffect(() => {
     // Fetch featured products on component mount
     dispatch(fetchFeaturedProductVariants({ limit: 10, variantIsFeatured: true }));
+    // Fetch most popular products (by views/orders)
+    dispatch(fetchPopularProducts({ limit: 5 })); // Fetch top 5 popular products
   }, [dispatch]);
 
   // Auto-advance carousel
@@ -462,57 +465,102 @@ const Landing: React.FC = () => {
         </div>
       </section>
 
-      {/* Enhanced Collection Section */}
+      {/* Popular Products Section */}
       <section className="collection-section py-5">
         <div className="container">
           <div className="text-center mb-5">
-            <h2 className="display-4 fw-bold mb-3">SPICES COLLECTION</h2>
+            <h2 className="display-4 fw-bold mb-3">MOST POPULAR PRODUCTS</h2>
             <p className="lead text-muted mx-auto" style={{ maxWidth: '600px' }}>
-              Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua
+              Discover our most viewed and most ordered products, loved by our customers!
             </p>
           </div>
-          
           <div className="row g-4">
+            {/* Left: Most popular product */}
             <div className="col-12 col-lg-6">
               <div className="collection-section-box-img rounded-3 shadow-lg overflow-hidden">
-                <img
-                  src="/images/h4-img9-600x796.png"
-                  alt="Main Collection"
-                  className="img-fluid w-100 hover-scale"
-                />
+                {popularProductsLoading ? (
+                  <div className="bg-light d-flex align-items-center justify-content-center" style={{height: '100%', minHeight: 400}}>
+                    <div className="spinner-border text-success" />
+                  </div>
+                ) : popularProducts && popularProducts.length > 0 ? (
+                  <img
+                    src={getProductImage(popularProducts[0])}
+                    alt={getProductName(popularProducts[0])}
+                    className="img-fluid w-100 hover-scale"
+                  />
+                ) : (
+                  <img
+                    src="/images/h4-img9-600x796.png"
+                    alt="Main Collection"
+                    className="img-fluid w-100 hover-scale"
+                  />
+                )}
               </div>
             </div>
+            {/* Right: Next 4 most popular products */}
             <div className="col-12 col-lg-6">
               <div className="row g-4">
-                {[1, 2, 3, 4].map((_, idx) => (
-                  <div className="col-6" key={`item-${idx}`}>
-                    <div className="card border-0 shadow-sm hover-lift position-relative overflow-hidden spice-card">
-                      <div className="position-relative">
-                        <img
-                          src="/images/04-product-10.jpg"
-                          alt="Dry Basil"
-                          className="card-img-top"
-                          style={{ height: '200px', objectFit: 'cover' }}
-                        />
-                        <div className="hover-icons " style={{ zIndex: 15 }}>
-                          <button className="btn btn-white btn-sm rounded-circle shadow-sm">
-                            <i className="bi bi-cart2"></i>
-                          </button>
-                          <button className="btn btn-white btn-sm rounded-circle shadow-sm">
-                            <i className="bi bi-heart"></i>
-                          </button>
-                          <button className="btn btn-white btn-sm rounded-circle shadow-sm">
-                            <i className="bi bi-eye"></i>
-                          </button>
+                {popularProductsLoading
+                  ? Array.from({ length: 4 }).map((_, idx) => (
+                      <div className="col-6" key={`popular-loading-${idx}`}>
+                        <div className="card border-0 shadow-sm h-100">
+                          <div className="card-body p-3">
+                            <div className="placeholder-glow">
+                              <div className="placeholder bg-secondary rounded mb-3" style={{ width: '100%', height: '200px' }}></div>
+                              <div className="placeholder col-8 mx-auto mb-2"></div>
+                              <div className="placeholder col-6 mx-auto"></div>
+                            </div>
+                          </div>
                         </div>
                       </div>
-                      <div className="card-body text-center">
-                        <h6 className="card-title fw-semibold">Dry Basil</h6>
-                        <span className="fw-bold text-success fs-5">$37</span>
+                    ))
+                  : (popularProducts?.slice(1, 5).length > 0
+                      ? popularProducts.slice(1, 5)
+                      : [null, null, null, null]
+                    ).map((product, idx) => (
+                      <div className="col-6" key={`popular-item-${idx}`}>
+                        <div className="card border-0 shadow-sm hover-lift position-relative overflow-hidden spice-card h-100">
+                          <div className="position-relative">
+                            <img
+                              src={product ? getProductImage(product) : "/images/04-product-10.jpg"}
+                              alt={product ? getProductName(product) : "Dry Basil"}
+                              className="card-img-top"
+                              style={{ height: '200px', objectFit: 'cover' }}
+                            />
+                            <div className="hover-icons" style={{ zIndex: 15 }}>
+                              <button
+                                className="btn btn-white btn-sm rounded-circle shadow-sm"
+                                onClick={() => product && handleAddToCart(product)}
+                                disabled={!product}
+                              >
+                                <i className="bi bi-cart2"></i>
+                              </button>
+                              <button
+                                className="btn btn-white btn-sm rounded-circle shadow-sm"
+                                onClick={() => product && handleWishlistToggle(product)}
+                                disabled={!product}
+                              >
+                                <i className="bi bi-heart"></i>
+                              </button>
+                              <button
+                                className="btn btn-white btn-sm rounded-circle shadow-sm"
+                                disabled={!product}
+                              >
+                                <i className="bi bi-eye"></i>
+                              </button>
+                            </div>
+                          </div>
+                          <div className="card-body text-center">
+                            <h6 className="card-title fw-semibold">
+                              {product ? getProductName(product) : "Dry Basil"}
+                            </h6>
+                            <span className="fw-bold text-success fs-5">
+                              {product ? getProductPrice(product) : "$37"}
+                            </span>
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                  </div>
-                ))}
+                    ))}
               </div>
             </div>
           </div>

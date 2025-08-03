@@ -289,16 +289,23 @@ body {
 .carousel {
   margin-top: 0 !important;
   min-height: 100vh !important;
-  height: 100% !important;
+  height: 100vh !important;
   position: relative;
+  padding: 0 !important;
+  overflow: hidden;
 }
 .carousel-item{
-  padding: 2rem 0;
+  /* padding: 2rem 0; */
+  padding: 0 !important;
 }
 .carousel-item img {
-  height: 100vh;
+  height: 100vh !important;
+  width: 100vw !important;
   object-fit: cover;
   filter: brightness(60%);
+  display: block;
+  margin: 0;
+  padding: 0;
 }
 
 .mainSection {

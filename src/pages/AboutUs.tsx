@@ -40,7 +40,7 @@ const AboutUs: React.FC = () => {
         <div className="container">
           <div className="line-section-content d-flex flex-wrap justify-content-center align-items-center gap-3 text-center">
             <img src="/images/h1-img4.jpg" alt="img1" className="line-img" />
-            <span className="line-text">PEONY SPICES</span>
+            <span className="line-text">PEONY FRAGRANCES</span>
 
             <img src="/images/h1-img6.jpg" alt="img2" className="line-img" />
             <span className="line-text">ARE MADE FROM 100% PURE</span>
@@ -51,7 +51,7 @@ const AboutUs: React.FC = () => {
             </span>
 
             <img src="/images/h1-img5.jpg" alt="img4" className="line-img" />
-            <span className="line-text">PEONY SPICES</span>
+            <span className="line-text">PEONY SMUDGE</span>
           </div>
         </div>
       </section>
@@ -87,7 +87,7 @@ const AboutUs: React.FC = () => {
       {/* Tea Collection Section */}
       <section className="tea-collection-section">
         <div className="container">
-          <h1 className="tea-collection-heading">NEW TEA COLLECTION</h1>
+          <h1 className="tea-collection-heading">JUST ARRIVED</h1>
           <p className="tea-collection-subtext">
             Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do
             eiusmod tempor incididunt ut labore et dolore magna aliqua

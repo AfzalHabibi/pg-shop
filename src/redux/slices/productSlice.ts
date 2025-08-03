@@ -162,6 +162,8 @@ interface ProductState {
   featuredProducts: Product[]
   featuredProductsLoading: boolean
   featuredProductsError: string | null
+  popularProducts: Product[]
+  popularProductsLoading: boolean
 }
 
 // Initial State
@@ -175,6 +177,8 @@ const initialState: ProductState = {
   selectedProductError: null,
   featuredProducts: [],
   featuredProductsLoading: false,
+  popularProducts: [],
+  popularProductsLoading: false,
   featuredProductsError: null,
 }
 
@@ -374,6 +378,35 @@ export const updateProductSEO = createAsyncThunk(
   },
 )
 
+// NEW: Async Thunk for fetching most popular products (by views/orders)
+export const fetchPopularProducts = createAsyncThunk(
+  "product/fetchPopularProducts",
+  async (
+    args: {
+      limit?: number
+    } = {},
+    { rejectWithValue }
+  ) => {
+    try {
+      const queryParams = new URLSearchParams()
+      if (args.limit) queryParams.append("limit", args.limit.toString())
+      // Sort by both salesCount and viewCount, descending
+      queryParams.append("sortBy", "viewCount")
+      queryParams.append("sortOrder", "desc")
+
+      const response = await api.get(`product?${queryParams.toString()}`)
+      // Prefer .products if paginated, else fallback to array
+      const products = response.data.data?.products || response.data.data || []
+      return {
+        products,
+        pagination: response.data.data?.pagination
+      }
+    } catch (error: any) {
+      return rejectWithValue(error.response?.data?.message || "Failed to load popular products.")
+    }
+  },
+)
+
 // Create Product Slice
 const productSlice = createSlice({
   name: "products",
@@ -482,6 +515,23 @@ const productSlice = createSlice({
         state.featuredProductsLoading = false
         state.featuredProductsError = action.payload as string
         state.featuredProducts = []
+      })
+      .addCase(fetchPopularProducts.pending, (state) => {
+        state.loading = true
+      })
+      .addCase(fetchPopularProducts.fulfilled, (state, action) => {
+        state.loading = false
+        if (action.payload && action.payload.products) {
+          state.products = action.payload.products
+          state.pagination = action.payload.pagination
+        } else {
+          state.products = Array.isArray(action.payload) ? action.payload : []
+        }
+      })
+      .addCase(fetchPopularProducts.rejected, (state, action) => {
+        state.loading = false
+        state.error = action.payload as string
+        state.products = []
       })
   },
 })

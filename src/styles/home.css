@@ -72,6 +72,15 @@
   transition: all 0.3s ease !important;
 }
 
+.carousel {
+  margin-top: 0 !important;
+  min-height: 100vh !important;
+  height: 100vh !important;
+  position: relative;
+  padding: 0 !important;
+  overflow: hidden;
+}
+
 .carousel-indicators button.active {
   transform: scale(1.2);
 }
