@@ -120,11 +120,76 @@
   background: linear-gradient(135deg, #8c3b22 0%, #a0472a 100%);
   border-radius: 20px !important;
   transition: all 0.3s ease;
+  position: relative;
 }
 
 .collection-section-box-img:hover {
   transform: scale(1.02);
   box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+}
+
+.collection-section-box-img:hover .hover-icons {
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+/* Hover icons for collection section */
+.collection-section-box-img .hover-icons {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s ease;
+  z-index: 10;
+}
+
+.collection-section-box-img .hover-icons .btn {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(255, 255, 255, 0.95) !important;
+  border: none !important;
+  backdrop-filter: blur(10px);
+  transition: all 0.3s ease;
+}
+
+.collection-section-box-img .hover-icons .btn:hover {
+  background-color: #fff !important;
+  transform: translateY(-3px) scale(1.1);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2) !important;
+}
+
+.collection-section-box-img .hover-icons .btn i {
+  font-size: 16px;
+  color: #333;
+  transition: color 0.3s ease;
+}
+
+.collection-section-box-img .hover-icons .btn:hover i {
+  color: #28a745;
+}
+
+/* Overlay effect for better visibility */
+.collection-section-box-img::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0);
+  transition: all 0.3s ease;
+  z-index: 5;
+}
+
+.collection-section-box-img:hover::before {
+  background: rgba(0, 0, 0, 0.3);
 }
 
 /* Enhanced client cards */

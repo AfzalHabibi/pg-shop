@@ -119,7 +119,7 @@ const Footer: React.FC = () => {
       {/* Bottom Copyright */}
       <div className="container-fluid">
         <div className="d-flex align-items-center justify-content-center pt-4 pb-4 footerText">
-          © {new Date().getFullYear()} Qode Interactive, All Rights Reserved
+          © {new Date().getFullYear()} DevGiant All Rights Reserved
         </div>
       </div>
     </section>

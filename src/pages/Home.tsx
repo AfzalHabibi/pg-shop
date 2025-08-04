@@ -8,11 +8,40 @@ import { addToCart } from "../redux/slices/cartSlice";
 import { useWishlist } from "../hooks/useWishlist";
 import "../styles/home.css"
 
+// Interface for popular product variant data
+interface PopularVariant {
+  id: number;
+  name: string;
+  price: number;
+  originalPrice?: number;
+  primaryImage: string;
+  primaryImageId: number;
+  sku: string;
+  size?: string;
+  color?: string;
+  countInStock: number;
+  attributes?: any;
+  salesCount: number;
+  viewCount: number;
+  isFeatured: boolean;
+  product?: {
+    id: number;
+    name: string;
+    brand?: any;
+    category?: {
+      name: string;
+    };
+  };
+}
+
 const Landing: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
   const { featuredProducts, featuredProductsLoading } = useSelector((state: RootState) => state.products);
   const { isInWishlist, toggleWishlist } = useWishlist();
-  const { popularProducts, popularProductsLoading } = useSelector((state: RootState) => state.products);
+  const { popularProducts, popularProductsLoading, popularProductsError } = useSelector((state: RootState) => state.products);
+  
+  // Type cast popularProducts to PopularVariant[] since that's what the API returns
+  const popularVariants = popularProducts as unknown as PopularVariant[];
   
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
@@ -27,8 +56,25 @@ const Landing: React.FC = () => {
     // Fetch featured products on component mount
     dispatch(fetchFeaturedProductVariants({ limit: 10, variantIsFeatured: true }));
     // Fetch most popular products (by views/orders)
-    dispatch(fetchPopularProducts({ limit: 5 })); // Fetch top 5 popular products
+    dispatch(fetchPopularProducts()); // Fetch top 5 popular products
   }, [dispatch]);
+
+  // Console log popular products data when it changes
+  useEffect(() => {
+    console.log("=== POPULAR PRODUCTS DEBUG ===");
+    console.log("Popular Products Loading:", popularProductsLoading);
+    console.log("Popular Products Error:", popularProductsError);
+    console.log("Popular Products Data:", popularProducts);
+    console.log("Popular Variants (typed):", popularVariants);
+    console.log("Popular Products Length:", popularProducts?.length || 0);
+    if (popularVariants && popularVariants.length > 0) {
+      console.log("First Popular Variant:", popularVariants[0]);
+      console.log("First Variant Image:", getVariantImage(popularVariants[0]));
+      console.log("First Variant Name:", getVariantName(popularVariants[0]));
+      console.log("First Variant Price:", getVariantPrice(popularVariants[0]));
+    }
+    console.log("===============================");
+  }, [popularProducts, popularProductsLoading, popularProductsError, popularVariants]);
 
   // Auto-advance carousel
   useEffect(() => {
@@ -79,6 +125,50 @@ const Landing: React.FC = () => {
     
     const featuredVariant = product.variants.find(v => v.isFeatured) || product.variants[0];
     return featuredVariant.name || product.name || "Product";
+  };
+
+  // Helper functions for variant data (for popular products)
+  const getVariantImage = (variant: PopularVariant) => {
+    return variant?.primaryImage || "/images/04-product-01.jpg";
+  };
+
+  const getVariantPrice = (variant: PopularVariant) => {
+    return `$${variant?.price || 0}`;
+  };
+
+  const getVariantName = (variant: PopularVariant) => {
+    return variant?.name || variant?.product?.name || "Product";
+  };
+
+  // Handle add to cart functionality for variants (popular products)
+  const handleAddVariantToCart = (variant: PopularVariant) => {
+    if (!variant) {
+      toast.error("Product variant not available");
+      return;
+    }
+
+    if ((variant.countInStock || 0) <= 0) {
+      toast.error("Product is out of stock");
+      return;
+    }
+
+    const cartItem = {
+      id: variant.id,
+      productId: variant.product?.id || 0,
+      variantId: variant.id,
+      name: getVariantName(variant),
+      price: variant.price || 0,
+      originalPrice: variant.originalPrice,
+      sku: variant.sku,
+      quantity: 1,
+      image: getVariantImage(variant),
+      type: variant.product?.category?.name || "product",
+      maxQuantity: variant.countInStock || 0,
+      attributes: variant.attributes
+    };
+
+    dispatch(addToCart(cartItem));
+    toast.success(`${getVariantName(variant)} added to cart!`);
   };
 
   // Handle add to cart functionality
@@ -475,29 +565,73 @@ const Landing: React.FC = () => {
             </p>
           </div>
           <div className="row g-4">
-            {/* Left: Most popular product */}
+            {/* Left: Most popular product variant */}
             <div className="col-12 col-lg-6">
-              <div className="collection-section-box-img rounded-3 shadow-lg overflow-hidden">
+              <div className="collection-section-box-img rounded-3 shadow-lg overflow-hidden position-relative">
                 {popularProductsLoading ? (
                   <div className="bg-light d-flex align-items-center justify-content-center" style={{height: '100%', minHeight: 400}}>
                     <div className="spinner-border text-success" />
                   </div>
-                ) : popularProducts && popularProducts.length > 0 ? (
-                  <img
-                    src={getProductImage(popularProducts[0])}
-                    alt={getProductName(popularProducts[0])}
-                    className="img-fluid w-100 hover-scale"
-                  />
+                ) : popularVariants && popularVariants.length > 0 ? (
+                  <>
+                    <img
+                      src={getVariantImage(popularVariants[0])}
+                      alt={getVariantName(popularVariants[0])}
+                      className="img-fluid w-100 hover-scale"
+                      style={{ height: '500px', objectFit: 'cover' }}
+                    />
+                    {/* Hover Icons */}
+                    <div className="hover-icons">
+                      <button
+                        className="btn btn-white btn-sm rounded-circle shadow-sm"
+                        onClick={() => handleAddVariantToCart(popularVariants[0])}
+                        title="Add to Cart"
+                      >
+                        <i className="bi bi-cart2"></i>
+                      </button>
+                      <button
+                        className="btn btn-white btn-sm rounded-circle shadow-sm"
+                        onClick={() => toggleWishlist(popularVariants[0].id)}
+                        title="Add to Wishlist"
+                      >
+                        <i className="bi bi-heart"></i>
+                      </button>
+                      <Link
+                        to={`/shop-detail/${popularVariants[0].product?.id || popularVariants[0].id}`}
+                        className="btn btn-white btn-sm rounded-circle shadow-sm"
+                        title="View Details"
+                      >
+                        <i className="bi bi-eye"></i>
+                      </Link>
+                    </div>
+                    <div className="position-absolute bottom-0 start-0 w-100 p-4 text-white" 
+                         style={{ 
+                           background: 'linear-gradient(transparent, rgba(0,0,0,0.7))',
+                           backgroundSize: '100% 200%',
+                           backgroundPosition: 'bottom'
+                         }}>
+                      <h3 className="fw-bold mb-2">{getVariantName(popularVariants[0])}</h3>
+                      <div className="d-flex align-items-center gap-2">
+                        <span className="fs-5 fw-semibold">{getVariantPrice(popularVariants[0])}</span>
+                        {popularVariants[0]?.originalPrice && popularVariants[0].originalPrice > popularVariants[0].price && (
+                          <span className="text-decoration-line-through text-light opacity-75">
+                            ${popularVariants[0].originalPrice}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </>
                 ) : (
                   <img
                     src="/images/h4-img9-600x796.png"
                     alt="Main Collection"
                     className="img-fluid w-100 hover-scale"
+                    style={{ height: '500px', objectFit: 'cover' }}
                   />
                 )}
               </div>
             </div>
-            {/* Right: Next 4 most popular products */}
+            {/* Right: Next 4 most popular product variants */}
             <div className="col-12 col-lg-6">
               <div className="row g-4">
                 {popularProductsLoading
@@ -514,49 +648,60 @@ const Landing: React.FC = () => {
                         </div>
                       </div>
                     ))
-                  : (popularProducts?.slice(1, 5).length > 0
-                      ? popularProducts.slice(1, 5)
+                  : (popularVariants?.slice(1, 5).length > 0
+                      ? popularVariants.slice(1, 5)
                       : [null, null, null, null]
-                    ).map((product, idx) => (
+                    ).map((variant, idx) => (
                       <div className="col-6" key={`popular-item-${idx}`}>
                         <div className="card border-0 shadow-sm hover-lift position-relative overflow-hidden spice-card h-100">
                           <div className="position-relative">
                             <img
-                              src={product ? getProductImage(product) : "/images/04-product-10.jpg"}
-                              alt={product ? getProductName(product) : "Dry Basil"}
+                              src={variant ? getVariantImage(variant) : "/images/04-product-10.jpg"}
+                              alt={variant ? getVariantName(variant) : "Product"}
                               className="card-img-top"
                               style={{ height: '200px', objectFit: 'cover' }}
                             />
                             <div className="hover-icons" style={{ zIndex: 15 }}>
                               <button
                                 className="btn btn-white btn-sm rounded-circle shadow-sm"
-                                onClick={() => product && handleAddToCart(product)}
-                                disabled={!product}
+                                onClick={() => handleAddVariantToCart(variant)}
+                                disabled={!variant}
                               >
                                 <i className="bi bi-cart2"></i>
                               </button>
                               <button
                                 className="btn btn-white btn-sm rounded-circle shadow-sm"
-                                onClick={() => product && handleWishlistToggle(product)}
-                                disabled={!product}
+                                onClick={() => {
+                                  if (variant) {
+                                    toggleWishlist(variant.id);
+                                  }
+                                }}
+                                disabled={!variant}
                               >
                                 <i className="bi bi-heart"></i>
                               </button>
-                              <button
+                              <Link
+                                to={variant ? `/shop-detail/${variant.product?.id || variant.id}` : "#"}
                                 className="btn btn-white btn-sm rounded-circle shadow-sm"
-                                disabled={!product}
                               >
                                 <i className="bi bi-eye"></i>
-                              </button>
+                              </Link>
                             </div>
                           </div>
                           <div className="card-body text-center">
-                            <h6 className="card-title fw-semibold">
-                              {product ? getProductName(product) : "Dry Basil"}
+                            <h6 className="card-title fw-semibold text-truncate">
+                              {variant ? getVariantName(variant) : "Product"}
                             </h6>
-                            <span className="fw-bold text-success fs-5">
-                              {product ? getProductPrice(product) : "$37"}
-                            </span>
+                            <div className="d-flex align-items-center justify-content-center gap-2">
+                              <span className="fw-bold text-success fs-5">
+                                {variant ? getVariantPrice(variant) : "$37"}
+                              </span>
+                              {variant?.originalPrice && variant.originalPrice > variant.price && (
+                                <span className="text-muted text-decoration-line-through small">
+                                  ${variant.originalPrice}
+                                </span>
+                              )}
+                            </div>
                           </div>
                         </div>
                       </div>

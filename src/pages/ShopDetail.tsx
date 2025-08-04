@@ -1383,7 +1383,7 @@ const ShopDetail: React.FC = () => {
         <div className="related-products-section py-5 bg-light">
           <Container>
             <div className="section-header text-center mb-5">
-              <h2 className="section-title">Related Products</h2>
+              <h2 className="section-title">Recommended Products</h2>
               <p className="section-subtitle text-muted">
                 You might also like these products
               </p>
