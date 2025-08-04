@@ -90,10 +90,68 @@
   right: 1rem;
 }
 
-/* Thumbnail Section */
+/* Thumbnail Section */ /* Enforce full-height modal */
+.modal-dialog {
+  height: 100vh;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+}
+
+.modal-content {
+  height: 100vh;
+  max-height: 100vh;
+  padding: 0; /* Remove inner padding */
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.modal-body.modal-fixed-body {
+  flex-grow: 1;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 0;
+}
+
+/* Main image fit without overflow */
+.modal-main-img {
+  max-height: calc(100vh - 200px); /* Adjust if needed */
+  object-fit: contain;
+  width: 100%;
+}
+
+/* Hide scrollbars everywhere */
+body.modal-open {
+  overflow: hidden !important;
+}
+.modal {
+  scrollbar-width: none;
+  z-index: 10000000 !important;
+}
+.modal::-webkit-scrollbar {
+  display: none;
+}
+
+/* Thumbnail styles */
 .thumbnail-wrapper {
   padding: 1rem 3rem;
   background: white;
+}
+
+.thumbnail-scroll-container {
+  overflow-x: auto;
+  overflow-y: hidden;
+  white-space: nowrap;
+
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE/Edge */
+}
+
+.thumbnail-scroll-container::-webkit-scrollbar {
+  display: none; /* Chrome, Safari */
 }
 
 .thumbnail-container {
@@ -101,6 +159,7 @@
   gap: 0.75rem;
   overflow-x: auto;
   padding: 0.5rem 0;
+
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
