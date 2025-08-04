@@ -616,7 +616,7 @@ const ShopDetail: React.FC = () => {
                 {/* Thumbnail Images */}
                 {allImages.length > 1 && (
                   <div
-                    className="thumbnail-wrapper"
+                    className="thumbnail-wrapper thumbnail-scroll-container"
                     style={{ position: "relative" }}
                   >
                     <button
@@ -863,6 +863,7 @@ const ShopDetail: React.FC = () => {
                             <Button
                               variant="primary"
                               size="lg"
+                              className="buy-now-btn btn btn-primary btn-lg"
                               onClick={() => setShowReviewModal(true)}
                             >
                               <i className="bi bi-pencil-square me-2"></i>
@@ -897,6 +898,7 @@ const ShopDetail: React.FC = () => {
                                   </p>
                                   <Button
                                     variant="primary"
+                                    className="buy-now-btn"
                                     onClick={() => {
                                       setShowReviewModal(false);
                                       handleLoginToWriteReview();
@@ -926,9 +928,7 @@ const ShopDetail: React.FC = () => {
                                       <Form.Group className="mb-3">
                                         <Form.Label>
                                           Your Rating{" "}
-                                          <span className="text-danger">
-                                            *
-                                          </span>
+                                          <span className="text-danger">*</span>
                                         </Form.Label>
                                         <div className="rating-input">
                                           {[1, 2, 3, 4, 5].map((val) => (
@@ -1515,33 +1515,32 @@ const ShopDetail: React.FC = () => {
       <Modal
         show={showImageModal}
         onHide={() => setShowImageModal(false)}
+        zIndex={10000000}
         size="lg"
         centered
       >
         <Modal.Header closeButton className="border-0">
           <Modal.Title>Product Image</Modal.Title>
         </Modal.Header>
-        <Modal.Body className="text-center p-0">
+
+        <Modal.Body className="text-center p-0 modal-fixed-body">
           <div className="main-image-wrapper modal-main-image-wrapper">
             <img
               src={modalImage || "/placeholder.svg"}
               alt="Product"
-              className="img-fluid"
-              style={{ maxHeight: "70vh" }}
+              className="img-fluid modal-main-img"
             />
           </div>
 
           {allImages.length > 1 && (
-            <div
-              className="thumbnail-wrapper mt-3"
-              style={{ position: "relative" }}
-            >
+            <div className="thumbnail-wrapper thumbnail-scroll-container">
               <button
                 className="thumb-nav prev rounded-circle btn-outline-light"
                 onClick={() => scrollThumbnailsModal("prev")}
               >
                 <i className="bi bi-arrow-left"></i>
               </button>
+
               <div
                 className="thumbnail-scroll-container"
                 ref={thumbnailModalRef}
@@ -1567,6 +1566,7 @@ const ShopDetail: React.FC = () => {
                   ))}
                 </div>
               </div>
+
               <button
                 className="thumb-nav next rounded-circle btn-outline-light"
                 onClick={() => scrollThumbnailsModal("next")}
