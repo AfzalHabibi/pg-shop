@@ -26,6 +26,7 @@ import { useAuth } from "../context/AuthContext";
 import { useWishlist } from "../hooks/useWishlist";
 import "../styles/modern-shop-detail.css";
 import { DEFAULT_COLORS } from "../constants/productConstants";
+import { incrementVariantViewCountSilent } from "../api/productApi";
 
 const ShopDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -158,6 +159,14 @@ const ShopDetail: React.FC = () => {
       }
     }
   }, [allImages]);
+
+  // Increment view count when variant is selected/viewed
+  useEffect(() => {
+    if (selectedVariant?.id && typeof selectedVariant.id === 'number') {
+      // Increment view count silently (don't show errors to user)
+      incrementVariantViewCountSilent(selectedVariant.id);
+    }
+  }, [selectedVariant?.id]);
 
   // Get related products
   const relatedProducts = useMemo(() => {
