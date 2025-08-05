@@ -25,6 +25,7 @@ import PrivateRoute from "./components/common/PrivateRoute";
 import CheckoutCart from "./pages/CheckoutCart";
 import Profile from "./pages/Profile";
 import ForgotPassword from "./pages/auth/ForgotPassword";
+import VerifyOtp from "./pages/auth/OtpVerification";
 import ResetPassword from "./pages/auth/ResetPassword";
 import ReturnDelivery from "./components/ReturnDelivery";
 import Blog from "./pages/Blog";
@@ -76,6 +77,7 @@ const App: React.FC = () => {
                 <Route path="login" element={<Login />} />
                 <Route path="register" element={<Register />} />
                 <Route path="forgot-password" element={<ForgotPassword />} />
+                <Route path="verify-otp" element={<VerifyOtp />} />
                 <Route
                   path="reset-password/:token"
                   element={<ResetPassword />}

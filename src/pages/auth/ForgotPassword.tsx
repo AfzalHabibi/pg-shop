@@ -1,41 +1,24 @@
-"use client"
-
-import type React from "react"
-import { useState } from "react"
-import { useForm } from "react-hook-form"
-import { Link } from "react-router-dom"
-import api from "../../api/axiosInstance" // Import axios instance
-import { toast } from "react-toastify"
-
-interface ForgotPasswordInputs {
-  email: string
-}
+import React, { useState } from "react";
+import api from "../../api/axiosInstance";
+import { toast } from "react-toastify";
+import { Link } from "react-router-dom";
 
 const ForgotPassword: React.FC = () => {
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<ForgotPasswordInputs>()
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [emailSent, setEmailSent] = useState(false)
+  const [email, setEmail] = useState("");
+  const [sent, setSent] = useState(false);
 
-  const onSubmit = async (data: ForgotPasswordInputs) => {
-    setIsSubmitting(true)
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
     try {
-      const response = await api.post("/auth/forgot-password", data)
-      if (response.status === 200) {
-        setEmailSent(true)
-        toast.success("Password reset instructions sent to your email!")
-      }
-    } catch (error: any) {
-      toast.error(error.response?.data.msg || "Failed to send reset email. Please try again.")
-    } finally {
-      setIsSubmitting(false)
+      await api.post("/auth/forgot-password", { email });
+      setSent(true);
+      toast.success("If your email exists, you will receive reset instructions.");
+    } catch {
+      toast.error("Failed to send reset instructions.");
     }
-  }
+  };
 
-  if (emailSent) {
+  if (sent) {
     return (
       <div className="login-form w-100">
         <h2 className="fs-36 text-center mb-5">Check Your Email</h2>
@@ -52,7 +35,7 @@ const ForgotPassword: React.FC = () => {
           </p>
         </div>
       </div>
-    )
+    );
   }
 
   return (
@@ -61,25 +44,20 @@ const ForgotPassword: React.FC = () => {
       <p className="text-center mb-4">
         Enter your email address and we'll send you instructions to reset your password.
       </p>
-      <form onSubmit={handleSubmit(onSubmit)}>
+      <form onSubmit={handleSubmit}>
         <div className="mb-4">
           <label className="fs-14">Email Address</label>
           <input
             type="email"
-            className={`form-control ${errors.email ? "is-invalid" : ""}`}
+            className="form-control"
             placeholder="example@mail.com"
-            {...register("email", {
-              required: "Email is required",
-              pattern: {
-                value: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,4}$/,
-                message: "Enter a valid email",
-              },
-            })}
+            value={email}
+            onChange={e => setEmail(e.target.value)}
+            required
           />
-          {errors.email && <div className="invalid-feedback">{errors.email.message}</div>}
         </div>
-        <button type="submit" className="login-button w-100" disabled={isSubmitting}>
-          {isSubmitting ? "Sending..." : "Reset Password"}
+        <button type="submit" className="login-button w-100">
+          Send Reset Link
         </button>
         <div className="text-center mt-4">
           <p className="fs-14 titillium-web-semibold">
@@ -91,7 +69,7 @@ const ForgotPassword: React.FC = () => {
         </div>
       </form>
     </div>
-  )
-}
+  );
+};
 
-export default ForgotPassword
+export default ForgotPassword;
