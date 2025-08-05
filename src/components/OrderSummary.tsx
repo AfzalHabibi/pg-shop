@@ -1,7 +1,6 @@
-"use client"
-
+"use client";
 import type React from "react"
-import "../styles/CheckoutNav.css"
+import "../styles/CheckoutNav.css" // Assuming this path is correct
 
 interface OrderSummaryProps {
   subTotal: number
@@ -13,6 +12,8 @@ interface OrderSummaryProps {
   setButtonText: (text: string) => void
   onPlaceOrder: () => Promise<void>
   isProcessing?: boolean
+  isShippingAddressValid?: boolean // New prop for address validation status
+  selectedShippingCost?: number // New prop to check if shipping is selected
 }
 
 const OrderSummary: React.FC<OrderSummaryProps> = ({
@@ -25,6 +26,8 @@ const OrderSummary: React.FC<OrderSummaryProps> = ({
   setButtonText,
   onPlaceOrder,
   isProcessing = false,
+  isShippingAddressValid = false, // Default to false
+  selectedShippingCost = 0, // Default to 0
 }) => {
   const taxAmount = subTotal * 0.15 // Calculate 15% tax
   const total = subTotal + taxAmount + deliveryCharges
@@ -36,40 +39,49 @@ const OrderSummary: React.FC<OrderSummaryProps> = ({
         return
       }
       setActiveStep("shipping")
-      setButtonText("Proceed to Pay")
+      setButtonText("Proceed to Pay") // This will be updated by CheckoutPage's useEffect
     } else if (activeStep === "shipping") {
-      const shippingForm = document.getElementById("shipping-address-form") as HTMLFormElement
-      if (shippingForm && !shippingForm.checkValidity()) {
-        shippingForm.reportValidity()
+      // In a real app, you'd validate the shipping form here
+      // For this demo, we rely on `isShippingAddressValid` and `selectedShippingCost`
+      if (!isShippingAddressValid) {
+        alert("Please ensure your shipping address is valid.")
         return
       }
-      // Let the form's onSubmit handle the data saving and step change
-      shippingForm.requestSubmit()
+      if (selectedShippingCost <= 0) {
+        alert("Please select a shipping method.")
+        return
+      }
+      setActiveStep("payment")
+      setButtonText("Place Order") // This will be updated by CheckoutPage's useEffect
     } else if (activeStep === "payment") {
       await onPlaceOrder()
     }
   }
 
-  const isButtonDisabled = subTotal === 0 || isProcessing || buttonText === "Use Card Above"
+  // Disable button if cart is empty, processing, or if in shipping step and address/shipping not valid
+  const isButtonDisabled =
+    subTotal === 0 ||
+    isProcessing ||
+    (activeStep === "shipping" && (!isShippingAddressValid || selectedShippingCost <= 0))
 
   return (
     <div className="text-black px-3 ordersummery-container">
       <h6 className="checkout-title p-2">ORDER SUMMARY</h6>
       <div className="d-flex justify-content-between mb-1 py-2 border-top border-secondary pt-3">
         <span>Sub Total</span>
-        <span>Rs. {subTotal.toLocaleString()}</span>
+        <span>Rs. {subTotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
       </div>
       <div className="d-flex justify-content-between mb-1 py-2">
         <span>Tax (15%)</span>
-        <span>Rs. {taxAmount.toLocaleString()}</span>
+        <span>Rs. {taxAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
       </div>
       <div className="d-flex justify-content-between mb-1 py-2">
         <span>Delivery Charges</span>
-        <span>Rs. {deliveryCharges.toLocaleString()}</span>
+        <span>Rs. {deliveryCharges.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
       </div>
       <div className="d-flex justify-content-between border-top border-secondary border-bottom mb-1 py-3">
         <span>TOTAL</span>
-        <span>Rs. {total.toLocaleString()}</span>
+        <span>Rs. {total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
       </div>
       <button
         className="login-button cart w-100 py-2 my-2"
@@ -89,7 +101,6 @@ const OrderSummary: React.FC<OrderSummaryProps> = ({
           buttonText
         )}
       </button>
-
       {buttonText === "Use Card Above" && (
         <small className="text-muted d-block text-center mt-2">Complete your payment using the card form above</small>
       )}
