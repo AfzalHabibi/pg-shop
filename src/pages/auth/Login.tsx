@@ -5,6 +5,8 @@ import { useAuth } from "../../context/AuthContext";
 import api from "../../api/axiosInstance"; // Import axios instance
 import { toast } from "react-toastify";
 
+import PasswordInput from "../../components/ui/PasswordInput";
+
 interface LoginFormInputs {
   email: string;
   password: string;
@@ -67,24 +69,13 @@ const Login: React.FC = () => {
             <div className="invalid-feedback">{errors.email.message}</div>
           )}
         </div>
-        <div className="mb-3">
-          <label className="fs-14 ">Password</label>
-          <input
-            type="password"
-            className={`form-control ${errors.password ? "is-invalid" : ""}`}
-            placeholder="Password"
-            {...register("password", {
-              required: "Password is required",
-              minLength: {
-                value: 6,
-                message: "Password must be at least 6 characters",
-              },
-            })}
-          />
-          {errors.password && (
-            <div className="invalid-feedback">{errors.password.message}</div>
-          )}
-        </div>
+        <PasswordInput
+          label="Password"
+          name="password"
+          register={register}
+          error={errors.password}
+          placeholder="Password"
+        />
         <div className="mb-3 text-end">
           <Link to="/auth/forgot-password" className="forgot-password">
             Forgot Password?

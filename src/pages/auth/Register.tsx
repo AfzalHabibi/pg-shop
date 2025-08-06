@@ -57,8 +57,8 @@ const Register: React.FC = () => {
       const response = await api.post("/auth/customer-signup", formattedData);
       // check if the response is successful and contains the token
       if (response.status === 201) {
-        toast.success("Account created successfully!");
-        navigate("/auth/login"); // Redirect to login after successful registration
+        toast.success("Account created successfully! Please verify OTP sent to your email.");
+        navigate(`/auth/verify-otp?email=${data.email}`);
       }
     } catch (error) {
       toast.error(
