@@ -236,7 +236,7 @@
     /* background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); */
     background: linear-gradient(135deg, var(--greenColor) 0%, var(--lightGreenColor) 100%);
     border: none;
-    padding: 12px 30px;
+    /* padding: 12px 30px; */
     border-radius: 8px;
     font-weight: 600;
     color: white;

@@ -34,25 +34,53 @@ interface PopularVariant {
   };
 }
 
+// Slide content interface
+interface SlideContent {
+  image: string;
+  title: string;
+  subtitle: string;
+  primaryButton: string;
+  secondaryButton: string;
+}
+
 const Landing: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
   const { featuredProducts, featuredProductsLoading } = useSelector((state: RootState) => state.products);
   const { isInWishlist, toggleWishlist } = useWishlist();
   const { popularProducts, popularProductsLoading, popularProductsError } = useSelector((state: RootState) => state.products);
-
+  
   // Type cast popularProducts to PopularVariant[] since that's what the API returns
   const popularVariants = popularProducts as unknown as PopularVariant[];
-
+  
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
   const [currentProductSlide, setCurrentProductSlide] = useState(0);
   const [isProductAutoPlaying, setIsProductAutoPlaying] = useState(true);
-  const [isSliding, setIsSliding] = useState(false);
+  const [isTransitioning, setIsTransitioning] = useState(false);
 
-  const carouselImages = [
-    "h4-rev-img.jpg",
-    "h4-rev-img2.jpg",
-    "h4-rev-img3.jpg"
+  // Dynamic slide content
+  const slideContent: SlideContent[] = [
+    {
+      image: "h4-rev-img.jpg",
+      title: "Pure, handcrafted smudge sticks for deep energy cleansing",
+      subtitle: "Discover our premium collection of smudge sticks sourced from the finest gardens around the world.",
+      primaryButton: "Explore Collection",
+      secondaryButton: "Learn More"
+    },
+    {
+      image: "h4-rev-img2.jpg",
+      title: "Organic herbs and spices for mindful living",
+      subtitle: "Experience the power of nature with our carefully curated selection of organic wellness products.",
+      primaryButton: "Shop Herbs",
+      secondaryButton: "View Benefits"
+    },
+    {
+      image: "h4-rev-img3.jpg",
+      title: "Sacred rituals meet modern wellness",
+      subtitle: "Transform your daily routine with our authentic ceremonial products and healing botanicals.",
+      primaryButton: "Start Journey",
+      secondaryButton: "Read Stories"
+    }
   ];
 
   useEffect(() => {
@@ -79,59 +107,29 @@ const Landing: React.FC = () => {
     console.log("===============================");
   }, [popularProducts, popularProductsLoading, popularProductsError, popularVariants]);
 
-  // Auto-advance carousel
+  // Auto-advance main carousel
   useEffect(() => {
     if (!isAutoPlaying) return;
-
     const timer = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % carouselImages.length);
+      setCurrentSlide((prev) => (prev + 1) % slideContent.length);
     }, 4000);
-
     return () => clearInterval(timer);
-  }, [isAutoPlaying, carouselImages.length]);
+  }, [isAutoPlaying, slideContent.length]);
 
   // Auto-advance product carousel
   useEffect(() => {
-    if (!isProductAutoPlaying || !featuredProducts || featuredProducts.length === 0 || isSliding) return;
-
-    const totalSlides = getTotalSlides();
-    if (totalSlides <= 1) return;
-
+    if (!isProductAutoPlaying || !featuredProducts || featuredProducts.length === 0 || isTransitioning) return;
+    const maxSlides = getMaxSlides();
+    if (maxSlides <= 1) return;
+    
     const timer = setInterval(() => {
-      if (!isSliding) {
-        handleNextSlide();
+      if (!isTransitioning) {
+        setCurrentProductSlide(prev => prev >= maxSlides - 1 ? 0 : prev + 1);
       }
     }, 3000);
-
+    
     return () => clearInterval(timer);
-  }, [isProductAutoPlaying, featuredProducts, isSliding]);
-
-  // Handle Bootstrap carousel events
-  useEffect(() => {
-    const carousel = document.getElementById('featuredProductsCarousel');
-    if (carousel) {
-      const handleSlideEvent = (event: any) => {
-        setCurrentProductSlide(event.to);
-      };
-
-      carousel.addEventListener('slid.bs.carousel', handleSlideEvent);
-
-      return () => {
-        carousel.removeEventListener('slid.bs.carousel', handleSlideEvent);
-      };
-    }
-  }, []);
-
-  // Handle window resize for responsive carousel
-  useEffect(() => {
-    const handleResize = () => {
-      // Reset to first slide on resize to avoid issues
-      setCurrentProductSlide(0);
-    };
-
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
+  }, [isProductAutoPlaying, featuredProducts, isTransitioning]);
 
   // Helper function to get items per slide based on screen size
   const getItemsPerSlide = () => {
@@ -145,107 +143,62 @@ const Landing: React.FC = () => {
     return 5;
   };
 
-  // Helper function to get visible items for the current slide (for one-by-one scrolling)
+  // Helper function to get maximum slides
+  const getMaxSlides = () => {
+    if (!featuredProducts || featuredProducts.length === 0) return 0;
+    const itemsPerSlide = getItemsPerSlide();
+    return Math.max(1, Math.ceil(featuredProducts.length / itemsPerSlide));
+  };
+
+  // Helper function to get visible products for current slide
   const getVisibleProducts = () => {
     if (!featuredProducts || featuredProducts.length === 0) return [];
     
     const itemsPerSlide = getItemsPerSlide();
-    const startIndex = currentProductSlide;
+    const startIndex = currentProductSlide * itemsPerSlide;
     const endIndex = Math.min(startIndex + itemsPerSlide, featuredProducts.length);
     
     return featuredProducts.slice(startIndex, endIndex);
   };
 
-  // Helper function to get total possible slides (for one-by-one scrolling)
-  const getTotalSlides = () => {
-    if (!featuredProducts || featuredProducts.length === 0) return 0;
-    const itemsPerSlide = getItemsPerSlide();
-    return Math.max(0, featuredProducts.length - itemsPerSlide + 1);
-  };
-
-  // Navigation functions for one-by-one scrolling with smooth animation
+  // Navigation functions with smooth transitions
   const handlePrevSlide = () => {
-    const totalSlides = getTotalSlides();
-    if (totalSlides > 1 && !isSliding) {
-      setIsSliding(true);
-      
-      // Add sliding class for animation
-      const carousel = document.getElementById('featuredProductsCarousel');
-      if (carousel) {
-        carousel.classList.add('sliding');
-      }
-      
-      setTimeout(() => {
-        setCurrentProductSlide((prev) => prev > 0 ? prev - 1 : totalSlides - 1);
-        
-        // Remove sliding class after transition
-        setTimeout(() => {
-          if (carousel) {
-            carousel.classList.remove('sliding');
-          }
-          setIsSliding(false);
-        }, 100);
-      }, 50);
-    }
+    if (isTransitioning) return;
+    
+    setIsTransitioning(true);
+    const maxSlides = getMaxSlides();
+    setCurrentProductSlide(prev => prev <= 0 ? maxSlides - 1 : prev - 1);
+    
+    setTimeout(() => setIsTransitioning(false), 500);
   };
 
   const handleNextSlide = () => {
-    const totalSlides = getTotalSlides();
-    if (totalSlides > 1 && !isSliding) {
-      setIsSliding(true);
-      
-      // Add sliding class for animation
-      const carousel = document.getElementById('featuredProductsCarousel');
-      if (carousel) {
-        carousel.classList.add('sliding');
-      }
-      
-      setTimeout(() => {
-        setCurrentProductSlide((prev) => prev < totalSlides - 1 ? prev + 1 : 0);
-        
-        // Remove sliding class after transition
-        setTimeout(() => {
-          if (carousel) {
-            carousel.classList.remove('sliding');
-          }
-          setIsSliding(false);
-        }, 100);
-      }, 50);
-    }
+    if (isTransitioning) return;
+    
+    setIsTransitioning(true);
+    const maxSlides = getMaxSlides();
+    setCurrentProductSlide(prev => prev >= maxSlides - 1 ? 0 : prev + 1);
+    
+    setTimeout(() => setIsTransitioning(false), 500);
   };
 
-  // Smooth slide change for indicators
+  // Handle slide change with smooth transition
   const handleSlideChange = (slideIndex: number) => {
-    if (slideIndex !== currentProductSlide && !isSliding) {
-      setIsSliding(true);
-      
-      const carousel = document.getElementById('featuredProductsCarousel');
-      if (carousel) {
-        carousel.classList.add('sliding');
-      }
-      
-      setTimeout(() => {
-        setCurrentProductSlide(slideIndex);
-        
-        setTimeout(() => {
-          if (carousel) {
-            carousel.classList.remove('sliding');
-          }
-          setIsSliding(false);
-        }, 100);
-      }, 50);
-    }
+    if (slideIndex === currentProductSlide || isTransitioning) return;
+    
+    setIsTransitioning(true);
+    setCurrentProductSlide(slideIndex);
+    
+    setTimeout(() => setIsTransitioning(false), 500);
   };
 
   // Helper function to get product image
   const getProductImage = (product: Product) => {
     if (product.variants && product.variants.length > 0) {
       const featuredVariant = product.variants.find(v => v.isFeatured) || product.variants[0];
-
       if (featuredVariant.variantImages && featuredVariant.variantImages.length > 0) {
         return featuredVariant.variantImages[0].url;
       }
-
       if (featuredVariant.images) {
         const images = Array.isArray(featuredVariant.images) ? featuredVariant.images : JSON.parse(featuredVariant.images || '[]');
         if (images.length > 0) {
@@ -253,7 +206,6 @@ const Landing: React.FC = () => {
         }
       }
     }
-
     return "/images/04-product-01.jpg";
   };
 
@@ -262,7 +214,6 @@ const Landing: React.FC = () => {
     if (!product.variants || product.variants.length === 0) {
       return "USD 0";
     }
-
     const featuredVariant = product.variants.find(v => v.isFeatured) || product.variants[0];
     return `USD ${featuredVariant.price || 0}`;
   };
@@ -272,7 +223,6 @@ const Landing: React.FC = () => {
     if (!product.variants || product.variants.length === 0) {
       return product.name || "Product";
     }
-
     const featuredVariant = product.variants.find(v => v.isFeatured) || product.variants[0];
     return featuredVariant.name || product.name || "Product";
   };
@@ -296,12 +246,10 @@ const Landing: React.FC = () => {
       toast.error("Product variant not available");
       return;
     }
-
     if ((variant.countInStock || 0) <= 0) {
       toast.error("Product is out of stock");
       return;
     }
-
     const cartItem = {
       id: variant.id,
       productId: variant.product?.id || 0,
@@ -316,7 +264,6 @@ const Landing: React.FC = () => {
       maxQuantity: variant.countInStock || 0,
       attributes: variant.attributes
     };
-
     dispatch(addToCart(cartItem));
     toast.success(`${getVariantName(variant)} added to cart!`);
   };
@@ -328,12 +275,10 @@ const Landing: React.FC = () => {
       toast.error("Product variant not available");
       return;
     }
-
     if ((featuredVariant.countInStock || 0) <= 0) {
       toast.error("Product is out of stock");
       return;
     }
-
     const cartItem = {
       id: featuredVariant.id || product.id || 0,
       productId: product.id || 0,
@@ -348,7 +293,6 @@ const Landing: React.FC = () => {
       maxQuantity: featuredVariant.countInStock || 0,
       attributes: featuredVariant.attributes
     };
-
     dispatch(addToCart(cartItem));
     toast.success(`${product.name} added to cart!`);
   };
@@ -360,7 +304,6 @@ const Landing: React.FC = () => {
       toast.error("Product variant not available");
       return;
     }
-
     toggleWishlist(featuredVariant.id);
   };
 
@@ -379,7 +322,7 @@ const Landing: React.FC = () => {
 
   return (
     <main>
-      {/* Enhanced Carousel Section */}
+      {/* Enhanced Carousel Section with Dynamic Content */}
       <div
         id="carouselExampleIndicators"
         className="carousel slide position-relative"
@@ -391,7 +334,7 @@ const Landing: React.FC = () => {
       >
         {/* Indicators */}
         <div className="carousel-indicators">
-          {carouselImages.map((_, index) => (
+          {slideContent.map((_, index) => (
             <button
               key={index}
               type="button"
@@ -405,16 +348,16 @@ const Landing: React.FC = () => {
           ))}
         </div>
 
-        {/* Slides */}
+        {/* Slides with Dynamic Content */}
         <div className="carousel-inner">
-          {carouselImages.map((img, index) => (
+          {slideContent.map((slide, index) => (
             <div
               className={`carousel-item ${index === currentSlide ? "active" : ""}`}
               key={index}
             >
-              <div className="position-relative ">
+              <div className="position-relative">
                 <img
-                  src={`/images/${img}`}
+                  src={`/images/${slide.image}`}
                   className="d-block w-100"
                   alt={`Slide ${index + 1}`}
                   style={{ height: '100vh', objectFit: 'cover' }}
@@ -424,22 +367,22 @@ const Landing: React.FC = () => {
                   style={{ background: 'linear-gradient(45deg, rgba(0,0,0,0.4), rgba(0,0,0,0.2))' }}>
                 </div>
               </div>
-
-              {/* Enhanced Caption Overlay */}
-              <div className="position-absolute top-50 start-0 translate-middle-y ps-5 text-white" style={{ zIndex: 10, marginLeft: "10%", maxWidth: '600px' }}>
-                <div className="animate__animated animate__fadeInUp">
+              {/* Dynamic Caption Overlay */}
+              <div className="position-absolute top-50 start-0 translate-middle-y ps-5 text-white" 
+                   style={{ zIndex: 10, marginLeft: "10%", maxWidth: '600px' }}>
+                <div className={`animate__animated ${index === currentSlide ? 'animate__fadeInUp' : ''}`}>
                   <h1 className="display-4 fw-bold mb-4 lh-1">
-                    Pure, handcrafted smudge sticks for deep energy cleansing
+                    {slide.title}
                   </h1>
                   <p className="lead mb-4 opacity-90">
-                    Discover our premium collection of smudge sticks sourced from the finest gardens around the world.
+                    {slide.subtitle}
                   </p>
                   <div className="d-flex gap-3">
                     <button className="btn btn-light btn-lg rounded-pill px-4 py-2 fw-semibold">
-                      Explore Collection
+                      {slide.primaryButton}
                     </button>
                     <button className="btn btn-outline-light btn-lg rounded-pill px-4 py-2">
-                      Learn More
+                      {slide.secondaryButton}
                     </button>
                   </div>
                 </div>
@@ -475,7 +418,7 @@ const Landing: React.FC = () => {
         </button>
       </div>
 
-      {/* Enhanced Product Carousel */}
+      {/* Enhanced Product Carousel with Smooth Transitions */}
       <section className="product-slider py-5 bg-light">
         <div className="container">
           <div className="text-center mb-5">
@@ -486,16 +429,14 @@ const Landing: React.FC = () => {
           {/* Product Carousel */}
           <div
             id="featuredProductsCarousel"
-            className={`carousel slide ${isSliding ? 'sliding' : ''}`}
-            data-bs-ride="false"
-            data-bs-interval="false"
+            className={`product-carousel-container ${isTransitioning ? 'transitioning' : ''}`}
             onMouseEnter={() => setIsProductAutoPlaying(false)}
             onMouseLeave={() => setIsProductAutoPlaying(true)}
           >
             {/* Carousel Indicators */}
-            {featuredProducts && getTotalSlides() > 1 && (
+            {featuredProducts && getMaxSlides() > 1 && (
               <div className="carousel-indicators">
-                {Array.from({ length: getTotalSlides() }).map((_, index) => (
+                {Array.from({ length: getMaxSlides() }).map((_, index) => (
                   <button
                     key={index}
                     type="button"
@@ -503,117 +444,119 @@ const Landing: React.FC = () => {
                     aria-current={index === currentProductSlide ? "true" : undefined}
                     aria-label={`Slide ${index + 1}`}
                     onClick={() => handleSlideChange(index)}
-                    disabled={isSliding}
+                    disabled={isTransitioning}
                   />
                 ))}
               </div>
             )}
 
             {/* Carousel Content */}
-            <div className="carousel-inner">
+            <div className="carousel-content">
               {featuredProductsLoading ? (
-                // Loading skeleton as single slide
-                <div className="carousel-item active">
-                  <div className="row g-4">
-                    {Array.from({ length: getItemsPerSlide() }).map((_, index) => (
-                      <div 
-                        className={`col-6 col-sm-6 col-md-4 col-lg-${12/getItemsPerSlide()} col-xl-${Math.floor(12/5)}`} 
-                        key={`loading-${index}`}
-                      >
-                        <div className="card border-0 shadow-sm h-100">
-                          <div className="card-body p-3">
-                            <div className="placeholder-glow">
-                              <div className="placeholder bg-secondary rounded-circle mx-auto mb-3"
-                                style={{ width: '170px', height: '170px' }}></div>
-                              <div className="placeholder col-8 mx-auto mb-2"></div>
-                              <div className="placeholder col-6 mx-auto"></div>
-                            </div>
+                // Loading skeleton
+                <div className="row g-4">
+                  {Array.from({ length: getItemsPerSlide() }).map((_, index) => (
+                    <div 
+                      className={`col-6 col-sm-6 col-md-4 col-lg-${Math.floor(12/Math.min(getItemsPerSlide(), 4))} col-xl-${Math.floor(12/5)}`}
+                      key={`loading-${index}`}
+                    >
+                      <div className="card border-0 shadow-sm h-100">
+                        <div className="card-body p-3">
+                          <div className="placeholder-glow">
+                            <div className="placeholder bg-secondary rounded-circle mx-auto mb-3"
+                              style={{ width: '170px', height: '170px' }}></div>
+                            <div className="placeholder col-8 mx-auto mb-2"></div>
+                            <div className="placeholder col-6 mx-auto"></div>
                           </div>
                         </div>
                       </div>
-                    ))}
-                  </div>
+                    </div>
+                  ))}
                 </div>
-              ) : featuredProducts.length > 0 && (
-                // Single slide with visible products
-                <div className="carousel-item active">
-                  <div 
-                    className="row g-4"
-                    style={{
-                      transform: `translateX(${isSliding ? '-20px' : '0'})`,
-                      transition: 'transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94)'
-                    }}
-                  >
-                    {getVisibleProducts().map((product, index) => {
-                      const itemsPerSlide = getItemsPerSlide();
-                      const colClass = itemsPerSlide === 5 ? 'col-xl-2' : 
-                                      itemsPerSlide === 4 ? 'col-lg-3' : 
-                                      itemsPerSlide === 3 ? 'col-md-4' : 
-                                      itemsPerSlide === 2 ? 'col-sm-6' : 'col-12';
-                      
-                      return (
-                        <div 
-                          className={`home-feature-card mb-3 col-6 col-sm-6 col-md-4 ${colClass}`}
-                          key={product.id || `slide-${currentProductSlide}-${index}`}
-                        >
-                          <div className="image-wrapper mx-auto position-relative" style={{ width: '90%', aspectRatio: '1 / 1' }}>
-                            <img
-                              src={getProductImage(product) || "/placeholder.svg"}
-                              alt={getProductName(product)}
-                              className="img-fluid rounded-circle"
-                              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                              onError={(e) => {
-                                e.currentTarget.src = "/images/04-product-01.jpg";
-                              }}
-                            />
-
-                            <div className="hover-icons-featured">
-                              <button
-                                className="btn btn-white btn-sm rounded-circle shadow-sm hover-lift"
-                                onClick={() => handleAddToCart(product)}
-                                title="Add to Cart"
-                              >
-                                <i className="bi bi-cart2 text-dark"></i>
-                              </button>
-                              <button
-                                className="btn btn-white btn-sm rounded-circle shadow-sm hover-lift"
-                                onClick={() => handleWishlistToggle(product)}
-                                title={(() => {
-                                  const featuredVariant = product.variants?.find(v => v.isFeatured) || product.variants?.[0];
-                                  return featuredVariant && isInWishlist(featuredVariant.id) ? "Remove from Wishlist" : "Add to Wishlist";
-                                })()}
-                              >
-                                <i className={`bi ${(() => {
-                                  const featuredVariant = product.variants?.find(v => v.isFeatured) || product.variants?.[0];
-                                  return featuredVariant && isInWishlist(featuredVariant.id) ? 'bi-heart-fill text-danger' : 'bi-heart text-dark';
-                                })()}`}></i>
-                              </button>
-                              <Link to={`/shop-detail/${product.id}`} className="btn btn-white btn-sm rounded-circle shadow-sm hover-lift" title="View Details">
-                                <i className="bi bi-eye"></i>
-                              </Link>
-                            </div>
-                          </div>
-
-                          <div className="text-center">
-                            <h6 className="card-title mb-2 fw-semibold">{getProductName(product)}</h6>
-                            <span className="fw-bold text-success fs-5">{getProductPrice(product)}</span>
+              ) : featuredProducts.length > 0 ? (
+                // Products grid with smooth transitions
+                <div 
+                  className="row g-4 products-grid"
+                  style={{
+                    transform: `translateX(${isTransitioning ? '20px' : '0'})`,
+                    opacity: isTransitioning ? 0.7 : 1,
+                    transition: 'all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94)'
+                  }}
+                >
+                  {getVisibleProducts().map((product, index) => {
+                    const itemsPerSlide = getItemsPerSlide();
+                    const colClass = itemsPerSlide === 5 ? 'col-xl-2' :
+                                     itemsPerSlide === 4 ? 'col-lg-3' :
+                                     itemsPerSlide === 3 ? 'col-md-4' :
+                                     itemsPerSlide === 2 ? 'col-sm-6' : 'col-12';
+                    
+                    return (
+                      <div
+                        className={`home-feature-card mb-3 col-6 col-sm-6 col-md-4 ${colClass}`}
+                        key={`${currentProductSlide}-${product.id}-${index}`}
+                        style={{
+                          transitionDelay: `${index * 50}ms`
+                        }}
+                      >
+                        <div className="image-wrapper mx-auto position-relative" style={{ width: '90%', aspectRatio: '1 / 1' }}>
+                          <img
+                            src={getProductImage(product) || "/placeholder.svg"}
+                            alt={getProductName(product)}
+                            className="img-fluid rounded-circle"
+                            style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                            onError={(e) => {
+                              e.currentTarget.src = "/images/04-product-01.jpg";
+                            }}
+                          />
+                          <div className="hover-icons-featured">
+                            <button
+                              className="btn btn-white btn-sm rounded-circle shadow-sm hover-lift"
+                              onClick={() => handleAddToCart(product)}
+                              title="Add to Cart"
+                            >
+                              <i className="bi bi-cart2 text-dark"></i>
+                            </button>
+                            <button
+                              className="btn btn-white btn-sm rounded-circle shadow-sm hover-lift"
+                              onClick={() => handleWishlistToggle(product)}
+                              title={(() => {
+                                const featuredVariant = product.variants?.find(v => v.isFeatured) || product.variants?.[0];
+                                return featuredVariant && isInWishlist(featuredVariant.id) ? "Remove from Wishlist" : "Add to Wishlist";
+                              })()}
+                            >
+                              <i className={`bi ${(() => {
+                                const featuredVariant = product.variants?.find(v => v.isFeatured) || product.variants?.[0];
+                                return featuredVariant && isInWishlist(featuredVariant.id) ? 'bi-heart-fill text-danger' : 'bi-heart text-dark';
+                              })()}`}></i>
+                            </button>
+                            <Link to={`/shop-detail/${product.id}`} className="btn btn-white btn-sm rounded-circle shadow-sm hover-lift" title="View Details">
+                              <i className="bi bi-eye"></i>
+                            </Link>
                           </div>
                         </div>
-                      );
-                    })}
-                  </div>
+                        <div className="text-center">
+                          <h6 className="card-title mb-2 fw-semibold">{getProductName(product)}</h6>
+                          <span className="fw-bold text-success fs-5">{getProductPrice(product)}</span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="text-center py-5">
+                  <p className="text-muted">No featured products available</p>
                 </div>
               )}
             </div>
 
             {/* Carousel Controls */}
-            {featuredProducts && getTotalSlides() > 1 && (
+            {featuredProducts && getMaxSlides() > 1 && (
               <>
                 <button
                   className="carousel-control-prev"
                   type="button"
                   onClick={handlePrevSlide}
-                  disabled={isSliding}
+                  disabled={isTransitioning}
                   style={{ width: '5%' }}
                 >
                   <div className="bg-white bg-opacity-75 rounded-circle p-3 hover-lift">
@@ -625,7 +568,7 @@ const Landing: React.FC = () => {
                   className="carousel-control-next"
                   type="button"
                   onClick={handleNextSlide}
-                  disabled={isSliding}
+                  disabled={isTransitioning}
                   style={{ width: '5%' }}
                 >
                   <div className="bg-white bg-opacity-75 rounded-circle p-3 hover-lift">
@@ -651,7 +594,7 @@ const Landing: React.FC = () => {
                   "Welcome to [Your Brand Name] – Where Comfort Meets Attitude
                   We craft laid-back, statement-making apparel for free spirits who love bold vibes and effortless style.
                   From cheeky graphic tees to whimsical, flowy pants, every piece is designed for comfort, self-expression,
-                  and everyday magic. Whether you’re lounging, running errands, or making a statement, our unisex fits and
+                  and everyday magic. Whether you're lounging, running errands, or making a statement, our unisex fits and
                   playful designs have you covered. Sustainable fabrics, easy care, and vibes that speak for themselves."
                 </p>
                 <Link to="#" className="btn btn-outline-success btn-lg rounded-pill px-4 py-2 hover-lift">
@@ -757,7 +700,7 @@ const Landing: React.FC = () => {
                 ) : popularVariants && popularVariants.length > 0 ? (
                   <>
                     <img
-                      src={getVariantImage(popularVariants[0])}
+                      src={getVariantImage(popularVariants[0]) || "/placeholder.svg"}
                       alt={getVariantName(popularVariants[0])}
                       className="img-fluid w-100 hover-scale"
                       style={{ height: '500px', objectFit: 'cover' }}
@@ -846,7 +789,7 @@ const Landing: React.FC = () => {
                           <div className="hover-icons" style={{ zIndex: 15 }}>
                             <button
                               className="btn btn-white btn-sm rounded-circle shadow-sm"
-                              onClick={() => handleAddVariantToCart(variant)}
+                              onClick={() => variant && handleAddVariantToCart(variant)}
                               disabled={!variant}
                             >
                               <i className="bi bi-cart2"></i>
