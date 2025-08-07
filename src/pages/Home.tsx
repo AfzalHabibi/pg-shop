@@ -57,6 +57,7 @@ const Landing: React.FC = () => {
   const [currentProductSlide, setCurrentProductSlide] = useState(0);
   const [isProductAutoPlaying, setIsProductAutoPlaying] = useState(true);
   const [isTransitioning, setIsTransitioning] = useState(false);
+  const [windowWidth, setWindowWidth] = useState(typeof window !== 'undefined' ? window.innerWidth : 1200);
 
   // Dynamic slide content
   const slideContent: SlideContent[] = [
@@ -90,20 +91,35 @@ const Landing: React.FC = () => {
     dispatch(fetchPopularProducts()); // Fetch top 5 popular products
   }, [dispatch]);
 
+  // Handle window resize for responsive carousel
+  useEffect(() => {
+    const handleResize = () => {
+      // Update window width state
+      setWindowWidth(window.innerWidth);
+      // Reset to first slide on resize to prevent layout issues
+      setCurrentProductSlide(0);
+      console.log('Window resized to:', window.innerWidth);
+    };
 
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   // Auto-advance main carousel
   useEffect(() => {
     if (!isAutoPlaying) return;
+
     const timer = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % slideContent.length);
     }, 4000);
+
     return () => clearInterval(timer);
   }, [isAutoPlaying, slideContent.length]);
 
-  // Auto-advance product carousel
+  // Auto-advance product carousel (one-by-one movement)
   useEffect(() => {
     if (!isProductAutoPlaying || !featuredProducts || featuredProducts.length === 0 || isTransitioning) return;
+
     const maxSlides = getMaxSlides();
     if (maxSlides <= 1) return;
     
@@ -111,50 +127,79 @@ const Landing: React.FC = () => {
       if (!isTransitioning) {
         setCurrentProductSlide(prev => prev >= maxSlides - 1 ? 0 : prev + 1);
       }
-    }, 3000);
+    }, 4000); // Increased interval for better UX
     
     return () => clearInterval(timer);
-  }, [isProductAutoPlaying, featuredProducts, isTransitioning]);
+  }, [isProductAutoPlaying, featuredProducts, isTransitioning, windowWidth]);
 
   // Helper function to get items per slide based on screen size
   const getItemsPerSlide = () => {
-    if (typeof window !== 'undefined') {
-      if (window.innerWidth < 576) return 1; // xs
-      if (window.innerWidth < 768) return 2; // sm
-      if (window.innerWidth < 992) return 3; // md
-      if (window.innerWidth < 1200) return 4; // lg
-      return 5; // xl and above
+    const width = windowWidth;
+    console.log('Current window width:', width);
+    
+    if (width < 576) {
+      console.log('Returning 2 items (xs)');
+      return 2; // xs
     }
-    return 5;
+    if (width < 768) {
+      console.log('Returning 2 items (sm)');
+      return 2; // sm
+    }
+    if (width < 992) {
+      console.log('Returning 4 items (md)');
+      return 4; // md
+    }
+    if (width < 1200) {
+      console.log('Returning 4 items (lg)');
+      return 4; // lg
+    }
+    console.log('Returning 5 items (xl)');
+    return 5; // xl and above
   };
 
-  // Helper function to get maximum slides
+  // Helper function to get maximum slides (one-by-one movement)
   const getMaxSlides = () => {
     if (!featuredProducts || featuredProducts.length === 0) return 0;
     const itemsPerSlide = getItemsPerSlide();
-    return Math.max(1, Math.ceil(featuredProducts.length / itemsPerSlide));
+    
+    // If we have fewer or equal products than items per slide, show only 1 slide
+    if (featuredProducts.length <= itemsPerSlide) return 1;
+    
+    // For one-by-one movement, we can slide until we reach the last full set
+    // This ensures we always show the full itemsPerSlide count
+    return featuredProducts.length - itemsPerSlide + 1;
   };
 
-  // Helper function to get visible products for current slide
+  // Helper function to get visible products for current slide (ensuring full sets)
   const getVisibleProducts = () => {
     if (!featuredProducts || featuredProducts.length === 0) return [];
     
     const itemsPerSlide = getItemsPerSlide();
-    const startIndex = currentProductSlide * itemsPerSlide;
-    const endIndex = Math.min(startIndex + itemsPerSlide, featuredProducts.length);
+    const startIndex = currentProductSlide;
     
-    return featuredProducts.slice(startIndex, endIndex);
+    // Always ensure we show exactly itemsPerSlide items
+    // If we're near the end, adjust to show the last full set
+    const maxStartIndex = Math.max(0, featuredProducts.length - itemsPerSlide);
+    const adjustedStartIndex = Math.min(startIndex, maxStartIndex);
+    
+    return featuredProducts.slice(adjustedStartIndex, adjustedStartIndex + itemsPerSlide);
   };
 
-  // Navigation functions with smooth transitions
+  // Navigation functions with smooth transitions (one-by-one movement)
   const handlePrevSlide = () => {
     if (isTransitioning) return;
     
     setIsTransitioning(true);
     const maxSlides = getMaxSlides();
-    setCurrentProductSlide(prev => prev <= 0 ? maxSlides - 1 : prev - 1);
     
-    setTimeout(() => setIsTransitioning(false), 500);
+    // Move one step back, ensuring we don't go below 0
+    setCurrentProductSlide(prev => {
+      const newSlide = prev <= 0 ? maxSlides - 1 : prev - 1;
+      console.log('Prev slide:', prev, '->', newSlide, 'maxSlides:', maxSlides);
+      return newSlide;
+    });
+    
+    setTimeout(() => setIsTransitioning(false), 600);
   };
 
   const handleNextSlide = () => {
@@ -162,9 +207,15 @@ const Landing: React.FC = () => {
     
     setIsTransitioning(true);
     const maxSlides = getMaxSlides();
-    setCurrentProductSlide(prev => prev >= maxSlides - 1 ? 0 : prev + 1);
     
-    setTimeout(() => setIsTransitioning(false), 500);
+    // Move one step forward, ensuring we don't exceed maxSlides
+    setCurrentProductSlide(prev => {
+      const newSlide = prev >= maxSlides - 1 ? 0 : prev + 1;
+      console.log('Next slide:', prev, '->', newSlide, 'maxSlides:', maxSlides);
+      return newSlide;
+    });
+    
+    setTimeout(() => setIsTransitioning(false), 600);
   };
 
   // Handle slide change with smooth transition
@@ -174,7 +225,7 @@ const Landing: React.FC = () => {
     setIsTransitioning(true);
     setCurrentProductSlide(slideIndex);
     
-    setTimeout(() => setIsTransitioning(false), 500);
+    setTimeout(() => setIsTransitioning(false), 600);
   };
 
   // Helper function to get product image
@@ -231,10 +282,12 @@ const Landing: React.FC = () => {
       toast.error("Product variant not available");
       return;
     }
+
     if ((variant.countInStock || 0) <= 0) {
       toast.error("Product is out of stock");
       return;
     }
+
     const cartItem = {
       id: variant.id,
       productId: variant.product?.id || 0,
@@ -249,6 +302,7 @@ const Landing: React.FC = () => {
       maxQuantity: variant.countInStock || 0,
       attributes: variant.attributes
     };
+
     dispatch(addToCart(cartItem));
     toast.success(`${getVariantName(variant)} added to cart!`);
   };
@@ -260,10 +314,12 @@ const Landing: React.FC = () => {
       toast.error("Product variant not available");
       return;
     }
+
     if ((featuredVariant.countInStock || 0) <= 0) {
       toast.error("Product is out of stock");
       return;
     }
+
     const cartItem = {
       id: featuredVariant.id || product.id || 0,
       productId: product.id || 0,
@@ -278,6 +334,7 @@ const Landing: React.FC = () => {
       maxQuantity: featuredVariant.countInStock || 0,
       attributes: featuredVariant.attributes
     };
+
     dispatch(addToCart(cartItem));
     toast.success(`${product.name} added to cart!`);
   };
@@ -289,6 +346,7 @@ const Landing: React.FC = () => {
       toast.error("Product variant not available");
       return;
     }
+
     toggleWishlist(featuredVariant.id);
   };
 
@@ -352,9 +410,10 @@ const Landing: React.FC = () => {
                   style={{ background: 'linear-gradient(45deg, rgba(0,0,0,0.4), rgba(0,0,0,0.2))' }}>
                 </div>
               </div>
+
               {/* Dynamic Caption Overlay */}
-              <div className="position-absolute top-50 start-0 translate-middle-y ps-5 text-white" 
-                   style={{ zIndex: 10, marginLeft: "10%", maxWidth: '600px' }}>
+              <div className="position-absolute top-50 start-0 translate-middle-y ps-5 text-white"
+                    style={{ zIndex: 10, marginLeft: "10%", maxWidth: '600px' }}>
                 <div className={`animate__animated ${index === currentSlide ? 'animate__fadeInUp' : ''}`}>
                   <h1 className="display-4 fw-bold mb-4 lh-1">
                     {slide.title}
@@ -389,6 +448,7 @@ const Landing: React.FC = () => {
           </div>
           <span className="visually-hidden">Previous</span>
         </button>
+
         <button
           className="carousel-control-next"
           type="button"
@@ -414,42 +474,26 @@ const Landing: React.FC = () => {
           {/* Product Carousel */}
           <div
             id="featuredProductsCarousel"
-            className={`product-carousel-container ${isTransitioning ? 'transitioning' : ''}`}
+            className={`product-carousel-wrapper ${isTransitioning ? 'transitioning' : ''}`}
             onMouseEnter={() => setIsProductAutoPlaying(false)}
             onMouseLeave={() => setIsProductAutoPlaying(true)}
           >
-            {/* Carousel Indicators */}
-            {featuredProducts && getMaxSlides() > 1 && (
-              <div className="carousel-indicators">
-                {Array.from({ length: getMaxSlides() }).map((_, index) => (
-                  <button
-                    key={index}
-                    type="button"
-                    className={`${index === currentProductSlide ? "active" : ""} rounded-pill`}
-                    aria-current={index === currentProductSlide ? "true" : undefined}
-                    aria-label={`Slide ${index + 1}`}
-                    onClick={() => handleSlideChange(index)}
-                    disabled={isTransitioning}
-                  />
-                ))}
-              </div>
-            )}
-
             {/* Carousel Content */}
-            <div className="carousel-content">
+            <div className="carousel-track-container">
               {featuredProductsLoading ? (
                 // Loading skeleton
-                <div className="row g-4">
+                <div className="carousel-track">
                   {Array.from({ length: getItemsPerSlide() }).map((_, index) => (
-                    <div 
-                      className={`col-6 col-sm-6 col-md-4 col-lg-${Math.floor(12/Math.min(getItemsPerSlide(), 4))} col-xl-${Math.floor(12/5)}`}
-                      key={`loading-${index}`}
-                    >
-                      <div className="card border-0 shadow-sm h-100">
-                        <div className="card-body p-3">
+                    <div className="product-slide" key={`loading-${index}`}>
+                      <div className="product-card-wrapper">
+                        <div className="product-image-container">
                           <div className="placeholder-glow">
-                            <div className="placeholder bg-secondary rounded-circle mx-auto mb-3"
-                              style={{ width: '170px', height: '170px' }}></div>
+                            <div className="placeholder bg-secondary rounded-circle" 
+                              style={{ width: '180px', height: '180px' }}></div>
+                          </div>
+                        </div>
+                        <div className="product-info text-center mt-3">
+                          <div className="placeholder-glow">
                             <div className="placeholder col-8 mx-auto mb-2"></div>
                             <div className="placeholder col-6 mx-auto"></div>
                           </div>
@@ -458,70 +502,76 @@ const Landing: React.FC = () => {
                     </div>
                   ))}
                 </div>
-              ) : featuredProducts.length > 0 ? (
-                // Products grid with smooth transitions
+              ) : featuredProducts && featuredProducts.length > 0 ? (
+                // Products carousel
                 <div 
-                  className="row g-4 products-grid"
+                  className="carousel-track"
                   style={{
-                    transform: `translateX(${isTransitioning ? '20px' : '0'})`,
-                    opacity: isTransitioning ? 0.7 : 1,
-                    transition: 'all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94)'
+                    transform: `translateX(-${currentProductSlide * (100 / getItemsPerSlide())}%)`,
+                    width: `${featuredProducts.length * (100 / getItemsPerSlide())}%`,
+                    transition: isTransitioning ? 'transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94)' : 'none'
                   }}
                 >
-                  {getVisibleProducts().map((product, index) => {
+                  {featuredProducts.map((product, index) => {
                     const itemsPerSlide = getItemsPerSlide();
-                    const colClass = itemsPerSlide === 5 ? 'col-xl-2' :
-                                     itemsPerSlide === 4 ? 'col-lg-3' :
-                                     itemsPerSlide === 3 ? 'col-md-4' :
-                                     itemsPerSlide === 2 ? 'col-sm-6' : 'col-12';
+                    const slideWidth = 100 / featuredProducts.length; // Each item takes equal space in the total width
                     
                     return (
-                      <div
-                        className={`home-feature-card mb-3 col-6 col-sm-6 col-md-4 ${colClass}`}
-                        key={`${currentProductSlide}-${product.id}-${index}`}
-                        style={{
-                          transitionDelay: `${index * 50}ms`
+                      <div 
+                        className="product-slide" 
+                        key={`product-${product.id}-${index}`}
+                        style={{ 
+                          width: `${slideWidth}%`,
+                          minWidth: `${slideWidth}%`,
+                          flexShrink: 0
                         }}
                       >
-                        <div className="image-wrapper mx-auto position-relative" style={{ width: '90%', aspectRatio: '1 / 1' }}>
-                          <img
-                            src={getProductImage(product) || "/placeholder.svg"}
-                            alt={getProductName(product)}
-                            className="img-fluid rounded-circle"
-                            style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                            onError={(e) => {
-                              e.currentTarget.src = "/images/04-product-01.jpg";
-                            }}
-                          />
-                          <div className="hover-icons-featured">
-                            <button
-                              className="btn btn-white btn-sm rounded-circle shadow-sm hover-lift"
-                              onClick={() => handleAddToCart(product)}
-                              title="Add to Cart"
-                            >
-                              <i className="bi bi-cart2 text-dark"></i>
-                            </button>
-                            <button
-                              className="btn btn-white btn-sm rounded-circle shadow-sm hover-lift"
-                              onClick={() => handleWishlistToggle(product)}
-                              title={(() => {
-                                const featuredVariant = product.variants?.find(v => v.isFeatured) || product.variants?.[0];
-                                return featuredVariant && isInWishlist(featuredVariant.id) ? "Remove from Wishlist" : "Add to Wishlist";
-                              })()}
-                            >
-                              <i className={`bi ${(() => {
-                                const featuredVariant = product.variants?.find(v => v.isFeatured) || product.variants?.[0];
-                                return featuredVariant && isInWishlist(featuredVariant.id) ? 'bi-heart-fill text-danger' : 'bi-heart text-dark';
-                              })()}`}></i>
-                            </button>
-                            <Link to={`/shop-detail/${product.id}`} className="btn btn-white btn-sm rounded-circle shadow-sm hover-lift" title="View Details">
-                              <i className="bi bi-eye"></i>
-                            </Link>
+                        <div className="product-card-wrapper">
+                          <div className="product-image-container position-relative">
+                            <img
+                              src={getProductImage(product) || "/placeholder.svg"}
+                              alt={getProductName(product)}
+                              className="product-image"
+                              onError={(e) => {
+                                e.currentTarget.src = "/images/04-product-01.jpg";
+                              }}
+                            />
+                            <div className="product-hover-overlay">
+                              <div className="product-actions">
+                                <button
+                                  className="action-btn"
+                                  onClick={() => handleAddToCart(product)}
+                                  title="Add to Cart"
+                                >
+                                  <i className="bi bi-cart2"></i>
+                                </button>
+                                <button
+                                  className="action-btn"
+                                  onClick={() => handleWishlistToggle(product)}
+                                  title={(() => {
+                                    const featuredVariant = product.variants?.find(v => v.isFeatured) || product.variants?.[0];
+                                    return featuredVariant && isInWishlist(featuredVariant.id) ? "Remove from Wishlist" : "Add to Wishlist";
+                                  })()}
+                                >
+                                  <i className={`bi ${(() => {
+                                    const featuredVariant = product.variants?.find(v => v.isFeatured) || product.variants?.[0];
+                                    return featuredVariant && isInWishlist(featuredVariant.id) ? 'bi-heart-fill text-danger' : 'bi-heart';
+                                  })()}`}></i>
+                                </button>
+                                <Link 
+                                  to={`/shop-detail/${product.id}`} 
+                                  className="action-btn" 
+                                  title="View Details"
+                                >
+                                  <i className="bi bi-eye"></i>
+                                </Link>
+                              </div>
+                            </div>
                           </div>
-                        </div>
-                        <div className="text-center">
-                          <h6 className="card-title mb-2 fw-semibold">{getProductName(product)}</h6>
-                          <span className="fw-bold text-success fs-5">{getProductPrice(product)}</span>
+                          <div className="product-info text-center mt-3">
+                            <h6 className="product-name">{getProductName(product)}</h6>
+                            <span className="product-price">{getProductPrice(product)}</span>
+                          </div>
                         </div>
                       </div>
                     );
@@ -538,31 +588,43 @@ const Landing: React.FC = () => {
             {featuredProducts && getMaxSlides() > 1 && (
               <>
                 <button
-                  className="carousel-control-prev"
+                  className="carousel-control carousel-control-prev"
                   type="button"
                   onClick={handlePrevSlide}
                   disabled={isTransitioning}
-                  style={{ width: '5%' }}
                 >
-                  <div className="bg-white bg-opacity-75 rounded-circle p-3 hover-lift">
-                    <span className="carousel-control-prev-icon" aria-hidden="true"></span>
+                  <div className="control-icon">
+                    <i className="bi bi-chevron-left"></i>
                   </div>
-                  <span className="visually-hidden">Previous</span>
                 </button>
+
                 <button
-                  className="carousel-control-next"
+                  className="carousel-control carousel-control-next"
                   type="button"
                   onClick={handleNextSlide}
                   disabled={isTransitioning}
-                  style={{ width: '5%' }}
                 >
-                  <div className="bg-white bg-opacity-75 rounded-circle p-3 hover-lift">
-                    <span className="carousel-control-next-icon" aria-hidden="true"></span>
+                  <div className="control-icon">
+                    <i className="bi bi-chevron-right"></i>
                   </div>
-                  <span className="visually-hidden">Next</span>
                 </button>
               </>
             )}
+
+            {/* Carousel Indicators */}
+            {/* {featuredProducts && getMaxSlides() > 1 && (
+              <div className="carousel-indicators">
+                {Array.from({ length: getMaxSlides() }).map((_, index) => (
+                  <button
+                    key={index}
+                    type="button"
+                    className={`indicator ${index === currentProductSlide ? "active" : ""}`}
+                    onClick={() => handleSlideChange(index)}
+                    disabled={isTransitioning}
+                  />
+                ))}
+              </div>
+            )} */}
           </div>
         </div>
       </section>
@@ -674,6 +736,7 @@ const Landing: React.FC = () => {
               Discover our most viewed and most ordered products, loved by our customers!
             </p>
           </div>
+
           <div className="row g-4">
             {/* Left: Most popular product variant */}
             <div className="col-12 col-lg-6">
@@ -741,6 +804,7 @@ const Landing: React.FC = () => {
                 )}
               </div>
             </div>
+
             {/* Right: Next 4 most popular product variants */}
             <div className="col-12 col-lg-6">
               <div className="row g-4">
