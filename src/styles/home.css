@@ -5,9 +5,84 @@
   transition: all 0.3s ease;
 }
 
-/* Product Carousel Enhancements */
+/* Enhanced Product Carousel for One-by-One Scrolling */
 #featuredProductsCarousel {
   position: relative;
+  overflow: hidden;
+}
+
+#featuredProductsCarousel .carousel-inner {
+  transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+#featuredProductsCarousel .carousel-item {
+  transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+/* Smooth sliding animation for products */
+#featuredProductsCarousel .row {
+  transition: transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+/* Enhanced smooth animation states */
+#featuredProductsCarousel.sliding {
+  overflow: hidden;
+}
+
+#featuredProductsCarousel.sliding .row {
+  transform: translateX(var(--slide-transform, 0));
+}
+
+/* Individual product card animations */
+#featuredProductsCarousel .home-feature-card {
+  transition: all 0.4s ease;
+  transform: translateX(0);
+}
+
+#featuredProductsCarousel.sliding .home-feature-card {
+  transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+/* Stagger animation for product cards */
+#featuredProductsCarousel .home-feature-card:nth-child(1) {
+  transition-delay: 0ms;
+}
+
+#featuredProductsCarousel .home-feature-card:nth-child(2) {
+  transition-delay: 50ms;
+}
+
+#featuredProductsCarousel .home-feature-card:nth-child(3) {
+  transition-delay: 100ms;
+}
+
+#featuredProductsCarousel .home-feature-card:nth-child(4) {
+  transition-delay: 150ms;
+}
+
+#featuredProductsCarousel .home-feature-card:nth-child(5) {
+  transition-delay: 200ms;
+}
+
+/* Enhanced responsive grid for 5 items on XL screens */
+@media (min-width: 1200px) {
+  .home-feature-card.col-xl-2 {
+    flex: 0 0 auto;
+    width: 20%;
+  }
+}
+
+/* Ensure proper spacing for 5-item layout */
+@media (min-width: 1200px) {
+  #featuredProductsCarousel .row.g-4 {
+    --bs-gutter-x: 1rem;
+    --bs-gutter-y: 1rem;
+  }
+  
+  #featuredProductsCarousel .home-feature-card {
+    padding-left: calc(var(--bs-gutter-x) * 0.5);
+    padding-right: calc(var(--bs-gutter-x) * 0.5);
+  }
 }
 
 #featuredProductsCarousel .carousel-indicators {
@@ -70,6 +145,66 @@
   background-color: #fff !important;
   transform: scale(1.1) !important;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15) !important;
+}
+
+/* Disabled state for buttons during animation */
+#featuredProductsCarousel .carousel-control-prev:disabled,
+#featuredProductsCarousel .carousel-control-next:disabled {
+  opacity: 0.5 !important;
+  pointer-events: none;
+}
+
+#featuredProductsCarousel .carousel-indicators button:disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* Smooth fade effect for product changes */
+#featuredProductsCarousel .home-feature-card {
+  opacity: 1;
+  transition: all 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+#featuredProductsCarousel.sliding .home-feature-card {
+  transition: all 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+/* Enhanced loading state */
+#featuredProductsCarousel .placeholder-glow .placeholder {
+  animation: shimmer 1.5s infinite linear;
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200px 100%;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200px 0;
+  }
+  100% {
+    background-position: calc(200px + 100%) 0;
+  }
+}
+
+/* Add momentum scrolling for touch devices */
+#featuredProductsCarousel {
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Smooth scale animation during transitions */
+#featuredProductsCarousel.sliding .home-feature-card .image-wrapper {
+  transform: scale(0.98);
+  transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+#featuredProductsCarousel .home-feature-card .image-wrapper {
+  transform: scale(1);
+  transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+/* Button hover states during transitions */
+#featuredProductsCarousel.sliding .carousel-control-prev:not(:disabled):hover div,
+#featuredProductsCarousel.sliding .carousel-control-next:not(:disabled):hover div {
+  transform: scale(1.05) !important;
 }
 
 /* Responsive adjustments for product carousel */
@@ -245,7 +380,10 @@
   opacity: 1;
   visibility: visible;
 }
-
+.home-feature-card:hover .image-wrapper {
+  transform: all 0.3s ease-in-out;
+  transform: scale(1.05) !important;
+}
 .collection-section-box-img .hover-icons {
   position: absolute;
   top: 15px;
