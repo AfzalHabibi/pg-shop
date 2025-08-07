@@ -1,22 +1,28 @@
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { fetchOrdersByUserId } from "../redux/slices/orderSlice";
 import { createReview } from "../redux/slices/reviewSlice"
-import { RootState } from "../redux/store";
+import { RootState, AppDispatch } from "../redux/store";
 import { useAuth } from "../context/AuthContext";
 import Loader from "../components/ui/CustomLoader";
 import { useForm } from "react-hook-form";
 import api from "../api/axiosInstance";
 import { toast } from "react-toastify";
 import Swal from "sweetalert2";
-import { Star } from 'lucide-react';
+import { HeartIcon, Star } from 'lucide-react';
 import * as bootstrap from "bootstrap";
 import { addToCart, clearCart } from "../redux/slices/cartSlice";
 import ReviewHistory from "../components/ReviewHistory";
 import { fetchReviews } from "../redux/slices/reviewSlice"
 import { Camera, User, ShoppingBag, Package, Heart, LogOut } from 'lucide-react';
 import { useMemo } from "react";
+import {
+    fetchWishlist,
+    removeFromWishlist,
+    removeFromWishlistByVariant,
+    WishlistItem,
+} from "../redux/slices/wishlistSlice";
 import "../styles/profile.css";
 
 interface ProfileFormInputs {
@@ -116,12 +122,16 @@ const formatDateToYYYYMMDD = (date: string | null | undefined): string => {
 };
 
 const Profile: React.FC = () => {
-  const dispatch = useDispatch();
+  const dispatch = useDispatch<AppDispatch>();
   const { orders, loading } = useSelector((state: RootState) => state.orders);
-  const { reviews } = useSelector((state: RootState) => state.reviews)
+  const { reviews } = useSelector((state: RootState) => state.reviews);
+  const { items: wishlistItems, loading: wishlistLoading, error: wishlistError } = useSelector(
+    (state: RootState) => state.wishlist
+  );
   const navigate = useNavigate();
-  const { userInformation, updateUser } = useAuth();
-  const [activeSection, setActiveSection] = useState<"profile" | "orders" | "reviews">("profile");
+  const location = useLocation();
+  const { userInformation, updateUser, isAuthenticated } = useAuth();
+  const [activeSection, setActiveSection] = useState<"profile" | "orders" | "reviews" | "wishlist">("profile");
   const [showOrderTable, setShowOrderTable] = useState(true);
   const [showReviewTable, setShowReviewTable] = useState(false);
   const [showReviewItemTable, setShowReviewItemTable] = useState(false);
@@ -172,6 +182,22 @@ const Profile: React.FC = () => {
     // @ts-ignore
     dispatch(fetchReviews())
   }, [dispatch])
+
+  // Fetch wishlist when user is authenticated
+  useEffect(() => {
+    if (isAuthenticated && user?.id) {
+      dispatch(fetchWishlist(user.id));
+    }
+  }, [dispatch, isAuthenticated, user?.id]);
+
+  // Handle URL parameters for section navigation
+  useEffect(() => {
+    const urlParams = new URLSearchParams(location.search);
+    const section = urlParams.get('section');
+    if (section && ['profile', 'orders', 'reviews', 'wishlist'].includes(section)) {
+      setActiveSection(section as "profile" | "orders" | "reviews" | "wishlist");
+    }
+  }, [location.search]);
 
   const {
     register,
@@ -301,6 +327,66 @@ const Profile: React.FC = () => {
     } catch (error: any) {
       toast.error(error.response?.data.msg || "Something Went Wrong.");
     }
+  };
+
+  // Wishlist helper functions
+  const getWishlistProductImage = (item: WishlistItem) => {
+    if (item.variant?.variantImages && item.variant.variantImages.length > 0) {
+      return item.variant.variantImages[0].url;
+    }
+    return "/images/04-product-01.jpg";
+  };
+
+  const getWishlistProductName = (item: WishlistItem) => {
+    return item.variant?.name || item.productName || "Product";
+  };
+
+  const getWishlistProductPrice = (item: WishlistItem) => {
+    return item.variant?.price || item.variantPrice || 0;
+  };
+
+  const getWishlistOriginalPrice = (item: WishlistItem) => {
+    return item.variant?.originalPrice || item.variant?.price || item.variantPrice || 0;
+  };
+
+  // Handle remove from wishlist
+  const handleRemoveFromWishlist = async (item: WishlistItem) => {
+    try {
+      if (item.id) {
+        await dispatch(removeFromWishlist(item.id)).unwrap();
+      } else if (item.variantId) {
+        await dispatch(removeFromWishlistByVariant(item.variantId)).unwrap();
+      }
+      toast.success("Item removed from wishlist!");
+    } catch (error: any) {
+      toast.error(error.message || "Failed to remove item from wishlist");
+    }
+  };
+
+  // Handle add to cart from wishlist
+  const handleAddToCartFromWishlist = (item: WishlistItem) => {
+    if (!item.variant) {
+      toast.error("Product variant not available");
+      return;
+    }
+
+    const cartItem = {
+      id: item.variant.id || item.variantId || 0,
+      productId: item.variant.product?.id || 0,
+      variantId: item.variant.id || item.variantId || 0,
+      name: getWishlistProductName(item),
+      price: getWishlistProductPrice(item),
+      originalPrice: getWishlistOriginalPrice(item),
+      sku: item.variant.sku || item.variantSku,
+      quantity: 1,
+      image: getWishlistProductImage(item),
+      type: "product",
+      maxQuantity: 100,
+      attributes: {},
+    };
+
+    dispatch(addToCart(cartItem));
+    toast.success(`${getWishlistProductName(item)} added to cart!`);
   };
 
   const handleReview = (orderId: number) => {
@@ -582,6 +668,15 @@ const Profile: React.FC = () => {
                     >
                       <Star />
                       My Reviews
+                    </a>
+                  </li>
+                  <li className="profile-nav-item">
+                    <a
+                      className={`profile-nav-link ${activeSection === "wishlist" ? "active" : ""}`}
+                      onClick={() => setActiveSection("wishlist")}
+                    >
+                      <HeartIcon />
+                      WishList
                     </a>
                   </li>
                 </ul>
@@ -996,7 +1091,7 @@ const Profile: React.FC = () => {
                                                             </td>
                                                             <td>{item.variant?.name}</td>
                                                             <td>{item.variant?.sku}</td>
-                                                            <td>${item.price.toFixed(2)}</td>
+                                                            <td>USD {item.price.toFixed(2)}</td>
                                                             <td>
                                                               {itemReviewStatus[item.id] ? (
                                                                 <span className="status-badge delivered">
@@ -1061,6 +1156,119 @@ const Profile: React.FC = () => {
                           <ReviewHistory userId={userId} />
                         )}
                       </>
+                    )}
+                  </div>
+                </>
+              )}
+              {activeSection === "wishlist" && (
+                <>
+                  <div className="profile-main-header">
+                    <h1>My Wishlist</h1>
+                    <p>Manage your saved products and favorites</p>
+                  </div>
+                  <div className="profile-section">
+                    {wishlistLoading ? (
+                      <Loader />
+                    ) : wishlistError ? (
+                      <div className="alert alert-danger" role="alert">
+                        Error loading wishlist: {wishlistError}
+                      </div>
+                    ) : wishlistItems.length === 0 ? (
+                      <div className="text-center py-5">
+                        <Heart size={64} className="text-muted mb-3" />
+                        <h4>Your wishlist is empty</h4>
+                        <p className="text-muted mb-4">
+                          Browse our products and add items to your wishlist
+                        </p>
+                        <Link to="/shop" className="btn-primary">
+                          Continue Shopping
+                        </Link>
+                      </div>
+                    ) : (
+                      <div className="row py-3">
+                        <div className="col-12">
+                          <div className="d-flex justify-content-between align-items-center mb-3">
+                            <h4>Saved Items ({wishlistItems.length})</h4>
+                          </div>
+                          <div className="table-responsive">
+                            <table className="table">
+                              <thead>
+                                <tr>
+                                  <th scope="col">Image</th>
+                                  <th scope="col">Name</th>
+                                  <th scope="col">SKU</th>
+                                  <th scope="col">Price</th>
+                                  <th scope="col">Action</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {wishlistItems.map((item: WishlistItem) => (
+                                  <tr key={item.id || item.variantId}>
+                                    <td>
+                                      <div className="d-flex align-items-center gap-3">
+                                        <img
+                                          src={getWishlistProductImage(item)}
+                                          alt={getWishlistProductName(item)}
+                                          className="img-fluid"
+                                          style={{ width: "60px", height: "60px", objectFit: "cover", borderRadius: "8px" }}
+                                        />
+                                      </div>
+                                    </td>
+                                    <td className="align-middle">
+                                      <div>
+                                        <h6 className="mb-1">{getWishlistProductName(item)}</h6>
+                                        <p className="card-text text-muted small mb-0">
+                                          {(item.variant?.detailDescription && item.variant.detailDescription.length > 30)
+                                            ? item.variant.detailDescription.slice(0, 30) + "..."
+                                            : item.variant?.detailDescription || "-"}
+                                        </p>
+                                      </div>
+                                    </td>
+                                    <td className="align-middle">
+                                      {item.variant?.sku || item.variantSku}
+                                    </td>
+                                    <td className="align-middle">
+                                      <span className="fw-bold fs-6">
+                                        USD ${getWishlistProductPrice(item)}
+                                      </span>
+                                      {getWishlistOriginalPrice(item) > getWishlistProductPrice(item) && (
+                                        <span className="text-muted text-decoration-line-through ms-2 small">
+                                          USD ${getWishlistOriginalPrice(item)}
+                                        </span>
+                                      )}
+                                    </td>
+                                    <td className="align-middle">
+                                      <div className="d-flex gap-2">
+                                        <button
+                                          className="btn btn-primary btn-sm"
+                                          onClick={() => handleAddToCartFromWishlist(item)}
+                                        >
+                                          <i className="bi bi-cart-plus me-1"></i>
+                                          Add to Cart
+                                        </button>
+                                        <Link
+                                          to={`/shop-detail/${item.variant?.product?.id || item.variantId}`}
+                                          className="btn btn-outline-secondary btn-sm"
+                                          title="View Details"
+                                        >
+                                          <i className="bi bi-eye"></i>
+                                        </Link>
+                                        <button
+                                          className="btn btn-outline-danger btn-sm"
+                                          onClick={() => handleRemoveFromWishlist(item)}
+                                          title="Remove from Wishlist"
+                                        >
+                                          <i className="bi bi-trash"></i>
+                                        </button>
+                                      </div>
+                                    </td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        </div>
+                      </div>
                     )}
                   </div>
                 </>

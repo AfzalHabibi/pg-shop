@@ -64,6 +64,14 @@ export interface Review {
   title?: string | null;
   comment?: string | null;
   isApproved?: boolean;
+  user?: {
+    id: number;
+    name: string;
+    profileImage?: {
+      id: number;
+      url: string;
+    } | null;
+  };
 }
 export interface Product {
   id?: number

@@ -34,6 +34,15 @@ interface PopularVariant {
   };
 }
 
+// Slide content interface
+interface SlideContent {
+  image: string;
+  title: string;
+  subtitle: string;
+  primaryButton: string;
+  secondaryButton: string;
+}
+
 const Landing: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
   const { featuredProducts, featuredProductsLoading } = useSelector((state: RootState) => state.products);
@@ -45,11 +54,34 @@ const Landing: React.FC = () => {
   
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
+  const [currentProductSlide, setCurrentProductSlide] = useState(0);
+  const [isProductAutoPlaying, setIsProductAutoPlaying] = useState(true);
+  const [isTransitioning, setIsTransitioning] = useState(false);
+  const [windowWidth, setWindowWidth] = useState(typeof window !== 'undefined' ? window.innerWidth : 1200);
 
-  const carouselImages = [
-    "h4-rev-img.jpg",
-    "h4-rev-img2.jpg", 
-    "h4-rev-img3.jpg"
+  // Dynamic slide content
+  const slideContent: SlideContent[] = [
+    {
+      image: "h4-rev-img.jpg",
+      title: "Pure, handcrafted smudge sticks for deep energy cleansing",
+      subtitle: "Discover our premium collection of smudge sticks sourced from the finest gardens around the world.",
+      primaryButton: "Explore Collection",
+      secondaryButton: "Learn More"
+    },
+    {
+      image: "h4-rev-img2.jpg",
+      title: "Organic herbs and spices for mindful living",
+      subtitle: "Experience the power of nature with our carefully curated selection of organic wellness products.",
+      primaryButton: "Shop Herbs",
+      secondaryButton: "View Benefits"
+    },
+    {
+      image: "h4-rev-img3.jpg",
+      title: "Sacred rituals meet modern wellness",
+      subtitle: "Transform your daily routine with our authentic ceremonial products and healing botanicals.",
+      primaryButton: "Start Journey",
+      secondaryButton: "Read Stories"
+    }
   ];
 
   useEffect(() => {
@@ -59,43 +91,150 @@ const Landing: React.FC = () => {
     dispatch(fetchPopularProducts()); // Fetch top 5 popular products
   }, [dispatch]);
 
-  // Console log popular products data when it changes
+  // Handle window resize for responsive carousel
   useEffect(() => {
-    console.log("=== POPULAR PRODUCTS DEBUG ===");
-    console.log("Popular Products Loading:", popularProductsLoading);
-    console.log("Popular Products Error:", popularProductsError);
-    console.log("Popular Products Data:", popularProducts);
-    console.log("Popular Variants (typed):", popularVariants);
-    console.log("Popular Products Length:", popularProducts?.length || 0);
-    if (popularVariants && popularVariants.length > 0) {
-      console.log("First Popular Variant:", popularVariants[0]);
-      console.log("First Variant Image:", getVariantImage(popularVariants[0]));
-      console.log("First Variant Name:", getVariantName(popularVariants[0]));
-      console.log("First Variant Price:", getVariantPrice(popularVariants[0]));
-    }
-    console.log("===============================");
-  }, [popularProducts, popularProductsLoading, popularProductsError, popularVariants]);
+    const handleResize = () => {
+      // Update window width state
+      setWindowWidth(window.innerWidth);
+      // Reset to first slide on resize to prevent layout issues
+      setCurrentProductSlide(0);
+      console.log('Window resized to:', window.innerWidth);
+    };
 
-  // Auto-advance carousel
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  // Auto-advance main carousel
   useEffect(() => {
     if (!isAutoPlaying) return;
+
+    const timer = setInterval(() => {
+      setCurrentSlide((prev) => (prev + 1) % slideContent.length);
+    }, 4000);
+
+    return () => clearInterval(timer);
+  }, [isAutoPlaying, slideContent.length]);
+
+  // Auto-advance product carousel (one-by-one movement)
+  useEffect(() => {
+    if (!isProductAutoPlaying || !featuredProducts || featuredProducts.length === 0 || isTransitioning) return;
+
+    const maxSlides = getMaxSlides();
+    if (maxSlides <= 1) return;
     
     const timer = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % carouselImages.length);
-    }, 4000);
+      if (!isTransitioning) {
+        setCurrentProductSlide(prev => prev >= maxSlides - 1 ? 0 : prev + 1);
+      }
+    }, 4000); // Increased interval for better UX
     
     return () => clearInterval(timer);
-  }, [isAutoPlaying, carouselImages.length]);
+  }, [isProductAutoPlaying, featuredProducts, isTransitioning, windowWidth]);
+
+  // Helper function to get items per slide based on screen size
+  const getItemsPerSlide = () => {
+    const width = windowWidth;
+    console.log('Current window width:', width);
+    
+    if (width < 576) {
+      console.log('Returning 2 items (xs)');
+      return 2; // xs
+    }
+    if (width < 768) {
+      console.log('Returning 2 items (sm)');
+      return 2; // sm
+    }
+    if (width < 992) {
+      console.log('Returning 4 items (md)');
+      return 4; // md
+    }
+    if (width < 1200) {
+      console.log('Returning 4 items (lg)');
+      return 4; // lg
+    }
+    console.log('Returning 5 items (xl)');
+    return 5; // xl and above
+  };
+
+  // Helper function to get maximum slides (one-by-one movement)
+  const getMaxSlides = () => {
+    if (!featuredProducts || featuredProducts.length === 0) return 0;
+    const itemsPerSlide = getItemsPerSlide();
+    
+    // If we have fewer or equal products than items per slide, show only 1 slide
+    if (featuredProducts.length <= itemsPerSlide) return 1;
+    
+    // For one-by-one movement, we can slide until we reach the last full set
+    // This ensures we always show the full itemsPerSlide count
+    return featuredProducts.length - itemsPerSlide + 1;
+  };
+
+  // Helper function to get visible products for current slide (ensuring full sets)
+  const getVisibleProducts = () => {
+    if (!featuredProducts || featuredProducts.length === 0) return [];
+    
+    const itemsPerSlide = getItemsPerSlide();
+    const startIndex = currentProductSlide;
+    
+    // Always ensure we show exactly itemsPerSlide items
+    // If we're near the end, adjust to show the last full set
+    const maxStartIndex = Math.max(0, featuredProducts.length - itemsPerSlide);
+    const adjustedStartIndex = Math.min(startIndex, maxStartIndex);
+    
+    return featuredProducts.slice(adjustedStartIndex, adjustedStartIndex + itemsPerSlide);
+  };
+
+  // Navigation functions with smooth transitions (one-by-one movement)
+  const handlePrevSlide = () => {
+    if (isTransitioning) return;
+    
+    setIsTransitioning(true);
+    const maxSlides = getMaxSlides();
+    
+    // Move one step back, ensuring we don't go below 0
+    setCurrentProductSlide(prev => {
+      const newSlide = prev <= 0 ? maxSlides - 1 : prev - 1;
+      console.log('Prev slide:', prev, '->', newSlide, 'maxSlides:', maxSlides);
+      return newSlide;
+    });
+    
+    setTimeout(() => setIsTransitioning(false), 600);
+  };
+
+  const handleNextSlide = () => {
+    if (isTransitioning) return;
+    
+    setIsTransitioning(true);
+    const maxSlides = getMaxSlides();
+    
+    // Move one step forward, ensuring we don't exceed maxSlides
+    setCurrentProductSlide(prev => {
+      const newSlide = prev >= maxSlides - 1 ? 0 : prev + 1;
+      console.log('Next slide:', prev, '->', newSlide, 'maxSlides:', maxSlides);
+      return newSlide;
+    });
+    
+    setTimeout(() => setIsTransitioning(false), 600);
+  };
+
+  // Handle slide change with smooth transition
+  const handleSlideChange = (slideIndex: number) => {
+    if (slideIndex === currentProductSlide || isTransitioning) return;
+    
+    setIsTransitioning(true);
+    setCurrentProductSlide(slideIndex);
+    
+    setTimeout(() => setIsTransitioning(false), 600);
+  };
 
   // Helper function to get product image
   const getProductImage = (product: Product) => {
     if (product.variants && product.variants.length > 0) {
       const featuredVariant = product.variants.find(v => v.isFeatured) || product.variants[0];
-      
       if (featuredVariant.variantImages && featuredVariant.variantImages.length > 0) {
         return featuredVariant.variantImages[0].url;
       }
-      
       if (featuredVariant.images) {
         const images = Array.isArray(featuredVariant.images) ? featuredVariant.images : JSON.parse(featuredVariant.images || '[]');
         if (images.length > 0) {
@@ -103,18 +242,16 @@ const Landing: React.FC = () => {
         }
       }
     }
-    
     return "/images/04-product-01.jpg";
   };
 
   // Helper function to get product price
   const getProductPrice = (product: Product) => {
     if (!product.variants || product.variants.length === 0) {
-      return "$0";
+      return "USD 0";
     }
-    
     const featuredVariant = product.variants.find(v => v.isFeatured) || product.variants[0];
-    return `$${featuredVariant.price || 0}`;
+    return `USD ${featuredVariant.price || 0}`;
   };
 
   // Helper function to get product name
@@ -122,7 +259,6 @@ const Landing: React.FC = () => {
     if (!product.variants || product.variants.length === 0) {
       return product.name || "Product";
     }
-    
     const featuredVariant = product.variants.find(v => v.isFeatured) || product.variants[0];
     return featuredVariant.name || product.name || "Product";
   };
@@ -133,7 +269,7 @@ const Landing: React.FC = () => {
   };
 
   const getVariantPrice = (variant: PopularVariant) => {
-    return `$${variant?.price || 0}`;
+    return `USD ${variant?.price || 0}`;
   };
 
   const getVariantName = (variant: PopularVariant) => {
@@ -210,7 +346,7 @@ const Landing: React.FC = () => {
       toast.error("Product variant not available");
       return;
     }
-    
+
     toggleWishlist(featuredVariant.id);
   };
 
@@ -229,7 +365,7 @@ const Landing: React.FC = () => {
 
   return (
     <main>
-      {/* Enhanced Carousel Section */}
+      {/* Enhanced Carousel Section with Dynamic Content */}
       <div
         id="carouselExampleIndicators"
         className="carousel slide position-relative"
@@ -241,7 +377,7 @@ const Landing: React.FC = () => {
       >
         {/* Indicators */}
         <div className="carousel-indicators">
-          {carouselImages.map((_, index) => (
+          {slideContent.map((_, index) => (
             <button
               key={index}
               type="button"
@@ -255,41 +391,42 @@ const Landing: React.FC = () => {
           ))}
         </div>
 
-        {/* Slides */}
+        {/* Slides with Dynamic Content */}
         <div className="carousel-inner">
-          {carouselImages.map((img, index) => (
+          {slideContent.map((slide, index) => (
             <div
               className={`carousel-item ${index === currentSlide ? "active" : ""}`}
               key={index}
             >
-              <div className="position-relative ">
+              <div className="position-relative">
                 <img
-                  src={`/images/${img}`}
+                  src={`/images/${slide.image}`}
                   className="d-block w-100"
                   alt={`Slide ${index + 1}`}
                   style={{ height: '100vh', objectFit: 'cover' }}
                 />
                 {/* Enhanced overlay */}
-                <div className="position-absolute top-0 start-0 w-100 h-100" 
-                     style={{ background: 'linear-gradient(45deg, rgba(0,0,0,0.4), rgba(0,0,0,0.2))' }}>
+                <div className="position-absolute top-0 start-0 w-100 h-100"
+                  style={{ background: 'linear-gradient(45deg, rgba(0,0,0,0.4), rgba(0,0,0,0.2))' }}>
                 </div>
               </div>
-              
-              {/* Enhanced Caption Overlay */}
-              <div className="position-absolute top-50 start-0 translate-middle-y ps-5 text-white" style={{ zIndex: 10,marginLeft:"10%" ,maxWidth: '600px' }}>
-                <div className="animate__animated animate__fadeInUp">
+
+              {/* Dynamic Caption Overlay */}
+              <div className="position-absolute top-50 start-0 translate-middle-y ps-5 text-white"
+                    style={{ zIndex: 10, marginLeft: "10%", maxWidth: '600px' }}>
+                <div className={`animate__animated ${index === currentSlide ? 'animate__fadeInUp' : ''}`}>
                   <h1 className="display-4 fw-bold mb-4 lh-1">
-                    Pure, handcrafted smudge sticks for deep energy cleansing
+                    {slide.title}
                   </h1>
                   <p className="lead mb-4 opacity-90">
-                    Discover our premium collection of smudge sticks sourced from the finest gardens around the world.
+                    {slide.subtitle}
                   </p>
                   <div className="d-flex gap-3">
                     <button className="btn btn-light btn-lg rounded-pill px-4 py-2 fw-semibold">
-                      Explore Collection
+                      {slide.primaryButton}
                     </button>
                     <button className="btn btn-outline-light btn-lg rounded-pill px-4 py-2">
-                      Learn More
+                      {slide.secondaryButton}
                     </button>
                   </div>
                 </div>
@@ -299,10 +436,10 @@ const Landing: React.FC = () => {
         </div>
 
         {/* Enhanced Navigation Arrows */}
-        <button 
-          className="carousel-control-prev" 
-          type="button" 
-          data-bs-target="#carouselExampleIndicators" 
+        <button
+          className="carousel-control-prev"
+          type="button"
+          data-bs-target="#carouselExampleIndicators"
           data-bs-slide="prev"
           style={{ width: '5%' }}
         >
@@ -311,10 +448,11 @@ const Landing: React.FC = () => {
           </div>
           <span className="visually-hidden">Previous</span>
         </button>
-        <button 
-          className="carousel-control-next" 
-          type="button" 
-          data-bs-target="#carouselExampleIndicators" 
+
+        <button
+          className="carousel-control-next"
+          type="button"
+          data-bs-target="#carouselExampleIndicators"
           data-bs-slide="next"
           style={{ width: '5%' }}
         >
@@ -325,7 +463,7 @@ const Landing: React.FC = () => {
         </button>
       </div>
 
-      {/* Enhanced Product Slider */}
+      {/* Enhanced Product Carousel with Smooth Transitions */}
       <section className="product-slider py-5 bg-light">
         <div className="container">
           <div className="text-center mb-5">
@@ -333,126 +471,160 @@ const Landing: React.FC = () => {
             <p className="lead text-muted">Handpicked selection of our finest spices and herbs</p>
           </div>
 
-          <div className="row g-4">
-            {featuredProductsLoading ? (
-              // Enhanced Loading skeleton
-              Array.from({ length: 6 }).map((_, index) => (
-                <div className="col-6 col-sm-4 col-md-3 col-lg-3" key={`loading-${index}`}>
-                  <div className="card border-0 shadow-sm h-100">
-                    <div className="card-body p-3">
-                      <div className="placeholder-glow">
-                        <div className="placeholder bg-secondary rounded-circle mx-auto mb-3" 
-                             style={{ width: '120px', height: '120px' }}></div>
-                        <div className="placeholder col-8 mx-auto mb-2"></div>
-                        <div className="placeholder col-6 mx-auto"></div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ))
-            ) : featuredProducts.length > 0 ? (
-              // Enhanced Featured products
-              featuredProducts.map((product, index) => (
-                <div className="col-6 col-sm-4 col-md-3 col-lg-3" key={product.id || index}>
-                  <div className="card border-0 shadow-sm h-100 product-card position-relative overflow-hidden featured-card">
-                    {/* Sale/New badges */}
-                    {product.variants?.[0]?.originalPrice && product.variants[0].originalPrice > (product.variants[0].price || 0) && (
-                      <div className="position-absolute top-0 start-0 m-2" style={{ zIndex: 5 }}>
-                        <span className="badge bg-danger rounded-pill">Featured</span>
-                      </div>
-                    )}
-                    
-                    <div className="card-body p-3 text-center">
-                      <div className="position-relative mb-3">
-                        <div className="image-wrapper mx-auto" style={{ width: '170px', height: '170px' }}>
-                          <img
-                            src={getProductImage(product) || "/placeholder.svg"}
-                            alt={getProductName(product)}
-                            className="img-fluid rounded-circle"
-                            style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                            onError={(e) => {
-                              e.currentTarget.src = "/images/04-product-01.jpg";
-                            }}
-                          />
-                          
-                          {/* Enhanced hover icons */}
-                         
-                        </div>
-                         <div className="hover-icons">
-                            <button
-                              className="btn btn-white btn-sm rounded-circle shadow-sm hover-lift"
-                              onClick={() => handleAddToCart(product)}
-                              title="Add to Cart"
-                            >
-                              <i className="bi bi-cart2 text-dark"></i>
-                            </button>
-                            <button
-                              className="btn btn-white btn-sm rounded-circle shadow-sm hover-lift"
-                              onClick={() => handleWishlistToggle(product)}
-                              title={(() => {
-                                const featuredVariant = product.variants?.find(v => v.isFeatured) || product.variants?.[0];
-                                return featuredVariant && isInWishlist(featuredVariant.id) ? "Remove from Wishlist" : "Add to Wishlist";
-                              })()}
-                            >
-                              <i className={`bi ${(() => {
-                                const featuredVariant = product.variants?.find(v => v.isFeatured) || product.variants?.[0];
-                                return featuredVariant && isInWishlist(featuredVariant.id) ? 'bi-heart-fill text-danger' : 'bi-heart text-dark';
-                              })()}`}></i>
-                            </button>
-                            <Link to={`/shop-detail/${product.id}`} className="btn btn-white btn-sm rounded-circle shadow-sm hover-lift" title="View Details">
-                              <i className="bi bi-eye"></i>
-                            </Link>
+          {/* Product Carousel */}
+          <div
+            id="featuredProductsCarousel"
+            className={`product-carousel-wrapper ${isTransitioning ? 'transitioning' : ''}`}
+            onMouseEnter={() => setIsProductAutoPlaying(false)}
+            onMouseLeave={() => setIsProductAutoPlaying(true)}
+          >
+            {/* Carousel Content */}
+            <div className="carousel-track-container">
+              {featuredProductsLoading ? (
+                // Loading skeleton
+                <div className="carousel-track">
+                  {Array.from({ length: getItemsPerSlide() }).map((_, index) => (
+                    <div className="product-slide" key={`loading-${index}`}>
+                      <div className="product-card-wrapper">
+                        <div className="product-image-container">
+                          <div className="placeholder-glow">
+                            <div className="placeholder bg-secondary rounded-circle" 
+                              style={{ width: '180px', height: '180px' }}></div>
                           </div>
-                      </div>
-                      
-                      <h6 className="card-title mb-2 fw-semibold text-truncate">
-                        {getProductName(product)}
-                      </h6>
-                      <div className="d-flex align-items-center justify-content-center gap-2">
-                        <span className="fw-bold text-success fs-5">{getProductPrice(product)}</span>
-                        {product.variants?.[0]?.originalPrice && product.variants[0].originalPrice > (product.variants[0].price || 0) && (
-                          <span className="text-muted text-decoration-line-through small">
-                            ${product.variants[0].originalPrice}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ))
-            ) : (
-              // Enhanced Fallback products
-              [
-                "bay-leaf.jpg",
-                "04-product-01.jpg",
-                "04-product-02.jpg",
-                "04-product-03.jpg",
-                "04-product-05.jpg",
-                "04-product-06.jpg",
-              ].map((img, index) => (
-                <div className="col-6 col-sm-4 col-md-3 col-lg-3" key={index}>
-                  <div className="card border-0 shadow-sm h-100 product-card">
-                    <div className="card-body p-3 text-center position-relative">
-                      <div className="image-wrapper mx-auto mb-3" style={{ width: '170px', height: '170px' }}>
-                        <img 
-                          src={`/images/${img}`} 
-                          alt="product" 
-                          className="img-fluid rounded-circle"
-                          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                        />
-                      </div>
-                      <div className="hover-icons">
-                          <button className="btn btn-white btn-sm rounded-circle shadow-sm">
-                            <i className="bi bi-cart2 text-dark"></i>
-                          </button>
                         </div>
-                      <h6 className="card-title mb-2 fw-semibold">Bay Leaf</h6>
-                      <span className="fw-bold text-success fs-5">$21</span>
+                        <div className="product-info text-center mt-3">
+                          <div className="placeholder-glow">
+                            <div className="placeholder col-8 mx-auto mb-2"></div>
+                            <div className="placeholder col-6 mx-auto"></div>
+                          </div>
+                        </div>
+                      </div>
                     </div>
-                  </div>
+                  ))}
                 </div>
-              ))
+              ) : featuredProducts && featuredProducts.length > 0 ? (
+                // Products carousel
+                <div 
+                  className="carousel-track"
+                  style={{
+                    transform: `translateX(-${currentProductSlide * (100 / getItemsPerSlide())}%)`,
+                    width: `${featuredProducts.length * (100 / getItemsPerSlide())}%`,
+                    transition: isTransitioning ? 'transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94)' : 'none'
+                  }}
+                >
+                  {featuredProducts.map((product, index) => {
+                    const itemsPerSlide = getItemsPerSlide();
+                    const slideWidth = 100 / featuredProducts.length; // Each item takes equal space in the total width
+                    
+                    return (
+                      <div 
+                        className="product-slide" 
+                        key={`product-${product.id}-${index}`}
+                        style={{ 
+                          width: `${slideWidth}%`,
+                          minWidth: `${slideWidth}%`,
+                          flexShrink: 0
+                        }}
+                      >
+                        <div className="product-card-wrapper">
+                          <div className="product-image-container position-relative">
+                            <img
+                              src={getProductImage(product) || "/placeholder.svg"}
+                              alt={getProductName(product)}
+                              className="product-image"
+                              onError={(e) => {
+                                e.currentTarget.src = "/images/04-product-01.jpg";
+                              }}
+                            />
+                            <div className="product-hover-overlay">
+                              <div className="product-actions">
+                                <button
+                                  className="action-btn"
+                                  onClick={() => handleAddToCart(product)}
+                                  title="Add to Cart"
+                                >
+                                  <i className="bi bi-cart2"></i>
+                                </button>
+                                <button
+                                  className="action-btn"
+                                  onClick={() => handleWishlistToggle(product)}
+                                  title={(() => {
+                                    const featuredVariant = product.variants?.find(v => v.isFeatured) || product.variants?.[0];
+                                    return featuredVariant && isInWishlist(featuredVariant.id) ? "Remove from Wishlist" : "Add to Wishlist";
+                                  })()}
+                                >
+                                  <i className={`bi ${(() => {
+                                    const featuredVariant = product.variants?.find(v => v.isFeatured) || product.variants?.[0];
+                                    return featuredVariant && isInWishlist(featuredVariant.id) ? 'bi-heart-fill text-danger' : 'bi-heart';
+                                  })()}`}></i>
+                                </button>
+                                <Link 
+                                  to={`/shop-detail/${product.id}`} 
+                                  className="action-btn" 
+                                  title="View Details"
+                                >
+                                  <i className="bi bi-eye"></i>
+                                </Link>
+                              </div>
+                            </div>
+                          </div>
+                          <div className="product-info text-center mt-3">
+                            <h6 className="product-name">{getProductName(product)}</h6>
+                            <span className="product-price">{getProductPrice(product)}</span>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="text-center py-5">
+                  <p className="text-muted">No featured products available</p>
+                </div>
+              )}
+            </div>
+
+            {/* Carousel Controls */}
+            {featuredProducts && getMaxSlides() > 1 && (
+              <>
+                <button
+                  className="carousel-control carousel-control-prev"
+                  type="button"
+                  onClick={handlePrevSlide}
+                  disabled={isTransitioning}
+                >
+                  <div className="control-icon">
+                    <i className="bi bi-chevron-left"></i>
+                  </div>
+                </button>
+
+                <button
+                  className="carousel-control carousel-control-next"
+                  type="button"
+                  onClick={handleNextSlide}
+                  disabled={isTransitioning}
+                >
+                  <div className="control-icon">
+                    <i className="bi bi-chevron-right"></i>
+                  </div>
+                </button>
+              </>
             )}
+
+            {/* Carousel Indicators */}
+            {/* {featuredProducts && getMaxSlides() > 1 && (
+              <div className="carousel-indicators">
+                {Array.from({ length: getMaxSlides() }).map((_, index) => (
+                  <button
+                    key={index}
+                    type="button"
+                    className={`indicator ${index === currentProductSlide ? "active" : ""}`}
+                    onClick={() => handleSlideChange(index)}
+                    disabled={isTransitioning}
+                  />
+                ))}
+              </div>
+            )} */}
           </div>
         </div>
       </section>
@@ -467,9 +639,9 @@ const Landing: React.FC = () => {
                 <h2 className="display-4 fw-bold mb-4 text-dark">Peony Apparel</h2>
                 <p className="lead text-muted mb-4 lh-lg">
                   "Welcome to [Your Brand Name] – Where Comfort Meets Attitude
-                  We craft laid-back, statement-making apparel for free spirits who love bold vibes and effortless style. 
-                  From cheeky graphic tees to whimsical, flowy pants, every piece is designed for comfort, self-expression, 
-                  and everyday magic. Whether you’re lounging, running errands, or making a statement, our unisex fits and 
+                  We craft laid-back, statement-making apparel for free spirits who love bold vibes and effortless style.
+                  From cheeky graphic tees to whimsical, flowy pants, every piece is designed for comfort, self-expression,
+                  and everyday magic. Whether you're lounging, running errands, or making a statement, our unisex fits and
                   playful designs have you covered. Sustainable fabrics, easy care, and vibes that speak for themselves."
                 </p>
                 <Link to="#" className="btn btn-outline-success btn-lg rounded-pill px-4 py-2 hover-lift">
@@ -480,17 +652,17 @@ const Landing: React.FC = () => {
             <div className="col-md-6">
               <div className="row g-3">
                 <div className="col-6">
-                  <img 
-                    src="/images/bg-1.jpg" 
-                    alt="bg-1" 
+                  <img
+                    src="/images/bg-1.jpg"
+                    alt="bg-1"
                     className="img-fluid rounded-3 shadow hover-lift"
                     style={{ height: '400px', objectFit: 'cover' }}
                   />
                 </div>
                 <div className="col-6">
-                  <img 
-                    src="/images/bg-2.jpg" 
-                    alt="bg-2" 
+                  <img
+                    src="/images/bg-2.jpg"
+                    alt="bg-2"
                     className="img-fluid rounded-3 shadow hover-lift mt-4"
                     style={{ height: '400px', objectFit: 'cover' }}
                   />
@@ -515,11 +687,11 @@ const Landing: React.FC = () => {
                 />
               </div>
             </div>
-            <div className="col-lg-6 d-flex align-items-center" 
-                 style={{ 
-                   background: 'linear-gradient(135deg, #eaf6ec 0%, #f8f9fa 100%)',
-                   minHeight: '500px'
-                 }}>
+            <div className="col-lg-6 d-flex align-items-center"
+              style={{
+                background: 'linear-gradient(135deg, #eaf6ec 0%, #f8f9fa 100%)',
+                minHeight: '500px'
+              }}>
               <div className="p-5 text-center w-100">
                 <div className="mb-4">
                   <img
@@ -564,18 +736,19 @@ const Landing: React.FC = () => {
               Discover our most viewed and most ordered products, loved by our customers!
             </p>
           </div>
+
           <div className="row g-4">
             {/* Left: Most popular product variant */}
             <div className="col-12 col-lg-6">
-              <div className="collection-section-box-img rounded-3 shadow-lg overflow-hidden position-relative">
+              <div className="collection-section-box-img rounded-3 shadow-lg overflow-hidden position-relative h-100">
                 {popularProductsLoading ? (
-                  <div className="bg-light d-flex align-items-center justify-content-center" style={{height: '100%', minHeight: 400}}>
+                  <div className="bg-light d-flex align-items-center justify-content-center" style={{ height: '100%', minHeight: 400 }}>
                     <div className="spinner-border text-success" />
                   </div>
                 ) : popularVariants && popularVariants.length > 0 ? (
                   <>
                     <img
-                      src={getVariantImage(popularVariants[0])}
+                      src={getVariantImage(popularVariants[0]) || "/placeholder.svg"}
                       alt={getVariantName(popularVariants[0])}
                       className="img-fluid w-100 hover-scale"
                       style={{ height: '500px', objectFit: 'cover' }}
@@ -604,18 +777,18 @@ const Landing: React.FC = () => {
                         <i className="bi bi-eye"></i>
                       </Link>
                     </div>
-                    <div className="position-absolute bottom-0 start-0 w-100 p-4 text-white" 
-                         style={{ 
-                           background: 'linear-gradient(transparent, rgba(0,0,0,0.7))',
-                           backgroundSize: '100% 200%',
-                           backgroundPosition: 'bottom'
-                         }}>
+                    <div className="position-absolute bottom-0 start-0 w-100 p-4 text-white"
+                      style={{
+                        background: 'linear-gradient(transparent, rgba(0,0,0,0.7))',
+                        backgroundSize: '100% 200%',
+                        backgroundPosition: 'bottom'
+                      }}>
                       <h3 className="fw-bold mb-2">{getVariantName(popularVariants[0])}</h3>
                       <div className="d-flex align-items-center gap-2">
                         <span className="fs-5 fw-semibold">{getVariantPrice(popularVariants[0])}</span>
                         {popularVariants[0]?.originalPrice && popularVariants[0].originalPrice > popularVariants[0].price && (
                           <span className="text-decoration-line-through text-light opacity-75">
-                            ${popularVariants[0].originalPrice}
+                            USD {popularVariants[0].originalPrice}
                           </span>
                         )}
                       </div>
@@ -631,81 +804,82 @@ const Landing: React.FC = () => {
                 )}
               </div>
             </div>
+
             {/* Right: Next 4 most popular product variants */}
             <div className="col-12 col-lg-6">
               <div className="row g-4">
                 {popularProductsLoading
                   ? Array.from({ length: 4 }).map((_, idx) => (
-                      <div className="col-6" key={`popular-loading-${idx}`}>
-                        <div className="card border-0 shadow-sm h-100">
-                          <div className="card-body p-3">
-                            <div className="placeholder-glow">
-                              <div className="placeholder bg-secondary rounded mb-3" style={{ width: '100%', height: '200px' }}></div>
-                              <div className="placeholder col-8 mx-auto mb-2"></div>
-                              <div className="placeholder col-6 mx-auto"></div>
-                            </div>
+                    <div className="col-6" key={`popular-loading-${idx}`}>
+                      <div className="card border-0 shadow-sm h-100">
+                        <div className="card-body p-3">
+                          <div className="placeholder-glow">
+                            <div className="placeholder bg-secondary rounded mb-3" style={{ width: '100%', height: '200px' }}></div>
+                            <div className="placeholder col-8 mx-auto mb-2"></div>
+                            <div className="placeholder col-6 mx-auto"></div>
                           </div>
                         </div>
                       </div>
-                    ))
+                    </div>
+                  ))
                   : (popularVariants?.slice(1, 5).length > 0
-                      ? popularVariants.slice(1, 5)
-                      : [null, null, null, null]
-                    ).map((variant, idx) => (
-                      <div className="col-6" key={`popular-item-${idx}`}>
-                        <div className="card border-0 shadow-sm hover-lift position-relative overflow-hidden spice-card h-100">
-                          <div className="position-relative">
-                            <img
-                              src={variant ? getVariantImage(variant) : "/images/04-product-10.jpg"}
-                              alt={variant ? getVariantName(variant) : "Product"}
-                              className="card-img-top"
-                              style={{ height: '200px', objectFit: 'cover' }}
-                            />
-                            <div className="hover-icons" style={{ zIndex: 15 }}>
-                              <button
-                                className="btn btn-white btn-sm rounded-circle shadow-sm"
-                                onClick={() => handleAddVariantToCart(variant)}
-                                disabled={!variant}
-                              >
-                                <i className="bi bi-cart2"></i>
-                              </button>
-                              <button
-                                className="btn btn-white btn-sm rounded-circle shadow-sm"
-                                onClick={() => {
-                                  if (variant) {
-                                    toggleWishlist(variant.id);
-                                  }
-                                }}
-                                disabled={!variant}
-                              >
-                                <i className="bi bi-heart"></i>
-                              </button>
-                              <Link
-                                to={variant ? `/shop-detail/${variant.product?.id || variant.id}` : "#"}
-                                className="btn btn-white btn-sm rounded-circle shadow-sm"
-                              >
-                                <i className="bi bi-eye"></i>
-                              </Link>
-                            </div>
+                    ? popularVariants.slice(1, 5)
+                    : [null, null, null, null]
+                  ).map((variant, idx) => (
+                    <div className="col-6" key={`popular-item-${idx}`}>
+                      <div className="card border-0 shadow-sm hover-lift position-relative overflow-hidden spice-card h-100">
+                        <div className="position-relative">
+                          <img
+                            src={variant ? getVariantImage(variant) : "/images/04-product-10.jpg"}
+                            alt={variant ? getVariantName(variant) : "Product"}
+                            className="card-img-top"
+                            style={{ height: '200px', objectFit: 'cover' }}
+                          />
+                          <div className="hover-icons" style={{ zIndex: 15 }}>
+                            <button
+                              className="btn btn-white btn-sm rounded-circle shadow-sm"
+                              onClick={() => variant && handleAddVariantToCart(variant)}
+                              disabled={!variant}
+                            >
+                              <i className="bi bi-cart2"></i>
+                            </button>
+                            <button
+                              className="btn btn-white btn-sm rounded-circle shadow-sm"
+                              onClick={() => {
+                                if (variant) {
+                                  toggleWishlist(variant.id);
+                                }
+                              }}
+                              disabled={!variant}
+                            >
+                              <i className="bi bi-heart"></i>
+                            </button>
+                            <Link
+                              to={variant ? `/shop-detail/${variant.product?.id || variant.id}` : "#"}
+                              className="btn btn-white btn-sm rounded-circle shadow-sm"
+                            >
+                              <i className="bi bi-eye"></i>
+                            </Link>
                           </div>
-                          <div className="card-body text-center">
-                            <h6 className="card-title fw-semibold text-truncate">
-                              {variant ? getVariantName(variant) : "Product"}
-                            </h6>
-                            <div className="d-flex align-items-center justify-content-center gap-2">
-                              <span className="fw-bold text-success fs-5">
-                                {variant ? getVariantPrice(variant) : "$37"}
+                        </div>
+                        <div className="card-body text-center">
+                          <h6 className="card-title fw-semibold text-truncate">
+                            {variant ? getVariantName(variant) : "Product"}
+                          </h6>
+                          <div className="d-flex align-items-center justify-content-center gap-2">
+                            <span className="fw-bold text-success fs-5">
+                              {variant ? getVariantPrice(variant) : "USD 37"}
+                            </span>
+                            {variant?.originalPrice && variant.originalPrice > variant.price && (
+                              <span className="text-muted text-decoration-line-through small">
+                                USD {variant.originalPrice}
                               </span>
-                              {variant?.originalPrice && variant.originalPrice > variant.price && (
-                                <span className="text-muted text-decoration-line-through small">
-                                  ${variant.originalPrice}
-                                </span>
-                              )}
-                            </div>
+                            )}
                           </div>
                         </div>
                       </div>
-                    ))}
+                    </div>
+                  ))}
               </div>
             </div>
           </div>
@@ -732,9 +906,9 @@ const Landing: React.FC = () => {
             ].map((img, index) => (
               <div className="col-6 col-md-4 col-lg-2" key={index}>
                 <div className="client-card p-3">
-                  <img 
-                    src={`/images/${img}`} 
-                    alt={`Client ${index + 1}`} 
+                  <img
+                    src={`/images/${img}`}
+                    alt={`Client ${index + 1}`}
                     className="img-fluid opacity-75 hover-opacity-100 transition-all"
                     style={{ filter: 'grayscale(100%)', transition: 'all 0.3s ease' }}
                     onMouseEnter={(e) => e.currentTarget.style.filter = 'grayscale(0%)'}
@@ -752,18 +926,18 @@ const Landing: React.FC = () => {
         <div className="container-fluid p-0">
           <div className="row g-0 shadow-lg rounded-3 overflow-hidden mx-3">
             <div className="col-lg-4">
-              <img 
-                src="/images/h4-img5.png" 
-                alt="Left Image" 
+              <img
+                src="/images/h4-img5.png"
+                alt="Left Image"
                 className="img-fluid w-100 h-100"
                 style={{ objectFit: 'cover', minHeight: '400px' }}
               />
             </div>
             <div className="col-lg-4 d-flex align-items-center justify-content-center text-center text-white"
-                 style={{ 
-                   background: 'linear-gradient(135deg, #18534b 0%, #2d6a5f 100%)',
-                   minHeight: '400px'
-                 }}>
+              style={{
+                background: 'linear-gradient(135deg, #18534b 0%, #2d6a5f 100%)',
+                minHeight: '400px'
+              }}>
               <div className="p-4">
                 <img
                   src="/images/h4-img6.png"
@@ -772,8 +946,8 @@ const Landing: React.FC = () => {
                   style={{ width: '150px', height: '150px', objectFit: 'cover' }}
                 />
                 <h2 className="display-6 fw-bold mb-4">Paradise on your plate</h2>
-                <Link 
-                  to="/shop" 
+                <Link
+                  to="/shop"
                   className="btn btn-light btn-lg rounded-pill px-4 py-2 fw-semibold hover-lift"
                 >
                   Shop now
@@ -781,9 +955,9 @@ const Landing: React.FC = () => {
               </div>
             </div>
             <div className="col-lg-4">
-              <img 
-                src="/images/h4-img7.jpg" 
-                alt="Right Image" 
+              <img
+                src="/images/h4-img7.jpg"
+                alt="Right Image"
                 className="img-fluid w-100 h-100"
                 style={{ objectFit: 'cover', minHeight: '400px' }}
               />
@@ -819,9 +993,9 @@ const Landing: React.FC = () => {
             {images.map((img, idx) => (
               <div className="col-6 col-sm-4 col-md-3 col-lg-3" key={idx}>
                 <div className="picture-card position-relative overflow-hidden rounded-3 shadow-sm hover-lift">
-                  <img 
-                    src={`/images/${img}`} 
-                    alt={`pic-${idx + 1}`} 
+                  <img
+                    src={`/images/${img}`}
+                    alt={`pic-${idx + 1}`}
                     className="img-fluid w-100"
                     style={{ aspectRatio: '1/1', objectFit: 'cover' }}
                   />

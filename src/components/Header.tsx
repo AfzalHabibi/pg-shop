@@ -1,5 +1,5 @@
 "use client";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
@@ -13,6 +13,7 @@ import { fetchWishlistCount, fetchWishlist } from "../redux/slices/wishlistSlice
 
 const Header: React.FC = () => {
   const location = useLocation();
+  const navigate = useNavigate();
   const dispatch = useDispatch<AppDispatch>();
   const { isAuthenticated, userInformation, logout } = useAuth();
   const [currentProfileImage, setCurrentProfileImage] = useState<string>("");
@@ -60,6 +61,16 @@ const Header: React.FC = () => {
   const handleCartClick = () => {
     if (cartItemsCount > 0) {
       setIsCartOpen(true);
+    }
+  };
+
+  // Handle wishlist navigation
+  const handleWishlistClick = () => {
+    if (isAuthenticated) {
+      // Navigate to profile page and let it handle setting the wishlist section
+      navigate('/profile?section=wishlist');
+    } else {
+      navigate('/auth/login');
     }
   };
 
@@ -199,7 +210,10 @@ const Header: React.FC = () => {
 
             <div className="navbar-nav ms-auto d-flex align-items-center gap-3">
               <div className="position-relative">
-                <Link className="nav-link" to="/wishlist">
+                <button
+                  onClick={handleWishlistClick}
+                  className="nav-link bg-transparent border-0"
+                >
                   <span
                     className={isAboutPage && !isScrolled ? "text-white" : ""}
                   >
@@ -208,7 +222,7 @@ const Header: React.FC = () => {
                   {wishlistItemsCount > 0 && (
                     <span className="cart-badge">{wishlistItemsCount}</span>
                   )}
-                </Link>
+                </button>
               </div>
 
               <div className="position-relative">
@@ -250,7 +264,7 @@ const Header: React.FC = () => {
                         src={currentProfileImage}
                         alt="User Avatar"
                         className="user-avatar"
-                        style={{ width: "36px", height: "36px", borderRadius: "50%", border: "2px solid #ccc" }}
+                        style={{ width: "36px", height: "36px", borderRadius: "50%", border: "2px solid #ccc" ,objectFit: "cover" }}
                       />
                     </Link>
                     <Link

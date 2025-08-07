@@ -5,6 +5,535 @@
   transition: all 0.3s ease;
 }
 
+/* ===== PRODUCT CAROUSEL STYLES ===== */
+
+.product-carousel-wrapper {
+  position: relative;
+  overflow: hidden;
+  /* padding: 0 80px 60px 80px; */
+  padding: 0;
+}
+
+.carousel-track-container {
+  overflow: hidden;
+  width: 100%;
+}
+
+.carousel-track {
+  display: flex;
+  flex-wrap: nowrap;
+  will-change: transform;
+  /* Remove default transition - we'll add it conditionally via JS */
+}
+
+.product-slide {
+  flex: 0 0 auto;
+  padding: 0 15px;
+  box-sizing: border-box;
+  /* Ensure consistent sizing */
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.product-card-wrapper {
+  width: 100%;
+  max-width: 200px;
+  margin: 0 auto;
+}
+
+.product-image-container {
+  width: 180px;
+  height: 180px;
+  margin: 0 auto;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #f8f9fa;
+  border: 3px solid #fff;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.product-image-container:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+.product-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.product-image-container:hover .product-image {
+  transform: scale(1.05);
+}
+
+.product-hover-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s ease;
+  border-radius: 50%;
+}
+
+.product-image-container:hover .product-hover-overlay {
+  opacity: 1;
+  visibility: visible;
+}
+
+.product-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.action-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.95);
+  color: #333;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+}
+
+.action-btn:hover {
+  background: #fff;
+  transform: translateY(-2px) scale(1.1);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  color: #28a745;
+}
+
+.product-info {
+  padding: 0 10px;
+}
+
+.product-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 5px;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.product-price {
+  font-size: 16px;
+  font-weight: 700;
+  color: #28a745;
+}
+
+/* Carousel Controls */
+.carousel-control {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 50px;
+  height: 50px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  z-index: 10;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.product-carousel-wrapper:hover .carousel-control {
+  opacity: 1;
+}
+
+.carousel-control-prev {
+  left: 15px;
+}
+
+.carousel-control-next {
+  right: 15px;
+}
+
+.carousel-control:disabled {
+  opacity: 0.3 !important;
+  cursor: not-allowed;
+}
+
+.control-icon {
+  width: 50px;
+  height: 50px;
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+}
+
+.carousel-control:hover .control-icon {
+  background: #fff;
+  transform: scale(1.1);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+}
+
+.control-icon i {
+  font-size: 18px;
+  color: #333;
+}
+
+/* Carousel Indicators */
+.carousel-indicators {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 30px;
+}
+
+.indicator {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: none;
+  background: #ccc;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.indicator.active {
+  background: #28a745;
+  transform: scale(1.2);
+}
+
+.indicator:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Responsive Design - Ensure consistent item display */
+@media (min-width: 1200px) {
+  /* XL: Show 5 items */
+  .carousel-track-container {
+    /* The visible area shows 5 items */
+  }
+}
+
+@media (min-width: 992px) and (max-width: 1199.98px) {
+  /* LG: Show 4 items */
+  /* .product-carousel-wrapper {
+    padding: 0 60px 60px 60px;
+    padding: 0;
+  } */
+}
+
+@media (min-width: 768px) and (max-width: 991.98px) {
+  /* MD: Show 3 items */
+  /* .product-carousel-wrapper {
+    padding: 0 60px 60px 60px;
+    padding: 0;
+  } */
+  
+  .product-image-container {
+    width: 160px;
+    height: 160px;
+  }
+}
+
+@media (min-width: 576px) and (max-width: 767.98px) {
+  /* SM: Show 2 items */
+  /* .product-carousel-wrapper {
+    padding: 0 40px 60px 40px;
+    padding: 0;
+  } */
+  
+  .product-image-container {
+    width: 160px;
+    height: 160px;
+  }
+}
+
+@media (max-width: 575.98px) {
+  /* XS: Show 1 item */
+  /* .product-carousel-wrapper {
+    padding: 0 20px 60px 20px;
+  }
+   */
+  .carousel-control {
+    display: none;
+  }
+  
+  .product-image-container {
+    width: 150px;
+    height: 150px;
+  }
+  
+  .product-hover-overlay {
+    opacity: 1;
+    visibility: visible;
+    background: rgba(0, 0, 0, 0.2);
+  }
+}
+
+/* Loading Animation */
+@keyframes shimmer {
+  0% {
+    background-position: -200px 0;
+  }
+  100% {
+    background-position: calc(200px + 100%) 0;
+  }
+}
+
+.placeholder-glow .placeholder {
+  animation: shimmer 1.5s infinite linear;
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200px 100%;
+}
+
+/* Smooth Transitions */
+.product-carousel-wrapper.transitioning .product-slide {
+  transition: all 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+/* Prevent interaction during transition */
+.product-carousel-wrapper.transitioning .product-slide {
+  pointer-events: none;
+}
+
+.product-carousel-wrapper:not(.transitioning) .product-slide {
+  pointer-events: auto;
+}
+
+/* Products Grid Container - NEW WRAPPER */
+.products-grid-container {
+  width: 100%;
+  overflow: hidden;
+}
+
+/* Products Grid with CSS Transform Animation */
+.products-grid {
+  display: flex;
+  flex-wrap: nowrap;
+  transition: transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  will-change: transform;
+  width: calc(100% * var(--total-items) / var(--items-per-slide));
+}
+
+/* Calculate CSS custom properties for responsive grid */
+.products-grid {
+  --total-items: 10; /* This should be set dynamically via JS if needed */
+  --items-per-slide: 5; /* Default for XL screens */
+}
+
+/* Ultra-specific selectors to override any Bootstrap classes */
+#featuredProductsCarousel .product-carousel-container .products-grid .home-feature-card {
+  flex: 0 0 auto;
+  transition: all 0.4s ease;
+  opacity: 1;
+  transform: translateY(0);
+  box-sizing: border-box;
+  position: relative;
+  padding: 0;
+  margin: 0;
+}
+
+/* Responsive widths for one-by-one sliding - FIXED CALCULATIONS */
+@media (min-width: 1200px) {
+  .products-grid {
+    --items-per-slide: 5;
+  }
+  
+  #featuredProductsCarousel .product-carousel-container .products-grid .home-feature-card {
+    width: 20% !important; /* 100% / 5 items */
+    min-width: 20% !important;
+    max-width: 20% !important;
+    flex-basis: 20% !important;
+    flex-shrink: 0 !important;
+    flex-grow: 0 !important;
+  }
+}
+
+@media (min-width: 992px) and (max-width: 1199.98px) {
+  .products-grid {
+    --items-per-slide: 4;
+  }
+  
+  #featuredProductsCarousel .product-carousel-container .products-grid .home-feature-card {
+    width: 25% !important; /* 100% / 4 items */
+    min-width: 25% !important;
+    max-width: 25% !important;
+    flex-basis: 25% !important;
+    flex-shrink: 0 !important;
+    flex-grow: 0 !important;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 991.98px) {
+  .products-grid {
+    --items-per-slide: 3;
+  }
+  
+  #featuredProductsCarousel .product-carousel-container .products-grid .home-feature-card {
+    width: 33.333% !important; /* 100% / 3 items */
+    min-width: 33.333% !important;
+    max-width: 33.333% !important;
+    flex-basis: 33.333% !important;
+    flex-shrink: 0 !important;
+    flex-grow: 0 !important;
+  }
+}
+
+@media (min-width: 576px) and (max-width: 767.98px) {
+  .products-grid {
+    --items-per-slide: 2;
+  }
+  
+  #featuredProductsCarousel .product-carousel-container .products-grid .home-feature-card {
+    width: 50% !important; /* 100% / 2 items */
+    min-width: 50% !important;
+    max-width: 50% !important;
+    flex-basis: 50% !important;
+    flex-shrink: 0 !important;
+    flex-grow: 0 !important;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .products-grid {
+    --items-per-slide: 1;
+  }
+  
+  #featuredProductsCarousel .product-carousel-container .products-grid .home-feature-card {
+    width: 100% !important; /* 100% / 1 item */
+    min-width: 100% !important;
+    max-width: 100% !important;
+    flex-basis: 100% !important;
+    flex-shrink: 0 !important;
+    flex-grow: 0 !important;
+  }
+}
+
+/* Smooth transition states */
+.product-carousel-container.transitioning .products-grid {
+  transition: transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.product-carousel-container.transitioning .home-feature-card {
+  transition: all 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+/* Staggered animation for product cards during transition */
+.transitioning .products-grid .home-feature-card:nth-child(1) {
+  transition-delay: 0ms;
+}
+.transitioning .products-grid .home-feature-card:nth-child(2) {
+  transition-delay: 50ms;
+}
+.transitioning .products-grid .home-feature-card:nth-child(3) {
+  transition-delay: 100ms;
+}
+.transitioning .products-grid .home-feature-card:nth-child(4) {
+  transition-delay: 150ms;
+}
+.transitioning .products-grid .home-feature-card:nth-child(5) {
+  transition-delay: 200ms;
+}
+
+/* Enhanced responsive grid for 5 items on XL screens */
+@media (min-width: 1200px) {
+  .home-feature-card.col-xl-2 {
+    flex: 0 0 auto;
+    width: 20%;
+  }
+}
+
+/* Ensure proper spacing for 5-item layout */
+@media (min-width: 1200px) {
+  #featuredProductsCarousel .row.g-4 {
+    --bs-gutter-x: 1rem;
+    --bs-gutter-y: 1rem;
+  }
+  
+  #featuredProductsCarousel .home-feature-card {
+    padding-left: calc(var(--bs-gutter-x) * 0.5);
+    padding-right: calc(var(--bs-gutter-x) * 0.5);
+  }
+}
+
+/* Smooth fade effect for product changes */
+#featuredProductsCarousel .home-feature-card {
+  opacity: 1;
+  transition: all 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+#featuredProductsCarousel.sliding .home-feature-card {
+  transition: all 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+/* Add momentum scrolling for touch devices */
+#featuredProductsCarousel {
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Smooth scale animation during transitions */
+#featuredProductsCarousel.sliding .home-feature-card .image-wrapper {
+  transform: scale(0.98);
+  transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+#featuredProductsCarousel .home-feature-card .image-wrapper {
+  transform: scale(1);
+  transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+/* Button hover states during transitions */
+#featuredProductsCarousel.sliding .carousel-control-prev:not(:disabled):hover div,
+#featuredProductsCarousel.sliding .carousel-control-next:not(:disabled):hover div {
+  transform: scale(1.05) !important;
+}
+
+/* Responsive adjustments for product carousel */
+@media (max-width: 991.98px) {
+  #featuredProductsCarousel .carousel-control-prev,
+  #featuredProductsCarousel .carousel-control-next {
+    display: none !important;
+  }
+  
+  #featuredProductsCarousel .carousel-indicators {
+    bottom: -40px;
+  }
+}
+
+@media (max-width: 575.98px) {
+  #featuredProductsCarousel {
+    margin-bottom: 60px;
+  }
+  
+  #featuredProductsCarousel .carousel-indicators {
+    bottom: -30px;
+  }
+  
+  .product-card .hover-icons {
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+}
+
 /* Enhanced hover effects */
 .hover-lift {
   transition: transform 0.3s ease, box-shadow 0.3s ease;
@@ -72,12 +601,11 @@
   transition: all 0.3s ease !important;
 }
 
-.carousel {
+.carousel#featuredProductsCarousel {
   margin-top: 0 !important;
-  min-height: 100vh !important;
-  height: 100vh !important;
+  min-height: auto !important;
+  height: auto !important;
   position: relative;
-  /* padding: 0 !important; */
   overflow: hidden;
 }
 
@@ -134,6 +662,30 @@
 }
 
 /* Hover icons for collection section */
+.hover-icons-featured {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s ease;
+  z-index: 10;
+}
+
+.home-feature-card:hover .hover-icons-featured {
+  opacity: 1;
+  visibility: visible;
+}
+
+.home-feature-card:hover .image-wrapper {
+  transition: all 0.3s ease-in-out;
+  transform: scale(1.05) !important;
+}
+
 .collection-section-box-img .hover-icons {
   position: absolute;
   top: 50%;
@@ -266,38 +818,22 @@
   .display-4 {
     font-size: 2.5rem !important;
   }
-
+  
   .display-5 {
     font-size: 2rem !important;
   }
-
+  
   .display-6 {
     font-size: 1.75rem !important;
   }
-
+  
   .product-card:hover {
     transform: none;
   }
-
+  
   .hover-lift:hover {
     transform: none;
   }
-}
-
-/* Loading animations */
-@keyframes shimmer {
-  0% {
-    background-position: -200px 0;
-  }
-  100% {
-    background-position: calc(200px + 100%) 0;
-  }
-}
-
-.placeholder-glow .placeholder {
-  animation: shimmer 2s infinite linear;
-  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
-  background-size: 200px 100%;
 }
 
 /* Enhanced focus states for accessibility */
@@ -334,4 +870,86 @@ button:focus {
 .carousel-control-next:hover div {
   background-color: rgba(255, 255, 255, 0.4) !important;
   transform: scale(1.1);
+}
+
+/* Hover Icons for Featured Products */
+.hover-icons-featured .btn {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(255, 255, 255, 0.95) !important;
+  border: none !important;
+  backdrop-filter: blur(10px);
+  transition: all 0.3s ease;
+}
+
+.hover-icons-featured .btn:hover {
+  background-color: #fff !important;
+  transform: translateY(-3px) scale(1.1);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2) !important;
+}
+
+/* Disable pointer events during transition to prevent jerky interactions */
+.product-carousel-container.transitioning .home-feature-card {
+  pointer-events: none;
+}
+
+.product-carousel-container:not(.transitioning) .home-feature-card {
+  pointer-events: auto;
+}
+
+/* Enhanced Product Cards */
+.home-feature-card {
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.home-feature-card:hover {
+  transform: translateY(-5px);
+}
+
+/* Responsive Design for Product Carousel */
+@media (max-width: 1199.98px) {
+  .product-carousel-container {
+    padding: 0 50px;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .product-carousel-container {
+    padding: 0 40px;
+  }
+  
+  .product-carousel-container .carousel-control-prev,
+  .product-carousel-container .carousel-control-next {
+    display: none !important;
+  }
+  
+  .product-carousel-container .carousel-indicators {
+    bottom: -40px;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .product-carousel-container {
+    padding: 0 20px;
+    margin-bottom: 60px;
+  }
+  
+  .product-carousel-container .carousel-indicators {
+    bottom: -30px;
+  }
+  
+  .hover-icons-featured {
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .product-carousel-container {
+    padding: 0 10px;
+  }
 }

@@ -1,49 +1,83 @@
 import React from "react";
 import "../styles/CheckoutNav.css";
-import { MapPin, ShoppingCart, Truck } from "lucide-react";
+import { MapPin, ShoppingCart, CreditCard, Check } from "lucide-react";
 
 interface CheckoutNavProps {
   activeStep?: "cart" | "shipping" | "payment";
-  onTabClick?: (tab: "cart" | "shipping" | "payment") => void; // Add callback for tab click
+  onTabClick?: (tab: "cart" | "shipping" | "payment") => void;
 }
 
 const CheckoutNav: React.FC<CheckoutNavProps> = ({
   activeStep = "cart",
   onTabClick,
 }) => {
+  const steps = [
+    { key: "cart", icon: ShoppingCart, label: "Cart Details", number: 1 },
+    { key: "shipping", icon: MapPin, label: "Shipping Address", number: 2 },
+    { key: "payment", icon: CreditCard, label: "Payment", number: 3 },
+  ];
+
+  const getStepStatus = (stepKey: string) => {
+    const currentIndex = steps.findIndex(step => step.key === activeStep);
+    const stepIndex = steps.findIndex(step => step.key === stepKey);
+    
+    if (stepIndex < currentIndex) return "completed";
+    if (stepIndex === currentIndex) return "active";
+    return "inactive";
+  };
+
   return (
-    <div className="checkout-nav mb-5">
-      <h1 className="checkout-title mb-5">CheckOut</h1>
-      <div className="steps-container mb-3 ">
-        <div
-          id="cart-detail-tab"
-          className={`step ${activeStep === "cart" ? "active" : ""}`}
-          onClick={() => onTabClick?.("cart")} // Handle tab click
-        >
-          <ShoppingCart
-            className="step-icon"
-            stroke="currentColor"
-            fill="none"
+    <div className="checkout-nav">
+      <div className="checkout-header">
+        <h1 className="checkout-title">Secure Checkout</h1>
+        <p className="checkout-subtitle">Complete your purchase in 3 simple steps</p>
+      </div>
+      
+      <div className="progress-container">
+        {/* <div className="progress-bar">
+          <div 
+            className="progress-fill" 
+            style={{ 
+              width: `${(steps.findIndex(step => step.key === activeStep) + 1) * 33.33}%` 
+            }}
           />
-          <span className="step-label">Cart Details</span>
-        </div>
-        <div className="step-line"></div>
-        <div
-          id="shipping-address-tab"
-          className={`step ${activeStep === "shipping" ? "active" : ""}`}
-          onClick={() => onTabClick?.("shipping")} // Handle tab click
-        >
-          <MapPin className="step-icon" stroke="currentColor" fill="none" />
-          <span className="step-label">Shipping Address</span>
-        </div>
-        <div className="step-line"></div>
-        <div
-          id="payment-tab"
-          className={`step ${activeStep === "payment" ? "active" : ""}`}
-          onClick={() => onTabClick?.("payment")} // Handle tab click
-        >
-          <i className="fa fa-credit-card step-icon"></i>
-          <span className="step-label">Payment</span>
+        </div> */}
+        
+        <div className="steps-container">
+          {steps.map((step, index) => {
+            const Icon = step.icon;
+            const status = getStepStatus(step.key);
+            
+            return (
+              <React.Fragment key={step.key}>
+                <div
+                  className={`step step-${status}`}
+                  onClick={() => onTabClick?.(step.key as "cart" | "shipping" | "payment")}
+                >
+                  <div className="step-circle">
+                    {status === "completed" ? (
+                      <Check className="step-icon check-icon" />
+                    ) : (
+                      <Icon className="step-icon" />
+                    )}
+                    <span className="step-number">{step.number}</span>
+                  </div>
+                  <div className="step-content">
+                    <span className="step-label">{step.label}</span>
+                    <span className="step-description">
+                      {step.key === "cart" && "Review your items"}
+                      {step.key === "shipping" && "Enter delivery details"}
+                      {step.key === "payment" && "Complete your order"}
+                    </span>
+                  </div>
+                </div>
+                
+                {index < steps.length - 1 && (
+                  <div className={`step-connector ${status === "completed" ? "completed" : ""}`} />
+                )}
+              </React.Fragment>
+            );
+          })}
         </div>
       </div>
     </div>
