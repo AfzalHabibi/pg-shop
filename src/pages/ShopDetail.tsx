@@ -51,6 +51,8 @@ const ShopDetail: React.FC = () => {
   const [hoverRating, setHoverRating] = useState(0);
   const [hoveredRating, setHoveredRating] = useState<number | null>(null);
   const [selectedVariant, setSelectedVariant] = useState<any>(null);
+  const [selectedSize, setSelectedSize] = useState<string>("");
+  const [selectedColor, setSelectedColor] = useState<string>("");
   const [activeThumbnailIndex, setActiveThumbnailIndex] = useState(0);
   const [activeTab, setActiveTab] = useState("description");
 
@@ -75,41 +77,6 @@ const ShopDetail: React.FC = () => {
     dispatch(fetchProducts({}));
   }, [dispatch, id]);
 
-  // Set default variant and main image when product loads
-  useEffect(() => {
-    if (product) {
-      if (product.variants && product.variants.length > 0) {
-        const defaultVariant =
-          product.variants.find((v) => v.isDefault) || product.variants[0];
-        setSelectedVariant(defaultVariant);
-        const variantImages =
-          defaultVariant.variantImages || defaultVariant.images;
-        let imgUrl = "/images/shop-img-01.jpg";
-        if (variantImages && variantImages.length > 0) {
-          imgUrl = Array.isArray(variantImages)
-            ? variantImages[0].url || variantImages[0]
-            : variantImages;
-        }
-        setMainImage(imgUrl);
-        setActiveThumbnailIndex(0);
-      } else {
-        const defaultVariant = {
-          id: product.id,
-          name: product.name,
-          price: product.minPrice || 0,
-          originalPrice: product.maxPrice || product.minPrice || 0,
-          sku: product.sku,
-          countInStock: 999,
-          images: [],
-          variantImages: [],
-        };
-        setSelectedVariant(defaultVariant);
-        setMainImage("/images/shop-img-01.jpg");
-        setActiveThumbnailIndex(0);
-      }
-    }
-  }, [product]);
-
   // Handle scroll to review form when redirected from login
   useEffect(() => {
     if (location.state?.scrollToReviews) {
@@ -122,6 +89,99 @@ const ShopDetail: React.FC = () => {
       return () => clearTimeout(timer);
     }
   }, [location.state]);
+
+  // Helper function to get available colors for a selected size
+  const getAvailableColorsForSize = (size: string) => {
+    if (!product?.variants) return [];
+    return [
+      ...new Set(
+        product.variants
+          .filter((v) => v.size === size && v.color)
+          .map((v) => v.color)
+      ),
+    ];
+  };
+
+  // Helper function to find variant by size and color combination
+  const findVariantBySelection = (size: string, color: string) => {
+    if (!product?.variants) return null;
+    return product.variants.find((v) => v.size === size && v.color === color);
+  };
+
+  // Effect to update variant when size or color selection changes
+  useEffect(() => {
+    if (!product?.variants) return;
+
+    let variant = null;
+    
+    if (selectedSize && selectedColor) {
+      // Both size and color selected - find exact match
+      variant = findVariantBySelection(selectedSize, selectedColor);
+    } else if (selectedSize && !selectedColor) {
+      // Only size selected - find first variant with that size
+      variant = product.variants.find((v) => v.size === selectedSize);
+    } else if (!selectedSize && selectedColor) {
+      // Only color selected - find first variant with that color
+      variant = product.variants.find((v) => v.color === selectedColor);
+    }
+
+    if (variant) {
+      setSelectedVariant(variant);
+      const variantImages = variant.variantImages || variant.images;
+      if (variantImages && variantImages.length > 0) {
+        const imageUrl = Array.isArray(variantImages)
+          ? variantImages[0].url || variantImages[0]
+          : variantImages;
+        setMainImage(imageUrl || "/images/shop-img-01.jpg");
+      }
+    }
+  }, [selectedSize, selectedColor, product?.variants]);
+
+  // Set default size and color when product loads
+  useEffect(() => {
+    if (product?.variants && product.variants.length > 0) {
+      const defaultVariant =
+        product.variants.find((v) => v.isDefault) || product.variants[0];
+      
+      // Set default size and color from the default variant
+      if (defaultVariant.size) setSelectedSize(defaultVariant.size);
+      if (defaultVariant.color) setSelectedColor(defaultVariant.color);
+      
+      setSelectedVariant(defaultVariant);
+      const variantImages = defaultVariant.variantImages || defaultVariant.images;
+      let imgUrl = "/images/shop-img-01.jpg";
+      if (variantImages && variantImages.length > 0) {
+        imgUrl = Array.isArray(variantImages)
+          ? variantImages[0].url || variantImages[0]
+          : variantImages;
+      }
+      setMainImage(imgUrl);
+      setActiveThumbnailIndex(0);
+    } else if (product) {
+      // Reset size and color for products without variants
+      setSelectedSize("");
+      setSelectedColor("");
+      
+      const defaultVariant = {
+        id: product.id,
+        name: product.name,
+        price: product.minPrice || 0,
+        originalPrice: product.maxPrice || product.minPrice || 0,
+        sku: product.sku,
+        countInStock: 999,
+        images: [],
+        variantImages: [],
+      };
+      setSelectedVariant(defaultVariant);
+      setMainImage("/images/shop-img-01.jpg");
+      setActiveThumbnailIndex(0);
+    } else {
+      // Reset everything when no product
+      setSelectedSize("");
+      setSelectedColor("");
+      setSelectedVariant(null);
+    }
+  }, [product]);
 
   // Calculate average rating from reviews
   const averageRating = useMemo(() => {
@@ -1099,33 +1159,14 @@ const ShopDetail: React.FC = () => {
                             key={size}
                             type="button"
                             className={`size-option ${
-                              selectedVariant?.size === size ? "active" : ""
+                              selectedSize === size ? "active" : ""
                             }`}
                             onClick={() => {
-                              const color = selectedVariant?.color;
-                              let variant;
-                              if (color) {
-                                variant = product.variants.find(
-                                  (v) => v.size === size && v.color === color
-                                );
-                              }
-                              if (!variant) {
-                                variant = product.variants.find(
-                                  (v) => v.size === size
-                                );
-                              }
-                              if (variant) {
-                                setSelectedVariant(variant);
-                                const variantImages =
-                                  variant.variantImages || variant.images;
-                                if (variantImages && variantImages.length > 0) {
-                                  const imageUrl = Array.isArray(variantImages)
-                                    ? variantImages[0].url || variantImages[0]
-                                    : variantImages;
-                                  setMainImage(
-                                    imageUrl || "/images/shop-img-01.jpg"
-                                  );
-                                }
+                              setSelectedSize(size);
+                              // Reset color selection when size changes if the current color is not available for this size
+                              const availableColors = getAvailableColorsForSize(size);
+                              if (selectedColor && !availableColors.includes(selectedColor)) {
+                                setSelectedColor("");
                               }
                             }}
                           >
@@ -1145,14 +1186,22 @@ const ShopDetail: React.FC = () => {
                       <label className="variant-label">Color:</label>
                       <div className="color-options">
                         {(() => {
-                          const variantColors = [
-                            ...new Set(
-                              product.variants
-                                .map((v) => v.color)
-                                .filter(Boolean)
-                            ),
-                          ];
-                          return variantColors.map((color) => {
+                          // Get available colors based on selected size
+                          let availableColors;
+                          if (selectedSize) {
+                            availableColors = getAvailableColorsForSize(selectedSize);
+                          } else {
+                            // Show all colors if no size is selected
+                            availableColors = [
+                              ...new Set(
+                                product.variants
+                                  .map((v) => v.color)
+                                  .filter(Boolean)
+                              ),
+                            ];
+                          }
+
+                          return availableColors.map((color) => {
                             const colorObj = DEFAULT_COLORS.find(
                               (c) =>
                                 c.value.toLowerCase() ===
@@ -1178,7 +1227,7 @@ const ShopDetail: React.FC = () => {
                               return yiq >= 128 ? "#222" : "#fff";
                             }
 
-                            const isActive = selectedVariant?.color === color;
+                            const isActive = selectedColor === color;
                             return (
                               <button
                                 key={color}
@@ -1191,38 +1240,7 @@ const ShopDetail: React.FC = () => {
                                   color: getContrastYIQ(colorObj.hex),
                                 }}
                                 onClick={() => {
-                                  const size = selectedVariant?.size;
-                                  let variant;
-                                  if (size) {
-                                    variant = product.variants.find(
-                                      (v) =>
-                                        v.color === color && v.size === size
-                                    );
-                                  }
-                                  if (!variant) {
-                                    variant = product.variants.find(
-                                      (v) => v.color === color
-                                    );
-                                  }
-                                  if (variant) {
-                                    setSelectedVariant(variant);
-                                    const variantImages =
-                                      variant.variantImages || variant.images;
-                                    if (
-                                      variantImages &&
-                                      variantImages.length > 0
-                                    ) {
-                                      const imageUrl = Array.isArray(
-                                        variantImages
-                                      )
-                                        ? variantImages[0].url ||
-                                          variantImages[0]
-                                        : variantImages;
-                                      setMainImage(
-                                        imageUrl || "/images/shop-img-01.jpg"
-                                      );
-                                    }
-                                  }
+                                  setSelectedColor(color);
                                 }}
                                 title={colorObj.label || color}
                               >

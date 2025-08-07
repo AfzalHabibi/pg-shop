@@ -90,22 +90,7 @@ const Landing: React.FC = () => {
     dispatch(fetchPopularProducts()); // Fetch top 5 popular products
   }, [dispatch]);
 
-  // Console log popular products data when it changes
-  useEffect(() => {
-    console.log("=== POPULAR PRODUCTS DEBUG ===");
-    console.log("Popular Products Loading:", popularProductsLoading);
-    console.log("Popular Products Error:", popularProductsError);
-    console.log("Popular Products Data:", popularProducts);
-    console.log("Popular Variants (typed):", popularVariants);
-    console.log("Popular Products Length:", popularProducts?.length || 0);
-    if (popularVariants && popularVariants.length > 0) {
-      console.log("First Popular Variant:", popularVariants[0]);
-      console.log("First Variant Image:", getVariantImage(popularVariants[0]));
-      console.log("First Variant Name:", getVariantName(popularVariants[0]));
-      console.log("First Variant Price:", getVariantPrice(popularVariants[0]));
-    }
-    console.log("===============================");
-  }, [popularProducts, popularProductsLoading, popularProductsError, popularVariants]);
+
 
   // Auto-advance main carousel
   useEffect(() => {
