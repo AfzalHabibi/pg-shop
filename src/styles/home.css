@@ -136,11 +136,11 @@
 /* Hover icons for collection section */
 .collection-section-box-img .hover-icons {
   position: absolute;
-  top: 15px;
-  right: 15px;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
   display: flex;
-  flex-direction: column;
-  gap: 10px;
+  gap: 15px;
   opacity: 0;
   visibility: hidden;
   transition: all 0.3s ease;
@@ -148,8 +148,8 @@
 }
 
 .collection-section-box-img .hover-icons .btn {
-  width: 40px;
-  height: 40px;
+  width: 50px;
+  height: 50px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -166,7 +166,7 @@
 }
 
 .collection-section-box-img .hover-icons .btn i {
-  font-size: 16px;
+  font-size: 18px;
   color: #333;
   transition: color 0.3s ease;
 }

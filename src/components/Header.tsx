@@ -253,7 +253,8 @@ const Header: React.FC = () => {
                   </div>
                 ) : (
                   <Link className="nav-link" to="/auth/login">
-                    <i className="fa-regular fa-user"></i>
+                    <i className="fa fa-user"></i>
+                    {/* Login */}
                   </Link>
                 )}
               </li>
