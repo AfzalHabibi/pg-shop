@@ -1,6 +1,6 @@
 "use client";
 import { useLocation } from "react-router-dom";
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useSelector, useDispatch } from "react-redux";
@@ -15,7 +15,7 @@ const Header: React.FC = () => {
   const location = useLocation();
   const dispatch = useDispatch<AppDispatch>();
   const { isAuthenticated, userInformation, logout } = useAuth();
-  
+  const [currentProfileImage, setCurrentProfileImage] = useState<string>("");
   const isAboutPage =
     location.pathname === "/about-us" ||
     location.pathname === "/contact" ||
@@ -41,9 +41,14 @@ const Header: React.FC = () => {
   const wishlistItemsCount = useSelector(
     (state: RootState) => state.wishlist.count
   );
+  const user = useMemo(() => {
+    return userInformation() as any;
+  }, [userInformation]);
 
-  const user = userInformation() as any;
-
+  useEffect(() => {
+    const imageUrl = user?.profileImage?.url || "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTSLU5_eUUGBfxfxRd4IquPiEwLbt4E_6RYMw&s";
+    setCurrentProfileImage(imageUrl);
+  }, [user?.id]);
   // Auto-close cart sidebar when cart becomes empty
   useEffect(() => {
     if (cartItemsCount === 0 && isCartOpen) {
@@ -127,14 +132,14 @@ const Header: React.FC = () => {
     <>
       <nav
         className={`navbar navbar-expand-lg navBar ${isAboutPage
+          ? isScrolled
+            ? "scrolled"
+            : "about-top"
+          : isShopOrBlogPage
             ? isScrolled
               ? "scrolled"
-              : "about-top"
-            : isShopOrBlogPage
-              ? isScrolled
-                ? "scrolled"
-                : "shop-top"
-              : "default-nav"
+              : "shop-top"
+            : "default-nav"
           }`}
       >
         <div className="container-fluid">
@@ -198,7 +203,7 @@ const Header: React.FC = () => {
                   <span
                     className={isAboutPage && !isScrolled ? "text-white" : ""}
                   >
-                    <i className="bi bi-heart me-1" style={{fontSize: '20px'}}></i>
+                    <i className="bi bi-heart me-1" style={{ fontSize: '20px' }}></i>
                   </span>
                   {wishlistItemsCount > 0 && (
                     <span className="cart-badge">{wishlistItemsCount}</span>
@@ -239,9 +244,14 @@ const Header: React.FC = () => {
 
               <li className="nav-item">
                 {isAuthenticated ? (
-                  <div className="d-flex gap-2">
+                  <div className="d-flex align-items-center">
                     <Link className="nav-link" to="/profile">
-                      <i className="fa-solid fa-user"></i>
+                      <img
+                        src={currentProfileImage}
+                        alt="User Avatar"
+                        className="user-avatar"
+                        style={{ width: "36px", height: "36px", borderRadius: "50%", border: "2px solid #ccc" }}
+                      />
                     </Link>
                     <Link
                       className="nav-link"
