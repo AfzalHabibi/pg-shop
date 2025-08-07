@@ -5,6 +5,100 @@
   transition: all 0.3s ease;
 }
 
+/* Product Carousel Enhancements */
+#featuredProductsCarousel {
+  position: relative;
+}
+
+#featuredProductsCarousel .carousel-indicators {
+  bottom: -50px;
+  margin-bottom: 0;
+}
+
+#featuredProductsCarousel .carousel-indicators button {
+  width: 12px !important;
+  height: 12px !important;
+  border-radius: 50% !important;
+  margin: 0 5px !important;
+  background-color: #6c757d !important;
+  border: none !important;
+  transition: all 0.3s ease !important;
+}
+
+#featuredProductsCarousel .carousel-indicators button.active {
+  background-color: var(--greenColor, #28a745) !important;
+  transform: scale(1.2);
+}
+
+#featuredProductsCarousel .carousel-control-prev,
+#featuredProductsCarousel .carousel-control-next {
+  width: 50px !important;
+  height: 50px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  opacity: 0 !important;
+  transition: opacity 0.3s ease !important;
+}
+
+#featuredProductsCarousel:hover .carousel-control-prev,
+#featuredProductsCarousel:hover .carousel-control-next {
+  opacity: 1 !important;
+}
+
+#featuredProductsCarousel .carousel-control-prev {
+  left: -25px !important;
+}
+
+#featuredProductsCarousel .carousel-control-next {
+  right: -25px !important;
+}
+
+#featuredProductsCarousel .carousel-control-prev div,
+#featuredProductsCarousel .carousel-control-next div {
+  width: 50px !important;
+  height: 50px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background-color: rgba(255, 255, 255, 0.9) !important;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1) !important;
+  transition: all 0.3s ease !important;
+}
+
+#featuredProductsCarousel .carousel-control-prev:hover div,
+#featuredProductsCarousel .carousel-control-next:hover div {
+  background-color: #fff !important;
+  transform: scale(1.1) !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15) !important;
+}
+
+/* Responsive adjustments for product carousel */
+@media (max-width: 991.98px) {
+  #featuredProductsCarousel .carousel-control-prev,
+  #featuredProductsCarousel .carousel-control-next {
+    display: none !important;
+  }
+  
+  #featuredProductsCarousel .carousel-indicators {
+    bottom: -40px;
+  }
+}
+
+@media (max-width: 575.98px) {
+  #featuredProductsCarousel {
+    margin-bottom: 60px;
+  }
+  
+  #featuredProductsCarousel .carousel-indicators {
+    bottom: -30px;
+  }
+  
+  .product-card .hover-icons {
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+}
+
 /* Enhanced hover effects */
 .hover-lift {
   transition: transform 0.3s ease, box-shadow 0.3s ease;
@@ -72,10 +166,10 @@
   transition: all 0.3s ease !important;
 }
 
-.carousel {
+.carousel#featuredProductsCarousel {
   margin-top: 0 !important;
-  min-height: 100vh !important;
-  height: 100vh !important;
+  min-height: auto !important;
+  height: auto !important;
   position: relative;
   /* padding: 0 !important; */
   overflow: hidden;
@@ -134,6 +228,24 @@
 }
 
 /* Hover icons for collection section */
+.hover-icons-featured {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s ease;
+  z-index: 10;
+}
+.home-feature-card:hover .hover-icons-featured {
+  opacity: 1;
+  visibility: visible;
+}
+
 .collection-section-box-img .hover-icons {
   position: absolute;
   top: 15px;

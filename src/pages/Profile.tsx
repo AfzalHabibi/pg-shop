@@ -881,7 +881,7 @@ const Profile: React.FC = () => {
                                           <tr key={order.id}>
                                             <td>{order.orderNumber}</td>
                                             <td>{new Date(order.orderDate || order.createdAt).toLocaleDateString()}</td>
-                                            <td>USD {order.totalAmount.toFixed(2)}</td>
+                                            <td>${order.totalAmount.toFixed(2)}</td>
                                             <td>
                                               <span className={`status-badge ${order.status.toLowerCase()}`}>
                                                 {order.status}
@@ -943,7 +943,7 @@ const Profile: React.FC = () => {
                                             <tr>
                                               <td>{order.orderNumber}</td>
                                               <td>{new Date(order.orderDate || order.createdAt).toLocaleDateString()}</td>
-                                              <td>USD {order.totalAmount.toFixed(2)}</td>
+                                              <td>${order.totalAmount.toFixed(2)}</td>
                                               <td>
                                                 <span className={`status-badge ${order.status.toLowerCase()}`}>
                                                   {order.status}
