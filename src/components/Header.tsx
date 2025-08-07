@@ -264,7 +264,7 @@ const Header: React.FC = () => {
                         src={currentProfileImage}
                         alt="User Avatar"
                         className="user-avatar"
-                        style={{ width: "36px", height: "36px", borderRadius: "50%", border: "2px solid #ccc" }}
+                        style={{ width: "36px", height: "36px", borderRadius: "50%", border: "2px solid #ccc" ,objectFit: "cover" }}
                       />
                     </Link>
                     <Link

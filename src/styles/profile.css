@@ -143,6 +143,7 @@
 
 .profile-main {
     padding: 40px;
+    padding-top: 0;
     background: white;
 }
 
@@ -291,7 +292,7 @@
 
 .nav-tabs .nav-link.active {
     background: linear-gradient(135deg, var(--greenColor) 0%, var(--lightGreenColor) 100%);
-    color: white !important;
+    /* color: white !important; */
     border-color: transparent;
 }
 

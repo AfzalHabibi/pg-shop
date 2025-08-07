@@ -1,5 +1,4 @@
 "use client";
-
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { Link, useParams, useNavigate, useLocation } from "react-router-dom";
 import {
@@ -17,6 +16,8 @@ import {
 } from "react-bootstrap";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
+import { Star } from 'lucide-react';
+import * as bootstrap from "bootstrap";
 import "react-toastify/dist/ReactToastify.css";
 import { RootState, AppDispatch } from "../redux/store";
 import { fetchProductById, fetchProducts } from "../redux/slices/productSlice";
@@ -33,7 +34,6 @@ const ShopDetail: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const dispatch = useDispatch<AppDispatch>();
-
   const {
     selectedProduct: product,
     selectedProductLoading: loading,
@@ -49,6 +49,7 @@ const ShopDetail: React.FC = () => {
   const [quantity, setQuantity] = useState(1);
   const [rating, setRating] = useState(0);
   const [hoverRating, setHoverRating] = useState(0);
+  const [hoveredRating, setHoveredRating] = useState<number | null>(null);
   const [selectedVariant, setSelectedVariant] = useState<any>(null);
   const [activeThumbnailIndex, setActiveThumbnailIndex] = useState(0);
   const [activeTab, setActiveTab] = useState("description");
@@ -58,6 +59,7 @@ const ShopDetail: React.FC = () => {
   const [reviewComment, setReviewComment] = useState("");
   const [reviewPros, setReviewPros] = useState("");
   const [reviewCons, setReviewCons] = useState("");
+
   const thumbnailContainerRef = useRef<HTMLDivElement>(null);
   const thumbnailModalRef = useRef<HTMLDivElement>(null);
 
@@ -80,7 +82,6 @@ const ShopDetail: React.FC = () => {
         const defaultVariant =
           product.variants.find((v) => v.isDefault) || product.variants[0];
         setSelectedVariant(defaultVariant);
-
         const variantImages =
           defaultVariant.variantImages || defaultVariant.images;
         let imgUrl = "/images/shop-img-01.jpg";
@@ -135,7 +136,6 @@ const ShopDetail: React.FC = () => {
   // Get all available images for thumbnails
   const allImages = useMemo(() => {
     if (!selectedVariant) return ["/images/shop-img-01.jpg"];
-
     const variantImages =
       selectedVariant.variantImages || selectedVariant.images || [];
     const imageUrls = Array.isArray(variantImages)
@@ -143,7 +143,6 @@ const ShopDetail: React.FC = () => {
       : variantImages
       ? [variantImages]
       : [];
-
     return imageUrls.length > 0 ? imageUrls : ["/images/shop-img-01.jpg"];
   }, [selectedVariant]);
 
@@ -171,7 +170,6 @@ const ShopDetail: React.FC = () => {
   // Get related products
   const relatedProducts = useMemo(() => {
     if (!product || !products || !product.brandId) return [];
-
     const sameBrandProducts = products.filter(
       (p: any) =>
         p.brandId === product.brandId &&
@@ -187,7 +185,6 @@ const ShopDetail: React.FC = () => {
               : true)
         )
     );
-
     return sameBrandProducts.slice(0, 4);
   }, [product, products]);
 
@@ -243,7 +240,6 @@ const ShopDetail: React.FC = () => {
       toast.error("Please select a product variant.");
       return;
     }
-
     if (
       selectedVariant.countInStock !== undefined &&
       selectedVariant.countInStock !== null &&
@@ -298,7 +294,6 @@ const ShopDetail: React.FC = () => {
 
   const handleReviewSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
     if (!isAuthenticated) {
       toast.error("Please login to submit a review.");
       navigate("/auth/login", {
@@ -311,10 +306,12 @@ const ShopDetail: React.FC = () => {
       toast.error("Product information not available.");
       return;
     }
+
     if (rating === 0) {
       toast.error("Please select a rating.");
       return;
     }
+
     if (!reviewComment.trim()) {
       toast.error("Please write a review comment.");
       return;
@@ -331,8 +328,8 @@ const ShopDetail: React.FC = () => {
         pros: reviewPros.trim() || undefined,
         cons: reviewCons.trim() || undefined,
       };
-      await dispatch(createReview(reviewData)).unwrap();
 
+      await dispatch(createReview(reviewData)).unwrap();
       setRating(0);
       setHoverRating(0);
       setReviewTitle("");
@@ -340,7 +337,6 @@ const ShopDetail: React.FC = () => {
       setReviewPros("");
       setReviewCons("");
       setShowReviewModal(false);
-
       toast.success("Review submitted successfully!");
 
       if (id) {
@@ -378,7 +374,6 @@ const ShopDetail: React.FC = () => {
     if (!product.variants || product.variants.length === 0) {
       return { price: 0, originalPrice: 0 };
     }
-
     const prices = product.variants
       .map((v: any) => v.price || 0)
       .filter((p: number) => p > 0);
@@ -386,7 +381,6 @@ const ShopDetail: React.FC = () => {
 
     const minPrice = Math.min(...prices);
     const maxPrice = Math.max(...prices);
-
     const originalPrices = product.variants.map(
       (v: any) => v.originalPrice || v.compareAtPrice || v.price || 0
     );
@@ -408,13 +402,13 @@ const ShopDetail: React.FC = () => {
       toast.error("Product variant not available.");
       return;
     }
+
     if ((defaultVariant.countInStock || 0) <= 0) {
       toast.error("Product is out of stock.");
       return;
     }
 
     const { price, originalPrice } = getRelatedProductPrice(relatedProduct);
-
     dispatch(
       addToCart({
         id: defaultVariant.id || relatedProduct.id || Date.now(),
@@ -473,26 +467,22 @@ const ShopDetail: React.FC = () => {
   const scrollThumbnails = (direction: "next" | "prev") => {
     const container = thumbnailContainerRef.current;
     if (!container) return;
-
     const scrollAmount = 100;
     const newScrollLeft =
       direction === "next"
         ? container.scrollLeft + scrollAmount
         : container.scrollLeft - scrollAmount;
-
     container.scrollTo({ left: newScrollLeft, behavior: "smooth" });
   };
 
   const scrollThumbnailsModal = (direction: "next" | "prev") => {
     const container = thumbnailModalRef.current;
     if (!container) return;
-
     const scrollAmount = 100;
     const newScrollLeft =
       direction === "next"
         ? container.scrollLeft + scrollAmount
         : container.scrollLeft - scrollAmount;
-
     container.scrollTo({ left: newScrollLeft, behavior: "smooth" });
   };
 
@@ -669,6 +659,7 @@ const ShopDetail: React.FC = () => {
                 )}
               </Card.Body>
             </Card>
+
             <Row className="mt-5">
               <Col>
                 <Card className="product-tabs-card">
@@ -780,263 +771,257 @@ const ShopDetail: React.FC = () => {
                         </div>
                       )}
 
-                      {/* Reviews Tab */}
+                      {/* Reviews Tab - Centered with max-width */}
                       {activeTab === "reviews" && (
                         <div className="tab-content-section">
-                          {/* Existing Reviews */}
-                          <div className="reviews-section mb-5">
-                            {product.reviews && product.reviews.length > 0 ? (
-                              <Row>
-                                {product.reviews.map(
-                                  (review: any, index: number) => (
-                                    <Col
-                                      key={review.id || index}
-                                      md={6}
-                                      className="mb-4"
-                                    >
-                                      <Card className="review-card h-100">
-                                        <Card.Body>
-                                          <div className="review-header mb-3">
-                                            <div className="d-flex align-items-center mb-2">
-                                              <img
-                                                src="https://i.pravatar.cc/40"
-                                                className="rounded-circle me-3"
-                                                alt="Reviewer"
-                                                width="40"
-                                                height="40"
-                                              />
-                                              <div>
-                                                <h6 className="mb-0">
-                                                  {review.user?.firstName &&
-                                                  review.user?.lastName
-                                                    ? `${review.user.firstName} ${review.user.lastName}`
-                                                    : "Anonymous User"}
-                                                </h6>
-                                                <small className="text-muted">
-                                                  {review.createdAt
-                                                    ? new Date(
-                                                        review.createdAt
-                                                      ).toLocaleDateString()
-                                                    : "Date not available"}
-                                                </small>
-                                              </div>
-                                            </div>
-                                            <div className="review-rating mb-2">
-                                              {renderStars(review.rating || 0)}
-                                            </div>
-                                            {review.title && (
-                                              <h6 className="review-title">
-                                                {review.title}
-                                              </h6>
-                                            )}
-                                          </div>
-                                          <p className="review-comment">
-                                            {review.comment ||
-                                              "No comment provided."}
-                                          </p>
-                                          {review.pros && (
-                                            <div className="review-pros mb-2">
-                                              <strong className="text-success">
-                                                Pros:
-                                              </strong>{" "}
-                                              {review.pros}
-                                            </div>
-                                          )}
-                                          {review.cons && (
-                                            <div className="review-cons">
-                                              <strong className="text-danger">
-                                                Cons:
-                                              </strong>{" "}
-                                              {review.cons}
-                                            </div>
-                                          )}
-                                        </Card.Body>
-                                      </Card>
-                                    </Col>
-                                  )
-                                )}
-                              </Row>
-                            ) : (
-                              <div className="no-reviews text-center py-5">
-                                <i className="bi bi-chat-dots text-muted fs-1 mb-3"></i>
-                                <h5>No reviews yet</h5>
-                                <p className="text-muted">
-                                  Be the first to review this product!
-                                </p>
-                              </div>
-                            )}
-                          </div>
-
-                          {/* Add Review Modal Trigger Button */}
-                          <div className="text-center mb-4">
-                            <Button
-                              variant="primary"
-                              size="lg"
-                              className="buy-now-btn btn btn-primary btn-lg"
-                              onClick={() => setShowReviewModal(true)}
+                          <div 
+                            className="d-flex justify-content-center align-items-center min-vh-50"
+                            style={{ minHeight: "60vh" }}
+                          >
+                            <div 
+                              className="w-100"
+                              style={{ maxWidth: "600px" }}
                             >
-                              <i className="bi bi-pencil-square me-2"></i>
-                              Write a Review
-                            </Button>
+                              {/* Existing Reviews */}
+                              <div className="reviews-section mb-5">
+                                {product.reviews && product.reviews.length > 0 ? (
+                                  <div className="row g-4">
+                                    {product.reviews.map(
+                                      (review: any, index: number) => (
+                                        <div
+                                          key={review.id || index}
+                                          className="col-12"
+                                        >
+                                          <Card className="review-card h-100">
+                                            <Card.Body>
+                                              <div className="review-header mb-3">
+                                                <div className="d-flex align-items-center mb-2">
+                                                  <img
+                                                    src={review.user?.profileImage?.url || "https://i.pravatar.cc/40"}
+                                                    className="rounded-circle me-3 object-fit-cover"
+                                                    alt="Reviewer"
+                                                    width="40"
+                                                    height="40"
+                                                  />
+                                                  <div>
+                                                    <h6 className="mb-0">
+                                                      {review.user?.firstName &&
+                                                      review.user?.lastName
+                                                        ? `${review.user.firstName} ${review.user.lastName}`
+                                                        : "Anonymous User"}
+                                                    </h6>
+                                                    <small className="text-muted">
+                                                      {review.createdAt
+                                                        ? new Date(
+                                                            review.createdAt
+                                                          ).toLocaleDateString()
+                                                        : "Date not available"}
+                                                    </small>
+                                                  </div>
+                                                </div>
+                                                <div className="review-rating mb-2">
+                                                  {renderStars(review.rating || 0)}
+                                                </div>
+                                                {review.title && (
+                                                  <h6 className="review-title">
+                                                    {review.title}
+                                                  </h6>
+                                                )}
+                                              </div>
+                                              <p className="review-comment">
+                                                {review.comment ||
+                                                  "No comment provided."}
+                                              </p>
+                                              {review.pros && (
+                                                <div className="review-pros mb-2">
+                                                  <strong className="text-success">
+                                                    Pros:
+                                                  </strong>{" "}
+                                                  {review.pros}
+                                                </div>
+                                              )}
+                                              {review.cons && (
+                                                <div className="review-cons">
+                                                  <strong className="text-danger">
+                                                    Cons:
+                                                  </strong>{" "}
+                                                  {review.cons}
+                                                </div>
+                                              )}
+                                            </Card.Body>
+                                          </Card>
+                                        </div>
+                                      )
+                                    )}
+                                  </div>
+                                ) : (
+                                  <div className="no-reviews text-center py-5">
+                                    <i className="bi bi-chat-dots text-muted fs-1 mb-3"></i>
+                                    <h5>No reviews yet</h5>
+                                    <p className="text-muted">
+                                      Be the first to review this product!
+                                    </p>
+                                  </div>
+                                )}
+                              </div>
+
+                              {/* Add Review Modal Trigger Button */}
+                              <div className="text-center mb-4">
+                                <Button
+                                  variant="primary"
+                                  size="lg"
+                                  className="buy-now-btn btn btn-primary btn-lg"
+                                  onClick={() => setShowReviewModal(true)}
+                                >
+                                  <i className="bi bi-pencil-square me-2"></i>
+                                  Write a Review
+                                </Button>
+                              </div>
+                            </div>
                           </div>
 
                           {/* Add Review Modal */}
-                          <Modal
-                            show={showReviewModal}
-                            onHide={() => setShowReviewModal(false)}
-                            centered
-                            size="md"
-                            className="custom-review-modal"
-                          >
-                            <Modal.Header closeButton className="border-0 pb-0">
-                              <Modal.Title className="w-100 text-center">
-                                <h5 className="mb-0 text-white">
-                                  <i className="bi bi-pencil-square me-2"></i>
-                                  Write a Review
-                                </h5>
-                              </Modal.Title>
-                            </Modal.Header>
-                            <Modal.Body className="pt-0 bg-light">
-                              {!isAuthenticated ? (
-                                <div className="login-prompt text-center py-4">
-                                  <i className="bi bi-person-circle text-muted fs-1 mb-3"></i>
-                                  <h6>Login Required</h6>
-                                  <p className="text-muted mb-3">
-                                    Please login to write a review for this
-                                    product.
-                                  </p>
-                                  <Button
-                                    variant="primary"
-                                    className="buy-now-btn"
-                                    onClick={() => {
-                                      setShowReviewModal(false);
-                                      handleLoginToWriteReview();
-                                    }}
-                                  >
-                                    <i className="bi bi-box-arrow-in-right me-2"></i>
-                                    Login to Write Review
-                                  </Button>
-                                </div>
-                              ) : (
-                                <Form onSubmit={handleReviewSubmit}>
-                                  <Row>
-                                    <Col md={12}>
-                                      <Form.Group className="mb-3">
-                                        <Form.Label>Review Title</Form.Label>
-                                        <Form.Control
-                                          type="text"
-                                          placeholder="Give your review a title"
-                                          value={reviewTitle}
-                                          onChange={(e) =>
-                                            setReviewTitle(e.target.value)
-                                          }
-                                        />
-                                      </Form.Group>
-                                    </Col>
-                                    <Col md={12}>
-                                      <Form.Group className="mb-3">
-                                        <Form.Label>
-                                          Your Rating{" "}
-                                          <span className="text-danger">*</span>
-                                        </Form.Label>
-                                        <div className="rating-input">
-                                          {[1, 2, 3, 4, 5].map((val) => (
-                                            <i
-                                              key={val}
-                                              className={`bi ${
-                                                val <= (hoverRating || rating)
-                                                  ? "bi-star-fill"
-                                                  : "bi-star"
-                                              } rating-star`}
-                                              onClick={() =>
-                                                handleStarClick(val)
-                                              }
-                                              onMouseOver={() =>
-                                                handleStarMouseOver(val)
-                                              }
-                                              onMouseOut={handleStarMouseOut}
-                                            ></i>
-                                          ))}
-                                        </div>
-                                      </Form.Group>
-                                    </Col>
-                                  </Row>
-
-                                  <Form.Group className="mb-3">
-                                    <Form.Label>
-                                      Your Review{" "}
-                                      <span className="text-danger">*</span>
-                                    </Form.Label>
-                                    <Form.Control
-                                      as="textarea"
-                                      rows={4}
-                                      placeholder="Share your experience with this product..."
-                                      value={reviewComment}
-                                      onChange={(e) =>
-                                        setReviewComment(e.target.value)
-                                      }
-                                      required
-                                    />
-                                  </Form.Group>
-
-                                  <Form.Group className="mb-3">
-                                    <Form.Label>Pros (Optional)</Form.Label>
-                                    <Form.Control
-                                      as="textarea"
-                                      rows={2}
-                                      placeholder="What did you like about this product?"
-                                      value={reviewPros}
-                                      onChange={(e) =>
-                                        setReviewPros(e.target.value)
-                                      }
-                                    />
-                                  </Form.Group>
-
-                                  <Form.Group className="mb-3">
-                                    <Form.Label>Cons (Optional)</Form.Label>
-                                    <Form.Control
-                                      as="textarea"
-                                      rows={2}
-                                      placeholder="What could be improved?"
-                                      value={reviewCons}
-                                      onChange={(e) =>
-                                        setReviewCons(e.target.value)
-                                      }
-                                    />
-                                  </Form.Group>
-
-                                  <div className="text-end">
-                                    <Button
-                                      type="submit"
-                                      variant="primary"
-                                      size="lg"
-                                      disabled={
-                                        isSubmittingReview ||
-                                        rating === 0 ||
-                                        !reviewComment.trim()
-                                      }
-                                    >
-                                      {isSubmittingReview ? (
-                                        <>
-                                          <Spinner
-                                            animation="border"
-                                            size="sm"
-                                            className="me-2"
-                                          />
-                                          Submitting...
-                                        </>
-                                      ) : (
-                                        <>
-                                          <i className="bi bi-send me-2"></i>
-                                          Submit Review
-                                        </>
-                                      )}
-                                    </Button>
+                          {showReviewModal && (
+                            <div className="success-popup-overlay" onClick={() => setShowReviewModal(false)}>
+                              <div className="success-popup-modal" onClick={(e) => e.stopPropagation()}>
+                                {/* Modal Header */}
+                                <div className="modal-header-custom">
+                                  <div className="success-icon-container">
+                                    <div className="review-icon">
+                                      <svg width="60" height="60" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <circle cx="30" cy="30" r="30" fill="var(--lightGreenColor)" fillOpacity="0.2"/>
+                                        <circle cx="30" cy="30" r="20" fill="var(--greenColor)"/>
+                                        <path d="M22 26h16m-16 4h12m-8 4h8" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                                        <path d="M38 24l-4 8 4 8" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                                      </svg>
+                                    </div>
                                   </div>
-                                </Form>
-                              )}
-                            </Modal.Body>
-                          </Modal>
+                                  <h2 className="success-title">Write a Review</h2>
+                                  <p className="success-subtitle">Share your experience with this product</p>
+                                  
+                                  {/* Close Button */}
+                                  <button 
+                                    type="button" 
+                                    className="modal-close-btn"
+                                    onClick={() => setShowReviewModal(false)}
+                                  >
+                                    <i className="bi bi-x-lg"></i>
+                                  </button>
+                                </div>
+
+                                {/* Modal Content */}
+                                <div className="modal-content-custom">
+                                  {!isAuthenticated ? (
+                                    <div className="login-prompt-section">
+                                      <div className="login-icon-container">
+                                        <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                          <circle cx="24" cy="24" r="24" fill="var(--lightGreenColor)" fillOpacity="0.1"/>
+                                          <circle cx="24" cy="18" r="6" stroke="var(--lightGreenColor)" strokeWidth="2"/>
+                                          <path d="M12 34c0-6 5.4-10 12-10s12 4 12 10" stroke="var(--lightGreenColor)" strokeWidth="2"/>
+                                        </svg>
+                                      </div>
+                                      <h3 className="section-title">Login Required</h3>
+                                      <p className="login-prompt-text">
+                                        Please login to write a review for this product.
+                                      </p>
+                                      <button
+                                        type="button"
+                                        className="continue-shopping-btn"
+                                        onClick={() => {
+                                          setShowReviewModal(false);
+                                          handleLoginToWriteReview();
+                                        }}
+                                      >
+                                        <i className="bi bi-box-arrow-in-right me-2"></i>
+                                        Login to Write Review
+                                      </button>
+                                    </div>
+                                  ) : (
+                                    <form onSubmit={handleReviewSubmit} className="review-form-content">
+                                      <div className="form-grid">
+                                        <div className="form-group-custom">
+                                          <label className="form-label-custom">Review Title</label>
+                                          <input
+                                            type="text"
+                                            className="form-input-custom"
+                                            placeholder="Give your review a title"
+                                            value={reviewTitle}
+                                            onChange={(e) => setReviewTitle(e.target.value)}
+                                          />
+                                        </div>
+
+                                        <div className="form-group-custom">
+                                          <label className="form-label-custom">
+                                            Your Rating <span className="text-danger">*</span>
+                                          </label>
+                                          <div className="rating-input">
+                                            {[1, 2, 3, 4, 5].map((val) => (
+                                              <i
+                                                key={val}
+                                                className={`bi ${
+                                                  val <= (hoverRating || rating)
+                                                    ? "bi-star-fill"
+                                                    : "bi-star"
+                                                } rating-star`}
+                                                onClick={() => handleStarClick(val)}
+                                                onMouseOver={() => handleStarMouseOver(val)}
+                                                onMouseOut={handleStarMouseOut}
+                                              ></i>
+                                            ))}
+                                          </div>
+                                        </div>
+
+                                        <div className="form-group-custom full-width">
+                                          <label className="form-label-custom">
+                                            Your Review <span className="text-danger">*</span>
+                                          </label>
+                                          <textarea
+                                            className="form-textarea-custom"
+                                            rows={4}
+                                            placeholder="Share your experience with this product..."
+                                            value={reviewComment}
+                                            onChange={(e) => setReviewComment(e.target.value)}
+                                            required
+                                          />
+                                        </div>
+
+                                        <div className="form-actions">
+                                          <button
+                                            type="button"
+                                            className="btn-secondary-custom"
+                                            onClick={() => setShowReviewModal(false)}
+                                          >
+                                            Cancel
+                                          </button>
+                                          <button
+                                            type="submit"
+                                            className="continue-shopping-btn"
+                                            disabled={
+                                              isSubmittingReview ||
+                                              rating === 0 ||
+                                              !reviewComment.trim()
+                                            }
+                                          >
+                                            {isSubmittingReview ? (
+                                              <>
+                                                <div className="spinner-custom"></div>
+                                                Submitting...
+                                              </>
+                                            ) : (
+                                              <>
+                                                <i className="bi bi-send me-2"></i>
+                                                Submit Review
+                                              </>
+                                            )}
+                                          </button>
+                                        </div>
+                                      </div>
+                                    </form>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+                          )}
                         </div>
                       )}
                     </Tab.Content>
@@ -1096,6 +1081,60 @@ const ShopDetail: React.FC = () => {
               {/* Variant Selection */}
               {product.variants && product.variants.length > 1 && (
                 <div className="variant-selection mb-4">
+                   {/* Size Selection */}
+                  {[
+                    ...new Set(
+                      product.variants.map((v) => v.size).filter(Boolean)
+                    ),
+                  ].length > 0 && (
+                    <div className="variant-group mb-3">
+                      <label className="variant-label">Size:</label>
+                      <div className="size-options">
+                        {[
+                          ...new Set(
+                            product.variants.map((v) => v.size).filter(Boolean)
+                          ),
+                        ].map((size) => (
+                          <button
+                            key={size}
+                            type="button"
+                            className={`size-option ${
+                              selectedVariant?.size === size ? "active" : ""
+                            }`}
+                            onClick={() => {
+                              const color = selectedVariant?.color;
+                              let variant;
+                              if (color) {
+                                variant = product.variants.find(
+                                  (v) => v.size === size && v.color === color
+                                );
+                              }
+                              if (!variant) {
+                                variant = product.variants.find(
+                                  (v) => v.size === size
+                                );
+                              }
+                              if (variant) {
+                                setSelectedVariant(variant);
+                                const variantImages =
+                                  variant.variantImages || variant.images;
+                                if (variantImages && variantImages.length > 0) {
+                                  const imageUrl = Array.isArray(variantImages)
+                                    ? variantImages[0].url || variantImages[0]
+                                    : variantImages;
+                                  setMainImage(
+                                    imageUrl || "/images/shop-img-01.jpg"
+                                  );
+                                }
+                              }
+                            }}
+                          >
+                            {size}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                   {/* Color Selection */}
                   {[
                     ...new Set(
@@ -1196,60 +1235,7 @@ const ShopDetail: React.FC = () => {
                     </div>
                   )}
 
-                  {/* Size Selection */}
-                  {[
-                    ...new Set(
-                      product.variants.map((v) => v.size).filter(Boolean)
-                    ),
-                  ].length > 0 && (
-                    <div className="variant-group mb-3">
-                      <label className="variant-label">Size:</label>
-                      <div className="size-options">
-                        {[
-                          ...new Set(
-                            product.variants.map((v) => v.size).filter(Boolean)
-                          ),
-                        ].map((size) => (
-                          <button
-                            key={size}
-                            type="button"
-                            className={`size-option ${
-                              selectedVariant?.size === size ? "active" : ""
-                            }`}
-                            onClick={() => {
-                              const color = selectedVariant?.color;
-                              let variant;
-                              if (color) {
-                                variant = product.variants.find(
-                                  (v) => v.size === size && v.color === color
-                                );
-                              }
-                              if (!variant) {
-                                variant = product.variants.find(
-                                  (v) => v.size === size
-                                );
-                              }
-                              if (variant) {
-                                setSelectedVariant(variant);
-                                const variantImages =
-                                  variant.variantImages || variant.images;
-                                if (variantImages && variantImages.length > 0) {
-                                  const imageUrl = Array.isArray(variantImages)
-                                    ? variantImages[0].url || variantImages[0]
-                                    : variantImages;
-                                  setMainImage(
-                                    imageUrl || "/images/shop-img-01.jpg"
-                                  );
-                                }
-                              }
-                            }}
-                          >
-                            {size}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
+                 
                 </div>
               )}
 
@@ -1276,7 +1262,6 @@ const ShopDetail: React.FC = () => {
                     </Button>
                   </div>
                 </div>
-
                 <div className="action-buttons">
                   <Button
                     variant="outline-primary"
@@ -1426,7 +1411,7 @@ const ShopDetail: React.FC = () => {
                           src={
                             getRelatedProductImage(relatedProduct) ||
                             "/placeholder.svg"
-                          }
+                           || "/placeholder.svg"}
                           alt={relatedProduct.name || "Product"}
                           className="related-product-image"
                           onError={(e) => {
@@ -1531,7 +1516,6 @@ const ShopDetail: React.FC = () => {
         <Modal.Header closeButton className="border-0">
           <Modal.Title>Product Image</Modal.Title>
         </Modal.Header>
-
         <Modal.Body className="text-center p-0 modal-fixed-body">
           <div className="main-image-wrapper modal-main-image-wrapper">
             <img
@@ -1540,7 +1524,6 @@ const ShopDetail: React.FC = () => {
               className="img-fluid modal-main-img"
             />
           </div>
-
           {allImages.length > 1 && (
             <div className="thumbnail-wrapper thumbnail-scroll-container">
               <button
@@ -1549,7 +1532,6 @@ const ShopDetail: React.FC = () => {
               >
                 <i className="bi bi-arrow-left"></i>
               </button>
-
               <div
                 className="thumbnail-scroll-container"
                 ref={thumbnailModalRef}
@@ -1575,7 +1557,6 @@ const ShopDetail: React.FC = () => {
                   ))}
                 </div>
               </div>
-
               <button
                 className="thumb-nav next rounded-circle btn-outline-light"
                 onClick={() => scrollThumbnailsModal("next")}
