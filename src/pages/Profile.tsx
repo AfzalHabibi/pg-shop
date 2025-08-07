@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
-import { fetchOrdersByUserId } from "../redux/slices/orderSlice"; // Ensure createReview is defined in orderSlice
+import { fetchOrdersByUserId } from "../redux/slices/orderSlice";
 import { createReview } from "../redux/slices/reviewSlice"
 import { RootState } from "../redux/store";
 import { useAuth } from "../context/AuthContext";
@@ -10,13 +10,15 @@ import { useForm } from "react-hook-form";
 import api from "../api/axiosInstance";
 import { toast } from "react-toastify";
 import Swal from "sweetalert2";
-import { Star } from "lucide-react"; // Assuming you're using lucide-react for the Star icon
-import * as bootstrap from "bootstrap"; // Import bootstrap for modal control
+import { Star } from 'lucide-react';
+import * as bootstrap from "bootstrap";
 import { addToCart, clearCart } from "../redux/slices/cartSlice";
 import ReviewHistory from "../components/ReviewHistory";
 import { fetchReviews } from "../redux/slices/reviewSlice"
-import { Camera } from "lucide-react";
+import { Camera, User, ShoppingBag, Package, Heart, LogOut } from 'lucide-react';
 import { useMemo } from "react";
+import "../styles/profile.css";
+
 interface ProfileFormInputs {
   id?: number;
   firstName: string;
@@ -55,6 +57,51 @@ interface OrderItem {
   };
 }
 
+// Country and State data
+const COUNTRIES_DATA = {
+  "USA": {
+    name: "United States",
+    states: [
+      "Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut", 
+      "Delaware", "Florida", "Georgia", "Hawaii", "Idaho", "Illinois", "Indiana", "Iowa", 
+      "Kansas", "Kentucky", "Louisiana", "Maine", "Maryland", "Massachusetts", "Michigan", 
+      "Minnesota", "Mississippi", "Missouri", "Montana", "Nebraska", "Nevada", "New Hampshire", 
+      "New Jersey", "New Mexico", "New York", "North Carolina", "North Dakota", "Ohio", 
+      "Oklahoma", "Oregon", "Pennsylvania", "Rhode Island", "South Carolina", "South Dakota", 
+      "Tennessee", "Texas", "Utah", "Vermont", "Virginia", "Washington", "West Virginia", 
+      "Wisconsin", "Wyoming"
+    ]
+  },
+  "PAK": {
+    name: "Pakistan",
+    states: [
+      "Punjab", "Sindh", "Khyber Pakhtunkhwa", "Balochistan", "Gilgit-Baltistan", 
+      "Azad Jammu and Kashmir", "Islamabad Capital Territory"
+    ]
+  },
+  "CAN": {
+    name: "Canada",
+    states: [
+      "Alberta", "British Columbia", "Manitoba", "New Brunswick", "Newfoundland and Labrador", 
+      "Northwest Territories", "Nova Scotia", "Nunavut", "Ontario", "Prince Edward Island", 
+      "Quebec", "Saskatchewan", "Yukon"
+    ]
+  },
+  "GBR": {
+    name: "United Kingdom",
+    states: [
+      "England", "Scotland", "Wales", "Northern Ireland"
+    ]
+  },
+  "AUS": {
+    name: "Australia",
+    states: [
+      "New South Wales", "Victoria", "Queensland", "Western Australia", "South Australia", 
+      "Tasmania", "Australian Capital Territory", "Northern Territory"
+    ]
+  }
+};
+
 const formatDateToDDMMYYYY = (date: string | null | undefined): string => {
   if (!date) return "";
   const [year, month, day] = date.split("-");
@@ -72,51 +119,48 @@ const Profile: React.FC = () => {
   const dispatch = useDispatch();
   const { orders, loading } = useSelector((state: RootState) => state.orders);
   const { reviews } = useSelector((state: RootState) => state.reviews)
-  // @ts-ignore
   const navigate = useNavigate();
   const { userInformation, updateUser } = useAuth();
+  const [activeSection, setActiveSection] = useState<"profile" | "orders" | "reviews">("profile");
   const [showOrderTable, setShowOrderTable] = useState(true);
   const [showReviewTable, setShowReviewTable] = useState(false);
   const [showReviewItemTable, setShowReviewItemTable] = useState(false);
   const [selectedOrderItems, setSelectedOrderItems] = useState<OrderItem[]>([]);
   const [selectedOrderId, setSelectedOrderId] = useState<number | null>(null);
   const [activeTab, setActiveTab] = useState<"pendingOrder" | "completedOrder">("pendingOrder");
-  const [selectedItem, setSelectedItem] = useState<OrderItem | null>(null); // State for selected review item
-  const [reviewRating, setReviewRating] = useState<number>(5); // Default rating
-  const [reviewComment, setReviewComment] = useState<string>(""); // Review comment
-  const [hoveredRating, setHoveredRating] = useState<number | null>(null); // For star hover effect
-  const [itemReviewStatus, setItemReviewStatus] = useState<{ [key: number]: boolean }>({}); // Track reviewed items
+  const [selectedItem, setSelectedItem] = useState<OrderItem | null>(null);
+  const [reviewRating, setReviewRating] = useState<number>(5);
+  const [reviewComment, setReviewComment] = useState<string>("");
+  const [hoveredRating, setHoveredRating] = useState<number | null>(null);
+  const [itemReviewStatus, setItemReviewStatus] = useState<{ [key: number]: boolean }>({});
   const [profileImageUploading, setProfileImageUploading] = useState(false);
   const [currentProfileImage, setCurrentProfileImage] = useState<string>("");
+  const [selectedCountry, setSelectedCountry] = useState<string>("");
+  const [availableStates, setAvailableStates] = useState<string[]>([]);
 
   const toggleOrderTable = () => setShowOrderTable((prev) => !prev);
   const toggleReviewTable = () => setShowReviewTable((prev) => !prev);
   const toggleReviewItemTable = () => setShowReviewItemTable((prev) => !prev);
 
-  // Memoize user object to prevent infinite loops
   const user = useMemo(() => {
     return userInformation() as any;
   }, [userInformation]);
 
-  console.log("user logged in", user);
   const userId = user?.id;
   const userReviews = reviews.filter((review: any) => review.user_id === userId)
-  
-  // Get default address from user's addresses
+
   const defaultAddress = useMemo(() => {
     if (user?.addresses && Array.isArray(user.addresses)) {
       return user.addresses.find((addr: any) => addr.isDefault) || user.addresses[0] || {};
     }
     return {};
   }, [user?.addresses]);
-  
-  // Initialize profile image only once when component mounts or user changes
+
   useEffect(() => {
     const imageUrl = user?.profileImage?.url || "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTSLU5_eUUGBfxfxRd4IquPiEwLbt4E_6RYMw&s";
     setCurrentProfileImage(imageUrl);
-  }, [user?.id]); // Only depend on user ID to avoid conflicts
+  }, [user?.id]);
 
-  // Fetch orders by user ID
   useEffect(() => {
     if (userId) {
       // @ts-ignore
@@ -134,6 +178,7 @@ const Profile: React.FC = () => {
     handleSubmit,
     setValue,
     reset,
+    watch,
     formState: { errors },
   } = useForm<ProfileFormInputs>({
     defaultValues: {
@@ -152,9 +197,27 @@ const Profile: React.FC = () => {
     },
   });
 
-  // Update form when user data changes
+  const watchedCountry = watch("country");
+
+  // Handle country change and update available states
+  useEffect(() => {
+    if (watchedCountry && COUNTRIES_DATA[watchedCountry as keyof typeof COUNTRIES_DATA]) {
+      const countryData = COUNTRIES_DATA[watchedCountry as keyof typeof COUNTRIES_DATA];
+      setAvailableStates(countryData.states);
+      setSelectedCountry(watchedCountry);
+      // Reset state when country changes
+      setValue("state", "");
+    } else {
+      setAvailableStates([]);
+      setSelectedCountry("");
+    }
+  }, [watchedCountry, setValue]);
+
   useEffect(() => {
     if (user) {
+      const userCountry = defaultAddress?.country || "";
+      const userState = defaultAddress?.state || "";
+      
       reset({
         firstName: user?.firstName || "",
         lastName: user?.lastName || "",
@@ -162,27 +225,31 @@ const Profile: React.FC = () => {
         phoneNumber: user?.phoneNumber || "",
         address: defaultAddress?.addressLine1 || "",
         city: defaultAddress?.city || "",
-        state: defaultAddress?.state || "",
-        country: defaultAddress?.country || "",
+        state: userState,
+        country: userCountry,
         postalCode: defaultAddress?.postalCode || "",
         dateOfBirth: formatDateToYYYYMMDD(user?.dateOfBirth),
         timezone: user?.timezone || "",
         language: user?.language || "en",
       });
+
+      // Set initial country and states
+      if (userCountry && COUNTRIES_DATA[userCountry as keyof typeof COUNTRIES_DATA]) {
+        setSelectedCountry(userCountry);
+        setAvailableStates(COUNTRIES_DATA[userCountry as keyof typeof COUNTRIES_DATA].states);
+      }
     }
-  }, [user?.id, user?.firstName, user?.lastName, user?.email, user?.phoneNumber, defaultAddress?.addressLine1, defaultAddress?.city, defaultAddress?.state, defaultAddress?.country, defaultAddress?.postalCode, user?.dateOfBirth, user?.timezone, user?.language, reset]); // Only depend on specific user fields
+  }, [user?.id, user?.firstName, user?.lastName, user?.email, user?.phoneNumber, defaultAddress?.addressLine1, defaultAddress?.city, defaultAddress?.state, defaultAddress?.country, defaultAddress?.postalCode, user?.dateOfBirth, user?.timezone, user?.language, reset]);
 
   const handleProfileImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
 
-    // Validate file type
     if (!file.type.startsWith('image/')) {
       toast.error('Please select a valid image file');
       return;
     }
 
-    // Validate file size (5MB limit)
     if (file.size > 5 * 1024 * 1024) {
       toast.error('File size should be less than 5MB');
       return;
@@ -192,7 +259,6 @@ const Profile: React.FC = () => {
     try {
       const formData = new FormData();
       formData.append('file', file);
-
       const response = await api.post(`/media/upload?type=profile&sub_type=${user?.id}`, formData, {
         headers: {
           'Content-Type': 'multipart/form-data',
@@ -201,20 +267,13 @@ const Profile: React.FC = () => {
 
       if (response.data.success) {
         const newImageUrl = response.data.data.url;
-        
-        // Update the current profile image state immediately
         setCurrentProfileImage(newImageUrl);
-        
-        // Update user data in context
         const updatedUser = { ...user, profileImage: { url: newImageUrl } };
         updateUser(updatedUser);
-        
-        // Clear the file input to allow re-uploading the same file if needed
         const fileInput = document.getElementById('profileImage') as HTMLInputElement;
         if (fileInput) {
           fileInput.value = '';
         }
-        
         toast.success('Profile image updated successfully!');
       } else {
         toast.error('Failed to upload image');
@@ -235,7 +294,6 @@ const Profile: React.FC = () => {
       };
       const response = await api.put("auth/update_profile", formattedData);
       if (response.status === 200) {
-        // Update user data in context
         const updatedUser = { ...user, ...response.data.data };
         updateUser(updatedUser);
         toast.success("Profile Updated!");
@@ -252,18 +310,14 @@ const Profile: React.FC = () => {
       return;
     }
 
-    // If the same order is clicked, toggle the table visibility
     if (selectedOrderId === orderId) {
       toggleReviewItemTable();
     } else {
-      // For a different order, set the items and show the table
       setSelectedOrderItems(order.items);
       setSelectedOrderId(orderId);
       setShowReviewItemTable(true);
     }
   };
-
-
 
   const handleReorder = (orderId: number) => {
     Swal.fire({
@@ -281,10 +335,10 @@ const Profile: React.FC = () => {
         const order = orders.find((o) => o.id === orderId);
         dispatch(clearCart());
         order?.items?.map((item) => {
-          const variantImage = item.variant?.variantImages?.[0]?.url || 
-                              (item.variant?.images ? JSON.parse(item.variant.images)[0] : null) ||
+          const variantImage = item.variant?.variantImages?.[0]?.url ||
+                               (item.variant?.images ? JSON.parse(item.variant.images)[0] : null) ||
                               "/images/ProductsDescription/image15.png";
-          
+                              
           dispatch(
             addToCart({
               id: item.variant.id,
@@ -311,6 +365,7 @@ const Profile: React.FC = () => {
       toast.error("Order not found.");
       return;
     }
+
     Swal.fire({
       title: "Are you sure?",
       text: "Are you sure you want to cancel this order?",
@@ -344,8 +399,8 @@ const Profile: React.FC = () => {
   };
 
   const handleWriteReview = async (item: OrderItem) => {
-    const variantImage = item.variant?.variantImages?.[0]?.url || 
-                        (item.variant?.images ? JSON.parse(item.variant.images)[0] : null) ||
+    const variantImage = item.variant?.variantImages?.[0]?.url ||
+                         (item.variant?.images ? JSON.parse(item.variant.images)[0] : null) ||
                         "/images/ProductsDescription/image15.png";
 
     let itemDetails = {
@@ -355,17 +410,13 @@ const Profile: React.FC = () => {
       type: "Product",
     };
 
-    // Set the selected item with variant details
     setSelectedItem({
       ...item,
       ...itemDetails,
     });
-
-    // Reset review form
     setReviewRating(5);
     setReviewComment("");
 
-    // Show the review form modal
     setTimeout(() => {
       const modal = new bootstrap.Modal(document.getElementById("reviewFormModal") as HTMLElement);
       modal.show();
@@ -382,7 +433,6 @@ const Profile: React.FC = () => {
       user_id: userId,
     };
 
-    // Dispatch the createReview action
     // @ts-ignore
     dispatch(createReview(reviewData)).then((result: any) => {
       if (result.meta.requestStatus === "fulfilled") {
@@ -407,16 +457,12 @@ const Profile: React.FC = () => {
       });
   };
 
-  // Check review status for selected order items
   useEffect(() => {
     if (selectedOrderItems.length > 0 && userId) {
       const checkReviewStatus = async () => {
         const statusMap: { [key: number]: boolean } = {};
-
         try {
           const reviewsResponse = await api.get("review");
-          console.log("review items", reviewsResponse.data.data);
-          // return;
           if (reviewsResponse.data.success) {
             const userReviews = reviewsResponse.data.data.filter(
               (review: any) => review.user_id === userId
@@ -433,525 +479,596 @@ const Profile: React.FC = () => {
           toast.error("Failed to load review status.");
         }
       };
-
       checkReviewStatus();
     }
   }, [selectedOrderItems, userId]);
+
+  const handleLogout = () => {
+    // Add your logout logic here
+    console.log("Logout clicked");
+  };
+
   if (loading) {
     return <Loader />;
   }
+
   return (
-    <div className="container py-100">
-      <style>{`
-        textarea.form-control {
-          height: auto !important;
-        }
-        .nav-tabs > .nav-item {
-          display: flex;
-          width: 50% !important;
-          justify-content: center;
-        }
-        .order-table td {
-          vertical-align: middle;
-        }
-      `}</style>
-      <div className="row">
-        <div className="col-lg-4 col-12">
-          {/* Profile Summary Section */}
-          <div className="profile-card flex-column">
-            <div className="position-relative d-inline-block">
-              <label htmlFor="profileImage" className="cursor-pointer position-relative" style={{ cursor: "pointer" }}>
-                <img
-                  src={currentProfileImage}
-                  alt="Profile"
-                  className="m-0 profie-img rounded-circle"
-                  style={{ width: "120px", height: "120px", objectFit: "cover" }}
-                />
-                <div 
-                  className="position-absolute bg-dark bg-opacity-75 rounded-circle d-flex align-items-center justify-content-center"
-                  style={{ 
-                    width: "30px", 
-                    height: "30px", 
-                    bottom: "5px", 
-                    right: "5px",
-                    cursor: "pointer"
-                  }}
-                >
-                  {profileImageUploading ? (
-                    <div className="d-flex align-items-center justify-content-center" style={{ width: 30, height: 30 }}>
-                      <svg
-                      width="24"
-                      height="24"
-                      viewBox="0 0 44 44"
-                      xmlns="http://www.w3.org/2000/svg"
-                      stroke="#fff"
-                      aria-label="Loading"
-                      >
-                      <g fill="none" fillRule="evenodd" strokeWidth="4">
-                        <circle cx="22" cy="22" r="20" strokeOpacity=".3" />
-                        <path d="M42 22c0-11.046-8.954-20-20-20">
-                        <animateTransform
-                          attributeName="transform"
-                          type="rotate"
-                          from="0 22 22"
-                          to="360 22 22"
-                          dur="0.8s"
-                          repeatCount="indefinite"
-                        />
-                        </path>
-                      </g>
-                      </svg>
-                    </div>
-                  ) : (
-                    <Camera size={16} className="text-white" />
-                  )}
-                </div>
-              </label>
-              <input 
-                type="file" 
-                id="profileImage" 
-                className="d-none" 
-                accept="image/*"
-                onChange={handleProfileImageUpload}
-                disabled={profileImageUploading}
-              />
-            </div>
-            <div className="profile-info w-100">
-              <h1 className="text-center">
-                {user?.firstName?.toUpperCase() || "GUEST"}{" "}
-                {user?.lastName?.toUpperCase() || ""}
-              </h1>
-              <form onSubmit={handleSubmit(onSubmit)}>
-                <div className="row">
-                  <div className="mb-2 col-md-6">
-                    <label htmlFor="first_name">First Name:</label>
-                    <input
-                      type="text"
-                      id="first_name"
-                      className={`form-control custom-input ${errors.firstName ? 'is-invalid' : ''}`}
-                      {...register("firstName", { required: "First name is required" })}
-                    />
-                    {errors.firstName && (
-                      <div className="invalid-feedback">{errors.firstName.message}</div>
-                    )}
-                  </div>
-                  <div className="mb-2 col-md-6">
-                    <label htmlFor="last_name">Last Name:</label>
-                    <input
-                      type="text"
-                      id="last_name"
-                      className={`form-control custom-input ${errors.lastName ? 'is-invalid' : ''}`}
-                      {...register("lastName", { required: "Last name is required" })}
-                    />
-                    {errors.lastName && (
-                      <div className="invalid-feedback">{errors.lastName.message}</div>
-                    )}
-                  </div>
-                  <div className="mb-2 col-md-6">
-                    <label htmlFor="email">Email:</label>
-                    <input
-                      type="email"
-                      id="email"
-                      className={`form-control custom-input ${errors.email ? 'is-invalid' : ''}`}
-                      {...register("email", { 
-                        required: "Email is required",
-                        pattern: {
-                          value: /^\S+@\S+\.\S+$/,
-                          message: "Invalid email format"
-                        }
-                      })}
-                    />
-                    {errors.email && (
-                      <div className="invalid-feedback">{errors.email.message}</div>
-                    )}
-                  </div>
-                  <div className="mb-2 col-md-6">
-                    <label htmlFor="phone">Phone:</label>
-                    <input
-                      type="text"
-                      id="phone"
-                      className={`form-control custom-input ${errors.phoneNumber ? 'is-invalid' : ''}`}
-                      {...register("phoneNumber")}
-                    />
-                    {errors.phoneNumber && (
-                      <div className="invalid-feedback">{errors.phoneNumber.message}</div>
-                    )}
-                  </div>
-                  <div className="mb-2 col-12">
-                    <label htmlFor="address">Address:</label>
-                    <input
-                      type="text"
-                      id="address"
-                      className={`form-control custom-input ${errors.address ? 'is-invalid' : ''}`}
-                      {...register("address")}
-                    />
-                    {errors.address && (
-                      <div className="invalid-feedback">{errors.address.message}</div>
-                    )}
-                  </div>
-                  <div className="mb-2 col-md-4">
-                    <label htmlFor="city">City:</label>
-                    <input
-                      type="text"
-                      id="city"
-                      className={`form-control custom-input ${errors.city ? 'is-invalid' : ''}`}
-                      {...register("city")}
-                    />
-                    {errors.city && (
-                      <div className="invalid-feedback">{errors.city.message}</div>
-                    )}
-                  </div>
-                  <div className="mb-2 col-md-4">
-                    <label htmlFor="state">State:</label>
-                    <input
-                      type="text"
-                      id="state"
-                      className={`form-control custom-input ${errors.state ? 'is-invalid' : ''}`}
-                      {...register("state")}
-                    />
-                    {errors.state && (
-                      <div className="invalid-feedback">{errors.state.message}</div>
-                    )}
-                  </div>
-                  <div className="mb-2 col-md-4">
-                    <label htmlFor="country">Country:</label>
-                    <input
-                      type="text"
-                      id="country"
-                      className={`form-control custom-input ${errors.country ? 'is-invalid' : ''}`}
-                      {...register("country")}
-                    />
-                    {errors.country && (
-                      <div className="invalid-feedback">{errors.country.message}</div>
-                    )}
-                  </div>
-                  <div className="mb-2 col-md-6">
-                    <label htmlFor="postalCode">Postal Code:</label>
-                    <input
-                      type="text"
-                      id="postalCode"
-                      className={`form-control custom-input ${errors.postalCode ? 'is-invalid' : ''}`}
-                      {...register("postalCode")}
-                    />
-                    {errors.postalCode && (
-                      <div className="invalid-feedback">{errors.postalCode.message}</div>
-                    )}
-                  </div>
-                  <div className="mb-2 col-md-6">
-                    <label htmlFor="timezone">Timezone:</label>
-                    <input
-                      type="text"
-                      id="timezone"
-                      className="form-control custom-input"
-                      placeholder="e.g. UTC, PST, etc."
-                      {...register("timezone")}
-                    />
-                  </div>
-                  <div className="mb-2 col-md-6">
-                    <label htmlFor="language">Language:</label>
-                    <select
-                      id="language"
-                      className="form-control custom-select"
-                      {...register("language")}
-                    >
-                      <option value="en">English</option>
-                      <option value="es">Spanish</option>
-                      <option value="fr">French</option>
-                      <option value="de">German</option>
-                      <option value="ur">Urdu</option>
-                    </select>
-                  </div>
-                  <div className="mb-3 col-md-6">
-                    <label htmlFor="dateOfBirth">Date of Birth:</label>
-                    <input
-                      type="date"
-                      id="dateOfBirth"
-                      className="form-control custom-input"
-                      {...register("dateOfBirth")}
-                    />
-                  </div>
-                  <div className="mb-3 col-12 text-end">
-                    <button type="submit" className="btn btn-primary">
-                      Update Profile
-                    </button>
-                  </div>
-                </div>
-              </form>
-            </div>
-          </div>
-        </div>
-        <div className="col-lg-8 col-12">
-          {/* Order List Section */}
-          <div className="profile-card w-100">
-            {orders.length === 0 ? (
-              <p>You have no orders yet.</p>
-            ) : (
-              <>
-                <div className="w-100">
-                  <h3 className="text-white">Your Orders</h3>
-                  <div className="row">
-                    <div className="col-md-6">
-                      <strong>Completed Orders: </strong>
-                      <span>{orders.filter((order) =>
-                        ["COMPLETED", "DELIVERED", "CANCELLED", "REFUNDED"].includes(order.status)
-                      ).length}
-                      </span>
-                    </div>
-                    <div className="col-md-6">
-                      <strong>Pending Orders: </strong>
-                      <span>
-                        {
-                          orders.filter((order) =>
-                            ["PENDING", "PROCESSING", "APPROVED", "OUT_FOR_DELIVERY", "DELIVERING", "SHIPPED"].includes(order.status)
-                          ).length
-                        }
-                      </span>
-                    </div>
-                  </div>
-                  <div className="row justify-content-end">
-                    <button
-                      className="btn-custom-secondary-outline w-auto my-2"
-                      onClick={toggleOrderTable}
-                    >
-                      <i className={`fa-solid ${showOrderTable ? "fa-angle-up" : "fa-angle-down"}`}></i>
-                    </button>
-                  </div>
-                  {showOrderTable && (
-                    <div className="row">
-                      <div className="col-12 mb-4">
-                        <ul className="nav nav-tabs">
-                          <li className="nav-item">
-                            <button
-                              className={`nav-link tab-link w-100 ${activeTab === "pendingOrder" ? "active" : ""}`}
-                              onClick={() => setActiveTab("pendingOrder")}
+    <div className="profile-container">
+      <div className="profile-wrapper">
+        <div className="row g-0 h-100">
+          {/* Sidebar */}
+          <div className="col-lg-3 col-md-4">
+            <div className="profile-sidebar">
+              <div className="profile-header">
+                <h2>Your Account</h2>
+                <div className="profile-avatar-section">
+                  <div className="profile-avatar">
+                    <label htmlFor="profileImage" style={{ cursor: "pointer" }}>
+                      <img
+                        src={currentProfileImage || "/placeholder.svg"}
+                        alt="Profile"
+                      />
+                      <div className="camera-overlay">
+                        {profileImageUploading ? (
+                          <div style={{ width: 16, height: 16 }}>
+                            <svg
+                              width="16"
+                              height="16"
+                              viewBox="0 0 44 44"
+                              xmlns="http://www.w3.org/2000/svg"
+                              stroke="#fff"
                             >
-                              Pending Orders
-                            </button>
-                          </li>
-                          <li className="nav-item">
-                            <button
-                              className={`nav-link tab-link w-100 ${activeTab === "completedOrder" ? "active" : ""}`}
-                              onClick={() => setActiveTab("completedOrder")}
-                            >
-                              Completed Orders
-                            </button>
-                          </li>
-                        </ul>
+                              <g fill="none" fillRule="evenodd" strokeWidth="4">
+                                <circle cx="22" cy="22" r="20" strokeOpacity=".3" />
+                                <path d="M42 22c0-11.046-8.954-20-20-20">
+                                  <animateTransform
+                                    attributeName="transform"
+                                    type="rotate"
+                                    from="0 22 22"
+                                    to="360 22 22"
+                                    dur="0.8s"
+                                    repeatCount="indefinite"
+                                  />
+                                </path>
+                              </g>
+                            </svg>
+                          </div>
+                        ) : (
+                          <Camera size={14} />
+                        )}
                       </div>
-                      {activeTab === "pendingOrder" &&
-                        (orders.filter((order) =>
-                          ["PENDING", "PROCESSING", "APPROVED", "OUT_FOR_DELIVERY", "DELIVERING", "SHIPPED"].includes(order.status)
-                        ).length === 0 ? (
-                          <p className="text-center">You have no orders yet.</p>
-                        ) : (
-                          <table className="order-table  table-sm table table-borderedless table-striped">
-                            <thead className="table-dark">
-                              <tr>
-                                <th>Order Number</th>
-                                <th>Date</th>
-                                <th>Total</th>
-                                <th>Status</th>
-                                <th >
-                                  <div className="action-cell">
-                                    Action
-                                  </div>
-                                </th>
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {orders
-                                .filter((order) =>
-                                  ["PENDING", "PROCESSING", "APPROVED", "OUT_FOR_DELIVERY", "DELIVERING", "SHIPPED"].includes(order.status)
-                                )
-                                .map((order) => (
-                                  <tr key={order.id}>
-                                    <td>{order.orderNumber}</td>
-                                    <td>{new Date(order.orderDate || order.createdAt).toLocaleDateString()}</td>
-                                    <td>${order.totalAmount.toFixed(2)}</td>
-                                    <td>
-                                      <span className={`status-badge ${order.status.toLowerCase()}`}>
-                                        {order.status}
-                                      </span>
-                                    </td>
-                                    <td >
-                                      <div className="action-cell reorder-action-btns">
-                                        <button
-                                          onClick={() => handleReorder(order.id)}
-                                          className="btn-custom-secondary-outline px-3 py-1 ms-1"
-                                        >
-                                          Reorder
-                                        </button>
-                                        {(order.status === "PENDING" ||
-                                          order.status === "PROCESSING" ||
-                                          order.status === "APPROVED") && (
-                                            <button
-                                              onClick={() => handleCancelOrder(order.id)}
-                                              className="btn-custom-secondary-outline px-3 py-1 ms-1"
-                                            >
-                                              Cancel
-                                            </button>
-                                          )}
-                                      </div>
-
-                                    </td>
-                                  </tr>
-                                ))}
-                            </tbody>
-                          </table>
-                        ))}
-                      {activeTab === "completedOrder" &&
-                        (orders.filter((order) =>
-                          ["COMPLETED", "DELIVERED", "CANCELLED", "REFUNDED"].includes(order.status)
-                        ).length === 0 ? (
-                          <p className="text-center">You have no orders Completed yet.</p>
-                        ) : (
-                          <table className="order-table table-sm table table-borderedless table-striped">
-                            <thead className="table-dark">
-                              <tr>
-                                <th>Order Number</th>
-                                <th>Date</th>
-                                <th>Total</th>
-                                <th>Status</th>
-                                <th>
-                                  <div className="action-cell">
-                                    Action
-                                  </div>
-                                </th>
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {orders
-                                .filter((order) =>
-                                  ["COMPLETED", "DELIVERED", "CANCELLED", "REFUNDED"].includes(order.status)
-                                )
-                                .map((order) => (
-                                  <React.Fragment key={order.id}>
-                                    <tr>
-                                      <td>{order.orderNumber}</td>
-                                      <td>{new Date(order.orderDate || order.createdAt).toLocaleDateString()}</td>
-                                      <td>${order.totalAmount.toFixed(2)}</td>
-                                      <td>
-                                        <span className={`status-badge ${order.status.toLowerCase()}`}>
-                                          {order.status}
-                                        </span>
-                                      </td>
-                                      <td>
-                                        <div className="reorder-action-btns action-cell">
-                                          <button
-                                            onClick={() => handleReorder(order.id)}
-                                            className="btn-custom-secondary-outline px-3 py-1 ms-1"
-                                          >
-                                            Reorder
-                                          </button>
-                                          <button
-                                            onClick={() => handleReview(order.id)}
-                                            className="btn-custom-secondary-outline px-3 py-1 ms-1"
-                                          >
-                                            Review
-                                          </button>
-                                        </div>
-                                      </td>
-                                    </tr>
-                                    {selectedOrderId === order.id && showReviewItemTable && (
-                                      <tr>
-                                        <td colSpan={5}>
-                                          <table className="table table-dark table-hover w-100">
-                                            <thead>
-                                              <tr>
-                                                <th>Image</th>
-                                                <th>Item Name</th>
-                                                <th>SKU</th>
-                                                <th>Price</th>
-                                                <th>
-                                                  <div className="action-cell">
-                                                    Action
-                                                  </div>
-                                                </th>
-                                              </tr>
-                                            </thead>
-                                            <tbody>
-                                              {selectedOrderItems.map((item) => (
-                                                <tr key={item.id}>
-                                                  <td>
-                                                    <img
-                                                      src={
-                                                        item.variant?.variantImages?.[0]?.url || 
-                                                        (item.variant?.images ? JSON.parse(item.variant.images)[0] : null) ||
-                                                        "/images/ProductsDescription/image15.png"
-                                                      }
-                                                      alt=""
-                                                      style={{ width: "50px" }}
-                                                    />
-                                                  </td>
-                                                  <td>{item.variant?.name}</td>
-                                                  <td>{item.variant?.sku}</td>
-                                                  <td>${item.price.toFixed(2)}</td>
-                                                  <td>
-                                                    <div className="action-cell">
-                                                      {itemReviewStatus[item.id]
-                                                        ?
-                                                        <span
-                                                          className="status-badge delivered">
-                                                          Already Reviewed
-                                                        </span>
-                                                        :
-                                                        <button
-                                                          className="btn-custom-secondary-outline"
-                                                          onClick={() => handleWriteReview(item)}
-                                                        >
-                                                          Write Review
-                                                        </button>
-                                                      }
-                                                    </div>
-                                                  </td>
-                                                </tr>
-                                              ))}
-                                            </tbody>
-                                          </table>
-                                        </td>
-                                      </tr>
-                                    )}
-                                  </React.Fragment>
-                                ))}
-                            </tbody>
-                          </table>
-                        ))}
-                    </div>
-                  )}
+                    </label>
+                    <input
+                      type="file"
+                      id="profileImage"
+                      className="d-none"
+                      accept="image/*"
+                      onChange={handleProfileImageUpload}
+                      disabled={profileImageUploading}
+                    />
+                  </div>
+                  <div className="profile-user-info">
+                    <h3>
+                      {user?.firstName || "Guest"} {user?.lastName || ""}
+                    </h3>
+                    <p>{user?.email || "guest@example.com"}</p>
+                  </div>
                 </div>
-              </>
-            )}
-          </div>
-          {/* Review Section */}
-          <div className="profile-card w-100">
-            {userReviews.length === 0 ? (
-              <p className="text-center">You haven't submitted any reviews yet.</p>
-            ) : (
-
-              <div className="w-100">
-                <h3 className="text-white">Your Reviews</h3>
-                <div className="row">
-                  <p>
-                    <strong>Submitted Reviews: </strong> {userReviews.length}
-                  </p>
-                </div>
-                <div className="row justify-content-end">
-                  <button
-                    className="btn-custom-secondary-outline w-auto my-2"
-                    onClick={toggleReviewTable}
-                  >
-                    <i className={`fa-solid ${showReviewTable ? "fa-angle-up" : "fa-angle-down"}`}></i>
-                  </button>
-                </div>
-                {showReviewTable && (
-                  <ReviewHistory userId={userId} />
-                )}
               </div>
-            )}
+              <nav>
+                <ul className="profile-nav">
+                  <li className="profile-nav-item">
+                    <a
+                      className={`profile-nav-link ${activeSection === "profile" ? "active" : ""}`}
+                      onClick={() => setActiveSection("profile")}
+                    >
+                      <User />
+                      My Profile
+                    </a>
+                  </li>
+                  <li className="profile-nav-item">
+                    <a
+                      className={`profile-nav-link ${activeSection === "orders" ? "active" : ""}`}
+                      onClick={() => setActiveSection("orders")}
+                    >
+                      <ShoppingBag />
+                      My Orders
+                    </a>
+                  </li>
+                  <li className="profile-nav-item">
+                    <a
+                      className={`profile-nav-link ${activeSection === "reviews" ? "active" : ""}`}
+                      onClick={() => setActiveSection("reviews")}
+                    >
+                      <Star />
+                      My Reviews
+                    </a>
+                  </li>
+                </ul>
+              </nav>
+              <div className="profile-logout">
+                <a className="profile-nav-link" onClick={handleLogout}>
+                  <LogOut />
+                  Logout
+                </a>
+              </div>
+            </div>
+          </div>
+          {/* Main Content */}
+          <div className="col-lg-9 col-md-8">
+            <div className="profile-main">
+              {activeSection === "profile" && (
+                <>
+                  <div className="profile-main-header">
+                    <h1>My Profile</h1>
+                    <p>Manage your personal information and preferences</p>
+                  </div>
+                  <div className="profile-section">
+                    <div className="profile-section-header">
+                      <h3>Personal Information</h3>
+                      <p>Update your profile details and contact information</p>
+                    </div>
+                    <form onSubmit={handleSubmit(onSubmit)}>
+                      <div className="row">
+                        <div className="col-md-6">
+                          <div className="form-group">
+                            <label className="form-label">First Name</label>
+                            <input
+                              type="text"
+                              className={`form-control ${errors.firstName ? 'is-invalid' : ''}`}
+                              {...register("firstName", { required: "First name is required" })}
+                            />
+                            {errors.firstName && (
+                              <div className="invalid-feedback">{errors.firstName.message}</div>
+                            )}
+                          </div>
+                        </div>
+                        <div className="col-md-6">
+                          <div className="form-group">
+                            <label className="form-label">Last Name</label>
+                            <input
+                              type="text"
+                              className={`form-control ${errors.lastName ? 'is-invalid' : ''}`}
+                              {...register("lastName", { required: "Last name is required" })}
+                            />
+                            {errors.lastName && (
+                              <div className="invalid-feedback">{errors.lastName.message}</div>
+                            )}
+                          </div>
+                        </div>
+                        <div className="col-md-6">
+                          <div className="form-group">
+                            <label className="form-label">Email</label>
+                            <input
+                              type="email"
+                              className={`form-control ${errors.email ? 'is-invalid' : ''}`}
+                              {...register("email", {
+                                required: "Email is required",
+                                pattern: {
+                                  value: /^\S+@\S+\.\S+$/,
+                                  message: "Invalid email format"
+                                }
+                              })}
+                            />
+                            {errors.email && (
+                              <div className="invalid-feedback">{errors.email.message}</div>
+                            )}
+                          </div>
+                        </div>
+                        <div className="col-md-6">
+                          <div className="form-group">
+                            <label className="form-label">Phone Number</label>
+                            <input
+                              type="text"
+                              className={`form-control ${errors.phoneNumber ? 'is-invalid' : ''}`}
+                              {...register("phoneNumber")}
+                            />
+                            {errors.phoneNumber && (
+                              <div className="invalid-feedback">{errors.phoneNumber.message}</div>
+                            )}
+                          </div>
+                        </div>
+                        <div className="col-12">
+                          <div className="form-group">
+                            <label className="form-label">Address</label>
+                            <input
+                              type="text"
+                              className={`form-control ${errors.address ? 'is-invalid' : ''}`}
+                              {...register("address")}
+                            />
+                            {errors.address && (
+                              <div className="invalid-feedback">{errors.address.message}</div>
+                            )}
+                          </div>
+                        </div>
+                        <div className="col-md-4">
+                          <div className="form-group">
+                            <label className="form-label">Country/Region</label>
+                            <select
+                              className={`form-control ${errors.country ? 'is-invalid' : ''}`}
+                              {...register("country", { required: "Country is required" })}
+                            >
+                              <option value="">Select Country</option>
+                              {Object.entries(COUNTRIES_DATA).map(([code, data]) => (
+                                <option key={code} value={code}>
+                                  {data.name}
+                                </option>
+                              ))}
+                            </select>
+                            {errors.country && (
+                              <div className="invalid-feedback">{errors.country.message}</div>
+                            )}
+                          </div>
+                        </div>
+                        <div className="col-md-4">
+                          <div className="form-group">
+                            <label className="form-label">State/Province</label>
+                            <select
+                              className={`form-control ${errors.state ? 'is-invalid' : ''}`}
+                              {...register("state", { required: "State is required" })}
+                              disabled={!selectedCountry || availableStates.length === 0}
+                            >
+                              <option value="">Select State</option>
+                              {availableStates.map((state) => (
+                                <option key={state} value={state}>
+                                  {state}
+                                </option>
+                              ))}
+                            </select>
+                            {errors.state && (
+                              <div className="invalid-feedback">{errors.state.message}</div>
+                            )}
+                          </div>
+                        </div>
+                        <div className="col-md-4">
+                          <div className="form-group">
+                            <label className="form-label">City</label>
+                            <input
+                              type="text"
+                              className={`form-control ${errors.city ? 'is-invalid' : ''}`}
+                              {...register("city")}
+                            />
+                            {errors.city && (
+                              <div className="invalid-feedback">{errors.city.message}</div>
+                            )}
+                          </div>
+                        </div>
+                        <div className="col-md-6">
+                          <div className="form-group">
+                            <label className="form-label">Postal Code</label>
+                            <input
+                              type="text"
+                              className={`form-control ${errors.postalCode ? 'is-invalid' : ''}`}
+                              {...register("postalCode")}
+                            />
+                            {errors.postalCode && (
+                              <div className="invalid-feedback">{errors.postalCode.message}</div>
+                            )}
+                          </div>
+                        </div>
+                        <div className="col-md-6">
+                          <div className="form-group">
+                            <label className="form-label">Date of Birth</label>
+                            <input
+                              type="date"
+                              className="form-control"
+                              {...register("dateOfBirth")}
+                            />
+                          </div>
+                        </div>
+                        <div className="col-md-6">
+                          <div className="form-group">
+                            <label className="form-label">Timezone</label>
+                            <input
+                              type="text"
+                              className="form-control"
+                              placeholder="e.g. UTC, PST, etc."
+                              {...register("timezone")}
+                            />
+                          </div>
+                        </div>
+                        <div className="col-md-6">
+                          <div className="form-group">
+                            <label className="form-label">Language</label>
+                            <select
+                              className="form-control"
+                              {...register("language")}
+                            >
+                              <option value="en">English</option>
+                              <option value="es">Spanish</option>
+                              <option value="fr">French</option>
+                              <option value="de">German</option>
+                              <option value="ur">Urdu</option>
+                            </select>
+                          </div>
+                        </div>
+                        <div className="col-12">
+                          <div className="text-end">
+                            <button type="submit" className="btn-primary">
+                              Save Changes
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </form>
+                  </div>
+                </>
+              )}
+              {activeSection === "orders" && (
+                <>
+                  <div className="profile-main-header">
+                    <h1>My Orders</h1>
+                    <p>Track and manage your order history</p>
+                  </div>
+                  <div className="profile-section">
+                    {orders.length === 0 ? (
+                      <div className="text-center py-5">
+                        <Package size={64} className="text-muted mb-3" />
+                        <h4>No Orders Yet</h4>
+                        <p className="text-muted">You haven't placed any orders yet.</p>
+                      </div>
+                    ) : (
+                      <>
+                        <div className="order-stats">
+                          <div className="stat-card">
+                            <h4>
+                              {orders.filter((order) =>
+                                ["COMPLETED", "DELIVERED", "CANCELLED", "REFUNDED"].includes(order.status)
+                              ).length}
+                            </h4>
+                            <p>Completed Orders</p>
+                          </div>
+                          <div className="stat-card">
+                            <h4>
+                              {orders.filter((order) =>
+                                ["PENDING", "PROCESSING", "APPROVED", "OUT_FOR_DELIVERY", "DELIVERING", "SHIPPED"].includes(order.status)
+                              ).length}
+                            </h4>
+                            <p>Pending Orders</p>
+                          </div>
+                        </div>
+                        <div className="d-flex justify-content-between align-items-center mb-3">
+                          <h4>Order History</h4>
+                          <button className="toggle-btn" onClick={toggleOrderTable}>
+                            <i className={`fa-solid ${showOrderTable ? "fa-angle-up" : "fa-angle-down"}`}></i>
+                          </button>
+                        </div>
+                        {showOrderTable && (
+                          <>
+                            <ul className="nav nav-tabs">
+                              <li className="nav-item">
+                                <button
+                                  className={`nav-link ${activeTab === "pendingOrder" ? "active" : ""}`}
+                                  onClick={() => setActiveTab("pendingOrder")}
+                                >
+                                  Pending Orders
+                                </button>
+                              </li>
+                              <li className="nav-item">
+                                <button
+                                  className={`nav-link ${activeTab === "completedOrder" ? "active" : ""}`}
+                                  onClick={() => setActiveTab("completedOrder")}
+                                >
+                                  Completed Orders
+                                </button>
+                              </li>
+                            </ul>
+                            {activeTab === "pendingOrder" && (
+                              orders.filter((order) =>
+                                ["PENDING", "PROCESSING", "APPROVED", "OUT_FOR_DELIVERY", "DELIVERING", "SHIPPED"].includes(order.status)
+                              ).length === 0 ? (
+                                <div className="text-center py-4">
+                                  <p>No pending orders found.</p>
+                                </div>
+                              ) : (
+                                <div className="table-responsive">
+                                  <table className="table">
+                                    <thead>
+                                      <tr>
+                                        <th>Order Number</th>
+                                        <th>Date</th>
+                                        <th>Total</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                      </tr>
+                                    </thead>
+                                    <tbody>
+                                      {orders
+                                        .filter((order) =>
+                                          ["PENDING", "PROCESSING", "APPROVED", "OUT_FOR_DELIVERY", "DELIVERING", "SHIPPED"].includes(order.status)
+                                        )
+                                        .map((order) => (
+                                          <tr key={order.id}>
+                                            <td>{order.orderNumber}</td>
+                                            <td>{new Date(order.orderDate || order.createdAt).toLocaleDateString()}</td>
+                                            <td>${order.totalAmount.toFixed(2)}</td>
+                                            <td>
+                                              <span className={`status-badge ${order.status.toLowerCase()}`}>
+                                                {order.status}
+                                              </span>
+                                            </td>
+                                            <td>
+                                              <div className="action-cell">
+                                                <button
+                                                  onClick={() => handleReorder(order.id)}
+                                                  className="btn-outline"
+                                                >
+                                                  Reorder
+                                                </button>
+                                                {(order.status === "PENDING" ||
+                                                  order.status === "PROCESSING" ||
+                                                  order.status === "APPROVED") && (
+                                                    <button
+                                                      onClick={() => handleCancelOrder(order.id)}
+                                                      className="btn-outline"
+                                                    >
+                                                      Cancel
+                                                    </button>
+                                                  )}
+                                              </div>
+                                            </td>
+                                          </tr>
+                                        ))}
+                                    </tbody>
+                                  </table>
+                                </div>
+                              )
+                            )}
+                            {activeTab === "completedOrder" && (
+                              orders.filter((order) =>
+                                ["COMPLETED", "DELIVERED", "CANCELLED", "REFUNDED"].includes(order.status)
+                              ).length === 0 ? (
+                                <div className="text-center py-4">
+                                  <p>No completed orders found.</p>
+                                </div>
+                              ) : (
+                                <div className="table-responsive">
+                                  <table className="table">
+                                    <thead>
+                                      <tr>
+                                        <th>Order Number</th>
+                                        <th>Date</th>
+                                        <th>Total</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                      </tr>
+                                    </thead>
+                                    <tbody>
+                                      {orders
+                                        .filter((order) =>
+                                          ["COMPLETED", "DELIVERED", "CANCELLED", "REFUNDED"].includes(order.status)
+                                        )
+                                        .map((order) => (
+                                          <React.Fragment key={order.id}>
+                                            <tr>
+                                              <td>{order.orderNumber}</td>
+                                              <td>{new Date(order.orderDate || order.createdAt).toLocaleDateString()}</td>
+                                              <td>${order.totalAmount.toFixed(2)}</td>
+                                              <td>
+                                                <span className={`status-badge ${order.status.toLowerCase()}`}>
+                                                  {order.status}
+                                                </span>
+                                              </td>
+                                              <td>
+                                                <div className="action-cell">
+                                                  <button
+                                                    onClick={() => handleReorder(order.id)}
+                                                    className="btn-outline"
+                                                  >
+                                                    Reorder
+                                                  </button>
+                                                  <button
+                                                    onClick={() => handleReview(order.id)}
+                                                    className="btn-outline"
+                                                  >
+                                                    Review
+                                                  </button>
+                                                </div>
+                                              </td>
+                                            </tr>
+                                            {selectedOrderId === order.id && showReviewItemTable && (
+                                              <tr>
+                                                <td colSpan={5}>
+                                                  <div className="table-responsive">
+                                                    <table className="table table-sm">
+                                                      <thead>
+                                                        <tr>
+                                                          <th>Image</th>
+                                                          <th>Item Name</th>
+                                                          <th>SKU</th>
+                                                          <th>Price</th>
+                                                          <th>Action</th>
+                                                        </tr>
+                                                      </thead>
+                                                      <tbody>
+                                                        {selectedOrderItems.map((item) => (
+                                                          <tr key={item.id}>
+                                                            <td>
+                                                              <img
+                                                                src={
+                                                                  item.variant?.variantImages?.[0]?.url ||
+                                                                  (item.variant?.images ? JSON.parse(item.variant.images)[0] : null) ||
+                                                                  "/images/ProductsDescription/image15.png"
+                                                                }
+                                                                alt=""
+                                                                style={{ width: "50px", height: "50px", objectFit: "cover", borderRadius: "8px" }}
+                                                              />
+                                                            </td>
+                                                            <td>{item.variant?.name}</td>
+                                                            <td>{item.variant?.sku}</td>
+                                                            <td>${item.price.toFixed(2)}</td>
+                                                            <td>
+                                                              {itemReviewStatus[item.id] ? (
+                                                                <span className="status-badge delivered">
+                                                                  Already Reviewed
+                                                                </span>
+                                                              ) : (
+                                                                <button
+                                                                  className="btn-outline"
+                                                                  onClick={() => handleWriteReview(item)}
+                                                                >
+                                                                  Write Review
+                                                                </button>
+                                                              )}
+                                                            </td>
+                                                          </tr>
+                                                        ))}
+                                                      </tbody>
+                                                    </table>
+                                                  </div>
+                                                </td>
+                                              </tr>
+                                            )}
+                                          </React.Fragment>
+                                        ))}
+                                    </tbody>
+                                  </table>
+                                </div>
+                              )
+                            )}
+                          </>
+                        )}
+                      </>
+                    )}
+                  </div>
+                </>
+              )}
+              {activeSection === "reviews" && (
+                <>
+                  <div className="profile-main-header">
+                    <h1>My Reviews</h1>
+                    <p>View and manage your product reviews</p>
+                  </div>
+                  <div className="profile-section">
+                    {userReviews.length === 0 ? (
+                      <div className="text-center py-5">
+                        <Star size={64} className="text-muted mb-3" />
+                        <h4>No Reviews Yet</h4>
+                        <p className="text-muted">You haven't submitted any reviews yet.</p>
+                      </div>
+                    ) : (
+                      <>
+                        <div className="d-flex justify-content-between align-items-center mb-3">
+                          <div>
+                            <h4>Your Reviews</h4>
+                            <p className="text-muted">Submitted Reviews: {userReviews.length}</p>
+                          </div>
+                          <button className="toggle-btn" onClick={toggleReviewTable}>
+                            <i className={`fa-solid ${showReviewTable ? "fa-angle-up" : "fa-angle-down"}`}></i>
+                          </button>
+                        </div>
+                        {showReviewTable && (
+                          <ReviewHistory userId={userId} />
+                        )}
+                      </>
+                    )}
+                  </div>
+                </>
+              )}
+            </div>
           </div>
         </div>
       </div>
-
       {/* Review Form Modal */}
       <div
         className="modal fade"
@@ -961,8 +1078,8 @@ const Profile: React.FC = () => {
         aria-hidden="true"
       >
         <div className="modal-dialog modal-dialog-centered">
-          <div className="modal-content" style={{ background: "#272727", color: "#B6B2B2" }}>
-            <div className="modal-header border-bottom border-secondary">
+          <div className="modal-content">
+            <div className="modal-header">
               <h5 className="modal-title" id="reviewFormModalLabel">
                 Write a Review
               </h5>
@@ -976,85 +1093,71 @@ const Profile: React.FC = () => {
             <div className="modal-body">
               {selectedItem && (
                 <div>
-                  <div className="text-center mb-3">
+                  <div className="text-center mb-4">
                     <img
                       // @ts-ignore
                       src={selectedItem.image || "/placeholder.svg"}
                       // @ts-ignore
                       alt={selectedItem.name}
-                      className="img-fluid mb-2"
-                      style={{ maxHeight: "150px" }}
+                      className="img-fluid mb-3"
+                      style={{ maxHeight: "150px", borderRadius: "12px" }}
                     />
                     {/*@ts-ignore */}
                     <h5>{selectedItem?.name}</h5>
                   </div>
                   <div className="mb-4">
                     <label className="form-label">Rating</label>
-                    <div className="d-flex justify-content-center">
+                    <div className="star-rating">
                       {[1, 2, 3, 4, 5].map((star) => (
-                        <div
+                        <Star
                           key={star}
-                          className="cursor-pointer p-1"
+                          size={32}
+                          className="cursor-pointer"
                           onClick={() => setReviewRating(star)}
                           onMouseEnter={() => setHoveredRating(star)}
                           onMouseLeave={() => setHoveredRating(null)}
-                        >
-
-                          <Star
-                            className={`w-8 h-8 ${hoveredRating !== null
+                          fill={
+                            hoveredRating !== null
                               ? star <= hoveredRating
+                                ? "#ffc107"
+                                : "none"
                               : star <= reviewRating
-                                ? "fill-warning text-secondary"
-                                : "fill-none stroke-muted-foreground"
-                              }`}
-                            fill={
-                              hoveredRating !== null
-                                ? star <= hoveredRating
-                                  ? "#ED602D" // Warning color for filled star
-                                  : "none"
-                                : star <= reviewRating
-                                  ? "#ED602D"
-                                  : "none"
-                            }
-                            stroke={
-                              hoveredRating !== null
-                                ? star <= hoveredRating
-                                  ? "#ED602D"
-                                  : "#B6B2B2" // Muted foreground for unfilled star
-                                : star <= reviewRating
-                                  ? "#ED602D"
-                                  : "#B6B2B2"
-                            }
-                          />
-                        </div>
+                                ? "#ffc107"
+                                : "none"
+                          }
+                          stroke={
+                            hoveredRating !== null
+                              ? star <= hoveredRating
+                                ? "#ffc107"
+                                : "#dee2e6"
+                              : star <= reviewRating
+                                ? "#ffc107"
+                                : "#dee2e6"
+                          }
+                        />
                       ))}
                     </div>
                   </div>
-                  <div className="mb-3">
-                    <label htmlFor="reviewComment" className="form-label">
-                      Your Review
-                    </label>
+                  <div className="form-group">
+                    <label className="form-label">Your Review</label>
                     <textarea
-                      className="form-control custom-textarea"
-                      id="reviewComment"
-                      rows={3}
+                      className="form-control"
+                      rows={4}
                       value={reviewComment}
                       onChange={(e) => setReviewComment(e.target.value)}
-                      style={{ height: "auto" }}
                       placeholder="Share your experience with this product..."
                     ></textarea>
                   </div>
                 </div>
               )}
             </div>
-            <div className="modal-footer border-top border-secondary">
+            <div className="modal-footer">
               <button type="button" className="btn btn-secondary" data-bs-dismiss="modal">
                 Cancel
               </button>
               <button
                 type="button"
-                className="btn"
-                style={{ backgroundColor: "#ED602D", color: "white" }}
+                className="btn-primary"
                 onClick={submitReview}
                 disabled={!reviewComment.trim()}
               >
