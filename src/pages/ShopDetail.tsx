@@ -1139,7 +1139,7 @@ const ShopDetail: React.FC = () => {
                     ),
                   ].length > 0 && (
                     <div className="variant-group mb-3">
-                      <label className="variant-label">Size:</label>
+                      <label className="variant-label">Available Sizes:</label>
                       <div className="size-options">
                         {[
                           ...new Set(
@@ -1174,7 +1174,7 @@ const ShopDetail: React.FC = () => {
                     ),
                   ].length > 0 && (
                     <div className="variant-group mb-3">
-                      <label className="variant-label">Color:</label>
+                      <label className="variant-label">Available Colors:</label>
                       <div className="color-options">
                         {(() => {
                           // Get available colors based on selected size

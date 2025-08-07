@@ -246,7 +246,7 @@ const Header: React.FC = () => {
                 </button>
               </div>
 
-              <button
+              {/* <button
                 className="nav-link bg-transparent border-0"
                 onClick={() => setShowSearchModal(true)}
               >
@@ -254,7 +254,7 @@ const Header: React.FC = () => {
                   className={`bi bi-search fs-5 ${isAboutPage && !isScrolled ? "text-white" : ""
                     }`}
                 />
-              </button>
+              </button> */}
 
               <li className="nav-item">
                 {isAuthenticated ? (
