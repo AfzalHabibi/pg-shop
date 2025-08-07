@@ -12,8 +12,6 @@ interface OrderSummaryProps {
   setButtonText: (text: string) => void
   onPlaceOrder: () => Promise<void>
   isProcessing?: boolean
-  isShippingAddressValid?: boolean // New prop for address validation status
-  selectedShippingCost?: number // New prop to check if shipping is selected
 }
 
 const OrderSummary: React.FC<OrderSummaryProps> = ({
@@ -26,8 +24,6 @@ const OrderSummary: React.FC<OrderSummaryProps> = ({
   setButtonText,
   onPlaceOrder,
   isProcessing = false,
-  isShippingAddressValid = false, // Default to false
-  selectedShippingCost = 0, // Default to 0
 }) => {
   const taxAmount = subTotal * 0.15 // Calculate 15% tax
   const total = subTotal + taxAmount + deliveryCharges
@@ -39,49 +35,36 @@ const OrderSummary: React.FC<OrderSummaryProps> = ({
         return
       }
       setActiveStep("shipping")
-      setButtonText("Proceed to Pay") // This will be updated by CheckoutPage's useEffect
+      setButtonText("Proceed to Pay")
     } else if (activeStep === "shipping") {
-      // In a real app, you'd validate the shipping form here
-      // For this demo, we rely on `isShippingAddressValid` and `selectedShippingCost`
-      if (!isShippingAddressValid) {
-        alert("Please ensure your shipping address is valid.")
-        return
-      }
-      if (selectedShippingCost <= 0) {
-        alert("Please select a shipping method.")
-        return
-      }
-      setActiveStep("payment")
-      setButtonText("Place Order") // This will be updated by CheckoutPage's useEffect
+      // Trigger the form submission in CheckoutCart
+      await onPlaceOrder()
     } else if (activeStep === "payment") {
       await onPlaceOrder()
     }
   }
 
-  // Disable button if cart is empty, processing, or if in shipping step and address/shipping not valid
-  const isButtonDisabled =
-    subTotal === 0 ||
-    isProcessing ||
-    (activeStep === "shipping" && (!isShippingAddressValid || selectedShippingCost <= 0))
+  // Disable button if cart is empty or processing
+  const isButtonDisabled = subTotal === 0 || isProcessing
 
   return (
     <div className="text-black px-3 ordersummery-container">
       <h6 className="checkout-title p-2">ORDER SUMMARY</h6>
       <div className="d-flex justify-content-between mb-1 py-2 border-top border-secondary pt-3">
         <span>Sub Total</span>
-        <span>Rs. {subTotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+        <span>USD {subTotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
       </div>
       <div className="d-flex justify-content-between mb-1 py-2">
         <span>Tax (15%)</span>
-        <span>Rs. {taxAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+        <span>USD {taxAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
       </div>
       <div className="d-flex justify-content-between mb-1 py-2">
         <span>Delivery Charges</span>
-        <span>Rs. {deliveryCharges.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+        <span>USD {deliveryCharges.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
       </div>
       <div className="d-flex justify-content-between border-top border-secondary border-bottom mb-1 py-3">
         <span>TOTAL</span>
-        <span>Rs. {total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+        <span>USD {total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
       </div>
       <button
         className="login-button cart w-100 py-2 my-2"

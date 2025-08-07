@@ -378,19 +378,19 @@ const Shop: React.FC = () => {
 
   const getProductPrice = (product: Product) => {
     if (!product.variants || product.variants.length === 0) {
-      return "$0";
+      return "USD 0";
     }
 
     const prices = product.variants.map((v) => v.price || 0).filter((p) => p > 0);
-    if (prices.length === 0) return "$0";
+    if (prices.length === 0) return "USD 0";
 
     const minPrice = Math.min(...prices);
     const maxPrice = Math.max(...prices);
 
     if (minPrice === maxPrice) {
-      return `$${minPrice}`;
+      return `USD ${minPrice}`;
     } else {
-      return `$${minPrice} - $${maxPrice}`;
+      return `USD ${minPrice} - ${maxPrice}`;
     }
   };
 
@@ -664,8 +664,8 @@ const Shop: React.FC = () => {
               />
             </div>
             <div className="price-values">
-              <span>${minPrice}</span>
-              <span>${maxPrice}</span>
+              <span>USD {minPrice}</span>
+              <span>USD {maxPrice}</span>
             </div>
           </div>
           <Button
@@ -1007,7 +1007,7 @@ const Shop: React.FC = () => {
                                         </div>
                                         {hasDiscount && (
                                           <div className="text-muted small text-decoration-line-through">
-                                            ${bestVariant?.originalPrice}
+                                            USD {bestVariant?.originalPrice}
                                           </div>
                                         )}
                                       </div>
@@ -1165,7 +1165,7 @@ const Shop: React.FC = () => {
                                   <div className="product-price fw-bold text-primary">{getProductPrice(product)}</div>
                                   {hasDiscount && (
                                     <div className="text-muted small text-decoration-line-through">
-                                      ${bestVariant?.originalPrice}
+                                      USD {bestVariant?.originalPrice}
                                     </div>
                                   )}
                                 </div>

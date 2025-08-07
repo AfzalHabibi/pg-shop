@@ -396,7 +396,7 @@ const ShopDetail: React.FC = () => {
       price: minPrice === maxPrice ? minPrice : minPrice,
       originalPrice: maxOriginalPrice > minPrice ? maxOriginalPrice : 0,
       priceRange:
-        minPrice !== maxPrice ? `$${minPrice} - $${maxPrice}` : `$${minPrice}`,
+        minPrice !== maxPrice ? `USD ${minPrice} - ${maxPrice}` : `USD ${minPrice}`,
     };
   };
 
@@ -1070,15 +1070,15 @@ const ShopDetail: React.FC = () => {
                 <div className="price-container">
                   {hasDiscount && (
                     <span className="original-price">
-                      ${originalPrice?.toFixed(2) || "0.00"}
+                      USD {originalPrice?.toFixed(2) || "0.00"}
                     </span>
                   )}
                   <span className="current-price">
-                    ${price?.toFixed(2) || "0.00"}
+                    USD {price?.toFixed(2) || "0.00"}
                   </span>
                   {hasDiscount && originalPrice > 0 && (
                     <Badge className="savings-badge">
-                      Save ${(originalPrice - price).toFixed(2)}
+                      Save USD {(originalPrice - price).toFixed(2)}
                     </Badge>
                   )}
                 </div>
@@ -1498,15 +1498,15 @@ const ShopDetail: React.FC = () => {
                           {hasDiscount ? (
                             <>
                               <span className="text-decoration-line-through text-muted me-2">
-                                ${originalPrice}
+                                USD {originalPrice}
                               </span>
                               <span className="text-primary fw-bold">
-                                ${price}
+                                USD {price}
                               </span>
                             </>
                           ) : (
                             <span className="text-primary fw-bold">
-                              {priceRange || `$${price}`}
+                              {priceRange || `USD ${price}`}
                             </span>
                           )}
                         </div>

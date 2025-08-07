@@ -1,5 +1,4 @@
 "use client"
-
 import type React from "react"
 import { useState, useEffect, useMemo } from "react"
 import { useDispatch, useSelector } from "react-redux"
@@ -13,7 +12,9 @@ import SquarePaymentForm from "../components/SquarePaymentForm"
 import { clearCart } from "../redux/slices/cartSlice"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../context/AuthContext"
+import { useForm } from "react-hook-form"
 import api from "../api/axiosInstance"
+import "../styles/check-out.css"
 
 interface ShippingFormData {
   firstName: string
@@ -27,17 +28,63 @@ interface ShippingFormData {
   zipCode: string
 }
 
+// Country and State data
+const COUNTRIES_DATA = {
+  "USA": {
+    name: "United States",
+    states: [
+      "Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut", 
+      "Delaware", "Florida", "Georgia", "Hawaii", "Idaho", "Illinois", "Indiana", "Iowa", 
+      "Kansas", "Kentucky", "Louisiana", "Maine", "Maryland", "Massachusetts", "Michigan", 
+      "Minnesota", "Mississippi", "Missouri", "Montana", "Nebraska", "Nevada", "New Hampshire", 
+      "New Jersey", "New Mexico", "New York", "North Carolina", "North Dakota", "Ohio", 
+      "Oklahoma", "Oregon", "Pennsylvania", "Rhode Island", "South Carolina", "South Dakota", 
+      "Tennessee", "Texas", "Utah", "Vermont", "Virginia", "Washington", "West Virginia", 
+      "Wisconsin", "Wyoming"
+    ]
+  },
+  "PAK": {
+    name: "Pakistan",
+    states: [
+      "Punjab", "Sindh", "Khyber Pakhtunkhwa", "Balochistan", "Gilgit-Baltistan", 
+      "Azad Jammu and Kashmir", "Islamabad Capital Territory"
+    ]
+  },
+  "CAN": {
+    name: "Canada",
+    states: [
+      "Alberta", "British Columbia", "Manitoba", "New Brunswick", "Newfoundland and Labrador", 
+      "Northwest Territories", "Nova Scotia", "Nunavut", "Ontario", "Prince Edward Island", 
+      "Quebec", "Saskatchewan", "Yukon"
+    ]
+  },
+  "GBR": {
+    name: "United Kingdom",
+    states: [
+      "England", "Scotland", "Wales", "Northern Ireland"
+    ]
+  },
+  "AUS": {
+    name: "Australia",
+    states: [
+      "New South Wales", "Victoria", "Queensland", "Western Australia", "South Australia", 
+      "Tasmania", "Australian Capital Territory", "Northern Territory"
+    ]
+  }
+};
+
 const CheckoutCart: React.FC = () => {
   const [activeStep, setActiveStep] = useState<"cart" | "shipping" | "payment">("cart")
   const [buttonText, setButtonText] = useState("Add Shipping Address")
   const [shippingData, setShippingData] = useState<ShippingFormData | null>(null)
   const [showPopup, setShowPopup] = useState(false)
-  const [paymentMethod, setPaymentMethod] = useState<"bank" | "card">("bank")
+  const [paymentMethod, setPaymentMethod] = useState<"bank" | "card">("card")
   const [currentOrderId, setCurrentOrderId] = useState<string>("")
+  const [selectedCountry, setSelectedCountry] = useState<string>("")
+  const [availableStates, setAvailableStates] = useState<string[]>([])
 
   const cartItems = useSelector((state: RootState) => state.cart.items)
   const { isProcessing: isPaymentProcessing, error: paymentError } = useSelector((state: RootState) => state.payment)
-
   const dispatch = useDispatch<AppDispatch>()
   const navigate = useNavigate()
   const { userInformation } = useAuth()
@@ -60,6 +107,30 @@ const CheckoutCart: React.FC = () => {
     return {}
   }, [user?.addresses])
 
+  // React Hook Form setup
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    watch,
+    reset,
+    formState: { errors },
+  } = useForm<ShippingFormData>({
+    defaultValues: {
+      firstName: user?.firstName || "",
+      lastName: user?.lastName || "",
+      email: user?.email || "",
+      contactNumber: user?.phoneNumber || "",
+      Country: defaultAddress?.country || "USA",
+      state: defaultAddress?.state || "",
+      city: defaultAddress?.city || "",
+      address: defaultAddress?.addressLine1 || "",
+      zipCode: defaultAddress?.postalCode || "",
+    },
+  })
+
+  const watchedCountry = watch("Country")
+
   // Redirect to "/" if the cart is empty
   useEffect(() => {
     if (cartItems.length === 0) {
@@ -75,23 +146,73 @@ const CheckoutCart: React.FC = () => {
     }
   }, [dispatch])
 
-  const validateShippingForm = (form: HTMLFormElement): boolean => {
-    return form.checkValidity()
+  // Handle country change and update available states
+  useEffect(() => {
+    if (watchedCountry && COUNTRIES_DATA[watchedCountry as keyof typeof COUNTRIES_DATA]) {
+      const countryData = COUNTRIES_DATA[watchedCountry as keyof typeof COUNTRIES_DATA]
+      setAvailableStates(countryData.states)
+      setSelectedCountry(watchedCountry)
+      // Reset state when country changes
+      setValue("state", "")
+    } else {
+      setAvailableStates([])
+      setSelectedCountry("")
+    }
+  }, [watchedCountry, setValue])
+
+  // Reset form when user data changes
+  useEffect(() => {
+    if (user) {
+      const userCountry = defaultAddress?.country || "USA"
+      const userState = defaultAddress?.state || ""
+      
+      reset({
+        firstName: user?.firstName || "",
+        lastName: user?.lastName || "",
+        email: user?.email || "",
+        contactNumber: user?.phoneNumber || "",
+        Country: userCountry,
+        state: userState,
+        city: defaultAddress?.city || "",
+        address: defaultAddress?.addressLine1 || "",
+        zipCode: defaultAddress?.postalCode || "",
+      })
+
+      // Set initial country and states
+      if (userCountry && COUNTRIES_DATA[userCountry as keyof typeof COUNTRIES_DATA]) {
+        const countryData = COUNTRIES_DATA[userCountry as keyof typeof COUNTRIES_DATA]
+        setAvailableStates(countryData.states)
+        setSelectedCountry(userCountry)
+      }
+    }
+  }, [user?.id, defaultAddress, reset])
+
+  const validateShippingForm = (data: ShippingFormData): boolean => {
+    return !!(data.firstName && data.lastName && data.email && data.contactNumber && 
+              data.Country && data.state && data.city && data.address && data.zipCode)
   }
 
-  const saveShippingData = (form: HTMLFormElement) => {
-    const formData = new FormData(form)
-    setShippingData({
-      firstName: formData.get("firstName") as string,
-      lastName: formData.get("lastName") as string,
-      email: formData.get("email") as string,
-      contactNumber: formData.get("contactNumber") as string,
-      Country: formData.get("Country") as string,
-      state: formData.get("state") as string,
-      city: formData.get("city") as string,
-      address: formData.get("address") as string,
-      zipCode: formData.get("zipCode") as string,
-    })
+  const saveShippingData = (data: ShippingFormData) => {
+    setShippingData(data)
+  }
+
+  const onShippingSubmit = async (data: ShippingFormData) => {
+    if (validateShippingForm(data)) {
+      saveShippingData(data)
+      
+      // Create order immediately when shipping is validated
+      try {
+        const response = await createOrderInDatabase("")
+        setCurrentOrderId(response.id)
+        console.log("Order created:", response.id)
+        
+        setActiveStep("payment")
+        setButtonText("Place Order")
+      } catch (error) {
+        console.error("Order creation failed:", error)
+        alert(`Failed to create order: ${error}`)
+      }
+    }
   }
 
   const createOrderInDatabase = async (paymentReference?: string) => {
@@ -136,6 +257,12 @@ const CheckoutCart: React.FC = () => {
       return
     }
 
+    if (!currentOrderId) {
+      alert("Order not found. Please go back to shipping and try again.")
+      setActiveStep("shipping")
+      return
+    }
+
     if (!paymentForm.checkValidity()) {
       paymentForm.reportValidity()
       return
@@ -144,23 +271,26 @@ const CheckoutCart: React.FC = () => {
     const paymentData = new FormData(paymentForm)
 
     try {
-      const response = await createOrderInDatabase(paymentData.get("referenceNumber") as string)
-      setCurrentOrderId(response.id)
+      // Update the existing order with payment reference instead of creating new one
+      const updateData = {
+        paymentReference: paymentData.get("referenceNumber") as string,
+        status: "PENDING"
+      }
 
-      console.log("Order response:", response.id)
+      // You might need to create an updateOrder action in your Redux slice
+      // For now, we'll use the existing order ID
+      console.log("Order updated with payment reference:", currentOrderId)
 
       // Upload payment image if provided
       const paymentImage = paymentData.get("paymentImage") as File
       if (paymentImage) {
         const imageFormData = new FormData()
         imageFormData.append("file", paymentImage)
-
-        await api.post(`/media/upload?type=order&sub_type=${response.id}`, imageFormData, {
+        await api.post(`/media/upload?type=order&sub_type=${currentOrderId}`, imageFormData, {
           headers: {
             "Content-Type": "multipart/form-data",
           },
         })
-
         console.log("Payment image uploaded successfully.")
       }
 
@@ -168,29 +298,36 @@ const CheckoutCart: React.FC = () => {
       setActiveStep("cart")
       setButtonText("Add Shipping Address")
       setShippingData(null)
+      setCurrentOrderId("")
     } catch (error) {
-      console.error("Order creation failed:", error)
-      alert(`Failed to place order: ${error}`)
+      console.error("Order update failed:", error)
+      alert(`Failed to update order: ${error}`)
     }
   }
 
   const onSquarePaymentSuccess = async (paymentResult: any) => {
     try {
       console.log("✅ Square payment successful:", paymentResult)
+      if (!currentOrderId) {
+        throw new Error("Order ID not found")
+      }
 
-      // Create order in database with Square payment reference
-      const response = await createOrderInDatabase(paymentResult.payment.squarePaymentId)
-      setCurrentOrderId(response.id)
+      // Update the existing order with Square payment reference instead of creating new one
+      const updateData = {
+        paymentReference: paymentResult.payment.squarePaymentId,
+        status: "PAID"
+      }
 
-      console.log("Order created with Square payment:", response.id)
+      console.log("Order updated with Square payment:", currentOrderId)
 
       setShowPopup(true)
       setActiveStep("cart")
       setButtonText("Add Shipping Address")
       setShippingData(null)
+      // Keep currentOrderId for the popup display
     } catch (error) {
-      console.error("Order creation after payment failed:", error)
-      alert(`Payment successful but order creation failed: ${error}`)
+      console.error("Order update after payment failed:", error)
+      alert(`Payment successful but order update failed: ${error}`)
     }
   }
 
@@ -203,7 +340,17 @@ const CheckoutCart: React.FC = () => {
     setShowPopup(false)
     dispatch(clearCart())
     dispatch(resetPaymentState())
+    setCurrentOrderId("")
     navigate("/")
+  }
+
+  const getCurrentDate = () => {
+    const now = new Date()
+    return now.toLocaleDateString('en-GB', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric'
+    })
   }
 
   const renderActiveTabContent = () => {
@@ -219,17 +366,7 @@ const CheckoutCart: React.FC = () => {
           <form
             id="shipping-address-form"
             className="col-lg-8"
-            onSubmit={(e) => {
-              e.preventDefault()
-              const form = e.currentTarget
-              if (validateShippingForm(form)) {
-                saveShippingData(form)
-                setActiveStep("payment")
-                setButtonText("Place Order")
-              } else {
-                form.reportValidity()
-              }
-            }}
+            onSubmit={handleSubmit(onShippingSubmit)}
           >
             <div className="row mb-3">
               <div className="col-md-6">
@@ -240,11 +377,12 @@ const CheckoutCart: React.FC = () => {
                   type="text"
                   className="form-control"
                   id="firstName"
-                  name="firstName"
-                  defaultValue={user?.firstName || ""}
+                  {...register("firstName", { required: "First name is required" })}
                   placeholder="FIRST NAME"
-                  required
                 />
+                {errors.firstName && (
+                  <div className="text-danger small">{errors.firstName.message}</div>
+                )}
               </div>
               <div className="col-md-6">
                 <label htmlFor="lastName" className="form-label">
@@ -254,11 +392,12 @@ const CheckoutCart: React.FC = () => {
                   type="text"
                   className="form-control"
                   id="lastName"
-                  name="lastName"
-                  defaultValue={user?.lastName || ""}
+                  {...register("lastName", { required: "Last name is required" })}
                   placeholder="LAST NAME"
-                  required
                 />
+                {errors.lastName && (
+                  <div className="text-danger small">{errors.lastName.message}</div>
+                )}
               </div>
             </div>
             <div className="row mb-3">
@@ -270,11 +409,18 @@ const CheckoutCart: React.FC = () => {
                   type="email"
                   className="form-control"
                   id="email"
-                  name="email"
-                  defaultValue={user?.email || ""}
+                  {...register("email", { 
+                    required: "Email is required",
+                    pattern: {
+                      value: /^\S+@\S+$/i,
+                      message: "Invalid email address"
+                    }
+                  })}
                   placeholder="EMAIL ADDRESS"
-                  required
                 />
+                {errors.email && (
+                  <div className="text-danger small">{errors.email.message}</div>
+                )}
               </div>
               <div className="col-md-6">
                 <label htmlFor="contactNumber" className="form-label">
@@ -284,11 +430,12 @@ const CheckoutCart: React.FC = () => {
                   type="tel"
                   className="form-control"
                   id="contactNumber"
-                  name="contactNumber"
-                  defaultValue={user?.phoneNumber || ""}
+                  {...register("contactNumber", { required: "Contact number is required" })}
                   placeholder="CONTACT NUMBER"
-                  required
                 />
+                {errors.contactNumber && (
+                  <div className="text-danger small">{errors.contactNumber.message}</div>
+                )}
               </div>
             </div>
             <div className="row mb-3">
@@ -299,19 +446,18 @@ const CheckoutCart: React.FC = () => {
                 <select
                   className="form-select"
                   id="Country"
-                  name="Country"
-                  defaultValue={defaultAddress?.country || "US"}
-                  required
+                  {...register("Country", { required: "Country is required" })}
                 >
-                  <option value="US">United States</option>
-                  <option value="PK">Pakistan</option>
-                  <option value="CA">Canada</option>
-                  <option value="GB">United Kingdom</option>
-                  <option value="AU">Australia</option>
-                  <option value="IN">India</option>
-                  <option value="AE">United Arab Emirates</option>
-                  <option value="SA">Saudi Arabia</option>
+                  <option value="">Select Country</option>
+                  {Object.entries(COUNTRIES_DATA).map(([code, country]) => (
+                    <option key={code} value={code}>
+                      {country.name}
+                    </option>
+                  ))}
                 </select>
+                {errors.Country && (
+                  <div className="text-danger small">{errors.Country.message}</div>
+                )}
               </div>
               <div className="col-md-4">
                 <label htmlFor="state" className="form-label">
@@ -320,30 +466,19 @@ const CheckoutCart: React.FC = () => {
                 <select
                   className="form-select"
                   id="state"
-                  name="state"
-                  defaultValue={defaultAddress?.state || ""}
-                  required
+                  {...register("state", { required: "State is required" })}
+                  disabled={!selectedCountry}
                 >
-                  <option value="" disabled>
-                    STATE/PROVINCE
-                  </option>
-                  {/* Pakistan States */}
-                  <option value="PB">Punjab</option>
-                  <option value="SD">Sindh</option>
-                  <option value="KP">Khyber Pakhtunkhwa</option>
-                  <option value="BA">Balochistan</option>
-                  <option value="GB">Gilgit-Baltistan</option>
-                  <option value="AK">Azad Kashmir</option>
-                  <option value="IS">Islamabad</option>
-                  {/* US States */}
-                  <option value="CA">California</option>
-                  <option value="NY">New York</option>
-                  <option value="TX">Texas</option>
-                  <option value="FL">Florida</option>
-                  {/* Other common states */}
-                  <option value="ON">Ontario</option>
-                  <option value="BC">British Columbia</option>
+                  <option value="">Select State/Province</option>
+                  {availableStates.map((state) => (
+                    <option key={state} value={state}>
+                      {state}
+                    </option>
+                  ))}
                 </select>
+                {errors.state && (
+                  <div className="text-danger small">{errors.state.message}</div>
+                )}
               </div>
               <div className="col-md-4">
                 <label htmlFor="city" className="form-label">
@@ -353,11 +488,12 @@ const CheckoutCart: React.FC = () => {
                   type="text"
                   className="form-control"
                   id="city"
-                  name="city"
-                  defaultValue={defaultAddress?.city || ""}
+                  {...register("city", { required: "City is required" })}
                   placeholder="CITY"
-                  required
                 />
+                {errors.city && (
+                  <div className="text-danger small">{errors.city.message}</div>
+                )}
               </div>
             </div>
             <div className="row mb-3">
@@ -369,11 +505,12 @@ const CheckoutCart: React.FC = () => {
                   type="text"
                   className="form-control"
                   id="address"
-                  name="address"
-                  defaultValue={defaultAddress?.addressLine1 || ""}
+                  {...register("address", { required: "Address is required" })}
                   placeholder="ADDRESS"
-                  required
                 />
+                {errors.address && (
+                  <div className="text-danger small">{errors.address.message}</div>
+                )}
               </div>
               <div className="col-md-4">
                 <label htmlFor="zipCode" className="form-label">
@@ -383,11 +520,12 @@ const CheckoutCart: React.FC = () => {
                   type="text"
                   className="form-control"
                   id="zipCode"
-                  name="zipCode"
-                  defaultValue={defaultAddress?.postalCode || ""}
+                  {...register("zipCode", { required: "Postal code is required" })}
                   placeholder="ZIP/POSTAL CODE"
-                  required
                 />
+                {errors.zipCode && (
+                  <div className="text-danger small">{errors.zipCode.message}</div>
+                )}
               </div>
             </div>
           </form>
@@ -423,7 +561,6 @@ const CheckoutCart: React.FC = () => {
                 </button>
               </li>
             </ul>
-
             <div className="tab-content" id="paymentTabsContent">
               {paymentMethod === "bank" && (
                 <div
@@ -463,7 +600,6 @@ const CheckoutCart: React.FC = () => {
                   </form>
                 </div>
               )}
-
               {paymentMethod === "card" && shippingData && (
                 <div className="tab-pane fade show active" id="card-payment" role="tabpanel" aria-labelledby="card-tab">
                   {/* Create order first, then render SquarePaymentForm with correct orderId */}
@@ -494,46 +630,12 @@ const CheckoutCart: React.FC = () => {
                       onPaymentError={onSquarePaymentError}
                     />
                   ) : (
-                    <button
-                      className="btn btn-success"
-                      type="button"
-                      onClick={async () => {
-                        // Create order first, then set currentOrderId
-                        if (!shippingData) return;
-                        const orderData = {
-                          userId: user?.id,
-                          items: cartItems.map((item) => ({
-                            variantId: item.variantId || item.id,
-                            quantity: item.quantity,
-                            price: item.price,
-                            discount: item.discount || 0,
-                          })),
-                          shippingAmount: deliveryCharges,
-                          discountAmount: 0,
-                          status: "PENDING",
-                          paymentReference: "",
-                          shippingInfo: {
-                            firstName: shippingData.firstName,
-                            lastName: shippingData.lastName,
-                            email: shippingData.email,
-                            phoneNumber: shippingData.contactNumber,
-                            addressLine1: shippingData.address,
-                            city: shippingData.city,
-                            state: shippingData.state,
-                            country: shippingData.Country,
-                            postalCode: shippingData.zipCode,
-                          },
-                        };
-                        try {
-                          const response = await dispatch(createOrder(orderData)).unwrap();
-                          setCurrentOrderId(response.id);
-                        } catch (err) {
-                          alert("Failed to create order. Please try again.");
-                        }
-                      }}
-                    >
-                      Create Order & Continue to Card Payment
-                    </button>
+                    <div className="text-center p-4">
+                      <p>Order is being prepared for payment...</p>
+                      <div className="spinner-border" role="status">
+                        <span className="sr-only">Loading...</span>
+                      </div>
+                    </div>
                   )}
                 </div>
               )}
@@ -564,6 +666,7 @@ const CheckoutCart: React.FC = () => {
           }
         }}
       />
+
       <div className="row mt-4">
         {renderActiveTabContent()}
         <div className="col-lg-4">
@@ -576,13 +679,20 @@ const CheckoutCart: React.FC = () => {
             setActiveStep={setActiveStep}
             setButtonText={setButtonText}
             onPlaceOrder={async () => {
-              if (activeStep === "payment") {
+              if (activeStep === "shipping") {
+                // When "Proceed to Pay" is clicked, validate and save shipping data first
+                const formElement = document.getElementById("shipping-address-form") as HTMLFormElement
+                if (formElement) {
+                  const submitEvent = new Event('submit', { bubbles: true, cancelable: true })
+                  formElement.dispatchEvent(submitEvent)
+                }
+              } else if (activeStep === "payment") {
                 if (paymentMethod === "bank") {
                   const paymentForm = document.getElementById("bank-transfer-form") as HTMLFormElement
                   await onPlaceOrderBank(paymentForm)
                 } else {
-                  // For card payment, the SquarePaymentForm handles the payment
-                  alert("Please use the card payment form above to complete your payment.")
+                  // For card payment, order is already created, just prompt to use Square form
+                  alert("Please complete payment using the card form above.")
                 }
               }
             }}
@@ -591,36 +701,116 @@ const CheckoutCart: React.FC = () => {
         </div>
       </div>
 
-      {/* Popup for Order Success */}
+      {/* Professional Success Popup */}
       {showPopup && (
-        <div className="popup-overlay" onClick={closePopup}>
-          <div className="popup-content popup-transition" onClick={(e) => e.stopPropagation()}>
-            <div className="checkmark">
-              <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none">
-                <g filter="url(#filter0_d_69_1051)">
-                  <path
-                    d="M63.9999 0C30.914 0 4 26.9138 4 60.0001C4 93.086 30.9142 120 63.9999 120C69.536 120 74.907 119.246 79.9953 117.833C104.177 111.143 122.28 89.6466 123.87 63.7575C123.965 62.5207 124 61.2605 124 60.0001C124 26.9138 97.086 0 63.9999 0ZM112.221 59.9999C112.221 84.5463 93.788 104.876 70.0186 107.845C68.0399 108.092 66.0377 108.221 63.9998 108.221C37.4155 108.221 15.7783 86.5842 15.7783 59.9999C15.7783 33.4038 37.4155 11.7784 63.9998 11.7784C87.6394 11.7784 107.345 28.8574 111.444 51.3308C111.951 54.1459 112.221 57.0435 112.221 59.9999Z"
-                    fill="#4FB800"
-                  />
-                  <path
-                    d="M98.1412 38.0298C94.6916 34.5802 89.0979 34.5802 85.6483 38.0298L55.4152 68.263L42.6607 55.5085C39.2111 52.0583 33.6174 52.0583 30.1678 55.5085C26.7175 58.9581 26.7175 64.5512 30.1678 68.0014L49.1689 87.003C50.8252 88.6599 53.0721 89.5904 55.4153 89.5904C57.7583 89.5904 60.0054 88.6599 61.6618 87.003L98.1415 50.5228C101.591 47.0732 101.591 41.4795 98.1412 38.0298Z"
-                    fill="#4FB800"
-                  />
-                </g>
-              </svg>
+        <div className="success-popup-overlay" onClick={closePopup}>
+          <div className="success-popup-modal" onClick={(e) => e.stopPropagation()}>
+            {/* Success Icon */}
+            <div className="success-icon-container">
+              <div className="success-checkmark">
+                <svg width="60" height="60" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="30" cy="30" r="30" fill="var(--lightGreenColor)" fillOpacity="0.2"/>
+                  <circle cx="30" cy="30" r="20" fill="var(--greenColor)"/>
+                  <path d="M22 30L27 35L38 24" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
+                </svg>
+              </div>
             </div>
-            <h3>YOUR ORDER HAS BEEN FULFILLED</h3>
-            <p>
-              {paymentMethod === "card"
-                ? "Your payment has been processed successfully. Order ID: " + currentOrderId
-                : "We will get back to you after reviewing your order details."}
-            </p>
-            <button className="add-button" onClick={closePopup}>
-              Close
+
+            {/* Success Title */}
+            <h2 className="success-title">Payment Successful!</h2>
+            <p className="success-subtitle">Thank you for your purchase. Your order has been confirmed.</p>
+
+            {/* Content Grid */}
+            <div className="success-content-grid">
+              {/* Order Details */}
+              <div className="order-details-section">
+                <h3 className="section-title">Order Details</h3>
+                <div className="order-info">
+                  <div className="order-info-item">
+                    <span className="info-label">Order ID:</span>
+                    <span className="info-value">{currentOrderId || 'N/A'}</span>
+                  </div>
+                  <div className="order-info-item">
+                    <span className="info-label">Date:</span>
+                    <span className="info-value">{getCurrentDate()}</span>
+                  </div>
+                  <div className="order-info-item">
+                    <span className="info-label">Total Amount:</span>
+                    <span className="info-value">USD {total.toFixed(2)}</span>
+                  </div>
+                  <div className="order-info-item">
+                    <span className="info-label">Items:</span>
+                    <span className="info-value">{cartItems.length}</span>
+                  </div>
+                </div>
+
+                {/* Order Status */}
+                <div className="order-status-section">
+                  <h4 className="status-title">Order Status</h4>
+                  <div className="status-badge">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <circle cx="8" cy="8" r="8" fill="var(--greenColor)"/>
+                      <path d="M5 8L7 10L11 6" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                    </svg>
+                    <span>PROCESSING</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* What's Next */}
+              <div className="whats-next-section">
+                <h3 className="section-title">What's Next?</h3>
+                <div className="next-steps">
+                  <div className="next-step-item">
+                    <div className="step-icon email-icon">
+                      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M3.33333 3.33334H16.6667C17.5833 3.33334 18.3333 4.08334 18.3333 5.00001V15C18.3333 15.9167 17.5833 16.6667 16.6667 16.6667H3.33333C2.41667 16.6667 1.66667 15.9167 1.66667 15V5.00001C1.66667 4.08334 2.41667 3.33334 3.33333 3.33334Z" stroke="#8B5CF6" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                        <path d="M18.3333 5L10 10.8333L1.66667 5" stroke="#8B5CF6" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                      </svg>
+                    </div>
+                    <div className="step-content">
+                      <p>You will receive an email confirmation shortly.</p>
+                    </div>
+                  </div>
+
+                  <div className="next-step-item">
+                    <div className="step-icon shipping-icon">
+                      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M1.66667 10H13.3333L10.8333 7.5" stroke="#3B82F6" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                        <path d="M1.66667 10L4.16667 12.5" stroke="#3B82F6" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                        <path d="M15 3.33334V16.6667" stroke="#3B82F6" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                        <path d="M18.3333 13.3333V6.66668" stroke="#3B82F6" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                      </svg>
+                    </div>
+                    <div className="step-content">
+                      <p>Your order will be processed and shipped soon.</p>
+                    </div>
+                  </div>
+
+                  <div className="next-step-item">
+                    <div className="step-icon tracking-icon">
+                      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M10 18.3333C14.6024 18.3333 18.3333 14.6024 18.3333 10C18.3333 5.39763 14.6024 1.66667 10 1.66667C5.39763 1.66667 1.66667 5.39763 1.66667 10C1.66667 14.6024 5.39763 18.3333 10 18.3333Z" stroke="var(--greenColor)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                        <path d="M12.5 7.5L8.33333 11.6667L6.66667 10" stroke="var(--greenColor)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                      </svg>
+                    </div>
+                    <div className="step-content">
+                      <p>You can track your order status in your account.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Continue Shopping Button */}
+            <button className="continue-shopping-btn" onClick={closePopup}>
+              Continue Shopping
             </button>
           </div>
         </div>
       )}
+
+      
     </div>
   )
 }

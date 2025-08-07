@@ -110,11 +110,11 @@ const Landing: React.FC = () => {
   // Helper function to get product price
   const getProductPrice = (product: Product) => {
     if (!product.variants || product.variants.length === 0) {
-      return "$0";
+      return "USD 0";
     }
     
     const featuredVariant = product.variants.find(v => v.isFeatured) || product.variants[0];
-    return `$${featuredVariant.price || 0}`;
+    return `USD ${featuredVariant.price || 0}`;
   };
 
   // Helper function to get product name
@@ -133,7 +133,7 @@ const Landing: React.FC = () => {
   };
 
   const getVariantPrice = (variant: PopularVariant) => {
-    return `$${variant?.price || 0}`;
+    return `USD ${variant?.price || 0}`;
   };
 
   const getVariantName = (variant: PopularVariant) => {
@@ -412,7 +412,7 @@ const Landing: React.FC = () => {
                         <span className="fw-bold text-success fs-5">{getProductPrice(product)}</span>
                         {product.variants?.[0]?.originalPrice && product.variants[0].originalPrice > (product.variants[0].price || 0) && (
                           <span className="text-muted text-decoration-line-through small">
-                            ${product.variants[0].originalPrice}
+                            USD {product.variants[0].originalPrice}
                           </span>
                         )}
                       </div>
@@ -447,7 +447,7 @@ const Landing: React.FC = () => {
                           </button>
                         </div>
                       <h6 className="card-title mb-2 fw-semibold">Bay Leaf</h6>
-                      <span className="fw-bold text-success fs-5">$21</span>
+                      <span className="fw-bold text-success fs-5">USD 21</span>
                     </div>
                   </div>
                 </div>
@@ -615,7 +615,7 @@ const Landing: React.FC = () => {
                         <span className="fs-5 fw-semibold">{getVariantPrice(popularVariants[0])}</span>
                         {popularVariants[0]?.originalPrice && popularVariants[0].originalPrice > popularVariants[0].price && (
                           <span className="text-decoration-line-through text-light opacity-75">
-                            ${popularVariants[0].originalPrice}
+                            USD {popularVariants[0].originalPrice}
                           </span>
                         )}
                       </div>
@@ -694,11 +694,11 @@ const Landing: React.FC = () => {
                             </h6>
                             <div className="d-flex align-items-center justify-content-center gap-2">
                               <span className="fw-bold text-success fs-5">
-                                {variant ? getVariantPrice(variant) : "$37"}
+                                {variant ? getVariantPrice(variant) : "USD 37"}
                               </span>
                               {variant?.originalPrice && variant.originalPrice > variant.price && (
                                 <span className="text-muted text-decoration-line-through small">
-                                  ${variant.originalPrice}
+                                  USD {variant.originalPrice}
                                 </span>
                               )}
                             </div>

@@ -176,11 +176,11 @@ const Wishlist: React.FC = () => {
                                             </td>
                                              <td className="align-middle">
                                                 <span className="fw-bold fs-5">
-                                                    ${getProductPrice(item)}
+                                                    USD {getProductPrice(item)}
                                                 </span>
                                                 {getOriginalPrice(item) > getProductPrice(item) && (
                                                     <span className="text-muted text-decoration-line-through ms-2">
-                                                        ${getOriginalPrice(item)}
+                                                        USD {getOriginalPrice(item)}
                                                     </span>
                                                 )}
                                             </td>

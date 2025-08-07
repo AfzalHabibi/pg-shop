@@ -227,7 +227,7 @@ const SquarePaymentForm: React.FC<SquarePaymentFormProps> = ({
         <div className="payment-summary mb-4">
           <div className="d-flex justify-content-between mb-2">
             <span>Amount:</span>
-            <span className="fw-bold">Rs. {amount.toLocaleString()}</span>
+            <span className="fw-bold">USD {amount.toLocaleString()}</span>
           </div>
           <div className="d-flex justify-content-between mb-2">
             <span>Order ID:</span>
@@ -263,7 +263,7 @@ const SquarePaymentForm: React.FC<SquarePaymentFormProps> = ({
           ) : (
             <>
               <i className="fas fa-credit-card me-2"></i>
-              Pay Rs. {amount.toLocaleString()}
+              Pay USD {amount.toLocaleString()}
             </>
           )}
         </button>

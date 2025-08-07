@@ -145,7 +145,7 @@ const Cart: React.FC<CartProps> = ({
                   </div>
                 </td>
                 <td className="align-middle">
-                  Rs{" "}
+                  USD{" "}
                   {(
                     (item.price - (item.discount || 0)) *
                     item.quantity

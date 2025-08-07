@@ -881,7 +881,7 @@ const Profile: React.FC = () => {
                                           <tr key={order.id}>
                                             <td>{order.orderNumber}</td>
                                             <td>{new Date(order.orderDate || order.createdAt).toLocaleDateString()}</td>
-                                            <td>${order.totalAmount.toFixed(2)}</td>
+                                            <td>USD {order.totalAmount.toFixed(2)}</td>
                                             <td>
                                               <span className={`status-badge ${order.status.toLowerCase()}`}>
                                                 {order.status}
@@ -943,7 +943,7 @@ const Profile: React.FC = () => {
                                             <tr>
                                               <td>{order.orderNumber}</td>
                                               <td>{new Date(order.orderDate || order.createdAt).toLocaleDateString()}</td>
-                                              <td>${order.totalAmount.toFixed(2)}</td>
+                                              <td>USD {order.totalAmount.toFixed(2)}</td>
                                               <td>
                                                 <span className={`status-badge ${order.status.toLowerCase()}`}>
                                                   {order.status}
@@ -996,7 +996,7 @@ const Profile: React.FC = () => {
                                                             </td>
                                                             <td>{item.variant?.name}</td>
                                                             <td>{item.variant?.sku}</td>
-                                                            <td>${item.price.toFixed(2)}</td>
+                                                            <td>USD {item.price.toFixed(2)}</td>
                                                             <td>
                                                               {itemReviewStatus[item.id] ? (
                                                                 <span className="status-badge delivered">

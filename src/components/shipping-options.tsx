@@ -157,7 +157,7 @@ const ShippingOptions: React.FC<ShippingOptionsProps> = ({
                   <span className="font-medium">{option.service}</span>
                 </div>
                 <span className="font-semibold">
-                  Rs. {option.cost.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                  USD {option.cost.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                 </span>
               </div>
               <p className="text-muted-foreground text-sm mt-1 ms-4">Estimated Delivery: {option.estimatedDelivery}</p>
