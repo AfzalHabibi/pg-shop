@@ -24,6 +24,7 @@ import { useWishlist } from "../hooks/useWishlist";
 import type { RootState, AppDispatch } from "../redux/store";
 import type { Product } from "../redux/slices/productSlice";
 import "../styles/modern-shop.css"; // Import your custom styles for the shop page
+import { Loader } from "lucide-react";
 
 const Shop: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -440,7 +441,7 @@ const Shop: React.FC = () => {
 
     const remainingStars = 5 - Math.ceil(rating);
     for (let i = 0; i < remainingStars; i++) {
-      stars.push(<i key={`empty-${i}`} className="bi bi-star text-muted"></i>);
+      stars.push(<i key={`empty-${i}`} className="bi bi-star custom-text-primary"></i>);
     }
 
     return stars;
@@ -764,14 +765,9 @@ const Shop: React.FC = () => {
         </section>
 
         {/* Loading State */}
-        <Container className="py-5">
-          <div className="d-flex justify-content-center align-items-center" style={{ minHeight: "400px" }}>
-            <div className="text-center">
-              <Spinner animation="border" variant="primary" className="mb-3" />
-              <p className="text-muted">Loading products...</p>
-            </div>
-          </div>
-        </Container>
+        <div className="loading-container">
+          <Loader size={48} className="animate-spin mb-3" />
+        </div>
       </div>
     );
   }
@@ -807,7 +803,7 @@ const Shop: React.FC = () => {
                 <Row className="align-items-center">
                   <Col md={6}>
                     <h1 className="modern-page-title mb-2">Shop</h1>
-                    <p className="text-muted mb-0">Discover our amazing collection of products</p>
+                    <p className="custom-text-primary mb-0">Discover our amazing collection of products</p>
                   </Col>
                   <Col md={6}>
                     <div className="d-flex justify-content-md-end gap-3 mt-3 mt-md-0">
@@ -862,7 +858,7 @@ const Shop: React.FC = () => {
                 {(selectedCategoryId || selectedSubCategoryId || selectedBrandId || searchQuery) && (
                   <div className="active-filters mt-4 pt-3 border-top">
                     <div className="d-flex align-items-center gap-2 flex-wrap">
-                      <span className="fw-medium text-muted">Active filters:</span>
+                      <span className="fw-medium custom-text-primary">Active filters:</span>
                       {searchQuery && (
                         <Badge bg="secondary" className="d-flex align-items-center gap-1">
                           Search: "{searchQuery}"
@@ -926,7 +922,7 @@ const Shop: React.FC = () => {
 
                 {/* Results Count */}
                 <div className="results-count mt-3 pt-3 border-top">
-                  <p className="text-muted mb-0">
+                  <p className="custom-text-primary mb-0">
                     Showing {paginatedProducts.length > 0 ? startIndex + 1 : 0}–{startIndex + paginatedProducts.length}{" "}
                     of {filteredProducts.length} results
                     {selectedCategoryId && categories.find((cat) => cat.id === selectedCategoryId) && (
@@ -952,9 +948,9 @@ const Shop: React.FC = () => {
             {filteredProducts.length === 0 && !loading ? (
               <Card className="text-center py-5">
                 <Card.Body>
-                  <i className="bi bi-search fs-1 text-muted mb-3"></i>
+                  <i className="bi bi-search fs-1 custom-text-primary mb-3"></i>
                   <h3>No products found</h3>
-                  <p className="text-muted mb-4">Try adjusting your filters or search terms.</p>
+                  <p className="custom-text-primary mb-4">Try adjusting your filters or search terms.</p>
                   <Button variant="primary" onClick={resetFilters}>
                     Clear All Filters
                   </Button>
@@ -1015,7 +1011,7 @@ const Shop: React.FC = () => {
                                           {product.name}
                                         </Link>
                                         {bestVariant?.name && bestVariant.name !== product.name && (
-                                          <p className="text-muted small mb-0">{bestVariant.name}</p>
+                                          <p className="custom-text-primary small mb-0">{bestVariant.name}</p>
                                         )}
                                       </div>
                                       <div className="text-end">
@@ -1023,7 +1019,7 @@ const Shop: React.FC = () => {
                                           {getProductPrice(product)}
                                         </div>
                                         {hasDiscount && (
-                                          <div className="text-muted small text-decoration-line-through">
+                                          <div className="custom-text-primary small text-decoration-line-through">
                                             USD {bestVariant?.originalPrice}
                                           </div>
                                         )}
@@ -1033,15 +1029,15 @@ const Shop: React.FC = () => {
                                     <div className="product-rating mb-2">
                                       {renderStars(product.averageRating || 0)}
                                       {product.reviewCount && (
-                                        <span className="text-muted small ms-2">({product.reviewCount})</span>
+                                        <span className="custom-text-primary small ms-2">({product.reviewCount})</span>
                                       )}
                                     </div>
 
-                                    <p className="text-muted small mb-3 product-description">
+                                    <p className="custom-text-primary small mb-3 product-description">
                                       {product.shortDescription || product.description}
                                     </p>
 
-                                    <div className="product-meta small text-muted mb-3">
+                                    <div className="product-meta small custom-text-primary mb-3">
                                       {product.brand && <span>by {product.brand.name}</span>}
                                       {bestVariant?.sku && <span> • SKU: {bestVariant.sku}</span>}
                                     </div>
@@ -1175,13 +1171,13 @@ const Shop: React.FC = () => {
                                     {product.name}
                                   </Link>
                                   {bestVariant?.name && bestVariant.name !== product.name && (
-                                    <p className="text-muted small mb-0">{bestVariant.name}</p>
+                                    <p className="custom-text-primary small mb-0">{bestVariant.name}</p>
                                   )}
                                 </div>
                                 <div className="text-end">
                                   <div className="product-price fw-bold custom-text-primary">{getProductPrice(product)}</div>
                                   {hasDiscount && (
-                                    <div className="text-muted small text-decoration-line-through">
+                                    <div className="custom-text-primary small text-decoration-line-through">
                                       USD {bestVariant?.originalPrice}
                                     </div>
                                   )}
@@ -1191,11 +1187,11 @@ const Shop: React.FC = () => {
                               <div className="product-rating mb-2">
                                 {renderStars(product.averageRating || 0)}
                                 {product.reviewCount && (
-                                  <span className="text-muted small ms-2">({product.reviewCount})</span>
+                                  <span className="custom-text-primary small ms-2">({product.reviewCount})</span>
                                 )}
                               </div>
 
-                              <div className="product-meta small text-muted">
+                              <div className="product-meta small custom-text-primary">
                                 {product.brand && <span>by {product.brand.name}</span>}
                                 {bestVariant?.sku && <span> • SKU: {bestVariant.sku}</span>}
                               </div>

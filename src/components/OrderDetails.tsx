@@ -123,7 +123,7 @@ const OrderDetails: React.FC<OrderDetailsProps> = ({ orderId, onClose }) => {
                 <dd className="col-sm-8">
                   {order.user?.userName || 'N/A'}
                   <br />
-                  <small className="text-muted">{order.user?.email}</small>
+                  <small className="custom-text-primary">{order.user?.email}</small>
                 </dd>
               </dl>
             </div>
@@ -185,7 +185,7 @@ const OrderDetails: React.FC<OrderDetailsProps> = ({ orderId, onClose }) => {
                   )}
                 </>
               ) : (
-                <p className="text-muted">No shipping address provided</p>
+                <p className="custom-text-primary">No shipping address provided</p>
               )}
             </div>
           </div>
@@ -217,7 +217,7 @@ const OrderDetails: React.FC<OrderDetailsProps> = ({ orderId, onClose }) => {
                   )}
                 </>
               ) : (
-                <p className="text-muted">Same as shipping address</p>
+                <p className="custom-text-primary">Same as shipping address</p>
               )}
             </div>
           </div>
@@ -262,7 +262,7 @@ const OrderDetails: React.FC<OrderDetailsProps> = ({ orderId, onClose }) => {
                       </div>
                     </td>
                     <td>
-                      <small className="text-muted">{item.variant?.sku}</small>
+                      <small className="custom-text-primary">{item.variant?.sku}</small>
                     </td>
                     <td>${item.price.toFixed(2)}</td>
                     <td>{item.quantity}</td>
@@ -297,10 +297,10 @@ const OrderDetails: React.FC<OrderDetailsProps> = ({ orderId, onClose }) => {
                         {history.status}
                       </span>
                       {history.notes && (
-                        <span className="text-muted">{history.notes}</span>
+                        <span className="custom-text-primary">{history.notes}</span>
                       )}
                     </div>
-                    <small className="text-muted">
+                    <small className="custom-text-primary">
                       {new Date(history.createdAt).toLocaleDateString()} {' '}
                       {new Date(history.createdAt).toLocaleTimeString()}
                     </small>

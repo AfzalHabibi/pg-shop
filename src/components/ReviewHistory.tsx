@@ -61,7 +61,7 @@ const ReviewHistory: React.FC<ReviewHistoryProps> = ({ userId }) => {
                     </div>
                   </div>
                   <p className="card-text">{review.comment}</p>
-                  <div className="text-muted small mb-3">
+                  <div className="custom-text-primary small mb-3">
                     Submitted on {new Date(review.created_at).toLocaleDateString()}
                   </div>
                  

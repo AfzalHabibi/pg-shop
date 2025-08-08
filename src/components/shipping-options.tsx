@@ -137,7 +137,7 @@ const ShippingOptions: React.FC<ShippingOptionsProps> = ({
         </div>
       )}
       {!loading && !error && shippingOptions.length === 0 && (
-        <div className="text-center text-muted py-3">No shipping options found.</div>
+        <div className="text-center custom-text-primary py-3">No shipping options found.</div>
       )}
       {!loading && !error && shippingOptions.length > 0 && (
         <RadioGroup value={selectedShipping?.service || ""} onValueChange={handleOptionChange} className="grid gap-3">
@@ -160,7 +160,7 @@ const ShippingOptions: React.FC<ShippingOptionsProps> = ({
                   USD {option.cost.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                 </span>
               </div>
-              <p className="text-muted-foreground text-sm mt-1 ms-4">Estimated Delivery: {option.estimatedDelivery}</p>
+              <p className="custom-text-primary-foreground text-sm mt-1 ms-4">Estimated Delivery: {option.estimatedDelivery}</p>
             </Label>
           ))}
         </RadioGroup>

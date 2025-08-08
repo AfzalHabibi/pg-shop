@@ -176,12 +176,12 @@ const OrdersManagement: React.FC<OrdersManagementProps> = ({
                   <td>
                     <strong>{order.orderNumber}</strong>
                     <br />
-                    <small className="text-muted">ID: {order.id}</small>
+                    <small className="custom-text-primary">ID: {order.id}</small>
                   </td>
                   <td>
                     {new Date(order.orderDate || order.createdAt).toLocaleDateString()}
                     <br />
-                    <small className="text-muted">
+                    <small className="custom-text-primary">
                       {new Date(order.orderDate || order.createdAt).toLocaleTimeString()}
                     </small>
                   </td>
@@ -189,7 +189,7 @@ const OrdersManagement: React.FC<OrdersManagementProps> = ({
                     <td>
                       {order.user?.userName || 'N/A'}
                       <br />
-                      <small className="text-muted">{order.user?.email}</small>
+                      <small className="custom-text-primary">{order.user?.email}</small>
                     </td>
                   )}
                   <td>
@@ -198,12 +198,12 @@ const OrdersManagement: React.FC<OrdersManagementProps> = ({
                         <div key={item.id}>
                           {item.variant?.name} (x{item.quantity})
                           {item.variant?.sku && (
-                            <span className="text-muted"> - {item.variant.sku}</span>
+                            <span className="custom-text-primary"> - {item.variant.sku}</span>
                           )}
                         </div>
                       ))}
                       {order.items.length > 2 && (
-                        <div className="text-muted">
+                        <div className="custom-text-primary">
                           +{order.items.length - 2} more items
                         </div>
                       )}
@@ -212,7 +212,7 @@ const OrdersManagement: React.FC<OrdersManagementProps> = ({
                   <td>
                     <strong>${order.totalAmount.toFixed(2)}</strong>
                     <br />
-                    <small className="text-muted">
+                    <small className="custom-text-primary">
                       Subtotal: ${order.subtotal?.toFixed(2)}<br />
                       Tax: ${order.taxAmount?.toFixed(2)}<br />
                       Shipping: ${order.shippingAmount?.toFixed(2)}

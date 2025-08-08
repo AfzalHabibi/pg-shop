@@ -85,7 +85,7 @@ const OrderSummary: React.FC<OrderSummaryProps> = ({
         )}
       </button>
       {buttonText === "Use Card Above" && (
-        <small className="text-muted d-block text-center mt-2">Complete your payment using the card form above</small>
+        <small className="custom-text-primary d-block text-center mt-2">Complete your payment using the card form above</small>
       )}
     </div>
   )

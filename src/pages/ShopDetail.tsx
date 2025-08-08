@@ -537,7 +537,7 @@ const ShopDetail: React.FC = () => {
 
     const remainingStars = 5 - Math.ceil(rating);
     for (let i = 0; i < remainingStars; i++) {
-      stars.push(<i key={`empty-${i}`} className="bi bi-star text-muted"></i>);
+      stars.push(<i key={`empty-${i}`} className="bi bi-star custom-text-primary"></i>);
     }
 
     return stars;
@@ -575,7 +575,7 @@ const ShopDetail: React.FC = () => {
           >
             <div className="text-center">
               <Spinner animation="border" variant="primary" className="mb-3" />
-              <p className="text-muted">Loading product details...</p>
+              <p className="custom-text-primary">Loading product details...</p>
             </div>
           </div>
         </Container>
@@ -591,7 +591,7 @@ const ShopDetail: React.FC = () => {
             <Card.Body>
               <i className="bi bi-exclamation-triangle text-danger fs-1 mb-3"></i>
               <h3>Error Loading Product</h3>
-              <p className="text-muted">{error}</p>
+              <p className="custom-text-primary">{error}</p>
               <Button variant="primary" onClick={() => navigate("/shop")}>
                 Back to Shop
               </Button>
@@ -608,9 +608,9 @@ const ShopDetail: React.FC = () => {
         <Container className="py-5">
           <Card className="text-center">
             <Card.Body>
-              <i className="bi bi-search text-muted fs-1 mb-3"></i>
+              <i className="bi bi-search custom-text-primary fs-1 mb-3"></i>
               <h3>Product Not Found</h3>
-              <p className="text-muted">
+              <p className="custom-text-primary">
                 The product you're looking for doesn't exist.
               </p>
               <Button variant="primary" onClick={() => navigate("/shop")}>
@@ -841,7 +841,7 @@ const ShopDetail: React.FC = () => {
                               !product?.brand?.countryOfOrigin &&
                               !product?.warranty && (
                                 <Col>
-                                  <p className="text-muted">
+                                  <p className="custom-text-primary">
                                     No additional information available.
                                   </p>
                                 </Col>
@@ -889,7 +889,7 @@ const ShopDetail: React.FC = () => {
                                                         ? `${review.user.firstName} ${review.user.lastName}`
                                                         : "Anonymous User"}
                                                     </h6>
-                                                    <small className="text-muted">
+                                                    <small className="custom-text-primary">
                                                       {review.createdAt
                                                         ? new Date(
                                                             review.createdAt
@@ -935,9 +935,9 @@ const ShopDetail: React.FC = () => {
                                   </div>
                                 ) : (
                                   <div className="no-reviews text-center py-5">
-                                    <i className="bi bi-chat-dots text-muted fs-1 mb-3"></i>
+                                    <i className="bi bi-chat-dots custom-text-primary fs-1 mb-3"></i>
                                     <h5>No reviews yet</h5>
-                                    <p className="text-muted">
+                                    <p className="custom-text-primary">
                                       Be the first to review this product!
                                     </p>
                                   </div>
@@ -1269,7 +1269,7 @@ const ShopDetail: React.FC = () => {
           <Container>
             <div className="section-header text-center mb-5">
               <h2 className="section-title">Recommended Products</h2>
-              <p className="section-subtitle text-muted">
+              <p className="section-subtitle custom-text-primary">
                 You might also like these products
               </p>
             </div>
@@ -1373,7 +1373,7 @@ const ShopDetail: React.FC = () => {
                         <div className="related-product-price">
                           {hasDiscount ? (
                             <>
-                              <span className="text-decoration-line-through text-muted me-2">
+                              <span className="text-decoration-line-through custom-text-primary me-2">
                                 USD {originalPrice}
                               </span>
                               <span className="custom-text-primary fw-bold">

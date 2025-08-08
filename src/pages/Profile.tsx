@@ -884,7 +884,7 @@ const Profile: React.FC = () => {
                           <div className="form-group">
                             <label className="form-label">Theme Preference</label>
                             <div className="d-flex align-items-center gap-3 py-2">
-                              <span className="text-muted">
+                              <span className="custom-text-primary">
                                 Current: {theme === 'light' ? 'Light Mode' : 'Dark Mode'}
                               </span>
                               <ThemeToggle 
@@ -916,9 +916,9 @@ const Profile: React.FC = () => {
                   <div className="profile-section">
                     {orders.length === 0 ? (
                       <div className="text-center py-5">
-                        <Package size={64} className="text-muted mb-3" />
+                        <Package size={64} className="custom-text-primary mb-3" />
                         <h4>No Orders Yet</h4>
-                        <p className="text-muted">You haven't placed any orders yet.</p>
+                        <p className="custom-text-primary">You haven't placed any orders yet.</p>
                       </div>
                     ) : (
                       <>
@@ -1155,16 +1155,16 @@ const Profile: React.FC = () => {
                   <div className="profile-section">
                     {userReviews.length === 0 ? (
                       <div className="text-center py-5">
-                        <Star size={64} className="text-muted mb-3" />
+                        <Star size={64} className="custom-text-primary mb-3" />
                         <h4>No Reviews Yet</h4>
-                        <p className="text-muted">You haven't submitted any reviews yet.</p>
+                        <p className="custom-text-primary">You haven't submitted any reviews yet.</p>
                       </div>
                     ) : (
                       <>
                         <div className="d-flex justify-content-between align-items-center mb-3">
                           <div>
                             <h4>Your Reviews</h4>
-                            <p className="text-muted">Submitted Reviews: {userReviews.length}</p>
+                            <p className="custom-text-primary">Submitted Reviews: {userReviews.length}</p>
                           </div>
                           <button className="toggle-btn" onClick={toggleReviewTable}>
                             <i className={`fa-solid ${showReviewTable ? "fa-angle-up" : "fa-angle-down"}`}></i>
@@ -1193,9 +1193,9 @@ const Profile: React.FC = () => {
                       </div>
                     ) : wishlistItems.length === 0 ? (
                       <div className="text-center py-5">
-                        <Heart size={64} className="text-muted mb-3" />
+                        <Heart size={64} className="custom-text-primary mb-3" />
                         <h4>Your wishlist is empty</h4>
-                        <p className="text-muted mb-4">
+                        <p className="custom-text-primary mb-4">
                           Browse our products and add items to your wishlist
                         </p>
                         <Link to="/shop" className="btn-primary">
@@ -1235,7 +1235,7 @@ const Profile: React.FC = () => {
                                     <td className="align-middle">
                                       <div>
                                         <h6 className="mb-1">{getWishlistProductName(item)}</h6>
-                                        <p className="card-text text-muted small mb-0">
+                                        <p className="card-text custom-text-primary small mb-0">
                                           {(item.variant?.detailDescription && item.variant.detailDescription.length > 30)
                                             ? item.variant.detailDescription.slice(0, 30) + "..."
                                             : item.variant?.detailDescription || "-"}
@@ -1250,7 +1250,7 @@ const Profile: React.FC = () => {
                                         USD ${getWishlistProductPrice(item)}
                                       </span>
                                       {getWishlistOriginalPrice(item) > getWishlistProductPrice(item) && (
-                                        <span className="text-muted text-decoration-line-through ms-2 small">
+                                        <span className="custom-text-primary text-decoration-line-through ms-2 small">
                                           USD ${getWishlistOriginalPrice(item)}
                                         </span>
                                       )}

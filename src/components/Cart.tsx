@@ -91,10 +91,10 @@ const Cart: React.FC<CartProps> = ({
       {cartItems.length === 0 ? (
         <div className="text-center py-5">
           <div className="mb-3">
-            <i className="bi bi-cart3 fs-1 text-muted"></i>
+            <i className="bi bi-cart3 fs-1 custom-text-primary"></i>
           </div>
-          <h5 className="text-muted mb-3">Your cart is empty</h5>
-          <p className="text-muted mb-4">Add some items to get started!</p>
+          <h5 className="custom-text-primary mb-3">Your cart is empty</h5>
+          <p className="custom-text-primary mb-4">Add some items to get started!</p>
           {showGoToShopping && (
             <button
               className="login-button cart px-4 py-2"

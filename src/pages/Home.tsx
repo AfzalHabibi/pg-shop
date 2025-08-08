@@ -468,7 +468,7 @@ const Landing: React.FC = () => {
         <div className="container">
           <div className="text-center mb-5">
             <h2 className="display-5 fw-bold mb-3">Featured Products</h2>
-            <p className="lead text-muted">Handpicked selection of our finest spices and herbs</p>
+            <p className="lead custom-text-primary">Handpicked selection of our finest spices and herbs</p>
           </div>
 
           {/* Product Carousel */}
@@ -579,7 +579,7 @@ const Landing: React.FC = () => {
                 </div>
               ) : (
                 <div className="text-center py-5">
-                  <p className="text-muted">No featured products available</p>
+                  <p className="custom-text-primary">No featured products available</p>
                 </div>
               )}
             </div>
@@ -635,9 +635,9 @@ const Landing: React.FC = () => {
           <div className="row align-items-center g-5">
             <div className="col-md-6">
               <div className="pe-lg-4">
-                <p className="text-uppercase text-muted fw-semibold mb-2 tracking-wider">since 1982</p>
+                <p className="text-uppercase custom-text-primary fw-semibold mb-2 tracking-wider">since 1982</p>
                 <h2 className="display-4 fw-bold mb-4 text-dark">Peony Apparel</h2>
-                <p className="lead text-muted mb-4 lh-lg">
+                <p className="lead custom-text-primary mb-4 lh-lg">
                   "Welcome to [Your Brand Name] – Where Comfort Meets Attitude
                   We craft laid-back, statement-making apparel for free spirits who love bold vibes and effortless style.
                   From cheeky graphic tees to whimsical, flowy pants, every piece is designed for comfort, self-expression,
@@ -701,7 +701,7 @@ const Landing: React.FC = () => {
                   />
                 </div>
                 <blockquote className="blockquote mb-4">
-                  <p className="fs-4 fst-italic text-muted lh-lg">
+                  <p className="fs-4 fst-italic custom-text-primary lh-lg">
                     "Lorem ipsum dolor sit amet este, consecte adipiscing elit, sed do eiusmod tempor incid"
                   </p>
                 </blockquote>
@@ -718,7 +718,7 @@ const Landing: React.FC = () => {
                     className="me-3"
                     style={{ width: "40px", height: "40px" }}
                   />
-                  <span className="text-muted">Verified Customer</span>
+                  <span className="custom-text-primary">Verified Customer</span>
                 </div>
               </div>
             </div>
@@ -731,7 +731,7 @@ const Landing: React.FC = () => {
         <div className="container">
           <div className="text-center mb-5">
             <h2 className="display-4 fw-bold mb-3">MOST POPULAR PRODUCTS</h2>
-            <p className="lead text-muted mx-auto" style={{ maxWidth: '600px' }}>
+            <p className="lead custom-text-primary mx-auto" style={{ maxWidth: '600px' }}>
               Discover our most viewed and most ordered products, loved by our customers!
             </p>
           </div>
@@ -870,7 +870,7 @@ const Landing: React.FC = () => {
                               {variant ? getVariantPrice(variant) : "USD 37"}
                             </span>
                             {variant?.originalPrice && variant.originalPrice > variant.price && (
-                              <span className="text-muted text-decoration-line-through small">
+                              <span className="custom-text-primary text-decoration-line-through small">
                                 USD {variant.originalPrice}
                               </span>
                             )}
@@ -890,7 +890,7 @@ const Landing: React.FC = () => {
         <div className="container text-center">
           <div className="row justify-content-center">
             <div className="col-lg-8">
-              <h3 className="display-6 fw-normal mb-5 text-muted lh-lg">
+              <h3 className="display-6 fw-normal mb-5 custom-text-primary lh-lg">
                 "From classic blends to rare and exotic finds, we strive to offer something for everyone to enjoy."
               </h3>
             </div>
@@ -985,7 +985,7 @@ const Landing: React.FC = () => {
         <div className="container">
           <div className="text-center mb-5">
             <h2 className="display-5 fw-bold mb-3">Follow Us on Instagram</h2>
-            <p className="lead text-muted">@peonysices</p>
+            <p className="lead custom-text-primary">@peonysices</p>
           </div>
           <div className="row g-3">
             {images.map((img, idx) => (

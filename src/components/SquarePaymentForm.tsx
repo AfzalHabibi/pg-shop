@@ -198,7 +198,7 @@ const SquarePaymentForm: React.FC<SquarePaymentFormProps> = ({
     <div className="square-payment-form">
       <div className="payment-form-header">
         <h4>Card Payment</h4>
-        <p className="text-muted">Enter your card details below</p>
+        <p className="custom-text-primary">Enter your card details below</p>
       </div>
 
       <form onSubmit={handlePaymentSubmit}>
@@ -218,7 +218,7 @@ const SquarePaymentForm: React.FC<SquarePaymentFormProps> = ({
           />
           {!squareInitialized && isSquareLoaded && (
             <div className="loading-indicator">
-              <small className="text-muted">Loading payment form...</small>
+              <small className="custom-text-primary">Loading payment form...</small>
             </div>
           )}
         </div>
@@ -231,7 +231,7 @@ const SquarePaymentForm: React.FC<SquarePaymentFormProps> = ({
           </div>
           <div className="d-flex justify-content-between mb-2">
             <span>Order ID:</span>
-            <span className="text-muted">{orderId}</span>
+            <span className="custom-text-primary">{orderId}</span>
           </div>
         </div>
 
