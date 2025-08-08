@@ -3111,6 +3111,7 @@ textarea.custom-form-control {
 .data-table th,
 .data-table td {
   border-bottom: 1px solid rgb(182, 178, 178) !important;
+  color: var(--text-color) !important;
 }
 
 table {

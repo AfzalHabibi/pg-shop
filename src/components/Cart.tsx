@@ -123,7 +123,7 @@ const Cart: React.FC<CartProps> = ({
             {cartItems.map((item) => (
               <tr key={item.id}>
                 <td>
-                  <div className="d-flex align-items-center gap-3 pro-info">
+                  <div className="d-flex align-items-center gap-3 pro-info py-2">
                     <img
                       src={item.image}
                       alt={item.name}

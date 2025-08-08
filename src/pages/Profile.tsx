@@ -897,7 +897,7 @@ const Profile: React.FC = () => {
                         </div>
                         <div className="col-12">
                           <div className="text-end">
-                            <button type="submit" className="btn-primary">
+                            <button type="submit" className="btn-primary p-2">
                               Save Changes
                             </button>
                           </div>
@@ -1258,7 +1258,7 @@ const Profile: React.FC = () => {
                                     <td className="align-middle">
                                       <div className="d-flex gap-2">
                                         <button
-                                          className="btn btn-primary btn-sm"
+                                          className="btn-primary"
                                           onClick={() => handleAddToCartFromWishlist(item)}
                                         >
                                           <i className="bi bi-cart-plus me-1"></i>
@@ -1383,7 +1383,7 @@ const Profile: React.FC = () => {
               </button>
               <button
                 type="button"
-                className="btn-primary"
+                className="btn-primary p-2"
                 onClick={submitReview}
                 disabled={!reviewComment.trim()}
               >
