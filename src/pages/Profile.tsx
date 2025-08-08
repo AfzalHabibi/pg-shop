@@ -132,7 +132,7 @@ const Profile: React.FC = () => {
   );
   const navigate = useNavigate();
   const location = useLocation();
-  const { userInformation, updateUser, isAuthenticated } = useAuth();
+  const { userInformation, updateUser, isAuthenticated, logout } = useAuth();
   const { theme } = useTheme();
   const [activeSection, setActiveSection] = useState<"profile" | "orders" | "reviews" | "wishlist">("profile");
   const [showOrderTable, setShowOrderTable] = useState(true);
@@ -685,7 +685,7 @@ const Profile: React.FC = () => {
                 </ul>
               </nav>
               <div className="profile-logout">
-                <a className="profile-nav-link" onClick={handleLogout}>
+                <a className="profile-nav-link" onClick={logout}>
                   <LogOut />
                   Logout
                 </a>
@@ -1198,7 +1198,7 @@ const Profile: React.FC = () => {
                         <p className="custom-text-primary mb-4">
                           Browse our products and add items to your wishlist
                         </p>
-                        <Link to="/shop" className="btn-primary">
+                        <Link to="/shop" className="btn-primary p-2" style={{ textDecoration: "none" }}>
                           Continue Shopping
                         </Link>
                       </div>
