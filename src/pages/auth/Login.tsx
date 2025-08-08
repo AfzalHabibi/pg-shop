@@ -34,8 +34,15 @@ const Login: React.FC = () => {
     try {
       const response = await api.post("/auth/signin", data);
       if (response.status === 200) {
-        toast.success("Signin successful!");
         let result = response.data.data;
+
+        // ✅ Check: If user is not active, show specific message and block login
+        if (result.user?.status && result.user.status.toLowerCase() !== "active") {
+          toast.error("Your account is no longer active. Please contact support.");
+          return; // Prevent login
+        }
+
+        toast.success("Signin successful!");
         // @ts-ignore
         login(JSON.stringify(result.user), result.token);
         navigate(redirectTo); // Redirect to the target route after login
