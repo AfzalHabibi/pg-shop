@@ -1,68 +1,16 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Marcellus&display=swap");
-
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-:root {
-  --primaryColor: #fff;
-  --secondaryColor: #fffffff2;
-  --greenColor: #18534b;
-  --lightGreenColor: #819570;
-  --moreLightGreenColor: #eaf6ec;
-  --darkWhiteColor: #f8f8f8;
-  --black-color: #000000;
-  --grey-text-color: #b2b2b2;
-  --border-color: #e1e1e1;
-  --secondarBorderColor: #dcdcdc;
-  --success-color: #10b981;
-  --primary-blue: #3b82f6;
-  --light-blue: #eff6ff;
-  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-}
-
-h1,
-h2,
-h3,
-h4,
-h5,
-h6,
-p,
-span,
-li,
-a,
-input,
-button,
-div {
-  font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-}
+/* =================================
+   CHECKOUT NAVIGATION STYLES
+   ================================= */
 
 .checkout-title {
-  font-family: Marcellus, serif;
-}
-
-a:hover {
-  color: var(--black-color);
-}
-
-html,
-body {
-  overflow-x: hidden;
-  font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: var(--font-secondary);
 }
 
 /* Main checkout navigation container */
 .checkout-nav {
-  /* background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%); */
-  border-radius: 16px;
+  border-radius: var(--radius-2xl);
   padding: 32px 0.8rem;
   margin: 1rem 0;
-  /* box-shadow: var(--shadow-lg); */
-  /* border: 1px solid #e2e8f0; */
   position: relative;
   overflow: hidden;
 }
@@ -85,7 +33,7 @@ body {
 
 .checkout-title {
   font-size: 28px;
-  font-weight: 700;
+  font-weight: var(--font-bold);
   color: var(--black-color);
   margin-bottom: 8px;
   letter-spacing: -0.025em;
@@ -94,7 +42,7 @@ body {
 .checkout-subtitle {
   font-size: 16px;
   color: #64748b;
-  font-weight: 400;
+  font-weight: var(--font-normal);
   margin: 0;
 }
 
@@ -160,15 +108,13 @@ body {
   cursor: pointer;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   padding: 12px;
-  border-radius: 12px;
+  border-radius: var(--radius-xl);
   min-width: 120px;
   position: relative;
 }
 
 .step:hover {
   transform: translateY(-2px);
-  /* background-color: rgba(255, 255, 255, 0.8); */
-  /* box-shadow: var(--shadow-md); */
 }
 
 /* Step circle */
@@ -176,7 +122,7 @@ body {
   position: relative;
   width: 56px;
   height: 56px;
-  border-radius: 50%;
+  border-radius: var(--radius-full);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -195,9 +141,215 @@ body {
 .step-active .step-circle {
   background: linear-gradient(135deg, var(--greenColor), var(--lightGreenColor));
   border: 2px solid var(--greenColor);
-  color: white;
+  color: var(--white-color);
   box-shadow: 0 0 0 4px rgba(24, 83, 75, 0.1);
   animation: pulse 2s infinite;
+}
+
+.step-completed .step-circle {
+  background: linear-gradient(135deg, var(--success-color), #059669);
+  border: 2px solid var(--success-color);
+  color: var(--white-color);
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1);
+}
+
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 4px rgba(24, 83, 75, 0.1); }
+  50% { box-shadow: 0 0 0 8px rgba(24, 83, 75, 0.05); }
+}
+
+/* Step icons */
+.step-icon {
+  width: 24px;
+  height: 24px;
+  stroke-width: 2;
+}
+
+.check-icon {
+  width: 20px;
+  height: 20px;
+  stroke-width: 3;
+}
+
+.step-number {
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  width: 20px;
+  height: 20px;
+  background: var(--white-color);
+  border: 2px solid currentColor;
+  border-radius: var(--radius-full);
+  font-size: 10px;
+  font-weight: var(--font-semibold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.step-completed .step-number {
+  display: none;
+}
+
+/* Step content */
+.step-content {
+  text-align: center;
+  max-width: 140px;
+}
+
+.step-label {
+  font-size: 14px;
+  font-weight: var(--font-semibold);
+  color: var(--black-color);
+  margin-bottom: 4px;
+  display: block;
+  line-height: 1.3;
+}
+
+.step-description {
+  font-size: 12px;
+  color: #64748b;
+  font-weight: var(--font-normal);
+  line-height: 1.4;
+  display: block;
+}
+
+.step-inactive .step-label {
+  color: #94a3b8;
+}
+
+.step-inactive .step-description {
+  color: #cbd5e1;
+}
+
+/* Step connector */
+.step-connector {
+  flex: 1;
+  height: 2px;
+  background-color: #e2e8f0;
+  margin: 50px 0 0 0;
+  border-radius: 1px;
+  transition: background-color 0.3s ease;
+}
+
+.step-connector.completed {
+  background: linear-gradient(90deg, var(--success-color), #059669);
+}
+
+/* Order summary container */
+.ordersummery-container {
+  border-left: 1px solid var(--border-color);
+  background: rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(10px);
+  border-radius: var(--radius-xl);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+/* Responsive design */
+@media (max-width: 990px) {
+  .ordersummery-container {
+    margin-top: 2rem;
+    border: none !important;
+  }
+  
+  .checkout-nav {
+    margin: 16px 0;
+    padding: 24px 16px;
+  }
+  
+  .checkout-title {
+    font-size: 24px;
+  }
+  
+  .checkout-subtitle {
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 768px) {
+  .steps-container {
+    flex-direction: column;
+    gap: 20px;
+  }
+  
+  .step-connector {
+    display: none;
+  }
+  
+  .progress-bar {
+    display: none;
+  }
+  
+  .step {
+    flex-direction: row;
+    text-align: left;
+    width: 100%;
+    max-width: none;
+    padding: 16px;
+    background: var(--white-color);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-sm);
+    border: 1px solid #e2e8f0;
+  }
+  
+  .step-circle {
+    margin-right: 16px;
+    margin-bottom: 0;
+    width: 48px;
+    height: 48px;
+  }
+  
+  .step-content {
+    text-align: left;
+    max-width: none;
+    flex: 1;
+  }
+  
+  .step-label {
+    font-size: 16px;
+    margin-bottom: 4px;
+  }
+  
+  .step-description {
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  .checkout-nav {
+    padding: 20px 12px;
+    margin: 12px 0;
+  }
+  
+  .checkout-title {
+    font-size: 20px;
+  }
+  
+  .checkout-subtitle {
+    font-size: 13px;
+  }
+  
+  .step {
+    padding: 12px;
+  }
+  
+  .step-circle {
+    width: 40px;
+    height: 40px;
+    margin-right: 12px;
+  }
+  
+  .step-icon {
+    width: 20px;
+    height: 20px;
+  }
+  
+  .step-number {
+    width: 16px;
+    height: 16px;
+    font-size: 9px;
+  }
 }
 
 .step-completed .step-circle {

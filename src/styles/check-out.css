@@ -1,3 +1,7 @@
+/* =================================
+   CHECKOUT SUCCESS POPUP STYLES
+   ================================= */
+
 .success-popup-overlay {
     position: fixed;
     top: 0;
@@ -8,19 +12,19 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    z-index: 9999;
+    z-index: var(--z-modal);
     backdrop-filter: blur(4px);
 }
 
 .success-popup-modal {
     background: var(--primaryColor);
-    border-radius: 20px;
+    border-radius: var(--radius-3xl);
     padding: 40px;
     max-width: 800px;
     width: 90%;
     max-height: 90vh;
     overflow-y: auto;
-    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+    box-shadow: var(--shadow-xl);
     position: relative;
     animation: modalSlideIn 0.3s ease-out;
 }
@@ -35,7 +39,6 @@
         opacity: 0;
         transform: translateY(-20px) scale(0.95);
     }
-
     to {
         opacity: 1;
         transform: translateY(0) scale(1);
@@ -57,12 +60,10 @@
         opacity: 0;
         transform: scale(0.3);
     }
-
     50% {
         opacity: 1;
         transform: scale(1.1);
     }
-
     100% {
         opacity: 1;
         transform: scale(1);
@@ -71,7 +72,7 @@
 
 .success-title {
     font-size: 28px;
-    font-weight: 700;
+    font-weight: var(--font-bold);
     color: var(--greenColor);
     text-align: center;
     margin-bottom: 8px;
@@ -93,16 +94,9 @@
     margin-bottom: 32px;
 }
 
-@media (max-width: 768px) {
-    .success-content-grid {
-        grid-template-columns: 1fr;
-        gap: 24px;
-    }
-}
-
 .section-title {
     font-size: 18px;
-    font-weight: 600;
+    font-weight: var(--font-semibold);
     color: var(--black-color);
     margin-bottom: 16px;
     margin-top: 0;
@@ -127,13 +121,13 @@
 .info-label {
     font-size: 14px;
     color: var(--grey-text-color);
-    font-weight: 500;
+    font-weight: var(--font-medium);
 }
 
 .info-value {
     font-size: 14px;
     color: var(--black-color);
-    font-weight: 600;
+    font-weight: var(--font-semibold);
 }
 
 .order-status-section {
@@ -142,7 +136,7 @@
 
 .status-title {
     font-size: 16px;
-    font-weight: 600;
+    font-weight: var(--font-semibold);
     color: var(--black-color);
     margin-bottom: 12px;
     margin-top: 0;
@@ -155,9 +149,9 @@
     background: var(--moreLightGreenColor);
     color: var(--greenColor);
     padding: 8px 16px;
-    border-radius: 20px;
+    border-radius: var(--radius-3xl);
     font-size: 14px;
-    font-weight: 600;
+    font-weight: var(--font-semibold);
     border: 1px solid var(--lightGreenColor);
 }
 
@@ -176,7 +170,7 @@
 .step-icon {
     width: 40px;
     height: 40px;
-    border-radius: 50%;
+    border-radius: var(--radius-full);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -206,12 +200,12 @@
 .continue-shopping-btn {
     width: 100%;
     background: linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%);
-    color: white;
+    color: var(--white-color);
     border: none;
-    border-radius: 12px;
+    border-radius: var(--radius-xl);
     padding: 16px 24px;
     font-size: 16px;
-    font-weight: 600;
+    font-weight: var(--font-semibold);
     cursor: pointer;
     transition: all 0.3s ease;
     box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
@@ -225,6 +219,14 @@
 
 .continue-shopping-btn:active {
     transform: translateY(0);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .success-content-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
 }
 
 @media (max-width: 480px) {

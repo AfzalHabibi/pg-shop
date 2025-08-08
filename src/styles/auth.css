@@ -1,50 +1,9 @@
-@import url("https://fonts.googleapis.com/css2?family=Marcellus&display=swap");
-
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-:root {
-  --primaryColor: #fff;
-  --secondaryColor: #fffffff2;
-  --greenColor: #18534b;
-  --lightGreenColor: #819570;
-  --moreLightGreenColor: #eaf6ec;
-  --darkWhiteColor: #f8f8f8;
-  --black-color: #000000;
-  --grey-text-color: #b2b2b2;
-  --border-color: #e1e1e1;
-  --secondarBorderColor: #dcdcdc;
-}
-h1,
-h2,
-h3,
-h4,
-h5,
-h6,
-p,
-span,
-li,
-a,
-input,
-button,
-div {
-  font-family: Marcellus, serif;
-}
-a:hover {
-  color: var(--black-color);
-}
-
-html,
-body {
-  overflow-x: hidden;
-  font-family: Marcellus, serif;
-}
+/* =================================
+   AUTHENTICATION PAGE STYLES
+   ================================= */
 
 .left-section {
-  background-color: #f8f8f8;
+  background-color: var(--darkWhiteColor);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -68,109 +27,42 @@ body {
   justify-content: center;
   align-items: center;
 }
+
 .white-clr {
   color: var(--primaryColor);
   font-size: 14px;
-  font-weight: bold;
+  font-weight: var(--font-bold);
 }
 
 .login-logo {
   width: 200px;
   margin-bottom: 50px;
 }
+
 .login-drone-img {
   width: 100%;
 }
-.login-drone-img {
-  width: 100%;
-}
+
 .login-form h2 {
-  color: #fff;
-  font-weight: 400;
+  color: var(--white-color);
+  font-weight: var(--font-normal);
 }
+
 .login-form label {
-  font-weight: 400;
+  font-weight: var(--font-normal);
 }
-input.form-control {
-  border: 2px solid var(--secondarBorderColor);
-}
-select.form-select {
-  border: 2px solid var(--secondarBorderColor);
-  border-radius: 0px;
-}
-select.form-select:focus {
-  border-color: var(--secondarBorderColor);
-  box-shadow: none;
-}
-.form-control:focus {
-  border-color: var(--secondarBorderColor);
-}
-/* .form-control {
-  height: 43px;
-  padding: 16px;
-  font-size: 14px;
-  border: 1px solid #4C4C4C;
-  color: #979797 !important;
-  background-color: transparent;
-  border-radius: 5px !important;
-  font-family: 'Titillium Web', sans-serif;
-  font-weight: 400;
-}
-.form-control:focus {
-  background-color: transparent;
-  color: #979797 !important;
-  border-color: #007bff;
-  box-shadow: none;
-}
-.form-control:focus {
-  border-color: #007bff;
-  box-shadow: none;
-}
-.form-control::placeholder {
-  color: #979797 !important;
-  opacity: 1;
-}
-.form-control:disabled {
-  background-color: #1a1a1a;
-  color: #979797 !important;
-} */
+
 .forgot-password {
   color: var(--primaryColor);
   text-decoration: underline;
   font-size: 14px;
-  font-weight: bold;
+  font-weight: var(--font-bold);
 }
+
 .forgot-password:hover {
   text-decoration: none;
 }
-.login-button {
-  font-weight: 400;
-  border: none;
-  background-color: var(--greenColor);
-  color: var(--primaryColor);
-  font-size: 17px;
-  padding: 11px 35px;
-  border-radius: 0px;
-}
-.login-button:hover {
-  background-color: var(--darkWhiteColor);
-  color: var(--black-color);
-}
-.login-button.cart:hover {
-  background-color: var(--lightGreenColor) !important;
-  color: var(--primaryColor) !important;
-}
-.login-button:focus {
-  background-color: var(--greenColor);
-  color: #fff;
-  box-shadow: none;
-}
-.login-button:disabled {
-  background-color: var(--greenColor);
-  color: #fff;
-  opacity: 0.5;
-  cursor: not-allowed;
-}
+
 .back-homepage-icon {
   position: absolute;
   top: 20px;
@@ -178,13 +70,12 @@ select.form-select:focus {
   color: var(--lightGreenColor) !important;
   font-size: 24px;
   cursor: pointer;
-  /* rounded circle */
-  border-radius: 50%;
+  border-radius: var(--radius-full);
   padding: 10px;
-  transition: background-color 0.3s ease, color 0.3s ease;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-  z-index: 1000;
-  border: 2px solid #fff;
+  transition: all 0.3s ease;
+  box-shadow: var(--shadow-sm);
+  z-index: var(--z-dropdown);
+  border: 2px solid var(--white-color);
   text-decoration: none;
   display: flex;
   justify-content: center;
@@ -194,28 +85,29 @@ select.form-select:focus {
   text-align: center;
   line-height: 40px;
   font-size: 18px;
-  font-weight: bold;
+  font-weight: var(--font-bold);
 }
+
 .back-homepage-icon:hover {
   color: var(--lightGreenColor);
   border-color: var(--lightGreenColor);
 }
+
 .back-homepage-icon:focus {
   color: var(--lightGreenColor);
   box-shadow: none;
 }
 
-/* Media Query for .w-600px { */
+/* Responsive Design */
 @media (max-width: 1400px) {
   .w-600px {
     width: 100%;
     padding: 30px;
   }
 }
-/* < lg screen */
+
 @media (max-width: 991px) {
   .left-section {
     display: none;
   }
 }
-/* Media Query for .left-section { */

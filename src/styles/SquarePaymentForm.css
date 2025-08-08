@@ -1,7 +1,10 @@
+/* =================================
+   SQUARE PAYMENT FORM STYLES
+   ================================= */
 .square-payment-form {
   background: var(--primaryColor);
   border: 1px solid var(--border-color);
-  border-radius: 8px;
+  border-radius: var(--radius-lg);
   padding: 24px;
   margin-bottom: 20px;
 }
@@ -14,7 +17,7 @@
 .payment-form-header h4 {
   color: var(--greenColor);
   margin-bottom: 8px;
-  font-weight: 600;
+  font-weight: var(--font-semibold);
 }
 
 .payment-form-header p {
@@ -44,7 +47,7 @@
 .payment-summary {
   background: var(--darkWhiteColor);
   border: 1px solid var(--secondarBorderColor);
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   padding: 16px;
 }
 
@@ -79,27 +82,8 @@
 .alert-danger {
   background-color: #fff5f5;
   border-color: #fed7d7;
-  color: #c53030;
-  border-radius: 6px;
-}
-
-/* Responsive Design */
-@media (max-width: 768px) {
-  .square-payment-form {
-    padding: 16px;
-    margin: 0 -15px 20px -15px;
-    border-radius: 0;
-    border-left: none;
-    border-right: none;
-  }
-
-  .payment-form-header h4 {
-    font-size: 18px;
-  }
-
-  .btn {
-    font-size: 14px;
-  }
+  color: var(--error-color);
+  border-radius: var(--radius-md);
 }
 
 /* Square.js specific styling */
@@ -119,9 +103,28 @@
 }
 
 .sq-input--error {
-  color: #c53030 !important;
+  color: var(--error-color) !important;
 }
 
 .sq-input--focus {
   color: var(--greenColor) !important;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .square-payment-form {
+    padding: 16px;
+    margin: 0 -15px 20px -15px;
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+  }
+
+  .payment-form-header h4 {
+    font-size: 18px;
+  }
+
+  .btn {
+    font-size: 14px;
+  }
 }

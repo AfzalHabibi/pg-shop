@@ -1,15 +1,7 @@
-:root {
-    --primaryColor: #fff;
-    --secondaryColor: #fffffff2;
-    --greenColor: #18534b;
-    --lightGreenColor: #819570;
-    --moreLightGreenColor: #eaf6ec;
-    --darkWhiteColor: #f8f8f8;
-    --black-color: #000000;
-    --grey-text-color: #b2b2b2;
-    --border-color: #e1e1e1;
-    --secondarBorderColor: #dcdcdc;
-}
+/* =================================
+   PROFILE PAGE STYLES
+   (Uses global CSS variables from global.css)
+   ================================= */
 
 .profile-container {
     min-height: 100vh;

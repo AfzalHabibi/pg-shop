@@ -7,7 +7,7 @@ import { useAuth } from "../context/AuthContext";
 import { Trash } from "lucide-react";
 import { toast } from "react-toastify";
 import Swal from "sweetalert2"; // Import SweetAlert2
-import "../../public/css/style.css";
+import "../styles/global.css";
 import "sweetalert2/dist/sweetalert2.min.css"; // Import SweetAlert2 styles
 
 interface CartProps {
