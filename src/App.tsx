@@ -14,6 +14,7 @@ import ReturnReason from "../src/components/ReturnReason";
 import "slick-carousel/slick/slick-theme.css";
 // CONTEXT
 import { AuthProvider } from "./context/AuthContext";
+import { ThemeProvider } from "./context/ThemeContext";
 // COMMON
 import Loader from "./components/ui/CustomLoader";
 // import RouteLoader from "./components/common/RouteLoader"; // ✅ New loader for route changes
@@ -44,48 +45,50 @@ const Register = React.lazy(() => import("./pages/auth/Register"));
 const App: React.FC = () => {
   return (
     <Provider store={store}>
-      <AuthProvider>
-        <Router>
-          <Suspense fallback={<Loader />}>
-            {/* <RouteLoader /> ✅ Show loader on every route change */}
-            <Routes>
-              <Route path="/" element={<Layout />}>
-                <Route index element={<Home />} />
-                <Route path="about-us" element={<AboutUs />} />
-                <Route path="shop" element={<Shop />} />
-                <Route path="/shop-detail/:id" element={<ShopDetail />} />
-                <Route path="contact" element={<Contact />} />
-                <Route path="/blog" element={<Blog />} />
-                <Route path="/blog/single" element={<BlogSingle />} />
-                {/* Protected routes */}
-                <Route element={<PrivateRoute />}>
-                  <Route path="checkout/cart" element={<CheckoutCart />} />
-                  <Route path="profile" element={<Profile />} />
+      <ThemeProvider>
+        <AuthProvider>
+          <Router>
+            <Suspense fallback={<Loader />}>
+              {/* <RouteLoader /> ✅ Show loader on every route change */}
+              <Routes>
+                <Route path="/" element={<Layout />}>
+                  <Route index element={<Home />} />
+                  <Route path="about-us" element={<AboutUs />} />
+                  <Route path="shop" element={<Shop />} />
+                  <Route path="/shop-detail/:id" element={<ShopDetail />} />
+                  <Route path="contact" element={<Contact />} />
+                  <Route path="/blog" element={<Blog />} />
+                  <Route path="/blog/single" element={<BlogSingle />} />
+                  {/* Protected routes */}
+                  <Route element={<PrivateRoute />}>
+                    <Route path="checkout/cart" element={<CheckoutCart />} />
+                    <Route path="profile" element={<Profile />} />
+                  </Route>
+                  <Route path="/return" element={<ReturnLayout />}>
+                    <Route index element={<ReturnProduct />} />
+                    <Route path="reason" element={<ReturnReason />} />
+                    <Route path="delivery" element={<ReturnDelivery />} />
+                    <Route path="refund" element={<ReturnRefund />} />
+                    <Route path="confirmation" element={<ReturnConfirmation />} />
+                  </Route>
                 </Route>
-                <Route path="/return" element={<ReturnLayout />}>
-                  <Route index element={<ReturnProduct />} />
-                  <Route path="reason" element={<ReturnReason />} />
-                  <Route path="delivery" element={<ReturnDelivery />} />
-                  <Route path="refund" element={<ReturnRefund />} />
-                  <Route path="confirmation" element={<ReturnConfirmation />} />
-                </Route>
-              </Route>
 
-              <Route path="/auth" element={<AuthLayout />}>
-                <Route path="login" element={<Login />} />
-                <Route path="register" element={<Register />} />
-                <Route path="forgot-password" element={<ForgotPassword />} />
-                <Route path="verify-otp" element={<VerifyOtp />} />
-                <Route
-                  path="reset-password/:token"
-                  element={<ResetPassword />}
-                />
-              </Route>
-            </Routes>
-          </Suspense>
-        </Router>
-        <ToastContainer position="bottom-right" autoClose={3000} />
-      </AuthProvider>
+                <Route path="/auth" element={<AuthLayout />}>
+                  <Route path="login" element={<Login />} />
+                  <Route path="register" element={<Register />} />
+                  <Route path="forgot-password" element={<ForgotPassword />} />
+                  <Route path="verify-otp" element={<VerifyOtp />} />
+                  <Route
+                    path="reset-password/:token"
+                    element={<ResetPassword />}
+                  />
+                </Route>
+              </Routes>
+            </Suspense>
+          </Router>
+          <ToastContainer position="bottom-right" autoClose={3000} />
+        </AuthProvider>
+      </ThemeProvider>
     </Provider>
   );
 };

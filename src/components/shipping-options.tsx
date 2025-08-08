@@ -127,7 +127,7 @@ const ShippingOptions: React.FC<ShippingOptionsProps> = ({
       <h5 className="mb-4 font-semibold">Select Shipping Method</h5>
       {loading && (
         <div className="d-flex justify-content-center align-items-center py-5">
-          <Loader2 className="animate-spin w-8 h-8 text-primary" />
+          <Loader2 className="animate-spin w-8 h-8 custom-text-primary" />
           <span className="ms-2">Calculating shipping rates...</span>
         </div>
       )}

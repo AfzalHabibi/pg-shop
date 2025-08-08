@@ -31,7 +31,7 @@ const CartSidebar: React.FC<CartSidebarProps> = ({ isOpen, onClose }) => {
         }`}
         style={{
           backgroundColor: "rgba(0,0,0,0.5)",
-          zIndex: 1040,
+          zIndex: 1040000000000,
         }}
         onClick={onClose}
       ></div>
@@ -43,6 +43,7 @@ const CartSidebar: React.FC<CartSidebarProps> = ({ isOpen, onClose }) => {
         }`}
         style={{
           transform: isOpen ? "translateX(0)" : "translateX(100%)",
+          zIndex: 1040000000000,
         }}
       >
         {/* Header */}

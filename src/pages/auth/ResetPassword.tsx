@@ -25,7 +25,7 @@ const ResetPassword: React.FC = () => {
       <form onSubmit={handleSubmit}>
         <input
           type="password"
-          className="form-control mb-3"
+          className="custom-form-control mb-3"
           placeholder="Enter new password"
           value={password}
           onChange={e => setPassword(e.target.value)}

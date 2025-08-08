@@ -138,7 +138,7 @@ const ReturnReason = () => {
               {showOtherConditionInput && (
                 <input
                   type="text"
-                  className="form-control mt-2"
+                  className="custom-form-control mt-2"
                   placeholder="Enter other condition"
                   value={otherCondition}
                   onChange={(e) => setOtherCondition(e.target.value)}
@@ -191,7 +191,7 @@ const ReturnReason = () => {
               {showOtherReasonInput && (
                 <input
                   type="text"
-                  className="form-control mt-2"
+                  className="custom-form-control mt-2"
                   placeholder="Enter other reason"
                   value={otherReason}
                   onChange={(e) => setOtherReason(e.target.value)}

@@ -8,6 +8,7 @@ import { RootState, AppDispatch } from "../redux/store";
 import CartSidebar from "./CartSidebar";
 import { ShoppingCart } from "lucide-react";
 import SearchModal from "./SearchModal";
+import ThemeToggle from "./ui/ThemeToggle";
 import { useEffect, useRef } from "react";
 import { fetchWishlistCount, fetchWishlist } from "../redux/slices/wishlistSlice";
 
@@ -244,6 +245,14 @@ const Header: React.FC = () => {
                     <span className="cart-badge">{cartItemsCount}</span>
                   )}
                 </button>
+              </div>
+
+              {/* Theme Toggle */}
+              <div className="position-relative">
+                <ThemeToggle 
+                  size="md"
+                  className={isAboutPage && !isScrolled ? "theme-toggle-about" : ""}
+                />
               </div>
 
               {/* <button

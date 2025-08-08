@@ -514,7 +514,7 @@ const Shop: React.FC = () => {
                 }, 0);
               }
             }}
-            className="modern-search-input"
+            className="custom-form-control"
             autoComplete="off"
             onKeyDown={e => {
               if (e.key === "Enter") {
@@ -709,7 +709,7 @@ const Shop: React.FC = () => {
                       <div className="featured-product-rating mt-1">
                         {renderStars(product.averageRating || 0)}
                       </div>
-                      <div className="featured-product-price mt-1 fw-bold text-primary">
+                      <div className="featured-product-price mt-1 fw-bold custom-text-primary">
                         {getProductPrice(product)}
                       </div>
                     </div>
@@ -826,7 +826,7 @@ const Shop: React.FC = () => {
                       <Form.Select
                         value={sortBy}
                         onChange={(e) => setSortBy(e.target.value)}
-                        className="modern-sort-select"
+                        className="custom-form-select"
                         style={{ width: "200px" }}
                       >
                         <option value="default">Default sorting</option>
@@ -1002,7 +1002,7 @@ const Shop: React.FC = () => {
                                         )}
                                       </div>
                                       <div className="text-end">
-                                        <div className="product-price-list fw-bold text-primary">
+                                        <div className="product-price-list fw-bold custom-text-primary">
                                           {getProductPrice(product)}
                                         </div>
                                         {hasDiscount && (
@@ -1162,7 +1162,7 @@ const Shop: React.FC = () => {
                                   )}
                                 </div>
                                 <div className="text-end">
-                                  <div className="product-price fw-bold text-primary">{getProductPrice(product)}</div>
+                                  <div className="product-price fw-bold custom-text-primary">{getProductPrice(product)}</div>
                                   {hasDiscount && (
                                     <div className="text-muted small text-decoration-line-through">
                                       USD {bestVariant?.originalPrice}

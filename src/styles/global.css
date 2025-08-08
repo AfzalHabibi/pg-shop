@@ -7,46 +7,36 @@
   margin: 0;
   padding: 0;
   box-sizing: border-box;
-  transition: all 0.3s ease;
 }
 
 /* =================================
    CSS CUSTOM PROPERTIES (VARIABLES)
    ================================= */
 :root {
-  /* Primary Colors */
-  --primaryColor: #fff;
-  --secondaryColor: #fffffff2;
-  --white-color: #fff;
-  --black-color: #000000;
-  --light-black-color: #0a0a0a;
-
-  /* Brand Colors */
-  --greenColor: #18534b;
-  --lightGreenColor: #819570;
-  --moreLightGreenColor: #eaf6ec;
+  /* Theme Colors - Generic naming for easy future changes */
+  --color-primary: #18534b;           /* Main brand color */
+  --color-primary-light: #819570;     /* Lighter variant */
+  --color-primary-lighter: #eaf6ec;   /* Lightest variant */
+  --color-accent: #a67519;            /* Golden accent color */
+  --color-accent-light: #d4a574;      /* Light golden */
+  --color-accent-lighter: #f5ead5;    /* Lightest golden */
   
-  /* UI Colors */
-  --darkWhiteColor: #f8f8f8;
-  --grey-text-color: #b2b2b2;
-  --background-color: #272727;
-  --text-color: #b6b2b2;
-  --product-bg-color: #191d23;
-  --tertiary-color: #b6b2b2;
+  /* System Feedback Colors */
+  --color-success: #10b981;
+  --color-error: #dc3545;
+  --color-warning: #ed602d;
+  --color-info: #3b82f6;
   
-  /* Border Colors */
-  --border-color: #e1e1e1;
-  --secondarBorderColor: #dcdcdc;
-  
-  /* System Colors */
-  --success-color: #10b981;
-  --error-color: #dc3545;
-  --warning-color: #ed602d;
-  --info-color: #3b82f6;
-  
-  /* Additional UI Colors */
-  --primary-blue: #3b82f6;
-  --light-blue: #eff6ff;
+  /* Neutral Colors */
+  --color-neutral-100: #f8f9fa;
+  --color-neutral-200: #e9ecef;
+  --color-neutral-300: #dee2e6;
+  --color-neutral-400: #ced4da;
+  --color-neutral-500: #adb5bd;
+  --color-neutral-600: #6c757d;
+  --color-neutral-700: #495057;
+  --color-neutral-800: #343a40;
+  --color-neutral-900: #212529;
   
   /* Shadows */
   --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
@@ -76,13 +66,135 @@
   
   /* Z-Index Scale */
   --z-dropdown: 1000;
-  --z-sticky: 1001;
+  --z-sticky: 100000000;
   --z-fixed: 1010;
   --z-modal-backdrop: 1040;
   --z-modal: 1050;
   --z-popover: 1060;
   --z-tooltip: 1070;
   --z-toast: 1080;
+  
+  /* Overlay Colors */
+  --overlay-color: rgba(0, 0, 0, 0.5);
+  --overlay-light: rgba(0, 0, 0, 0.2);
+  --overlay-dark: rgba(0, 0, 0, 0.7);
+}
+
+/* =================================
+   LIGHT THEME (DEFAULT)
+   ================================= */
+:root,
+.light-theme {
+  /* Semantic Color Mapping for Light Theme */
+  --custom-bg-primary: #ffffff;                /* Main background */
+  --bg-secondary: #f8f9fa;             /* Secondary background */
+  --bg-tertiary: #ffffff;              /* Card/component background */
+  --bg-accent: var(--color-neutral-100); /* Accent background */
+  
+  /* Text Colors */
+  --custom-text-primary: #212529;             /* Primary text */
+  --text-secondary: #6c757d;           /* Secondary text */
+  --text-muted: #adb5bd;               /* Muted text */
+  --text-inverse: #ffffff;             /* Text on dark backgrounds */
+  
+  /* Border Colors */
+  --border-primary: #dee2e6;           /* Primary borders */
+  --border-secondary: #e9ecef;         /* Secondary borders */
+  --border-accent: var(--color-primary); /* Accent borders */
+  
+  /* Interactive Colors */
+  --surface-hover: var(--color-neutral-100); /* Hover states */
+  --surface-active: var(--color-neutral-200); /* Active states */
+  --surface-disabled: var(--color-neutral-300); /* Disabled states */
+  
+  /* Header & Navigation */
+  --header-bg: rgba(255, 255, 255, 0.95);
+  --header-text: var(--custom-text-primary);
+  
+  /* Legacy Variable Mapping (for backward compatibility) */
+  --primaryColor: var(--bg-tertiary);
+  --secondaryColor: var(--bg-secondary);
+  --white-color: #ffffff;
+  --black-color: var(--custom-text-primary);
+  --light-black-color: var(--text-secondary);
+  --darkWhiteColor: var(--bg-secondary);
+  --grey-text-color: var(--text-muted);
+  --background-color: var(--custom-bg-primary);
+  --text-color: var(--custom-text-primary);
+  --product-bg-color: var(--bg-tertiary);
+  --tertiary-color: var(--text-muted);
+  --border-color: var(--border-primary);
+  --secondarBorderColor: var(--border-secondary);
+  --layout-color: var(--custom-bg-primary);
+  --secondary-layout-color: var(--bg-secondary);
+  --t-header-color: var(--header-bg);
+  --main-bg-color: var(--custom-bg-primary);
+  
+  /* Brand Colors */
+  --greenColor: var(--color-primary);
+  --lightGreenColor: var(--color-primary-light);
+  --moreLightGreenColor: var(--color-primary-lighter);
+}
+
+/* =================================
+   DARK THEME
+   ================================= */
+.dark-theme {
+  /* Semantic Color Mapping for Dark Theme */
+  --custom-bg-primary: #0f1419;              /* Main background - deep dark */
+  --bg-secondary: #1a1f26;            /* Secondary background - slightly lighter */
+  --bg-tertiary: #232931;             /* Card/component background - elevated */
+  --bg-accent: #2d3748;               /* Accent background */
+  
+  /* Text Colors - High contrast for readability */
+  --custom-text-primary: #f7fafc;            /* Primary text - near white */
+  --text-secondary: #cbd5e0;          /* Secondary text - light gray */
+  --text-muted: #f7fafc;              /* Muted text - medium gray */
+  --text-inverse: #1a202c;            /* Text on light backgrounds */
+  
+  /* Border Colors */
+  --border-primary: #4a5568;          /* Primary borders - visible but subtle */
+  --border-secondary: #2d3748;        /* Secondary borders - more subtle */
+  --border-accent: var(--color-accent); /* Golden accent borders */
+  
+  /* Interactive Colors */
+  --surface-hover: #2d3748;           /* Hover states */
+  --surface-active: #4a5568;          /* Active states */
+  --surface-disabled: #1a202c;        /* Disabled states */
+  
+  /* Header & Navigation */
+  --header-bg: rgba(15, 20, 25, 0.95);
+  --header-text: var(--custom-text-primary);
+  
+  /* Enhanced Shadows for Dark Theme */
+  --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.6), 0 2px 4px -1px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.6), 0 4px 6px -2px rgba(0, 0, 0, 0.3);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.7), 0 10px 10px -5px rgba(0, 0, 0, 0.4);
+  
+  /* Legacy Variable Mapping (for backward compatibility) */
+  --primaryColor: var(--bg-tertiary);
+  --secondaryColor: var(--bg-secondary);
+  --white-color: #ffffff;
+  --black-color: var(--custom-text-primary);
+  --light-black-color: var(--text-secondary);
+  --darkWhiteColor: var(--bg-secondary);
+  --grey-text-color: var(--text-muted);
+  --background-color: var(--custom-bg-primary);
+  --text-color: var(--custom-text-primary);
+  --product-bg-color: var(--bg-tertiary);
+  --tertiary-color: var(--text-muted);
+  --border-color: var(--border-primary);
+  --secondarBorderColor: var(--border-secondary);
+  --layout-color: var(--custom-bg-primary);
+  --secondary-layout-color: var(--bg-secondary);
+  --t-header-color: var(--header-bg);
+  --main-bg-color: var(--custom-bg-primary);
+  
+  /* Brand Colors - Using Golden Theme */
+  --greenColor: var(--color-accent);
+  --lightGreenColor: var(--color-accent-light);
+  --moreLightGreenColor: var(--color-accent-lighter);
 }
 /* =================================
    TYPOGRAPHY & BASE ELEMENTS
@@ -90,14 +202,408 @@
 h1, h2, h3, h4, h5, h6, p, span, li, a, input, button, div {
   font-family: var(--font-secondary);
 }
-
+.text-muted{
+  color: var(--custom-text-primary) !important;
+}
 html, body {
   overflow-x: hidden;
   font-family: var(--font-secondary);
+  background-color: var(--custom-bg-primary);
+  color: var(--custom-text-primary);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Ensure body and html take theme colors */
+body {
+  background-color: var(--custom-bg-primary);
+}
+
+/* Root app container */
+#root {
+  background-color: var(--custom-bg-primary);
+  color: var(--custom-text-primary);
+  min-height: 100vh;
+}
+
+/* Enhanced theme transitions for all elements */
+* {
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 a:hover {
-  color: var(--black-color);
+  color: var(--custom-text-primary);
+}
+
+/* =================================
+   THEME TOGGLE COMPONENT STYLES
+   ================================= */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-tertiary);
+  border: 2px solid var(--border-primary);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  outline: none;
+  position: relative;
+  overflow: hidden;
+}
+
+.theme-toggle:hover {
+  background: var(--surface-hover);
+  border-color: var(--color-primary-light);
+  transform: scale(1.05);
+}
+
+.theme-toggle:focus {
+  box-shadow: 0 0 0 3px rgba(24, 83, 75, 0.2);
+}
+
+.theme-toggle:active {
+  transform: scale(0.95);
+}
+
+/* Theme toggle sizes */
+.theme-toggle-sm {
+  width: 32px;
+  height: 32px;
+  padding: 6px;
+}
+
+.theme-toggle-md {
+  width: 40px;
+  height: 40px;
+  padding: 8px;
+}
+
+.theme-toggle-lg {
+  width: 48px;
+  height: 48px;
+  padding: 10px;
+}
+
+.theme-toggle-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-primary);
+  transition: all 0.3s ease;
+}
+
+.theme-toggle:hover .theme-toggle-icon {
+  color: var(--color-primary-light);
+}
+
+.theme-toggle-label {
+  margin-left: 8px;
+  font-size: 14px;
+  font-weight: var(--font-medium);
+  color: var(--custom-text-primary);
+}
+
+/* Dark theme specific adjustments */
+.dark-theme .theme-toggle {
+  background: var(--bg-tertiary);
+  border-color: var(--border-primary);
+}
+
+.dark-theme .theme-toggle:hover {
+  background: var(--surface-hover);
+}
+
+.dark-theme .theme-toggle-icon {
+  color: var(--color-accent);
+}
+
+.dark-theme .theme-toggle:hover .theme-toggle-icon {
+  color: var(--color-accent-light);
+}
+
+/* Theme toggle in header context */
+.theme-toggle-about {
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.theme-toggle-about .theme-toggle-icon {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.theme-toggle-about:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+.theme-toggle-about:hover .theme-toggle-icon {
+  color: white;
+}
+
+/* Theme toggle in profile context */
+.theme-toggle-profile {
+  border: 2px solid var(--color-primary-light);
+}
+
+.theme-toggle-profile:hover {
+  background: var(--color-primary-lighter);
+  border-color: var(--color-primary);
+}
+
+.dark-theme .theme-toggle-profile {
+  border-color: var(--color-accent-light);
+}
+
+.dark-theme .theme-toggle-profile:hover {
+  background: rgba(166, 117, 25, 0.1);
+}
+
+/* =================================
+   THEME-AWARE COMPONENT STYLES
+   ================================= */
+   
+/* Cards and Containers */
+.card,
+.modern-product-card,
+.product-card,
+.feature-card,
+.home-feature-card {
+  background-color: var(--bg-tertiary) !important;
+  border-color: var(--border-primary) !important;
+  color: var(--custom-text-primary) !important;
+}
+
+/* Product Cards */
+.product-image-wrapper,
+.product-card-wrapper {
+  background-color: var(--bg-tertiary);
+}
+
+/* Text Elements */
+.product-title,
+.product-name,
+.card-title,
+.section-title {
+  color: var(--custom-text-primary) !important;
+}
+
+.product-description,
+.card-text {
+  color: var(--text-muted) !important;
+}
+
+/* Buttons */
+.btn-primary,
+.login-button {
+  background-color: var(--color-primary) !important;
+  border-color: var(--color-primary) !important;
+  color: var(--white-color) !important;
+}
+
+.btn-primary:hover,
+.login-button:hover {
+  background-color: var(--color-primary-light) !important;
+  border-color: var(--color-primary-light) !important;
+}
+
+.btn-outline-primary {
+  color: var(--color-primary) !important;
+  border-color: var(--color-primary) !important;
+  background-color: transparent !important;
+}
+
+.btn-outline-primary:hover {
+  background-color: var(--color-primary) !important;
+  border-color: var(--color-primary) !important;
+  color: var(--white-color) !important;
+}
+
+/* Dark theme button overrides */
+.dark-theme .btn-primary,
+.dark-theme .login-button {
+  background-color: var(--color-accent) !important;
+  border-color: var(--color-accent) !important;
+}
+
+.dark-theme .btn-primary:hover,
+.dark-theme .login-button:hover {
+  background-color: var(--color-accent-light) !important;
+  border-color: var(--color-accent-light) !important;
+}
+
+.dark-theme .btn-outline-primary {
+  color: var(--color-accent) !important;
+  border-color: var(--color-accent) !important;
+}
+
+.dark-theme .btn-outline-primary:hover {
+  background-color: var(--color-accent) !important;
+  border-color: var(--color-accent) !important;
+}
+
+/* Modal Components */
+.modal-content {
+  background-color: var(--bg-tertiary) !important;
+  border-color: var(--border-primary) !important;
+}
+
+.modal-header {
+  border-bottom-color: var(--border-primary) !important;
+}
+
+.modal-footer {
+  border-top-color: var(--border-primary) !important;
+}
+
+/* Breadcrumbs */
+.breadcrumb {
+  background-color: var(--bg-secondary) !important;
+}
+
+.breadcrumb-item a {
+  color: var(--custom-text-primary) !important;
+}
+
+.breadcrumb-item.active {
+  color: var(--text-muted) !important;
+}
+.custom-text-primary {
+  color: var(--custom-text-primary) !important;
+}
+/* Tables */
+.table {
+  color: var(--custom-text-primary) !important;
+  background-color: var(--bg-tertiary) !important;
+}
+
+.table th {
+  border-color: var(--border-primary) !important;
+  background-color: var(--bg-secondary) !important;
+  color: var(--custom-text-primary) !important;
+}
+
+.table td {
+  border-color: var(--border-secondary) !important;
+}
+
+/* List Groups */
+.list-group-item {
+  background-color: var(--bg-tertiary) !important;
+  border-color: var(--border-primary) !important;
+  color: var(--custom-text-primary) !important;
+}
+
+/* Navbar */
+.navbar {
+  background-color: var(--header-bg) !important;
+}
+
+.navbar-nav .nav-link {
+  color: var(--header-text) !important;
+}
+
+.navbar-brand {
+  color: var(--custom-text-primary) !important;
+}
+
+/* =================================
+   CONTAINER AND LAYOUT STYLES
+   ================================= */
+
+/* Ensure all major containers use theme colors */
+/* .container,
+.container-fluid,
+.main-container {
+  background-color: var(--custom-bg-primary);
+  color: var(--custom-text-primary);
+} */
+
+/* Section backgrounds */
+.section,
+.content-section,
+.page-section {
+  background-color: var(--custom-bg-primary);
+}
+
+/* Ensure proper contrast for all text */
+h1, h2, h3, h4, h5, h6 {
+  color: var(--black-color) !important;
+}
+
+p, span, div {
+  color: var(--text-color);
+}
+
+/* Input fields */
+.custom-form-control,
+.custom-form-select {
+  width: 100%;
+  background-color: var(--bg-tertiary) !important;
+  border-color: var(--border-primary) !important;
+  color: var(--custom-text-primary) !important;
+}
+
+.custom-form-control:focus,
+.custom-form-select:focus {
+  background-color: var(--bg-tertiary) !important;
+  border-color: var(--color-primary) !important;
+  box-shadow: 0 0 0 0.2rem rgba(24, 83, 75, 0.25) !important;
+  color: var(--custom-text-primary) !important;
+}
+
+.custom-form-control::placeholder {
+  color: var(--text-muted) !important;
+}
+
+/* Dark theme form overrides */
+.dark-theme .custom-form-control:focus,
+.dark-theme .custom-form-select:focus {
+  border-color: var(--color-accent) !important;
+  box-shadow: 0 0 0 0.2rem rgba(166, 117, 25, 0.25) !important;
+}
+
+/* Dark theme specific overrides */
+.dark-theme {
+  /* Ensure proper text contrast in dark mode */
+  color-scheme: dark;
+}
+
+.dark-theme .text-dark {
+  color: var(--custom-text-primary) !important;
+}
+
+.dark-theme .bg-light {
+  background-color: var(--bg-secondary) !important;
+}
+
+.dark-theme .bg-white {
+  background-color: var(--bg-tertiary) !important;
+}
+
+/* Bootstrap component overrides for dark theme */
+.dark-theme .dropdown-menu {
+  background-color: var(--bg-tertiary) !important;
+  border-color: var(--border-primary) !important;
+}
+
+.dark-theme .dropdown-item {
+  color: var(--custom-text-primary) !important;
+}
+
+.dark-theme .dropdown-item:hover {
+  background-color: var(--surface-hover) !important;
+  color: var(--custom-text-primary) !important;
+}
+
+/* Pagination */
+.dark-theme .pagination .page-link {
+  background-color: var(--bg-tertiary) !important;
+  border-color: var(--border-primary) !important;
+  color: var(--custom-text-primary) !important;
+}
+
+.dark-theme .pagination .page-item.active .page-link {
+  background-color: var(--color-accent) !important;
+  border-color: var(--color-accent) !important;
 }
 
 /* =================================
@@ -173,16 +679,27 @@ a:hover {
 }
 
 .btn-outline-light:hover {
-  background-color: var(--lightGreenColor) !important;
+  background-color: var(--color-primary-light) !important;
   color: var(--white-color) !important;
+}
+
+/* Dark theme outline button */
+.dark-theme .btn-outline-light {
+  color: var(--color-accent-light) !important;
+  border: 1px solid var(--color-accent-light) !important;
+}
+
+.dark-theme .btn-outline-light:hover {
+  background-color: var(--color-accent-light) !important;
+  color: var(--text-inverse) !important;
 }
 
 /* Login/Auth Button Styles */
 .login-button {
   font-weight: var(--font-normal);
   border: none;
-  background-color: var(--greenColor);
-  color: var(--primaryColor);
+  background-color: var(--color-primary);
+  color: var(--white-color);
   font-size: 17px;
   padding: 11px 35px;
   border-radius: 0;
@@ -191,32 +708,54 @@ a:hover {
 }
 
 .login-button:hover {
-  background-color: var(--darkWhiteColor);
-  color: var(--black-color);
+  background-color: var(--color-primary-light);
+  color: var(--white-color);
 }
 
 .login-button.cart:hover {
-  background-color: var(--lightGreenColor) !important;
-  color: var(--primaryColor) !important;
+  background-color: var(--color-primary-light) !important;
+  color: var(--white-color) !important;
 }
 
 .login-button:focus {
-  background-color: var(--greenColor);
+  background-color: var(--color-primary);
   color: var(--white-color);
   box-shadow: none;
 }
 
 .login-button:disabled {
-  background-color: var(--greenColor);
+  background-color: var(--color-primary);
   color: var(--white-color);
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+/* Dark theme login button overrides */
+.dark-theme .login-button {
+  background-color: var(--color-accent);
+  color: var(--text-inverse);
+}
+
+.dark-theme .login-button:hover {
+  background-color: var(--color-accent-light);
+}
+
+.dark-theme .login-button.cart:hover {
+  background-color: var(--color-accent-light) !important;
+}
+
+.dark-theme .login-button:focus {
+  background-color: var(--color-accent);
+}
+
+.dark-theme .login-button:disabled {
+  background-color: var(--color-accent);
 }
 /* =================================
    NAVIGATION STYLES
    ================================= */
 .nav-link {
-  color: var(--black-color) !important;
+  color: var(--custom-text-primary) !important;
 }
 
 .navBar {
@@ -233,10 +772,10 @@ a:hover {
   width: 100% !important;
   position: fixed !important;
   top: 0 !important;
-  color: var(--black-color);
+  color: var(--custom-text-primary);
   border-radius: 0 !important;
-  background-color: var(--primaryColor) !important;
-  border-bottom: 1px solid var(--border-color);
+  background-color: var(--bg-tertiary) !important;
+  border-bottom: 1px solid var(--border-primary);
   transition: all 0.3s ease-in-out;
   z-index: var(--z-sticky) !important;
 }
@@ -244,7 +783,7 @@ a:hover {
 /* Default Navigation for non-home pages */
 .default-nav {
   position: relative;
-  background-color: var(--primaryColor);
+  background-color: var(--bg-tertiary);
   width: 95%;
 }
 
@@ -259,28 +798,28 @@ a:hover {
 }
 
 .about-top a {
-  color: var(--primaryColor) !important;
+  color: var(--white-color) !important;
 }
 
 /* Shop page navigation */
 .shop-top {
-  background-color: var(--primaryColor) !important;
+  background-color: var(--bg-tertiary) !important;
   transition: all 0.3s ease-in-out;
   position: relative !important;
   width: 100% !important;
   top: 0;
   left: 0;
-  border-bottom: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-primary);
   border-radius: 0 !important;
   box-shadow: none;
 }
 
 .shop-top a {
-  color: var(--black-color);
+  color: var(--custom-text-primary);
 }
 
 .navBar.scrolled a {
-  color: var(--black-color) !important;
+  color: var(--custom-text-primary) !important;
 }
 
 .center-logo {
@@ -409,7 +948,8 @@ a:hover {
 /* =================================
    FORM STYLES
    ================================= */
-.form-control {
+.custom-form-control {
+  width: 100%;
   border: 2px solid var(--secondarBorderColor);
   border-radius: 0;
   padding: 12px 15px;
@@ -418,25 +958,25 @@ a:hover {
   background: var(--white-color);
 }
 
-.form-control:focus {
+.custom-form-control:focus {
   border-color: var(--greenColor);
   box-shadow: 0 0 0 0.2rem rgba(24, 83, 75, 0.25);
   outline: none;
 }
 
-.form-control:disabled,
-.form-control[readonly] {
+.custom-form-control:disabled,
+.custom-form-control[readonly] {
   background-color: var(--darkWhiteColor);
   opacity: 0.6;
 }
 
-.form-select {
+.custom-form-select {
   border: 2px solid var(--secondarBorderColor);
   border-radius: 0;
   padding: 12px 15px;
 }
 
-.form-select:focus {
+.custom-form-select:focus {
   border-color: var(--greenColor);
   box-shadow: 0 0 0 0.2rem rgba(24, 83, 75, 0.25);
 }
@@ -456,7 +996,7 @@ a:hover {
   box-shadow: 0 0 0 0.2rem rgba(24, 83, 75, 0.25);
 }
 
-textarea.form-control {
+textarea.custom-form-control {
   resize: vertical;
   min-height: 100px;
 }
@@ -1677,23 +2217,23 @@ textarea.form-control {
   letter-spacing: 1px;
 }
 
-.contact-section textarea,
-.contact-section input {
+.custom-form-control.textarea,
+.custom-form-control.input {
   border: 1px solid var(--secondarBorderColor);
   border-radius: 0;
   padding: 20px;
   color: var(--grey-text-color);
   font-size: 15px;
 }
-.contact-section textarea::placeholder,
-.contact-section input::placeholder {
+.custom-form-control.textarea::placeholder,
+.custom-form-control.input::placeholder {
   color: var(--grey-text-color);
 }
-.contact-section .form-control:focus {
+.custom-form-control:focus {
   border: 1px solid var(--secondarBorderColor);
   box-shadow: none;
 }
-.contact-section .form-control {
+.custom-form-control {
   border: 1px solid var(--secondarBorderColor);
 }
 .contact-section .btn {
@@ -1706,10 +2246,10 @@ textarea.form-control {
 .contact-section .btn:hover {
   background-color: var(--moreLightGreenColor);
 }
-.contact-section input.form-control:focus {
+.custom-form-control:focus {
   border: 1px solid var(--secondarBorderColor);
 }
-select.form-select {
+.custom-form-select {
   border: 1px solid var(--secondarBorderColor);
 }
 /* contact-section */
@@ -1812,7 +2352,7 @@ select.form-select {
   color: #f4c150;
   font-size: 14px;
 }
-.shop-section .form-select:focus {
+.shop-section .custom-form-select:focus {
   box-shadow: none;
   outline: none;
   border-color: #ccc; /* optional: change border if needed */
@@ -2002,8 +2542,8 @@ select.form-select {
   padding: 11px 35px;
   border-radius: 0px;
 }
-.form-control:disabled,
-.form-control[readonly] {
+.custom-form-control:disabled,
+.custom-form-control[readonly] {
   background-color: var(--primaryColor);
 }
 .product-detail
@@ -2099,12 +2639,12 @@ select.form-select {
   cursor: pointer;
   transition: all 0.5 ease-in-out;
 }
-.product-detail .form-control:focus {
+.product-detail .custom-form-control:focus {
   border: 1px solid var(--secondarBorderColor);
 
   box-shadow: none;
 }
-.product-detail .form-control {
+.product-detail .custom-form-control {
   border-radius: 0px;
   border: 1px solid var(--secondarBorderColor);
 }
@@ -2457,11 +2997,11 @@ select.form-select {
 .comment-section input::placeholder {
   color: var(--grey-text-color);
 }
-.comment-section .form-control:focus {
+.comment-section .custom-form-control:focus {
   border: 1px solid var(--secondarBorderColor);
   box-shadow: none;
 }
-.comment-section .form-control {
+.comment-section .custom-form-control {
   border: 1px solid var(--secondarBorderColor);
   box-shadow: none;
 }
@@ -2532,13 +3072,13 @@ select.form-select {
   outline: none;
   box-shadow: 0 0 5px var(--blue-color);
 } /* button style custom class  */
-.cart-table {
+.data-table {
   background-color: transparent !important;
   color: var(--white-color) !important;
   border: none !important;
 }
-.cart-table th,
-.cart-table td {
+.data-table th,
+.data-table td {
   border-bottom: 1px solid rgb(182, 178, 178) !important;
 }
 

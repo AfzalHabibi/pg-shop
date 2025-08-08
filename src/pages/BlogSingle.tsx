@@ -263,7 +263,7 @@ const BlogSingle: React.FC = () => {
             <form>
               <div className="mb-3">
                 <textarea
-                  className="form-control"
+                  className="custom-form-control"
                   rows={5}
                   placeholder="Your Comment *"
                   required
@@ -272,7 +272,7 @@ const BlogSingle: React.FC = () => {
               <div className="mb-3">
                 <input
                   type="text"
-                  className="form-control"
+                  className="custom-form-control"
                   placeholder="Your Name *"
                   required
                 />
@@ -280,7 +280,7 @@ const BlogSingle: React.FC = () => {
               <div className="mb-3">
                 <input
                   type="email"
-                  className="form-control"
+                  className="custom-form-control"
                   placeholder="Your Email *"
                   required
                 />
@@ -288,7 +288,7 @@ const BlogSingle: React.FC = () => {
               <div className="mb-3">
                 <input
                   type="url"
-                  className="form-control"
+                  className="custom-form-control"
                   placeholder="Website"
                 />
               </div>

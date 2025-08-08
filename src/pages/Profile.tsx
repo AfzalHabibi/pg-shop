@@ -5,7 +5,9 @@ import { fetchOrdersByUserId } from "../redux/slices/orderSlice";
 import { createReview } from "../redux/slices/reviewSlice"
 import { RootState, AppDispatch } from "../redux/store";
 import { useAuth } from "../context/AuthContext";
+import { useTheme } from "../context/ThemeContext";
 import Loader from "../components/ui/CustomLoader";
+import ThemeToggle from "../components/ui/ThemeToggle";
 import { useForm } from "react-hook-form";
 import api from "../api/axiosInstance";
 import { toast } from "react-toastify";
@@ -131,6 +133,7 @@ const Profile: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { userInformation, updateUser, isAuthenticated } = useAuth();
+  const { theme } = useTheme();
   const [activeSection, setActiveSection] = useState<"profile" | "orders" | "reviews" | "wishlist">("profile");
   const [showOrderTable, setShowOrderTable] = useState(true);
   const [showReviewTable, setShowReviewTable] = useState(false);
@@ -710,7 +713,7 @@ const Profile: React.FC = () => {
                             <label className="form-label">First Name</label>
                             <input
                               type="text"
-                              className={`form-control ${errors.firstName ? 'is-invalid' : ''}`}
+                              className={`custom-form-control ${errors.firstName ? 'is-invalid' : ''}`}
                               {...register("firstName", { required: "First name is required" })}
                             />
                             {errors.firstName && (
@@ -723,7 +726,7 @@ const Profile: React.FC = () => {
                             <label className="form-label">Last Name</label>
                             <input
                               type="text"
-                              className={`form-control ${errors.lastName ? 'is-invalid' : ''}`}
+                              className={`custom-form-control ${errors.lastName ? 'is-invalid' : ''}`}
                               {...register("lastName", { required: "Last name is required" })}
                             />
                             {errors.lastName && (
@@ -736,7 +739,7 @@ const Profile: React.FC = () => {
                             <label className="form-label">Email</label>
                             <input
                               type="email"
-                              className={`form-control ${errors.email ? 'is-invalid' : ''}`}
+                              className={`custom-form-control ${errors.email ? 'is-invalid' : ''}`}
                               {...register("email", {
                                 required: "Email is required",
                                 pattern: {
@@ -755,7 +758,7 @@ const Profile: React.FC = () => {
                             <label className="form-label">Phone Number</label>
                             <input
                               type="text"
-                              className={`form-control ${errors.phoneNumber ? 'is-invalid' : ''}`}
+                              className={`custom-form-control ${errors.phoneNumber ? 'is-invalid' : ''}`}
                               {...register("phoneNumber")}
                             />
                             {errors.phoneNumber && (
@@ -768,7 +771,7 @@ const Profile: React.FC = () => {
                             <label className="form-label">Address</label>
                             <input
                               type="text"
-                              className={`form-control ${errors.address ? 'is-invalid' : ''}`}
+                              className={`custom-form-control ${errors.address ? 'is-invalid' : ''}`}
                               {...register("address")}
                             />
                             {errors.address && (
@@ -780,7 +783,7 @@ const Profile: React.FC = () => {
                           <div className="form-group">
                             <label className="form-label">Country/Region</label>
                             <select
-                              className={`form-control ${errors.country ? 'is-invalid' : ''}`}
+                              className={`custom-form-control ${errors.country ? 'is-invalid' : ''}`}
                               {...register("country", { required: "Country is required" })}
                             >
                               <option value="">Select Country</option>
@@ -799,7 +802,7 @@ const Profile: React.FC = () => {
                           <div className="form-group">
                             <label className="form-label">State/Province</label>
                             <select
-                              className={`form-control ${errors.state ? 'is-invalid' : ''}`}
+                              className={`custom-form-control ${errors.state ? 'is-invalid' : ''}`}
                               {...register("state", { required: "State is required" })}
                               disabled={!selectedCountry || availableStates.length === 0}
                             >
@@ -820,7 +823,7 @@ const Profile: React.FC = () => {
                             <label className="form-label">City</label>
                             <input
                               type="text"
-                              className={`form-control ${errors.city ? 'is-invalid' : ''}`}
+                              className={`custom-form-control ${errors.city ? 'is-invalid' : ''}`}
                               {...register("city")}
                             />
                             {errors.city && (
@@ -833,7 +836,7 @@ const Profile: React.FC = () => {
                             <label className="form-label">Postal Code</label>
                             <input
                               type="text"
-                              className={`form-control ${errors.postalCode ? 'is-invalid' : ''}`}
+                              className={`custom-form-control ${errors.postalCode ? 'is-invalid' : ''}`}
                               {...register("postalCode")}
                             />
                             {errors.postalCode && (
@@ -846,7 +849,7 @@ const Profile: React.FC = () => {
                             <label className="form-label">Date of Birth</label>
                             <input
                               type="date"
-                              className="form-control"
+                              className="custom-form-control"
                               {...register("dateOfBirth")}
                             />
                           </div>
@@ -856,7 +859,7 @@ const Profile: React.FC = () => {
                             <label className="form-label">Timezone</label>
                             <input
                               type="text"
-                              className="form-control"
+                              className="custom-form-control"
                               placeholder="e.g. UTC, PST, etc."
                               {...register("timezone")}
                             />
@@ -866,7 +869,7 @@ const Profile: React.FC = () => {
                           <div className="form-group">
                             <label className="form-label">Language</label>
                             <select
-                              className="form-control"
+                              className="custom-form-control"
                               {...register("language")}
                             >
                               <option value="en">English</option>
@@ -875,6 +878,21 @@ const Profile: React.FC = () => {
                               <option value="de">German</option>
                               <option value="ur">Urdu</option>
                             </select>
+                          </div>
+                        </div>
+                        <div className="col-md-6">
+                          <div className="form-group">
+                            <label className="form-label">Theme Preference</label>
+                            <div className="d-flex align-items-center gap-3 py-2">
+                              <span className="text-muted">
+                                Current: {theme === 'light' ? 'Light Mode' : 'Dark Mode'}
+                              </span>
+                              <ThemeToggle 
+                                size="md" 
+                                showLabel={true}
+                                className="theme-toggle-profile"
+                              />
+                            </div>
                           </div>
                         </div>
                         <div className="col-12">
@@ -957,7 +975,7 @@ const Profile: React.FC = () => {
                                 </div>
                               ) : (
                                 <div className="table-responsive">
-                                  <table className="table">
+                                  <table className="data-table">
                                     <thead>
                                       <tr>
                                         <th>Order Number</th>
@@ -1065,7 +1083,7 @@ const Profile: React.FC = () => {
                                               <tr>
                                                 <td colSpan={5}>
                                                   <div className="table-responsive">
-                                                    <table className="table table-sm">
+                                                    <table className="data-table">
                                                       <thead>
                                                         <tr>
                                                           <th>Image</th>
@@ -1191,7 +1209,7 @@ const Profile: React.FC = () => {
                             <h4>Saved Items ({wishlistItems.length})</h4>
                           </div>
                           <div className="table-responsive">
-                            <table className="table">
+                            <table className="data-table">
                               <thead>
                                 <tr>
                                   <th scope="col">Image</th>
@@ -1205,7 +1223,7 @@ const Profile: React.FC = () => {
                                 {wishlistItems.map((item: WishlistItem) => (
                                   <tr key={item.id || item.variantId}>
                                     <td>
-                                      <div className="d-flex align-items-center gap-3">
+                                      <div className="d-flex align-items-center gap-3 py-2">
                                         <img
                                           src={getWishlistProductImage(item)}
                                           alt={getWishlistProductName(item)}
@@ -1349,7 +1367,7 @@ const Profile: React.FC = () => {
                   <div className="form-group">
                     <label className="form-label">Your Review</label>
                     <textarea
-                      className="form-control"
+                      className="custom-form-control"
                       rows={4}
                       value={reviewComment}
                       onChange={(e) => setReviewComment(e.target.value)}

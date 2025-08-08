@@ -48,7 +48,7 @@ const OrderSummary: React.FC<OrderSummaryProps> = ({
   const isButtonDisabled = subTotal === 0 || isProcessing
 
   return (
-    <div className="text-black px-3 ordersummery-container">
+    <div className=" px-3 ordersummery-container">
       <h6 className="checkout-title p-2">ORDER SUMMARY</h6>
       <div className="d-flex justify-content-between mb-1 py-2 border-top border-secondary pt-3">
         <span>Sub Total</span>

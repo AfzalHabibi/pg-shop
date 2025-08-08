@@ -49,7 +49,7 @@ const ForgotPassword: React.FC = () => {
           <label className="fs-14">Email Address</label>
           <input
             type="email"
-            className="form-control"
+            className="custom-form-control"
             placeholder="example@mail.com"
             value={email}
             onChange={e => setEmail(e.target.value)}

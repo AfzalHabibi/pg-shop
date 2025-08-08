@@ -40,16 +40,3 @@ body.modal-open {
   border-radius: 0;
   border: none;
 }
-
-input.form-control {
-  border: none;
-  border-bottom: 2px solid var(--secondarBorderColor);
-  border-radius: 0;
-}
-
-input.form-control:focus {
-  box-shadow: none;
-  outline: none;
-  border-radius: 0;
-  border-bottom: 2px solid var(--secondarBorderColor);
-}

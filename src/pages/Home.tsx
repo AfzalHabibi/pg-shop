@@ -415,10 +415,10 @@ const Landing: React.FC = () => {
               <div className="position-absolute top-50 start-0 translate-middle-y ps-5 text-white"
                     style={{ zIndex: 10, marginLeft: "10%", maxWidth: '600px' }}>
                 <div className={`animate__animated ${index === currentSlide ? 'animate__fadeInUp' : ''}`}>
-                  <h1 className="display-4 fw-bold mb-4 lh-1">
+                  <h1 className="display-4 fw-bold mb-4 lh-1 text-white">
                     {slide.title}
                   </h1>
-                  <p className="lead mb-4 opacity-90">
+                  <p className="lead mb-4 opacity-90 text-white">
                     {slide.subtitle}
                   </p>
                   <div className="d-flex gap-3">
@@ -687,9 +687,8 @@ const Landing: React.FC = () => {
                 />
               </div>
             </div>
-            <div className="col-lg-6 d-flex align-items-center"
+            <div className="col-lg-6 d-flex align-items-center intro-content"
               style={{
-                background: 'linear-gradient(135deg, #eaf6ec 0%, #f8f9fa 100%)',
                 minHeight: '500px'
               }}>
               <div className="p-5 text-center w-100">
@@ -935,7 +934,6 @@ const Landing: React.FC = () => {
             </div>
             <div className="col-lg-4 d-flex align-items-center justify-content-center text-center text-white"
               style={{
-                background: 'linear-gradient(135deg, #18534b 0%, #2d6a5f 100%)',
                 minHeight: '400px'
               }}>
               <div className="p-4">

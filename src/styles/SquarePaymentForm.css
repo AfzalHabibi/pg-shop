@@ -32,8 +32,8 @@
 }
 
 .square-card-container:focus-within {
-  border-color: var(--greenColor) !important;
-  box-shadow: 0 0 0 2px rgba(24, 83, 75, 0.1);
+  border-color: var(--color-primary) !important;
+  box-shadow: 0 0 0 2px var(--color-primary-alpha);
 }
 
 .loading-indicator {
@@ -80,9 +80,9 @@
 
 /* Alert Styling */
 .alert-danger {
-  background-color: #fff5f5;
-  border-color: #fed7d7;
-  color: var(--error-color);
+  background-color: var(--color-error-light);
+  border-color: var(--color-error);
+  color: var(--color-error);
   border-radius: var(--radius-md);
 }
 
@@ -127,4 +127,19 @@
   .btn {
     font-size: 14px;
   }
+}
+
+/* =================================
+   DARK THEME OVERRIDES
+   ================================= */
+
+.dark-theme .square-card-container:focus-within {
+  border-color: var(--color-accent) !important;
+  box-shadow: 0 0 0 2px var(--color-accent-alpha);
+}
+
+.dark-theme .alert-danger {
+  background-color: var(--color-error-dark);
+  border-color: var(--color-error);
+  color: var(--color-error-light);
 }

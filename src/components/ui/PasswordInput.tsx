@@ -24,7 +24,7 @@ const PasswordInput: React.FC<PasswordInputProps> = ({ label = "Password", error
       <div className="password-field-wrapper">
         <input
           type={showPassword ? "text" : "password"}
-          className={`form-control ${error ? "is-invalid" : ""}`}
+          className={`custom-form-control ${error ? "is-invalid" : ""}`}
           placeholder={placeholder}
           {...register(name, { required: `${label} is required` })}
         />

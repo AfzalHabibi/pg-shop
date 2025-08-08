@@ -55,7 +55,7 @@ const Login: React.FC = () => {
           <label className="fs-14 ">Email Address</label>
           <input
             type="email"
-            className={`form-control ${errors.email ? "is-invalid" : ""}`}
+            className={`custom-form-control ${errors.email ? "is-invalid" : ""}`}
             placeholder="example@mail.com"
             {...register("email", {
               required: "Email is required",

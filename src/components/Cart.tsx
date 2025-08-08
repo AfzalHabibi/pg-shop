@@ -49,16 +49,23 @@ const Cart: React.FC<CartProps> = ({
   };
 
   const handleDelete = (id: number) => {
+    // Get current theme colors from CSS variables
+    const isDarkTheme = document.documentElement.classList.contains('dark-theme');
+    const confirmColor = getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim();
+    const cancelColor = getComputedStyle(document.documentElement).getPropertyValue('--color-secondary').trim();
+    const bgColor = getComputedStyle(document.documentElement).getPropertyValue('--bg-primary').trim();
+    const textColor = getComputedStyle(document.documentElement).getPropertyValue('--text-primary').trim();
+
     Swal.fire({
       title: "Are you sure?",
       text: "You won't be able to revert this!",
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "#18534b",
-      cancelButtonColor: "#819570",
+      confirmButtonColor: confirmColor || (isDarkTheme ? "#a67519" : "#18534b"),
+      cancelButtonColor: cancelColor || (isDarkTheme ? "#6b5b47" : "#819570"),
       confirmButtonText: "Yes, delete it!",
-      background: "#f8f8f8",
-      color: "#000000",
+      background: bgColor || (isDarkTheme ? "#1a1a1a" : "#f8f8f8"),
+      color: textColor || (isDarkTheme ? "#ffffff" : "#000000"),
     }).then((result) => {
       if (result.isConfirmed) {
         dispatch(removeFromCart(id)); // Dispatch the delete action
@@ -101,7 +108,7 @@ const Cart: React.FC<CartProps> = ({
           )}
         </div>
       ) : (
-        <table className="table cart-table">
+        <table className="data-table">
           <thead>
             <tr>
               <th scope="col">Product Info</th>

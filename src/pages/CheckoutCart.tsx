@@ -375,7 +375,7 @@ const CheckoutCart: React.FC = () => {
                 </label>
                 <input
                   type="text"
-                  className="form-control"
+                  className="custom-form-control"
                   id="firstName"
                   {...register("firstName", { required: "First name is required" })}
                   placeholder="FIRST NAME"
@@ -390,7 +390,7 @@ const CheckoutCart: React.FC = () => {
                 </label>
                 <input
                   type="text"
-                  className="form-control"
+                  className="custom-form-control"
                   id="lastName"
                   {...register("lastName", { required: "Last name is required" })}
                   placeholder="LAST NAME"
@@ -407,7 +407,7 @@ const CheckoutCart: React.FC = () => {
                 </label>
                 <input
                   type="email"
-                  className="form-control"
+                  className="custom-form-control"
                   id="email"
                   {...register("email", { 
                     required: "Email is required",
@@ -428,7 +428,7 @@ const CheckoutCart: React.FC = () => {
                 </label>
                 <input
                   type="tel"
-                  className="form-control"
+                  className="custom-form-control"
                   id="contactNumber"
                   {...register("contactNumber", { required: "Contact number is required" })}
                   placeholder="CONTACT NUMBER"
@@ -444,7 +444,7 @@ const CheckoutCart: React.FC = () => {
                   Country/Region
                 </label>
                 <select
-                  className="form-select"
+                  className="custom-form-select"
                   id="Country"
                   {...register("Country", { required: "Country is required" })}
                 >
@@ -464,7 +464,7 @@ const CheckoutCart: React.FC = () => {
                   State/Province
                 </label>
                 <select
-                  className="form-select"
+                  className="custom-form-select"
                   id="state"
                   {...register("state", { required: "State is required" })}
                   disabled={!selectedCountry}
@@ -486,7 +486,7 @@ const CheckoutCart: React.FC = () => {
                 </label>
                 <input
                   type="text"
-                  className="form-control"
+                  className="custom-form-control"
                   id="city"
                   {...register("city", { required: "City is required" })}
                   placeholder="CITY"
@@ -503,7 +503,7 @@ const CheckoutCart: React.FC = () => {
                 </label>
                 <input
                   type="text"
-                  className="form-control"
+                  className="custom-form-control"
                   id="address"
                   {...register("address", { required: "Address is required" })}
                   placeholder="ADDRESS"
@@ -518,7 +518,7 @@ const CheckoutCart: React.FC = () => {
                 </label>
                 <input
                   type="text"
-                  className="form-control"
+                  className="custom-form-control"
                   id="zipCode"
                   {...register("zipCode", { required: "Postal code is required" })}
                   placeholder="ZIP/POSTAL CODE"
@@ -577,7 +577,7 @@ const CheckoutCart: React.FC = () => {
                         </label>
                         <input
                           type="text"
-                          className="form-control"
+                          className="custom-form-control"
                           id="referenceNumber"
                           name="referenceNumber"
                           placeholder="Reference Number"
@@ -590,7 +590,7 @@ const CheckoutCart: React.FC = () => {
                         </label>
                         <input
                           type="file"
-                          className="form-control"
+                          className="custom-form-control"
                           id="paymentImage"
                           name="paymentImage"
                           accept="image/*"

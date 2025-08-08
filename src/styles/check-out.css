@@ -2,6 +2,13 @@
    CHECKOUT SUCCESS POPUP STYLES
    ================================= */
 
+/* Prevent body scroll when modal is open */
+body.modal-open {
+    overflow: hidden !important;
+    position: fixed;
+    width: 100%;
+}
+
 .success-popup-overlay {
     position: fixed;
     top: 0;
@@ -12,12 +19,27 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    z-index: var(--z-modal);
+    z-index: 9999;
     backdrop-filter: blur(4px);
+    padding: 20px;
+    animation: fadeInOverlay 0.3s ease-out;
+    /* Prevent scrolling issues */
+    overscroll-behavior: contain;
+    /* Ensure consistent rendering */
+    contain: layout style;
+}
+
+@keyframes fadeInOverlay {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
 }
 
 .success-popup-modal {
-    background: var(--primaryColor);
+    background: var(--custom-bg-primary);
     border-radius: var(--radius-3xl);
     padding: 40px;
     max-width: 800px;
@@ -27,6 +49,16 @@
     box-shadow: var(--shadow-xl);
     position: relative;
     animation: modalSlideIn 0.3s ease-out;
+    z-index: 10000;
+    transform-origin: center;
+    /* Prevent rendering issues and blinking */
+    will-change: transform, opacity;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    transform: translateZ(0);
+    /* Ensure the modal is contained */
+    contain: layout style paint;
+    isolation: isolate;
 }
 
 .success-popup-modal::-webkit-scrollbar {
@@ -37,12 +69,26 @@
 @keyframes modalSlideIn {
     from {
         opacity: 0;
-        transform: translateY(-20px) scale(0.95);
+        transform: translateY(-20px) scale(0.95) translateZ(0);
     }
     to {
         opacity: 1;
-        transform: translateY(0) scale(1);
+        transform: translateY(0) scale(1) translateZ(0);
     }
+}
+
+/* Prevent any flicker or blink during modal transitions */
+.success-popup-overlay * {
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    -webkit-transform: translateZ(0);
+    transform: translateZ(0);
+}
+
+.success-popup-modal {
+    will-change: transform, opacity;
+    transform: translateZ(0);
+    -webkit-transform: translateZ(0);
 }
 
 .success-icon-container {
@@ -73,7 +119,7 @@
 .success-title {
     font-size: 28px;
     font-weight: var(--font-bold);
-    color: var(--greenColor);
+    color: var(--color-primary);
     text-align: center;
     margin-bottom: 8px;
     margin-top: 0;
@@ -81,7 +127,7 @@
 
 .success-subtitle {
     font-size: 16px;
-    color: var(--grey-text-color);
+    color: var(--text-secondary);
     text-align: center;
     margin-bottom: 32px;
     line-height: 1.5;
@@ -97,7 +143,7 @@
 .section-title {
     font-size: 18px;
     font-weight: var(--font-semibold);
-    color: var(--black-color);
+    color: var(--text-primary);
     margin-bottom: 16px;
     margin-top: 0;
 }
@@ -120,13 +166,13 @@
 
 .info-label {
     font-size: 14px;
-    color: var(--grey-text-color);
+    color: var(--text-secondary);
     font-weight: var(--font-medium);
 }
 
 .info-value {
     font-size: 14px;
-    color: var(--black-color);
+    color: var(--text-primary);
     font-weight: var(--font-semibold);
 }
 
@@ -137,7 +183,7 @@
 .status-title {
     font-size: 16px;
     font-weight: var(--font-semibold);
-    color: var(--black-color);
+    color: var(--text-primary);
     margin-bottom: 12px;
     margin-top: 0;
 }
@@ -146,13 +192,13 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    background: var(--moreLightGreenColor);
-    color: var(--greenColor);
+    background: var(--color-primary-light);
+    color: var(--color-primary);
     padding: 8px 16px;
     border-radius: var(--radius-3xl);
     font-size: 14px;
     font-weight: var(--font-semibold);
-    border: 1px solid var(--lightGreenColor);
+    border: 1px solid var(--color-primary);
 }
 
 .next-steps {
@@ -178,28 +224,28 @@
 }
 
 .email-icon {
-    background: rgba(139, 92, 246, 0.1);
+    background: var(--color-info-light);
 }
 
 .shipping-icon {
-    background: rgba(59, 130, 246, 0.1);
+    background: var(--color-info-light);
 }
 
 .tracking-icon {
-    background: var(--moreLightGreenColor);
+    background: var(--color-primary-light);
 }
 
 .step-content p {
     margin: 0;
     font-size: 14px;
-    color: var(--grey-text-color);
+    color: var(--text-secondary);
     line-height: 1.5;
     margin-top: 8px;
 }
 
 .continue-shopping-btn {
     width: 100%;
-    background: linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%);
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
     color: var(--white-color);
     border: none;
     border-radius: var(--radius-xl);
@@ -208,13 +254,13 @@
     font-weight: var(--font-semibold);
     cursor: pointer;
     transition: all 0.3s ease;
-    box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+    box-shadow: 0 4px 12px var(--color-primary-alpha);
 }
 
 .continue-shopping-btn:hover {
-    background: linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%);
+    background: linear-gradient(135deg, var(--color-primary-dark) 0%, var(--color-primary) 100%);
     transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(139, 92, 246, 0.4);
+    box-shadow: 0 6px 20px var(--color-primary-alpha);
 }
 
 .continue-shopping-btn:active {
@@ -227,12 +273,29 @@
         grid-template-columns: 1fr;
         gap: 24px;
     }
+    
+    .success-popup-overlay {
+        padding: 10px;
+    }
+    
+    .success-popup-modal {
+        padding: 24px;
+        max-width: 95%;
+        max-height: 95vh;
+    }
+    
+    .modal-close-btn {
+        top: -5px;
+        right: -5px;
+        width: 36px;
+        height: 36px;
+    }
 }
 
 @media (max-width: 480px) {
     .success-popup-modal {
-        padding: 24px;
-        margin: 20px;
+        padding: 20px;
+        margin: 5px;
     }
 
     .success-title {
@@ -242,4 +305,130 @@
     .success-subtitle {
         font-size: 14px;
     }
+    
+    .modal-close-btn {
+        width: 32px;
+        height: 32px;
+        top: 0;
+        right: 0;
+    }
+}
+
+/* =================================
+   DARK THEME OVERRIDES
+   ================================= */
+
+.dark-theme .success-popup-overlay {
+    background: rgba(0, 0, 0, 0.8);
+}
+
+.dark-theme .success-popup-modal {
+    background: var(--custom-bg-primary);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+}
+
+.dark-theme .success-title {
+    color: var(--color-accent);
+}
+
+.dark-theme .status-badge {
+    background: var(--color-accent-light);
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+}
+
+.dark-theme .tracking-icon {
+    background: var(--color-accent-light);
+}
+
+.dark-theme .continue-shopping-btn {
+    background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-dark) 100%);
+    box-shadow: 0 4px 12px var(--color-accent-alpha);
+}
+
+.dark-theme .continue-shopping-btn:hover {
+    background: linear-gradient(135deg, var(--color-accent-dark) 0%, var(--color-accent) 100%);
+    box-shadow: 0 6px 20px var(--color-accent-alpha);
+}
+
+/* =================================
+   MODAL ADDITIONAL STYLES
+   ================================= */
+
+.modal-header-custom {
+    position: relative;
+    text-align: center;
+    margin-bottom: 24px;
+}
+
+.modal-close-btn {
+    position: absolute;
+    top: -10px;
+    right: -10px;
+    background: var(--bg-secondary);
+    border: 2px solid var(--border-color);
+    border-radius: var(--radius-full);
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    z-index: 10;
+    color: var(--text-secondary);
+}
+
+.modal-close-btn:hover {
+    background: var(--color-error);
+    border-color: var(--color-error);
+    color: var(--white-color);
+    transform: scale(1.1);
+}
+
+.modal-content-custom {
+    max-height: 60vh;
+    overflow-y: auto;
+}
+
+.review-icon {
+    margin-bottom: 16px;
+}
+
+.review-icon svg circle {
+    fill: var(--color-primary-light);
+}
+
+.review-icon svg circle:last-child {
+    fill: var(--color-primary);
+}
+
+.login-prompt-section {
+    text-align: center;
+    padding: 32px 16px;
+}
+
+.login-icon-container {
+    margin-bottom: 24px;
+}
+
+/* Dark theme overrides for modal */
+.dark-theme .modal-close-btn {
+    background: var(--bg-secondary);
+    border-color: var(--border-color);
+    color: var(--text-secondary);
+}
+
+.dark-theme .modal-close-btn:hover {
+    background: var(--color-error);
+    border-color: var(--color-error);
+    color: var(--white-color);
+}
+
+.dark-theme .review-icon svg circle {
+    fill: var(--color-accent-light);
+}
+
+.dark-theme .review-icon svg circle:last-child {
+    fill: var(--color-accent);
 }

@@ -75,7 +75,7 @@ const Register: React.FC = () => {
             <label className="fs-14">First Name</label>
             <input
               type="text"
-              className={`form-control ${
+              className={`custom-form-control ${
                 errors.firstName ? "is-invalid" : ""
               }`}
               placeholder="First Name"
@@ -91,7 +91,7 @@ const Register: React.FC = () => {
             <label className="fs-14">Last Name</label>
             <input
               type="text"
-              className={`form-control ${errors.lastName ? "is-invalid" : ""}`}
+              className={`custom-form-control ${errors.lastName ? "is-invalid" : ""}`}
               placeholder="Last Name"
               {...register("lastName", { required: "Last name is required" })}
             />
@@ -104,7 +104,7 @@ const Register: React.FC = () => {
           <label className="fs-14">Email Address</label>
           <input
             type="email"
-            className={`form-control ${errors.email ? "is-invalid" : ""}`}
+            className={`custom-form-control ${errors.email ? "is-invalid" : ""}`}
             placeholder="Enter your email"
             {...register("email", { required: true })}
           />

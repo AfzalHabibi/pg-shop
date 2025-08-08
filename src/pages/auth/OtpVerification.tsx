@@ -38,7 +38,7 @@ const OtpVerification: React.FC = () => {
       <form onSubmit={handleVerify}>
         <input
           type="text"
-          className="form-control mb-3"
+          className="custom-form-control mb-3"
           placeholder="Enter OTP"
           value={otp}
           onChange={e => setOtp(e.target.value)}

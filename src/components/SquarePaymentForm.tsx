@@ -270,7 +270,7 @@ const SquarePaymentForm: React.FC<SquarePaymentFormProps> = ({
 
         {/* Security Notice */}
         <div className="security-notice mt-3">
-          <small className="text-muted d-flex align-items-center">
+          <small className="custom-text-primary d-flex align-items-center">
             <i className="fas fa-lock me-2"></i>
             Your payment information is secure and encrypted
           </small>

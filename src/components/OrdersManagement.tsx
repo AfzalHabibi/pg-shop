@@ -74,9 +74,9 @@ const OrdersManagement: React.FC<OrdersManagementProps> = ({
       'PROCESSING': 'bg-info',
       'APPROVED': 'bg-success',
       'REJECTED': 'bg-danger',
-      'OUT_FOR_DELIVERY': 'bg-primary',
-      'DELIVERING': 'bg-primary',
-      'SHIPPED': 'bg-primary',
+      'OUT_FOR_DELIVERY': 'custom-bg-primary',
+      'DELIVERING': 'custom-bg-primary',
+      'SHIPPED': 'custom-bg-primary',
       'DELIVERED': 'bg-success',
       'CANCELLED': 'bg-secondary',
       'RETURN_REQUESTED': 'bg-warning text-dark',
@@ -120,7 +120,7 @@ const OrdersManagement: React.FC<OrdersManagementProps> = ({
         <div className="col-md-6">
           <input
             type="text"
-            className="form-control"
+            className="custom-form-control"
             placeholder="Search by order number, user name, or email..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
@@ -128,7 +128,7 @@ const OrdersManagement: React.FC<OrdersManagementProps> = ({
         </div>
         <div className="col-md-6">
           <select
-            className="form-select"
+            className="custom-form-select"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
           >
@@ -238,7 +238,7 @@ const OrdersManagement: React.FC<OrdersManagementProps> = ({
                       <div className="btn-group-vertical btn-group-sm">
                         {!userOnly && (
                           <select
-                            className="form-select form-select-sm mb-1"
+                            className="custom-form-select custom-form-select-sm mb-1"
                             value={order.status}
                             onChange={(e) => handleStatusChange(order.id, e.target.value)}
                           >
