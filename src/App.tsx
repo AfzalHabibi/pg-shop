@@ -39,6 +39,7 @@ const AboutUs = React.lazy(() => import("./pages/AboutUs"));
 const Contact = React.lazy(() => import("./pages/Contact"));
 const Shop = React.lazy(() => import("./pages/Shop"));
 import ShopDetail from "./pages/ShopDetail";
+import GoogleAuthSuccess from "./pages/auth/GoogleAuthSuccess";
 const Login = React.lazy(() => import("./pages/auth/Login"));
 const Register = React.lazy(() => import("./pages/auth/Register"));
 
@@ -78,6 +79,7 @@ const App: React.FC = () => {
                   <Route path="register" element={<Register />} />
                   <Route path="forgot-password" element={<ForgotPassword />} />
                   <Route path="verify-otp" element={<VerifyOtp />} />
+                  <Route path="google/success" element={<GoogleAuthSuccess />} />
                   <Route
                     path="reset-password/:token"
                     element={<ResetPassword />}

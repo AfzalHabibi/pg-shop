@@ -2,9 +2,12 @@ import React, { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
-import api from "../../api/axiosInstance"; // Import axios instance
+import api from "../../api/axiosInstance";
 import PasswordInput from "../../components/ui/PasswordInput";
 import { toast } from "react-toastify";
+import { GoogleOAuthProvider } from '@react-oauth/google';
+import GoogleLoginButton from "./GoogleLoginButton";
+import { GOOGLE_CLIENT_ID } from "../../context/googleAuth";
 
 interface RegisterFormInputs {
   firstName: string;
@@ -28,18 +31,17 @@ const Register: React.FC = () => {
     formState: { errors },
   } = useForm<RegisterFormInputs>();
 
-  const { isAuthenticated } = useAuth(); // Ensure you check authentication
+  const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
-  // Redirect to dashboard if already authenticated
+
   useEffect(() => {
     if (isAuthenticated) {
-      navigate("/"); // Prevent logged-in users from accessing the login page
+      navigate("/");
     }
   }, [isAuthenticated, navigate]);
 
   const onSubmit = async (data: RegisterFormInputs) => {
     try {
-      // Format date of birth to DD/MM/YYYY format as required by backend
       const formatDateToDDMMYYYY = (dateString: string): string => {
         const date = new Date(dateString);
         const day = date.getDate().toString().padStart(2, '0');
@@ -55,100 +57,111 @@ const Register: React.FC = () => {
       };
 
       const response = await api.post("/auth/customer-signup", formattedData);
-      // check if the response is successful and contains the token
       if (response.status === 201) {
         toast.success("Account created successfully! Please verify OTP sent to your email.");
         navigate(`/auth/verify-otp?email=${data.email}`);
       }
-    } catch (error) {
+    } catch (error: any) {
       toast.error(
         error.response?.data.msg || "Registration failed. Please try again."
       );
     }
   };
+
   return (
-    <div className="login-form w-100">
-      <h2 className="fs-36 text-center mb-5">Register</h2>
-      <form onSubmit={handleSubmit(onSubmit)}>
-        <div className="row mb-3">
-          <div className="col-lg-6">
-            <label className="fs-14">First Name</label>
-            <input
-              type="text"
-              className={`custom-form-control ${
-                errors.firstName ? "is-invalid" : ""
-              }`}
-              placeholder="First Name"
-              {...register("firstName", {
-                required: "First name is required",
-              })}
-            />
-            {errors.firstName && (
-              <span className="invalid-feedback">First Name is required</span>
-            )}
-          </div>
-          <div className="col-lg-6">
-            <label className="fs-14">Last Name</label>
-            <input
-              type="text"
-              className={`custom-form-control ${errors.lastName ? "is-invalid" : ""}`}
-              placeholder="Last Name"
-              {...register("lastName", { required: "Last name is required" })}
-            />
-            {errors.lastName && (
-              <span className="invalid-feedback">Last Name is required</span>
-            )}
-          </div>
-        </div>
-        <div className="mb-3">
-          <label className="fs-14">Email Address</label>
-          <input
-            type="email"
-            className={`custom-form-control ${errors.email ? "is-invalid" : ""}`}
-            placeholder="Enter your email"
-            {...register("email", { required: true })}
-          />
-          {errors.email && (
-            <span className="invalid-feedback">Email is required</span>
-          )}
-        </div>
-        <PasswordInput
-          label="Password"
-          name="password"
-          register={register}
-          error={errors.password}
-        />
-        <PasswordInput
-          label="Confirm Password"
-          name="confirm_password"
-          register={register}
-          error={errors.confirm_password}
-        />
+    <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
+      <div className="login-form w-100">
+        <h2 className="fs-36 text-center mb-5">Register</h2>
         
-        <div className="mb-5">
-          <p className="fs-14 titillium-web-semibold">
-            Password must have at least{" "}
-            <span className="white-clr">16 characters</span>,{" "}
-            <span className="white-clr">one uppercase letter</span>, &{" "}
-            <span className="white-clr">two special characters</span>
-          </p>
+        {/* Google Login Button */}
+        <div className="mb-4">
+          <GoogleLoginButton redirectTo="/" buttonText="Sign up with Google" />
         </div>
-        <button type="submit" className="login-button w-100">
-          Register
-        </button>
-        <div className="text-center mt-4">
-          <p className="fs-14 ">
-            Already have an account{" "}
-            <Link
-              to="/auth/login"
-              className="text-decoration-underline white-clr "
-            >
-              Login
-            </Link>
-          </p>
+        
+        {/* Divider */}
+        <div className="text-center mb-4">
+          <span className="fs-14 text-muted">or create account with email</span>
         </div>
-      </form>
-    </div>
+
+        <form onSubmit={handleSubmit(onSubmit)}>
+          <div className="row mb-3">
+            <div className="col-lg-6">
+              <label className="fs-14">First Name</label>
+              <input
+                type="text"
+                className={`custom-form-control ${
+                  errors.firstName ? "is-invalid" : ""
+                }`}
+                placeholder="First Name"
+                {...register("firstName", {
+                  required: "First name is required",
+                })}
+              />
+              {errors.firstName && (
+                <span className="invalid-feedback">First Name is required</span>
+              )}
+            </div>
+            <div className="col-lg-6">
+              <label className="fs-14">Last Name</label>
+              <input
+                type="text"
+                className={`custom-form-control ${errors.lastName ? "is-invalid" : ""}`}
+                placeholder="Last Name"
+                {...register("lastName", { required: "Last name is required" })}
+              />
+              {errors.lastName && (
+                <span className="invalid-feedback">Last Name is required</span>
+              )}
+            </div>
+          </div>
+          <div className="mb-3">
+            <label className="fs-14">Email Address</label>
+            <input
+              type="email"
+              className={`custom-form-control ${errors.email ? "is-invalid" : ""}`}
+              placeholder="Enter your email"
+              {...register("email", { required: true })}
+            />
+            {errors.email && (
+              <span className="invalid-feedback">Email is required</span>
+            )}
+          </div>
+          <PasswordInput
+            label="Password"
+            name="password"
+            register={register}
+            error={errors.password}
+          />
+          <PasswordInput
+            label="Confirm Password"
+            name="confirm_password"
+            register={register}
+            error={errors.confirm_password}
+          />
+          
+          <div className="mb-5">
+            <p className="fs-14 titillium-web-semibold">
+              Password must have at least{" "}
+              <span className="white-clr">6 characters</span>
+            </p>
+          </div>
+          <button type="submit" className="login-button w-100">
+            Register
+          </button>
+          <div className="text-center mt-4">
+            <p className="fs-14">
+              Already have an account{" "}
+              <Link
+                to="/auth/login"
+                className="text-decoration-underline white-clr"
+              >
+                Login
+              </Link>
+            </p>
+          </div>
+        </form>
+      </div>
+    </GoogleOAuthProvider>
   );
 };
 
