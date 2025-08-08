@@ -1,3 +1,16 @@
+// Debounce hook for any value
+function useDebounce<T>(value: T, delay: number): T {
+  const [debouncedValue, setDebouncedValue] = useState(value);
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedValue(value);
+    }, delay);
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [value, delay]);
+  return debouncedValue;
+}
 import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { Container, Row, Col, Card, Button, Form, Badge, Modal, Spinner } from "react-bootstrap";
 import { Link, useSearchParams } from "react-router-dom";
@@ -32,6 +45,8 @@ const Shop: React.FC = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchInput, setSearchInput] = useState("");
+  // Debounce ref for search
+  const searchDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   // For price range debounce
   const minPriceRef = useRef(minPrice);
@@ -71,14 +86,14 @@ const Shop: React.FC = () => {
     }
   }, [priceRange]);
 
-  // Debounced search effect (fix: allow multi-word typing, keep cursor position)
+  // Use custom debounce hook for search input
+  const debouncedSearch = useDebounce(searchInput, 400);
+
   useEffect(() => {
-    // Only update searchQuery after user stops typing for 400ms
-    const handler = setTimeout(() => {
-      setSearchQuery(searchInput);
-    }, 400);
-    return () => clearTimeout(handler);
-  }, [searchInput]);
+    setSearchQuery(debouncedSearch);
+    setCurrentPage(1);
+    updateUrlParams({ search: debouncedSearch, page: 1 });
+  }, [debouncedSearch]);
 
   // Debounced price range effect (UI always shows latest, debounce for filtering only)
   useEffect(() => {
@@ -504,25 +519,25 @@ const Shop: React.FC = () => {
             placeholder="Search products..."
             value={searchInput}
             ref={searchInputRef}
-            onChange={e => {
-              setSearchInput(e.target.value);
-              // keep cursor position
-              if (searchInputRef.current) {
-                const pos = e.target.selectionStart;
-                setTimeout(() => {
-                  if (searchInputRef.current) searchInputRef.current.setSelectionRange(pos, pos);
-                }, 0);
+            onChange={(e) => {
+              // Maintain focus by preventing unnecessary re-renders
+              const newValue = e.target.value;
+              setSearchInput(newValue);
+              
+              // Clear any existing timeout
+              if (searchDebounceRef.current) {
+                clearTimeout(searchDebounceRef.current);
               }
+              
+              // Set a new timeout to update the search query
+              searchDebounceRef.current = setTimeout(() => {
+                setSearchQuery(newValue);
+                setCurrentPage(1);
+                updateUrlParams({ search: newValue, page: 1 });
+              }, 400);
             }}
             className="modern-search-input"
             autoComplete="off"
-            onKeyDown={e => {
-              if (e.key === "Enter") {
-                setSearchQuery(searchInput);
-                setCurrentPage(1);
-                updateUrlParams({ search: searchInput, page: 1 });
-              }
-            }}
           />
           <i className="bi bi-search search-icon"></i>
           {(searchQuery || searchInput) && (
@@ -535,6 +550,8 @@ const Shop: React.FC = () => {
                 setSearchInput("");
                 setCurrentPage(1);
                 updateUrlParams({ search: null, page: 1 });
+                // Focus the input after clearing
+                setTimeout(() => searchInputRef.current?.focus(), 0);
               }}
             >
               <i className="bi bi-x"></i>
