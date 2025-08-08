@@ -6,6 +6,7 @@ import { toast } from "react-toastify"
 export interface subCategory {
     id: number
     name: string
+    abbreviation?: string
     description?: string
     slug?: string // NEW
     categoryId: number
