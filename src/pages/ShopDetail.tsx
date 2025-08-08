@@ -18,6 +18,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import { Star } from 'lucide-react';
 import * as bootstrap from "bootstrap";
+import CustomLoader from "../components/ui/CustomLoader";
 import "react-toastify/dist/ReactToastify.css";
 import { RootState, AppDispatch } from "../redux/store";
 import { fetchProductById, fetchProducts } from "../redux/slices/productSlice";
@@ -569,15 +570,7 @@ const ShopDetail: React.FC = () => {
     return (
       <div className="modern-shop-detail-wrapper">
         <Container className="py-5">
-          <div
-            className="d-flex justify-content-center align-items-center"
-            style={{ minHeight: "400px" }}
-          >
-            <div className="text-center">
-              <Spinner animation="border" variant="primary" className="mb-3" />
-              <p className="custom-text-primary">Loading product details...</p>
-            </div>
-          </div>
+          <CustomLoader />
         </Container>
       </div>
     );

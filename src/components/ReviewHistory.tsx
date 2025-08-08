@@ -11,6 +11,7 @@ import * as bootstrap from "bootstrap"
 import { useState } from "react"
 import type { RootState } from "../redux/store"
 import Swal from "sweetalert2"
+import CustomLoader from "./ui/CustomLoader"
 
 interface ReviewHistoryProps {
   userId: number
@@ -30,9 +31,7 @@ const ReviewHistory: React.FC<ReviewHistoryProps> = ({ userId }) => {
   const userReviews = reviews.filter((review: any) => review.user_id === userId)
 
   if (loading) {
-    return <div className="loading-container">
-              <div className="spinner"></div>
-          </div>
+    return <CustomLoader />
   }
 
   return (

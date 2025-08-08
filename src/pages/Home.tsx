@@ -7,6 +7,7 @@ import { fetchFeaturedProductVariants, fetchPopularProducts, Product } from "../
 import { addToCart } from "../redux/slices/cartSlice";
 import { useWishlist } from "../hooks/useWishlist";
 import "../styles/home.css"
+import CustomLoader from "../components/ui/CustomLoader";
 
 // Interface for popular product variant data
 interface PopularVariant {
@@ -742,7 +743,7 @@ const Landing: React.FC = () => {
               <div className="collection-section-box-img rounded-3 shadow-lg overflow-hidden position-relative h-100">
                 {popularProductsLoading ? (
                   <div className="bg-light d-flex align-items-center justify-content-center" style={{ height: '100%', minHeight: 400 }}>
-                    <div className="spinner-border text-success" />
+                    <CustomLoader />
                   </div>
                 ) : popularVariants && popularVariants.length > 0 ? (
                   <>

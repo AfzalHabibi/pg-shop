@@ -8,6 +8,7 @@ import {
 } from '../redux/slices/orderSlice';
 import { RootState } from '../redux/store';
 import { useAuth } from '../context/AuthContext';
+import CustomLoader from './ui/CustomLoader';
 
 interface OrdersManagementProps {
   userOnly?: boolean; // If true, show only current user's orders
@@ -90,13 +91,7 @@ const OrdersManagement: React.FC<OrdersManagementProps> = ({
   };
 
   if (loading) {
-    return (
-      <div className="d-flex justify-content-center align-items-center" style={{ minHeight: '200px' }}>
-        <div className="spinner-border" role="status">
-          <span className="visually-hidden">Loading...</span>
-        </div>
-      </div>
-    );
+    return <CustomLoader />;
   }
 
   if (error) {

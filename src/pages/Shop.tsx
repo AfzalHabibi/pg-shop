@@ -24,7 +24,7 @@ import { useWishlist } from "../hooks/useWishlist";
 import type { RootState, AppDispatch } from "../redux/store";
 import type { Product } from "../redux/slices/productSlice";
 import "../styles/modern-shop.css"; // Import your custom styles for the shop page
-import { Loader } from "lucide-react";
+import CustomLoader from "../components/ui/CustomLoader";
 
 const Shop: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -765,9 +765,7 @@ const Shop: React.FC = () => {
         </section>
 
         {/* Loading State */}
-        <div className="loading-container">
-          <Loader size={48} className="animate-spin mb-3" />
-        </div>
+        <CustomLoader />
       </div>
     );
   }

@@ -15,6 +15,7 @@ import { useAuth } from "../context/AuthContext"
 import { useForm } from "react-hook-form"
 import api from "../api/axiosInstance"
 import "../styles/check-out.css"
+import CustomLoader from "../components/ui/CustomLoader"
 
 interface ShippingFormData {
   firstName: string
@@ -632,9 +633,7 @@ const CheckoutCart: React.FC = () => {
                   ) : (
                     <div className="text-center p-4">
                       <p>Order is being prepared for payment...</p>
-                      <div className="spinner-border" role="status">
-                        <span className="sr-only">Loading...</span>
-                      </div>
+                      <CustomLoader />
                     </div>
                   )}
                 </div>
