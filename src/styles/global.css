@@ -438,6 +438,7 @@ a:hover {
 .dark-theme .btn-outline-primary:hover {
   background-color: var(--color-accent) !important;
   border-color: var(--color-accent) !important;
+  color: var(--white-color) !important;
 }
 
 /* Modal Components */
@@ -3112,6 +3113,7 @@ textarea.custom-form-control {
 .data-table td {
   border-bottom: 1px solid rgb(182, 178, 178) !important;
   color: var(--text-color) !important;
+  padding: 8px 0;
 }
 
 table {

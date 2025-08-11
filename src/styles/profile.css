@@ -413,7 +413,7 @@ textarea.custom-form-control {
     display: flex;
     gap: 8px;
     align-items: center;
-    justify-content: center;
+    justify-content: end;
 }
 
 .reorder-action-btns {

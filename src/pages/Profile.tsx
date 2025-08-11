@@ -982,7 +982,11 @@ const Profile: React.FC = () => {
                                         <th>Date</th>
                                         <th>Total</th>
                                         <th>Status</th>
-                                        <th>Actions</th>
+                                        <th>
+                                          <div className="action-cell">
+                                            Actions
+                                          </div>
+                                        </th>
                                       </tr>
                                     </thead>
                                     <tbody>
@@ -1004,7 +1008,7 @@ const Profile: React.FC = () => {
                                               <div className="action-cell">
                                                 <button
                                                   onClick={() => handleReorder(order.id)}
-                                                  className="btn-outline"
+                                                  className="btn-outline-primary p-2"
                                                 >
                                                   Reorder
                                                 </button>
@@ -1013,7 +1017,7 @@ const Profile: React.FC = () => {
                                                   order.status === "APPROVED") && (
                                                     <button
                                                       onClick={() => handleCancelOrder(order.id)}
-                                                      className="btn-outline"
+                                                      className="btn-outline-primary p-2"
                                                     >
                                                       Cancel
                                                     </button>
@@ -1036,14 +1040,18 @@ const Profile: React.FC = () => {
                                 </div>
                               ) : (
                                 <div className="table-responsive">
-                                  <table className="table">
+                                  <table className="data-table">
                                     <thead>
                                       <tr>
                                         <th>Order Number</th>
                                         <th>Date</th>
                                         <th>Total</th>
                                         <th>Status</th>
-                                        <th>Actions</th>
+                                        <th>
+                                          <div className="action-cell">
+                                            Actions
+                                          </div>
+                                        </th>
                                       </tr>
                                     </thead>
                                     <tbody>
@@ -1066,13 +1074,13 @@ const Profile: React.FC = () => {
                                                 <div className="action-cell">
                                                   <button
                                                     onClick={() => handleReorder(order.id)}
-                                                    className="btn-outline"
+                                                    className="btn-outline-primary p-2"
                                                   >
                                                     Reorder
                                                   </button>
                                                   <button
                                                     onClick={() => handleReview(order.id)}
-                                                    className="btn-outline"
+                                                    className="btn-outline-primary p-2"
                                                   >
                                                     Review
                                                   </button>
@@ -1117,7 +1125,7 @@ const Profile: React.FC = () => {
                                                                 </span>
                                                               ) : (
                                                                 <button
-                                                                  className="btn-outline"
+                                                                  className="btn-outline-primary p-2"
                                                                   onClick={() => handleWriteReview(item)}
                                                                 >
                                                                   Write Review

@@ -50,12 +50,12 @@ const CartSidebar: React.FC<CartSidebarProps> = ({ isOpen, onClose }) => {
         <div className="d-flex align-items-center justify-content-between p-3">
           <div className="d-flex align-items-center">
             <button
-              className="btn text-black btn-link text-decoration-none p-0 me-2"
+              className="btn btn-link text-decoration-none p-0 me-2"
               onClick={onClose}
             >
               <i className="fa-solid fa-arrow-left"></i>
             </button>
-            <h5 className="mb-0 text-black">Shopping Cart</h5>
+            <h5 className="mb-0">Shopping Cart</h5>
           </div>
         </div>
 
