@@ -21,11 +21,7 @@ const Header: React.FC = () => {
   const isAboutPage =
     location.pathname === "/about-us" ||
     location.pathname === "/contact" ||
-    location.pathname === "/return" ||
-    location.pathname === "/return/reason" ||
-    location.pathname === "/return/delivery" ||
-    location.pathname === "/return/refund" ||
-    location.pathname === "/return/confirmation";
+    location.pathname === "/return";
 
   const isShopOrBlogPage =
     location.pathname.startsWith("/shop") ||

@@ -72,7 +72,7 @@ const OrderSelection = ({
     (state: RootState) => state.returnRefund
   );
 
-  console.log("OrderSelection rendered - userOrders:", userOrders.length, "loading:", ordersLoading, "error:", orderError);
+  console.log("OrderSelection - Orders available:", userOrders?.length || 0);
 
   const isNextDisabled = !selectedOrder;
 
@@ -98,7 +98,6 @@ const OrderSelection = ({
 
   // Safety check: ensure userOrders is an array
   const ordersArray = Array.isArray(userOrders) ? userOrders : [];
-  console.log("userOrders type:", typeof userOrders, "isArray:", Array.isArray(userOrders), "value:", userOrders);
 
   const eligibleOrders = ordersArray.filter(order => 
     order.status === 'DELIVERED' || order.status === 'COMPLETED'
@@ -639,27 +638,20 @@ const ReturnTabs = () => {
   );
   const { isAuthenticated } = useSelector((state: RootState) => state.auth);
 
-  console.log("ReturnTabs Redux state:", {
-    userOrders,
-    ordersLoading,
-    orderError,
-    selectedOrderFromState,
-    submitting,
-    returnError,
-    isAuthenticated
-  });
+  // Safety check: ensure userOrders is an array
+  const ordersArray = Array.isArray(userOrders) ? userOrders : [];
+  
+  console.log("ReturnTabs - Orders loaded:", ordersArray.length);
 
   // Mock user data - replace with actual user data from your auth system
   const mockUser = { id: 1 };
 
   // Fetch orders when component mounts
   useEffect(() => {
-    console.log("ReturnTabs mounted - isAuthenticated:", isAuthenticated, "mockUser:", mockUser);
-    if (mockUser?.id) { // Remove isAuthenticated check temporarily for testing
-      console.log("Dispatching fetchUserOrders with userId:", mockUser.id);
+    if (mockUser?.id) {
       dispatch(fetchUserOrders(mockUser.id));
     }
-  }, [dispatch, isAuthenticated]);
+  }, [dispatch]);
 
   const nextStep = () => {
     if (activeStep < 3) {

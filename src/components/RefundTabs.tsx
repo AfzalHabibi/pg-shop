@@ -70,7 +70,7 @@ const OrderSelection = ({
     (state: RootState) => state.returnRefund
   );
 
-  console.log("RefundTabs OrderSelection - userOrders:", userOrders.length, "loading:", ordersLoading, "error:", orderError);
+  console.log("RefundTabs OrderSelection - Orders available:", userOrders?.length || 0);
 
   const isNextDisabled = !selectedOrder;
 
@@ -88,7 +88,6 @@ const OrderSelection = ({
 
   // Safety check: ensure userOrders is an array
   const ordersArray = Array.isArray(userOrders) ? userOrders : [];
-  console.log("RefundTabs userOrders type:", typeof userOrders, "isArray:", Array.isArray(userOrders), "value:", userOrders);
 
   // Filter orders that are eligible for refund (delivered and not already refunded)
   const eligibleOrders = ordersArray.filter(order => 
@@ -544,12 +543,10 @@ const RefundTabs = () => {
 
   // Fetch orders when component mounts
   useEffect(() => {
-    console.log("RefundTabs mounted - isAuthenticated:", isAuthenticated, "mockUser:", mockUser);
-    if (mockUser?.id) { // Remove isAuthenticated check temporarily for testing
-      console.log("Dispatching fetchUserOrders with userId:", mockUser.id);
+    if (mockUser?.id) {
       dispatch(fetchUserOrders(mockUser.id));
     }
-  }, [dispatch, isAuthenticated]);
+  }, [dispatch]);
 
   const nextStep = () => {
     if (refundMethod === "BANK_TRANSFER" && activeStep === 1) {

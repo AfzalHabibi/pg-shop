@@ -9,6 +9,7 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import "react-toastify/dist/ReactToastify.css";
 import "slick-carousel/slick/slick.css";
 import ReturnLayout from "../src/components/Return";
+import RefundLayout from "../src/components/Refund";
 import "slick-carousel/slick/slick-theme.css";
 // CONTEXT
 import { AuthProvider } from "./context/AuthContext";
@@ -61,6 +62,7 @@ const App: React.FC = () => {
                     <Route path="profile" element={<Profile />} />
                   </Route>
                   <Route path="/return" element={<ReturnLayout />} />
+                  <Route path="/refund" element={<RefundLayout />} />
                 </Route>
 
                 <Route path="/auth" element={<AuthLayout />}>
