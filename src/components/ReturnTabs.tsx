@@ -7,7 +7,6 @@ import { RootState, AppDispatch } from "../redux/store";
 import {
   fetchUserOrders,
   createReturn,
-  setSelectedOrder,
   clearErrors
 } from "../redux/slices/returnRefundSlice";
 import { Order, CreateReturnRequest } from "../types/returnRefund";
@@ -78,10 +77,8 @@ const OrderSelection = ({
 
   const handleOrderSelect = (orderId: string) => {
     setSelectedOrder(orderId);
-    const order = userOrders.find(o => o.id.toString() === orderId);
-    if (order) {
-      // Handle order selection - you might want to store this in component state instead
-    }
+    // Note: We'll find the order in handleSubmitReturn instead of storing it in Redux
+    console.log("Order selected with ID:", orderId);
   };
 
   if (ordersLoading) {
@@ -427,6 +424,7 @@ const DeliveryMethod = ({
   onNext: () => void;
   onPrev: () => void;
 }) => {
+  const { submitting, returnError } = useSelector((state: RootState) => state.returnRefund);
   const isNextDisabled = !selectedOption;
 
   const deliveryOptions = [
@@ -545,16 +543,36 @@ const DeliveryMethod = ({
                 type="button"
                 className="return-next-btn"
                 onClick={onNext}
-                disabled={!selectedOption}
+                disabled={!selectedOption || submitting}
                 style={{
-                  backgroundColor: isNextDisabled ? "var(--lightGreenColor)" : undefined,
-                  cursor: isNextDisabled ? "not-allowed" : "pointer",
+                  backgroundColor: (isNextDisabled || submitting) ? "var(--lightGreenColor)" : undefined,
+                  cursor: (isNextDisabled || submitting) ? "not-allowed" : "pointer",
                 }}
               >
-                Complete Return
+                {submitting ? "Processing..." : "Complete Return"}
               </button>
             </Col>
           </Row>
+          {returnError && (
+            <Row className="mt-3">
+              <Col>
+                <div 
+                  className="alert alert-danger"
+                  style={{ 
+                    backgroundColor: "#f8d7da",
+                    borderColor: "#f5c6cb",
+                    color: "#721c24",
+                    padding: "0.75rem 1.25rem",
+                    marginBottom: "1rem",
+                    border: "1px solid transparent",
+                    borderRadius: "0.25rem"
+                  }}
+                >
+                  Error creating return request: {returnError}
+                </div>
+              </Col>
+            </Row>
+          )}
         </Container>
       </div>
     </>
@@ -630,6 +648,19 @@ const ReturnTabs = () => {
   const [mainReasons, setMainReasons] = useState<string[]>([]);
   const [deliveryOption, setDeliveryOption] = useState<string | null>(null);
   
+  // Wrapper to log what's being set as selectedOrder
+  const safeSetSelectedOrder = (order: string | null) => {
+    console.log("safeSetSelectedOrder called with:", order, typeof order);
+    if (typeof order === 'object' && order !== null) {
+      console.error("WARNING: selectedOrder is being set to an object instead of string!");
+      console.trace();
+      // Extract the ID if it's an object
+      setSelectedOrder((order as any).id?.toString() || null);
+    } else {
+      setSelectedOrder(order);
+    }
+  };
+  
   const { selectedOrder: selectedOrderFromState, submitting, returnError } = useSelector(
     (state: RootState) => state.returnRefund
   );
@@ -667,7 +698,7 @@ const ReturnTabs = () => {
 
   const resetForm = () => {
     setActiveStep(0);
-    setSelectedOrder(null);
+    safeSetSelectedOrder(null);
     setCondition("");
     setMainReasons([]);
     setDeliveryOption(null);
@@ -675,33 +706,77 @@ const ReturnTabs = () => {
   };
 
   const handleSubmitReturn = async () => {
-    if (!selectedOrderFromState || !mockUser?.id) {
+    // Get the selected order either from Redux state or find it by ID
+    console.log("handleSubmitReturn - Debug data:", {
+      selectedOrderFromState,
+      selectedOrder,
+      selectedOrderType: typeof selectedOrder,
+      userOrders: userOrders.length,
+      userOrdersStructure: userOrders.map(o => ({ id: o.id, type: typeof o.id, orderNumber: o.orderNumber })),
+      mockUserId: mockUser?.id,
+      condition,
+      mainReasons,
+      deliveryOption
+    });
+
+    let orderToReturn;
+    if (selectedOrderFromState) {
+      orderToReturn = selectedOrderFromState;
+      console.log("Using selectedOrderFromState:", orderToReturn);
+    } else if (selectedOrder) {
+      // selectedOrder should be a string (order ID), find the order in userOrders
+      orderToReturn = userOrders.find(o => o.id.toString() === selectedOrder.toString());
+      console.log("Searching for order with ID:", selectedOrder, "Found:", orderToReturn);
+    }
+    
+    if (!orderToReturn || !mockUser?.id || !condition || mainReasons.length === 0 || !deliveryOption) {
+      console.error("Missing required data for return request:", {
+        orderToReturn: !!orderToReturn,
+        userId: !!mockUser?.id,
+        condition: !!condition,
+        mainReasons: mainReasons.length,
+        deliveryOption: !!deliveryOption
+      });
       return;
     }
 
-    // Create the return request data
+    // Check if the order has items
+    if (!orderToReturn.items || orderToReturn.items.length === 0) {
+      console.error("Order has no items to return:", orderToReturn);
+      return;
+    }
+
+    // Create the return request data according to the API schema
     const returnData: CreateReturnRequest = {
-      orderId: selectedOrderFromState.id,
+      orderId: orderToReturn.id,
       reason: mainReasons.join(", "),
       customerReason: condition,
       returnType: "REFUND",
-      returnShippingMethod: deliveryOption || "standard",
+      returnShippingMethod: deliveryOption,
       condition: condition,
-      items: selectedOrderFromState.items?.map(item => ({
-        orderItemId: item.id,
-        variantId: item.variant?.id,
-        quantity: item.quantity,
-        reason: mainReasons.join(", "),
-        condition: condition,
-        requestedAction: "REFUND" as const
-      })) || []
+      items: orderToReturn.items.map(item => {
+        console.log("Processing item:", item);
+        return {
+          orderItemId: item.id,
+          variantId: item.variant?.id || undefined,
+          quantity: item.quantity,
+          reason: mainReasons.join(", "),
+          condition: condition,
+          requestedAction: "REFUND" as const,
+          defectDescription: condition
+        };
+      })
     };
 
+    console.log("Submitting return request:", returnData);
+
     try {
-      await dispatch(createReturn(returnData)).unwrap();
+      const result = await dispatch(createReturn(returnData)).unwrap();
+      console.log("Return request created successfully:", result);
       nextStep(); // Move to confirmation step
     } catch (error) {
       console.error("Failed to create return request:", error);
+      // The error will be shown in the UI via returnError state
     }
   };
 
@@ -711,7 +786,7 @@ const ReturnTabs = () => {
         return (
           <OrderSelection
             selectedOrder={selectedOrder}
-            setSelectedOrder={setSelectedOrder}
+            setSelectedOrder={safeSetSelectedOrder}
             onNext={nextStep}
           />
         );
