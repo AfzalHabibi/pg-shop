@@ -243,7 +243,7 @@ body.modal-open {
     margin-top: 8px;
 }
 
-.continue-shopping-btn {
+/* .continue-shopping-btn {
     width: 100%;
     background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
     color: var(--white-color);
@@ -265,7 +265,7 @@ body.modal-open {
 
 .continue-shopping-btn:active {
     transform: translateY(0);
-}
+} */
 
 /* Responsive Design */
 @media (max-width: 768px) {
@@ -342,12 +342,14 @@ body.modal-open {
 }
 
 .dark-theme .continue-shopping-btn {
-    background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-dark) 100%);
+    /* background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-dark) 100%); */
+    background-color: var(--color-accent);
     box-shadow: 0 4px 12px var(--color-accent-alpha);
 }
 
 .dark-theme .continue-shopping-btn:hover {
-    background: linear-gradient(135deg, var(--color-accent-dark) 0%, var(--color-accent) 100%);
+    /* background: linear-gradient(135deg, var(--color-accent-dark) 0%, var(--color-accent) 100%); */
+    background-color: var(--color-accent);
     box-shadow: 0 6px 20px var(--color-accent-alpha);
 }
 

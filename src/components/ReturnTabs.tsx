@@ -15,9 +15,10 @@ import CustomLoader from "./ui/CustomLoader";
 // Return Steps Component
 const ReturnStepsIndicator = ({ activeStep }: { activeStep: number }) => {
   const steps = [
-    "Select Order",
-    "Return Reason", 
-    "Delivery Method",
+    "My products",
+    "Return reason", 
+    "Delivery option",
+    "Refund choice",
     "Confirmation"
   ];
 
@@ -579,6 +580,117 @@ const DeliveryMethod = ({
   );
 };
 
+// Refund Choice Step
+const RefundChoice = ({ 
+  selectedOption, 
+  setSelectedOption, 
+  onNext, 
+  onPrev 
+}: {
+  selectedOption: string | null;
+  setSelectedOption: (option: string | null) => void;
+  onNext: () => void;
+  onPrev: () => void;
+}) => {
+  const { submitting, returnError } = useSelector((state: RootState) => state.returnRefund);
+  const isNextDisabled = !selectedOption;
+
+  const refundOptions = [
+    {
+      title: "Original Payment Method",
+      desc: "Refund to your original payment method (3-5 business days)",
+      value: "original_payment",
+    },
+    {
+      title: "Store Credit",
+      desc: "Get store credit for faster processing (instant)",
+      value: "store_credit",
+    },
+    {
+      title: "Bank Transfer",
+      desc: "Direct bank transfer (1-3 business days)",
+      value: "bank_transfer",
+    },
+  ];
+
+  return (
+    <>
+      <div className="return-form-banner text-center py-4 mb-4">
+        <h3 className="mb-0">Choose Refund Method</h3>
+        <p className="mb-0">Select how you'd like to receive your refund</p>
+      </div>
+      <div className="return-form-content">
+        <Container>
+          <Row>
+            <Col>
+              {refundOptions.map((option, index) => (
+                <div key={index} className="mb-3">
+                  <label className="d-flex align-items-center p-3 border rounded cursor-pointer">
+                    <input
+                      type="radio"
+                      name="refundOption"
+                      value={option.value}
+                      checked={selectedOption === option.value}
+                      onChange={() => setSelectedOption(option.value)}
+                      className="me-3"
+                    />
+                    <div>
+                      <div className="fw-bold">{option.title}</div>
+                      <div className="text-muted small">{option.desc}</div>
+                    </div>
+                  </label>
+                </div>
+              ))}
+            </Col>
+          </Row>
+
+          <Row className="d-flex justify-content-between mt-4">
+            <Col xs={12} md="auto">
+              <button type="button" className="return-next-btn" onClick={onPrev}>
+                Previous
+              </button>
+            </Col>
+            <Col xs={12} md="auto">
+              <button
+                type="button"
+                className="return-next-btn"
+                onClick={onNext}
+                disabled={isNextDisabled || submitting}
+                style={{
+                  backgroundColor: (isNextDisabled || submitting) ? "var(--lightGreenColor)" : undefined,
+                  cursor: (isNextDisabled || submitting) ? "not-allowed" : "pointer",
+                }}
+              >
+                {submitting ? "Processing..." : "Complete Return"}
+              </button>
+            </Col>
+          </Row>
+          {returnError && (
+            <Row className="mt-3">
+              <Col>
+                <div 
+                  className="alert alert-danger"
+                  style={{ 
+                    backgroundColor: "#f8d7da",
+                    borderColor: "#f5c6cb",
+                    color: "#721c24",
+                    padding: "0.75rem 1.25rem",
+                    marginBottom: "1rem",
+                    border: "1px solid transparent",
+                    borderRadius: "0.25rem"
+                  }}
+                >
+                  Error creating return request: {returnError}
+                </div>
+              </Col>
+            </Row>
+          )}
+        </Container>
+      </div>
+    </>
+  );
+};
+
 // Return Confirmation Step
 const ReturnConfirmation = ({ onBackToStart }: { onBackToStart: () => void }) => {
   const navigate = useNavigate();
@@ -647,6 +759,8 @@ const ReturnTabs = () => {
   const [condition, setCondition] = useState("");
   const [mainReasons, setMainReasons] = useState<string[]>([]);
   const [deliveryOption, setDeliveryOption] = useState<string | null>(null);
+  const [refundChoice, setRefundChoice] = useState<string | null>(null);
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
   
   // Wrapper to log what's being set as selectedOrder
   const safeSetSelectedOrder = (order: string | null) => {
@@ -659,6 +773,11 @@ const ReturnTabs = () => {
     } else {
       setSelectedOrder(order);
     }
+  };
+
+  // Handle success modal close
+  const handleCloseSuccessModal = () => {
+    setShowSuccessModal(false);
   };
   
   const { selectedOrder: selectedOrderFromState, submitting, returnError } = useSelector(
@@ -685,7 +804,7 @@ const ReturnTabs = () => {
   }, [dispatch]);
 
   const nextStep = () => {
-    if (activeStep < 3) {
+    if (activeStep < 4) {
       setActiveStep(activeStep + 1);
     }
   };
@@ -702,6 +821,7 @@ const ReturnTabs = () => {
     setCondition("");
     setMainReasons([]);
     setDeliveryOption(null);
+    setRefundChoice(null);
     dispatch(clearErrors());
   };
 
@@ -729,13 +849,14 @@ const ReturnTabs = () => {
       console.log("Searching for order with ID:", selectedOrder, "Found:", orderToReturn);
     }
     
-    if (!orderToReturn || !mockUser?.id || !condition || mainReasons.length === 0 || !deliveryOption) {
+    if (!orderToReturn || !mockUser?.id || !condition || mainReasons.length === 0 || !deliveryOption || !refundChoice) {
       console.error("Missing required data for return request:", {
         orderToReturn: !!orderToReturn,
         userId: !!mockUser?.id,
         condition: !!condition,
         mainReasons: mainReasons.length,
-        deliveryOption: !!deliveryOption
+        deliveryOption: !!deliveryOption,
+        refundChoice: !!refundChoice
       });
       return;
     }
@@ -746,12 +867,24 @@ const ReturnTabs = () => {
       return;
     }
 
+    // Map refund choice to return type
+    const getReturnType = (refundChoice: string): 'REFUND' | 'EXCHANGE' | 'STORE_CREDIT' => {
+      switch (refundChoice) {
+        case 'store_credit':
+          return 'STORE_CREDIT';
+        case 'bank_transfer':
+        case 'original_payment':
+        default:
+          return 'REFUND';
+      }
+    };
+
     // Create the return request data according to the API schema
     const returnData: CreateReturnRequest = {
       orderId: orderToReturn.id,
       reason: mainReasons.join(", "),
       customerReason: condition,
-      returnType: "REFUND",
+      returnType: getReturnType(refundChoice),
       returnShippingMethod: deliveryOption,
       condition: condition,
       items: orderToReturn.items.map(item => {
@@ -762,7 +895,7 @@ const ReturnTabs = () => {
           quantity: item.quantity,
           reason: mainReasons.join(", "),
           condition: condition,
-          requestedAction: "REFUND" as const,
+          requestedAction: getReturnType(refundChoice),
           defectDescription: condition
         };
       })
@@ -773,7 +906,7 @@ const ReturnTabs = () => {
     try {
       const result = await dispatch(createReturn(returnData)).unwrap();
       console.log("Return request created successfully:", result);
-      nextStep(); // Move to confirmation step
+      setShowSuccessModal(true); // Show success modal instead of moving to next step
     } catch (error) {
       console.error("Failed to create return request:", error);
       // The error will be shown in the UI via returnError state
@@ -806,11 +939,20 @@ const ReturnTabs = () => {
           <DeliveryMethod
             selectedOption={deliveryOption}
             setSelectedOption={setDeliveryOption}
-            onNext={handleSubmitReturn}
+            onNext={nextStep}
             onPrev={prevStep}
           />
         );
       case 3:
+        return (
+          <RefundChoice
+            selectedOption={refundChoice}
+            setSelectedOption={setRefundChoice}
+            onNext={handleSubmitReturn}
+            onPrev={prevStep}
+          />
+        );
+      case 4:
         return <ReturnConfirmation onBackToStart={resetForm} />;
       default:
         return null;
@@ -832,6 +974,97 @@ const ReturnTabs = () => {
         {submitting && <CustomLoader />}
         {renderStep()}
       </div>
+
+      {/* Success Modal */}
+      {showSuccessModal && (
+        <div className="success-popup-overlay" onClick={handleCloseSuccessModal}>
+          <div className="success-popup-modal" onClick={(e) => e.stopPropagation()}>
+            {/* Header */}
+            <div className="success-icon-container">
+              <div className="success-icon">
+                <svg width="60" height="60" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="30" cy="30" r="30" fill="var(--color-accent)" fillOpacity="0.1"/>
+                  <circle cx="30" cy="30" r="20" fill="var(--color-accent)"/>
+                  <path d="M22 30l6 6 10-12" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                </svg>
+              </div>
+            </div>
+
+            <h2 className="success-title">Return Request Submitted!</h2>
+            <p className="success-subtitle">Your return request has been successfully registered</p>
+
+            {/* Content */}
+            <div className="modal-content-custom">
+              <div className="text-center">
+                <div className="mb-4">
+                  <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="24" cy="24" r="24" fill="var(--color-accent)" fillOpacity="0.1"/>
+                    <path d="M12 22h24v18H12V22z" stroke="var(--color-accent)" strokeWidth="2" strokeLinejoin="round"/>
+                    <path d="M16 22V16a8 8 0 1 1 16 0v6" stroke="var(--color-accent)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                  </svg>
+                </div>
+                <h3 className="section-title">What happens next?</h3>
+                <div className="text-start mb-4">
+                  <ul className="list-unstyled">
+                    <li className="mb-2">
+                      <i className="bi bi-check-circle text-success me-2"></i>
+                      We'll review your return request within 24 hours
+                    </li>
+                    <li className="mb-2">
+                      <i className="bi bi-check-circle text-success me-2"></i>
+                      You'll receive an email with return instructions
+                    </li>
+                    <li className="mb-2">
+                      <i className="bi bi-check-circle text-success me-2"></i>
+                      Track your return status in your profile
+                    </li>
+                  </ul>
+                </div>
+                <div className="d-flex gap-3 justify-content-center">
+                  <button
+                    type="button"
+                    className="btn btn-outline-primary"
+                    onClick={() => {
+                      setShowSuccessModal(false);
+                      resetForm();
+                    }}
+                  >
+                    New Return
+                  </button>
+                  <button
+                    type="button"
+                    className="continue-shopping-btn"
+                    onClick={() => {
+                      setShowSuccessModal(false);
+                      window.location.href = '/profile';
+                    }}
+                  >
+                    <i className="bi bi-person me-2"></i>
+                    View Profile
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Close Button */}
+            <button 
+              type="button" 
+              className="btn-close position-absolute top-0 end-0 m-3"
+              onClick={handleCloseSuccessModal}
+              aria-label="Close"
+              style={{ 
+                background: 'none',
+                border: 'none',
+                fontSize: '1.5rem',
+                color: 'var(--text-secondary)',
+                cursor: 'pointer'
+              }}
+            >
+              <i className="bi bi-x-lg"></i>
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

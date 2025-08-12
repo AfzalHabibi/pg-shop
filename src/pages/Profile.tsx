@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { fetchOrdersByUserId } from "../redux/slices/orderSlice";
 import { createReview } from "../redux/slices/reviewSlice"
+import { fetchUserReturns } from "../redux/slices/returnRefundSlice";
 import { RootState, AppDispatch } from "../redux/store";
 import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../context/ThemeContext";
@@ -26,6 +27,7 @@ import {
     WishlistItem,
 } from "../redux/slices/wishlistSlice";
 import "../styles/profile.css";
+import "../styles/check-out.css";
 
 interface ProfileFormInputs {
   id?: number;
@@ -130,11 +132,14 @@ const Profile: React.FC = () => {
   const { items: wishlistItems, loading: wishlistLoading, error: wishlistError } = useSelector(
     (state: RootState) => state.wishlist
   );
+  const { userReturns, returnsLoading, returnError } = useSelector(
+    (state: RootState) => state.returnRefund
+  );
   const navigate = useNavigate();
   const location = useLocation();
   const { userInformation, updateUser, isAuthenticated, logout } = useAuth();
   const { theme } = useTheme();
-  const [activeSection, setActiveSection] = useState<"profile" | "orders" | "reviews" | "wishlist">("profile");
+  const [activeSection, setActiveSection] = useState<"profile" | "orders" | "reviews" | "wishlist" | "returns">("profile");
   const [showOrderTable, setShowOrderTable] = useState(true);
   const [showReviewTable, setShowReviewTable] = useState(false);
   const [showReviewItemTable, setShowReviewItemTable] = useState(false);
@@ -150,6 +155,8 @@ const Profile: React.FC = () => {
   const [currentProfileImage, setCurrentProfileImage] = useState<string>("");
   const [selectedCountry, setSelectedCountry] = useState<string>("");
   const [availableStates, setAvailableStates] = useState<string[]>([]);
+  const [showReviewModal, setShowReviewModal] = useState(false);
+  const [isSubmittingReview, setIsSubmittingReview] = useState(false);
 
   const toggleOrderTable = () => setShowOrderTable((prev) => !prev);
   const toggleReviewTable = () => setShowReviewTable((prev) => !prev);
@@ -193,12 +200,20 @@ const Profile: React.FC = () => {
     }
   }, [dispatch, isAuthenticated, user?.id]);
 
+  // Fetch user returns when user is authenticated
+  useEffect(() => {
+    if (userId) {
+      // @ts-ignore
+      dispatch(fetchUserReturns({ userId }));
+    }
+  }, [dispatch, userId]);
+
   // Handle URL parameters for section navigation
   useEffect(() => {
     const urlParams = new URLSearchParams(location.search);
     const section = urlParams.get('section');
-    if (section && ['profile', 'orders', 'reviews', 'wishlist'].includes(section)) {
-      setActiveSection(section as "profile" | "orders" | "reviews" | "wishlist");
+    if (section && ['profile', 'orders', 'reviews', 'wishlist', 'returns'].includes(section)) {
+      setActiveSection(section as "profile" | "orders" | "reviews" | "wishlist" | "returns");
     }
   }, [location.search]);
 
@@ -505,15 +520,49 @@ const Profile: React.FC = () => {
     });
     setReviewRating(5);
     setReviewComment("");
-
-    setTimeout(() => {
-      const modal = new bootstrap.Modal(document.getElementById("reviewFormModal") as HTMLElement);
-      modal.show();
-    }, 500);
+    setShowReviewModal(true);
   };
 
-  const submitReview = () => {
+  // Handle modal close
+  const handleCloseReviewModal = () => {
+    setShowReviewModal(false);
+  };
+
+  // Handle modal effects (ESC key and body scroll)
+  useEffect(() => {
+    const handleEscapeKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && showReviewModal) {
+        handleCloseReviewModal();
+      }
+    };
+
+    if (showReviewModal) {
+      document.addEventListener('keydown', handleEscapeKey);
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = 'unset';
+    }
+
+    return () => {
+      document.removeEventListener('keydown', handleEscapeKey);
+      document.body.style.overflow = 'unset';
+    };
+  }, [showReviewModal]);
+
+  const submitReview = async () => {
     if (!selectedItem) return;
+
+    if (reviewRating === 0) {
+      toast.error("Please select a rating");
+      return;
+    }
+
+    if (!reviewComment.trim()) {
+      toast.error("Please write a review comment");
+      return;
+    }
+
+    setIsSubmittingReview(true);
 
     const reviewData = {
       comment: reviewComment,
@@ -522,17 +571,18 @@ const Profile: React.FC = () => {
       user_id: userId,
     };
 
-    // @ts-ignore
-    dispatch(createReview(reviewData)).then((result: any) => {
+    try {
+      // @ts-ignore
+      const result = await dispatch(createReview(reviewData));
       if (result.meta.requestStatus === "fulfilled") {
         toast.success("Review submitted successfully!");
         setItemReviewStatus((prev) => ({
           ...prev,
           [selectedItem.id]: true,
         }));
-        const modalElement = document.getElementById("reviewFormModal") as HTMLElement;
-        const modal = bootstrap.Modal.getInstance(modalElement);
-        modal?.hide();
+        setShowReviewModal(false);
+        setReviewRating(5);
+        setReviewComment("");
         if (userId) {
           // @ts-ignore
           dispatch(fetchOrdersByUserId(userId));
@@ -540,10 +590,11 @@ const Profile: React.FC = () => {
       } else {
         toast.error("Failed to submit review. Please try again.");
       }
-    })
-      .catch((error: any) => {
-        toast.error("An error occurred while submitting your review.");
-      });
+    } catch (error: any) {
+      toast.error("An error occurred while submitting your review.");
+    } finally {
+      setIsSubmittingReview(false);
+    }
   };
 
   useEffect(() => {
@@ -680,6 +731,15 @@ const Profile: React.FC = () => {
                     >
                       <HeartIcon />
                       WishList
+                    </a>
+                  </li>
+                  <li className="profile-nav-item">
+                    <a
+                      className={`profile-nav-link ${activeSection === "returns" ? "active" : ""}`}
+                      onClick={() => setActiveSection("returns")}
+                    >
+                      <Package />
+                      Returns & Refunds
                     </a>
                   </li>
                 </ul>
@@ -1299,34 +1359,136 @@ const Profile: React.FC = () => {
                   </div>
                 </>
               )}
+              {activeSection === "returns" && (
+                <>
+                  <div className="profile-main-header">
+                    <h1>My Returns & Refunds</h1>
+                    <p>Track and manage your return requests</p>
+                  </div>
+                  <div className="profile-section">
+                    {returnsLoading ? (
+                      <Loader />
+                    ) : returnError ? (
+                      <div className="alert alert-danger" role="alert">
+                        Error loading returns: {returnError}
+                      </div>
+                    ) : userReturns.length === 0 ? (
+                      <div className="text-center py-5">
+                        <Package size={64} className="custom-text-primary mb-3" />
+                        <h4>No returns found</h4>
+                        <p className="custom-text-primary mb-4">
+                          You haven't made any return requests yet
+                        </p>
+                        <Link to="/return" className="btn-primary p-2" style={{ textDecoration: "none" }}>
+                          Create Return Request
+                        </Link>
+                      </div>
+                    ) : (
+                      <div className="row py-3">
+                        <div className="col-12">
+                          <div className="d-flex justify-content-between align-items-center mb-3">
+                            <h4>Return Requests ({userReturns.length})</h4>
+                            <Link to="/return" className="btn-primary p-2" style={{ textDecoration: "none" }}>
+                              New Return Request
+                            </Link>
+                          </div>
+                          <div className="table-responsive">
+                            <table className="data-table">
+                              <thead>
+                                <tr>
+                                  <th scope="col">Return ID</th>
+                                  <th scope="col">Order ID</th>
+                                  <th scope="col">Items</th>
+                                  <th scope="col">Reason</th>
+                                  <th scope="col">Status</th>
+                                  <th scope="col">Request Date</th>
+                                  <th scope="col">Amount</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {userReturns.map((returnItem: any) => (
+                                  <tr key={returnItem.id}>
+                                    <td className="align-middle">
+                                      <span className="fw-bold text-primary">
+                                        #{returnItem.id}
+                                      </span>
+                                    </td>
+                                    <td className="align-middle">
+                                      <span className="fw-bold">
+                                        #{returnItem.orderId}
+                                      </span>
+                                    </td>
+                                    <td className="align-middle">
+                                      <div>
+                                        <div className="fw-bold">{returnItem.items?.length || 0} item(s)</div>
+                                        {returnItem.items && returnItem.items.length > 0 && (
+                                          <small className="custom-text-primary">
+                                            {returnItem.items[0].productName}
+                                            {returnItem.items.length > 1 && ` +${returnItem.items.length - 1} more`}
+                                          </small>
+                                        )}
+                                      </div>
+                                    </td>
+                                    <td className="align-middle">
+                                      <span className="badge bg-secondary">
+                                        {returnItem.reason || 'N/A'}
+                                      </span>
+                                    </td>
+                                    <td className="align-middle">
+                                      <span className={`badge ${
+                                        returnItem.status === 'approved' ? 'bg-success' :
+                                        returnItem.status === 'rejected' ? 'bg-danger' :
+                                        returnItem.status === 'processing' ? 'bg-warning' :
+                                        'bg-secondary'
+                                      }`}>
+                                        {returnItem.status || 'Pending'}
+                                      </span>
+                                    </td>
+                                    <td className="align-middle">
+                                      {returnItem.createdAt ? new Date(returnItem.createdAt).toLocaleDateString() : 'N/A'}
+                                    </td>
+                                    <td className="align-middle">
+                                      <span className="fw-bold">
+                                        USD ${returnItem.totalAmount || '0.00'}
+                                      </span>
+                                    </td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </>
+              )}
             </div>
           </div>
         </div>
       </div>
-      {/* Review Form Modal */}
-      <div
-        className="modal fade"
-        id="reviewFormModal"
-        tabIndex={-1}
-        aria-labelledby="reviewFormModalLabel"
-        aria-hidden="true"
-      >
-        <div className="modal-dialog modal-dialog-centered">
-          <div className="modal-content">
-            <div className="modal-header">
-              <h5 className="modal-title" id="reviewFormModalLabel">
-                Write a Review
-              </h5>
-              <button
-                type="button"
-                className="btn-close btn-close-white"
-                data-bs-dismiss="modal"
-                aria-label="Close"
-              ></button>
+      {/* Review Modal - Clean Implementation */}
+      {showReviewModal && (
+        <div className="success-popup-overlay" onClick={handleCloseReviewModal}>
+          <div className="success-popup-modal" onClick={(e) => e.stopPropagation()}>
+            {/* Header */}
+            <div className="success-icon-container">
+              <div className="review-icon">
+                <svg width="60" height="60" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="30" cy="30" r="30" fill="var(--color-accent)" fillOpacity="0.1"/>
+                  <circle cx="30" cy="30" r="20" fill="var(--color-accent)"/>
+                  <path d="M22 26h16m-16 4h12m-8 4h8" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                </svg>
+              </div>
             </div>
-            <div className="modal-body">
+
+            <h2 className="success-title">Write a Review</h2>
+            <p className="success-subtitle">Share your experience with this product</p>
+
+            {/* Content */}
+            <div className="modal-content-custom">
               {selectedItem && (
-                <div>
+                <form onSubmit={(e) => { e.preventDefault(); submitReview(); }}>
                   <div className="text-center mb-4">
                     <img
                       // @ts-ignore
@@ -1339,68 +1501,93 @@ const Profile: React.FC = () => {
                     {/*@ts-ignore */}
                     <h5>{selectedItem?.name}</h5>
                   </div>
-                  <div className="mb-4">
-                    <label className="form-label">Rating</label>
-                    <div className="star-rating">
-                      {[1, 2, 3, 4, 5].map((star) => (
-                        <Star
-                          key={star}
-                          size={32}
-                          className="cursor-pointer"
-                          onClick={() => setReviewRating(star)}
-                          onMouseEnter={() => setHoveredRating(star)}
-                          onMouseLeave={() => setHoveredRating(null)}
-                          fill={
-                            hoveredRating !== null
-                              ? star <= hoveredRating
-                                ? "#ffc107"
-                                : "none"
-                              : star <= reviewRating
-                                ? "#ffc107"
-                                : "none"
-                          }
-                          stroke={
-                            hoveredRating !== null
-                              ? star <= hoveredRating
-                                ? "#ffc107"
-                                : "#dee2e6"
-                              : star <= reviewRating
-                                ? "#ffc107"
-                                : "#dee2e6"
-                          }
+
+                  <div className="mb-3">
+                    <label className="form-label">
+                      Your Rating <span className="text-danger">*</span>
+                    </label>
+                    <div className="rating-input">
+                      {[1, 2, 3, 4, 5].map((val) => (
+                        <i
+                          key={val}
+                          className={`bi ${
+                            val <= reviewRating ? "bi-star-fill" : "bi-star"
+                          } rating-star`}
+                          onClick={() => setReviewRating(val)}
+                          style={{ 
+                            color: val <= reviewRating ? 'var(--color-accent)' : '#ddd',
+                            cursor: 'pointer',
+                            fontSize: '1.5rem',
+                            marginRight: '5px'
+                          }}
                         />
                       ))}
                     </div>
                   </div>
-                  <div className="form-group">
-                    <label className="form-label">Your Review</label>
+
+                  <div className="mb-4">
+                    <label className="form-label">
+                      Your Review <span className="text-danger">*</span>
+                    </label>
                     <textarea
-                      className="custom-form-control"
+                      className="form-control"
                       rows={4}
+                      placeholder="Share your experience with this product..."
                       value={reviewComment}
                       onChange={(e) => setReviewComment(e.target.value)}
-                      placeholder="Share your experience with this product..."
-                    ></textarea>
+                      required
+                    />
                   </div>
-                </div>
+
+                  <div className="d-flex gap-3 justify-content-end">
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      onClick={() => setShowReviewModal(false)}
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      className="continue-shopping-btn"
+                      disabled={isSubmittingReview || reviewRating === 0 || !reviewComment.trim()}
+                    >
+                      {isSubmittingReview ? (
+                        <>
+                          <span className="spinner-border spinner-border-sm me-2" />
+                          Submitting...
+                        </>
+                      ) : (
+                        <>
+                          <i className="bi bi-send me-2"></i>
+                          Submit Review
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </form>
               )}
             </div>
-            <div className="modal-footer">
-              <button type="button" className="btn btn-secondary" data-bs-dismiss="modal">
-                Cancel
-              </button>
-              <button
-                type="button"
-                className="btn-primary p-2"
-                onClick={submitReview}
-                disabled={!reviewComment.trim()}
-              >
-                Submit Review
-              </button>
-            </div>
+
+            {/* Close Button */}
+            <button 
+              type="button" 
+              className="btn-close position-absolute top-0 end-0 m-3"
+              onClick={handleCloseReviewModal}
+              aria-label="Close"
+              style={{ 
+                background: 'none',
+                border: 'none',
+                fontSize: '1.5rem',
+                color: 'var(--text-secondary)',
+                cursor: 'pointer'
+              }}
+            >
+              <i className="bi bi-x-lg"></i>
+            </button>
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 };

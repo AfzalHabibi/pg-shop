@@ -63,11 +63,11 @@ const ThemeToggle: React.FC<ThemeToggleProps> = ({
           </svg>
         )}
       </span>
-      {showLabel && (
+      {/* {showLabel && (
         <span className="theme-toggle-label">
           {theme === 'light' ? 'Dark' : 'Light'}
         </span>
-      )}
+      )} */}
     </button>
   );
 };

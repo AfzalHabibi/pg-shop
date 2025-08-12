@@ -22,7 +22,8 @@
 
 .profile-sidebar {
     /* background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); */
-    background: linear-gradient(135deg, var(--lightGreenColor) 0%, var(--greenColor) 100%);
+    /* background: linear-gradient(135deg, var(--lightGreenColor) 0%, var(--greenColor) 100%); */
+    background-color: var(--lightGreenColor);
     color: white;
     padding: 30px 20px;
     height: 100%;
@@ -142,7 +143,8 @@
 
 .profile-main-header {
      /* background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%); */
-    background: linear-gradient(135deg, var(--greenColor) 0%, var(--lightGreenColor) 100%);
+    /* background: linear-gradient(135deg, var(--greenColor) 0%, var(--lightGreenColor) 100%); */
+    background-color: var(--lightGreenColor);
     color: white;
     padding: 30px;
     border-radius: 15px;
