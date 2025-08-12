@@ -9,8 +9,6 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import "react-toastify/dist/ReactToastify.css";
 import "slick-carousel/slick/slick.css";
 import ReturnLayout from "../src/components/Return";
-import ReturnProduct from "../src/components/ReturnProduct";
-import ReturnReason from "../src/components/ReturnReason";
 import "slick-carousel/slick/slick-theme.css";
 // CONTEXT
 import { AuthProvider } from "./context/AuthContext";
@@ -28,11 +26,8 @@ import Profile from "./pages/Profile";
 import ForgotPassword from "./pages/auth/ForgotPassword";
 import VerifyOtp from "./pages/auth/OtpVerification";
 import ResetPassword from "./pages/auth/ResetPassword";
-import ReturnDelivery from "./components/ReturnDelivery";
 import Blog from "./pages/Blog";
 import BlogSingle from "./pages/BlogSingle";
-import ReturnRefund from "./components/ReturnRefund";
-import ReturnConfirmation from "./components/ReturnConfirmation";
 // Lazy-loaded pages
 const Home = React.lazy(() => import("./pages/Home"));
 const AboutUs = React.lazy(() => import("./pages/AboutUs"));
@@ -65,13 +60,7 @@ const App: React.FC = () => {
                     <Route path="checkout/cart" element={<CheckoutCart />} />
                     <Route path="profile" element={<Profile />} />
                   </Route>
-                  <Route path="/return" element={<ReturnLayout />}>
-                    <Route index element={<ReturnProduct />} />
-                    <Route path="reason" element={<ReturnReason />} />
-                    <Route path="delivery" element={<ReturnDelivery />} />
-                    <Route path="refund" element={<ReturnRefund />} />
-                    <Route path="confirmation" element={<ReturnConfirmation />} />
-                  </Route>
+                  <Route path="/return" element={<ReturnLayout />} />
                 </Route>
 
                 <Route path="/auth" element={<AuthLayout />}>
