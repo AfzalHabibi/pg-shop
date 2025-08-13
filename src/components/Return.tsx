@@ -14,8 +14,8 @@ const ReturnLayout = () => {
           className="w-100 banner-img"
           style={{ maxHeight: "100%", objectFit: "cover" }}
         />
-        <div className="mainSection position-absolute top-50 start-50 translate-middle text-white">
-          <h1>PRODUCT RETURN</h1>
+        <div className="mainSection position-absolute top-50 start-50 translate-middle" >
+            <h1 className="pure-white-text">PRODUCT RETURN</h1>
         </div>
       </div>
       

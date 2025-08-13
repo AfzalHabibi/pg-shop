@@ -1267,6 +1267,9 @@ textarea.custom-form-control {
   margin-top: 10px;
   font-weight: 400;
 }
+.pure-white-text{
+  color: white !important;
+}
 .about-section .about-section-info .about-section-btn {
   display: inline-block;
   text-decoration: none;

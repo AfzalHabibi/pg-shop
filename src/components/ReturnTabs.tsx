@@ -1056,7 +1056,7 @@ const ReturnTabs = () => {
         {squareRefundError && (
           <div className="alert alert-warning mb-4">
             <div className="d-flex justify-content-between align-items-start">
-              <div>
+              <div  style={{color: '#000'}}>
                 <strong>Refund Processing Note:</strong> {squareRefundError}
               </div>
               <button 

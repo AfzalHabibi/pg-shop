@@ -114,6 +114,16 @@
     cursor: pointer;
 }
 
+:root .profile-nav-link {
+    color: var(--black-color);
+    border: 1px solid var(--greenColor);
+}
+:root .profile-nav-link:hover,
+:root .profile-nav-link.active {
+    background-color: var(--greenColor);
+
+}
+
 .profile-nav-link:hover,
 .profile-nav-link.active {
     background: rgba(255, 255, 255, 0.2);
@@ -253,6 +263,11 @@
     padding: 20px;
     border-radius: 12px;
     text-align: center;
+}
+/* in dark theme */
+[data-theme="dark"] .stat-card  h4 ,
+[data-theme="dark"] .stat-card  p {
+    color: black !important;
 }
 
 .stat-card h4 {

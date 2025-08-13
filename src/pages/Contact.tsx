@@ -26,7 +26,7 @@ const Contact: React.FC = () => {
           style={{ maxHeight: "100%", objectFit: "cover" }}
         />
         <div className="mainSection position-absolute top-50 start-50 translate-middle text-white">
-          <h1>CONTACT US</h1>
+          <h1 className="pure-white-text">CONTACT US</h1>
         </div>
       </div>
       {/* Contact Section */}
