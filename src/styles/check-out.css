@@ -388,10 +388,10 @@ body.modal-open {
     transform: scale(1.1);
 }
 
-.modal-content-custom {
+/* .modal-content-custom {
     max-height: 60vh;
     overflow-y: auto;
-}
+} */
 
 .review-icon {
     margin-bottom: 16px;
