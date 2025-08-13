@@ -38,6 +38,7 @@ interface ReturnRefundState {
   returnError: string | null;
   refundError: string | null;
   orderError: string | null;
+  squareRefundError: string | null;
   
   // Pagination & Filters
   returnFilters: ReturnFilters;
@@ -71,6 +72,7 @@ const initialState: ReturnRefundState = {
   returnError: null,
   refundError: null,
   orderError: null,
+  squareRefundError: null,
   returnFilters: {
     page: 1,
     limit: 10,
@@ -318,6 +320,10 @@ const returnRefundSlice = createSlice({
       state.returnError = null;
       state.refundError = null;
       state.orderError = null;
+      state.squareRefundError = null;
+    },
+    setSquareRefundError: (state, action: PayloadAction<string | null>) => {
+      state.squareRefundError = action.payload;
     },
     clearReturns: (state) => {
       state.returns = [];
@@ -512,6 +518,7 @@ export const {
   setCurrentReturn,
   setCurrentRefund,
   clearErrors,
+  setSquareRefundError,
   clearReturns,
   clearRefunds,
   clearOrders,

@@ -3,11 +3,13 @@ import { Container, Row, Col } from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
 import { BsCheckCircle } from "react-icons/bs";
 import { useSelector, useDispatch } from "react-redux";
+import { toast } from 'react-toastify';
 import { RootState, AppDispatch } from "../redux/store";
 import {
   fetchUserOrders,
   createReturn,
-  clearErrors
+  clearErrors,
+  setSquareRefundError
 } from "../redux/slices/returnRefundSlice";
 import { Order, CreateReturnRequest } from "../types/returnRefund";
 import CustomLoader from "./ui/CustomLoader";
@@ -780,7 +782,7 @@ const ReturnTabs = () => {
     setShowSuccessModal(false);
   };
   
-  const { selectedOrder: selectedOrderFromState, submitting, returnError } = useSelector(
+  const { selectedOrder: selectedOrderFromState, submitting, returnError, squareRefundError } = useSelector(
     (state: RootState) => state.returnRefund
   );
   const { userOrders, ordersLoading, orderError } = useSelector(
@@ -823,6 +825,7 @@ const ReturnTabs = () => {
     setDeliveryOption(null);
     setRefundChoice(null);
     dispatch(clearErrors());
+    dispatch(setSquareRefundError(null));
   };
 
   const handleSubmitReturn = async () => {
@@ -907,6 +910,11 @@ const ReturnTabs = () => {
       const result = await dispatch(createReturn(returnData)).unwrap();
       console.log("Return request created successfully:", result);
       
+      // Show success message for return creation
+      if (refundChoice !== 'original_payment') {
+        toast.success("Return request created successfully!");
+      }
+      
       // Check if user selected original payment refund and process Square refund
       if (refundChoice === 'original_payment' && result) {
         try {
@@ -919,29 +927,64 @@ const ReturnTabs = () => {
           const eligibilityResult = await returnApi.checkSquareRefundEligibility(result.id);
           
           if (eligibilityResult.success && eligibilityResult.data.eligible) {
-            // Process Square refund
-            const refundAmount = orderToReturn.totalAmount || 0;
+            // Use the available amount instead of order total to avoid exceeding limit
+            const availableAmount = eligibilityResult.data.amount || eligibilityResult.data.details?.availableForRefund;
+            const requestedAmount = orderToReturn.totalAmount || 0;
+            
+            console.log("Refund amount calculation:", {
+              requestedAmount,
+              availableAmount,
+              willUseAmount: availableAmount || requestedAmount
+            });
+            
+            // Process Square refund with the available amount (don't pass specific amount)
             const squareRefundResult = await returnApi.processSquareRefund(
               result.id,
-              refundAmount,
+              undefined, // Let the backend use the available amount
               `Return request #${result.id}: ${mainReasons.join(", ")}`
             );
             
             if (squareRefundResult.success) {
               console.log("Square refund processed successfully:", squareRefundResult.data);
+              toast.success("Return created and refund processed successfully!");
               // Success modal will show with refund confirmation
             } else {
               console.warn("Square refund failed:", squareRefundResult.message || 'Unknown error');
+              toast.warning(`Return created successfully, but refund processing failed: ${squareRefundResult.message || 'Unknown error'}`);
               // Return was created but refund failed - this will be handled by admin
+              throw new Error(squareRefundResult.message || 'Square refund processing failed');
             }
           } else {
             console.warn("Order not eligible for Square refund:", eligibilityResult.data?.reason);
+            toast.info("Return created successfully. Refund will be processed manually by our team.");
             // Return was created but automatic refund is not possible
+            throw new Error(eligibilityResult.data?.reason || 'Order not eligible for Square refund');
           }
-        } catch (refundError) {
+        } catch (refundError: any) {
           console.error("Error processing Square refund:", refundError);
-          // Return was created successfully, but refund processing failed
-          // This is not a critical error as admin can process refund manually
+          
+          // Extract meaningful error message
+          let errorMessage = 'Square refund processing failed';
+          
+          if (refundError.squareError) {
+            errorMessage = refundError.message;
+            if (refundError.isAmountError && refundError.availableAmount) {
+              errorMessage += ` Available for refund: $${refundError.availableAmount}`;
+            }
+          } else if (refundError.response?.data?.msg) {
+            errorMessage = refundError.response.data.msg;
+          } else if (refundError.message) {
+            errorMessage = refundError.message;
+          }
+          
+          // Set the error in Redux state so it can be displayed in UI
+          dispatch(setSquareRefundError(errorMessage));
+          
+          // Show toast notification instead of alert for better UX
+          toast.warning(`Return request created successfully!\n\nHowever, automatic refund failed: ${errorMessage}\n\nYour return request has been submitted and will be processed by our team.`, {
+            autoClose: 8000, // Show longer for important message
+            hideProgressBar: false,
+          });
         }
       }
       
@@ -1008,6 +1051,21 @@ const ReturnTabs = () => {
         {returnError && (
           <div className="alert alert-danger mb-4">
             {returnError}
+          </div>
+        )}
+        {squareRefundError && (
+          <div className="alert alert-warning mb-4">
+            <div className="d-flex justify-content-between align-items-start">
+              <div>
+                <strong>Refund Processing Note:</strong> {squareRefundError}
+              </div>
+              <button 
+                type="button" 
+                className="btn-close" 
+                aria-label="Close"
+                onClick={() => dispatch(setSquareRefundError(null))}
+              ></button>
+            </div>
           </div>
         )}
         {submitting && <CustomLoader />}
