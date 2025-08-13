@@ -906,7 +906,46 @@ const ReturnTabs = () => {
     try {
       const result = await dispatch(createReturn(returnData)).unwrap();
       console.log("Return request created successfully:", result);
-      setShowSuccessModal(true); // Show success modal instead of moving to next step
+      
+      // Check if user selected original payment refund and process Square refund
+      if (refundChoice === 'original_payment' && result) {
+        try {
+          console.log("Processing Square refund for return:", result.id);
+          
+          // Import Square refund API
+          const { returnApi } = await import("../api/returnRefundApi");
+          
+          // Check if eligible for Square refund
+          const eligibilityResult = await returnApi.checkSquareRefundEligibility(result.id);
+          
+          if (eligibilityResult.success && eligibilityResult.data.eligible) {
+            // Process Square refund
+            const refundAmount = orderToReturn.totalAmount || 0;
+            const squareRefundResult = await returnApi.processSquareRefund(
+              result.id,
+              refundAmount,
+              `Return request #${result.id}: ${mainReasons.join(", ")}`
+            );
+            
+            if (squareRefundResult.success) {
+              console.log("Square refund processed successfully:", squareRefundResult.data);
+              // Success modal will show with refund confirmation
+            } else {
+              console.warn("Square refund failed:", squareRefundResult.message || 'Unknown error');
+              // Return was created but refund failed - this will be handled by admin
+            }
+          } else {
+            console.warn("Order not eligible for Square refund:", eligibilityResult.data?.reason);
+            // Return was created but automatic refund is not possible
+          }
+        } catch (refundError) {
+          console.error("Error processing Square refund:", refundError);
+          // Return was created successfully, but refund processing failed
+          // This is not a critical error as admin can process refund manually
+        }
+      }
+      
+      setShowSuccessModal(true); // Show success modal regardless of refund processing
     } catch (error) {
       console.error("Failed to create return request:", error);
       // The error will be shown in the UI via returnError state

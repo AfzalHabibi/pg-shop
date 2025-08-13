@@ -1401,6 +1401,7 @@ const Profile: React.FC = () => {
                                   <th scope="col">Items</th>
                                   <th scope="col">Reason</th>
                                   <th scope="col">Status</th>
+                                  <th scope="col">Refund Status</th>
                                   <th scope="col">Request Date</th>
                                   <th scope="col">Amount</th>
                                 </tr>
@@ -1443,6 +1444,25 @@ const Profile: React.FC = () => {
                                       }`}>
                                         {returnItem.status || 'Pending'}
                                       </span>
+                                    </td>
+                                    <td className="align-middle">
+                                      {returnItem.refunds && returnItem.refunds.length > 0 ? (
+                                        <span className={`badge ${
+                                          returnItem.refunds.some((r: any) => r.status === 'COMPLETED') ? 'bg-success' :
+                                          returnItem.refunds.some((r: any) => r.status === 'PROCESSING') ? 'bg-warning' :
+                                          returnItem.refunds.some((r: any) => r.status === 'FAILED') ? 'bg-danger' :
+                                          'bg-secondary'
+                                        }`}>
+                                          {returnItem.refunds.some((r: any) => r.status === 'COMPLETED') ? 'Refunded' :
+                                           returnItem.refunds.some((r: any) => r.status === 'PROCESSING') ? 'Processing' :
+                                           returnItem.refunds.some((r: any) => r.status === 'FAILED') ? 'Failed' :
+                                           'Pending'}
+                                        </span>
+                                      ) : (
+                                        <span className="badge bg-secondary">
+                                          {returnItem.returnType === 'REFUND' ? 'No Refund' : 'N/A'}
+                                        </span>
+                                      )}
                                     </td>
                                     <td className="align-middle">
                                       {returnItem.createdAt ? new Date(returnItem.createdAt).toLocaleDateString() : 'N/A'}

@@ -84,6 +84,25 @@ export const returnApi = {
   getReturnStats: async (): Promise<ApiResponse<ReturnStats>> => {
     const response = await api.get(`/return/stats/overview`);
     return response.data;
+  },
+
+  // Square Refund Integration APIs
+  processSquareRefund: async (returnId: number, amount: number, reason?: string): Promise<ApiResponse<any>> => {
+    const response = await api.post(`/return/${returnId}/process-square-refund`, {
+      amount,
+      reason
+    });
+    return response.data;
+  },
+
+  checkSquareRefundEligibility: async (returnId: number): Promise<ApiResponse<any>> => {
+    const response = await api.get(`/return/${returnId}/square-refund-eligibility`);
+    return response.data;
+  },
+
+  getSquareRefundDetails: async (returnId: number): Promise<ApiResponse<any>> => {
+    const response = await api.get(`/return/${returnId}/square-refund-details`);
+    return response.data;
   }
 };
 
@@ -148,6 +167,33 @@ export const orderApi = {
   // Get order by ID
   getOrderById: async (id: number): Promise<ApiResponse<Order>> => {
     const response = await api.get(`/order/${id}`);
+    return response.data;
+  }
+};
+
+// Square Payment Refund API services
+export const squareRefundApi = {
+  // Process Square refund for return
+  processRefund: async (data: {
+    paymentId: string;
+    amount: number;
+    reason?: string;
+    returnId?: number;
+    orderId?: number;
+  }): Promise<ApiResponse<any>> => {
+    const response = await api.post(`/payments/square/refund`, data);
+    return response.data;
+  },
+
+  // Get Square refund status for return
+  getRefundForReturn: async (returnId: number): Promise<ApiResponse<any>> => {
+    const response = await api.get(`/payments/square/refund/return/${returnId}`);
+    return response.data;
+  },
+
+  // Get all Square refunds for user
+  getUserRefunds: async (userId: number, page: number = 1, limit: number = 10): Promise<ApiResponse<any>> => {
+    const response = await api.get(`/payments/square/refunds/user/${userId}?page=${page}&limit=${limit}`);
     return response.data;
   }
 };
