@@ -12,8 +12,27 @@ import {
   Order
 } from '../types/returnRefund';
 
-// Return API services
-export const returnApi = {
+// Helper function to create user-friendly messages
+const createUserFriendlyMessage = (eligibilityData: any): string => {
+  if (!eligibilityData.details) return eligibilityData.reason;
+  
+  const { details } = eligibilityData;
+  
+  if (details.syncIssue) {
+    return `This payment has been fully refunded. There may be refunds processed outside the system. ` +
+           `${details.otherReturnsCount} other return(s) exist for this order. ` +
+           `Consider checking with support or creating a return for a different order.`;
+  }
+  
+  if (details.otherReturnsCount > 0) {
+    return `This payment has been fully refunded. There are ${details.otherReturnsCount} other return(s) for this order. ` +
+           `You may want to check those returns or create a new return for a different order.`;
+  }
+  
+  return eligibilityData.reason;
+};
+
+const returnRefundApi = {
   // Create a return request
   createReturn: async (data: CreateReturnRequest): Promise<ApiResponse<Return>> => {
     try {
@@ -129,7 +148,7 @@ export const returnApi = {
   },
 
   // Square Refund Integration APIs with enhanced error handling
-  processSquareRefund: async (returnId: number, amount: number, reason?: string): Promise<ApiResponse<any>> => {
+  processSquareRefund: async (returnId: number, amount?: number, reason?: string): Promise<ApiResponse<any>> => {
     try {
       console.log('🔄 Processing Square refund:', { returnId, amount, reason });
       
@@ -137,9 +156,19 @@ export const returnApi = {
       if (!returnId || returnId <= 0) {
         throw new Error('Valid return ID is required');
       }
-      
+
+      // If no amount provided, first check eligibility to get the available amount
       if (!amount || amount <= 0) {
-        throw new Error('Valid refund amount is required');
+        console.log('📋 No amount provided, checking eligibility first...');
+        const eligibilityResult = await returnRefundApi.checkSquareRefundEligibility(returnId);
+        
+        if (!eligibilityResult.success || !eligibilityResult.data?.eligible) {
+          throw new Error(eligibilityResult.data?.reason || 'Return is not eligible for Square refund');
+        }
+        
+        // Use the available amount from eligibility check
+        amount = eligibilityResult.data.amount;
+        console.log(`✅ Using available refund amount: $${amount}`);
       }
 
       // Convert amount to ensure it's a number
@@ -167,19 +196,35 @@ export const returnApi = {
         const errorData = error.response.data;
         console.error('Square refund error details:', errorData);
         
+        // Extract specific error information
+        const errorMessage = errorData.msg || errorData.message || 'Square refund failed';
+        const isAmountExceededError = errorMessage.includes('exceeds available refund amount');
+        
         // Return a structured error response
         throw {
           ...error,
           squareError: true,
-          errorCode: errorData.code || 'SQUARE_REFUND_ERROR',
-          message: errorData.msg || errorData.message || 'Square refund failed',
+          errorCode: errorData.code || (isAmountExceededError ? 'AMOUNT_EXCEEDS_AVAILABLE' : 'SQUARE_REFUND_ERROR'),
+          message: errorMessage,
           details: errorData.data || errorData.details || {},
-          httpStatus: error.response.status
+          httpStatus: error.response.status,
+          isAmountError: isAmountExceededError,
+          // Extract available amount from error message if present
+          availableAmount: isAmountExceededError ? returnRefundApi.extractAvailableAmount(errorMessage) : null
         };
       }
       
       throw error;
     }
+  },
+
+  // Helper method to extract available amount from error message
+  extractAvailableAmount: (errorMessage: string): number | null => {
+    const match = errorMessage.match(/Maximum refundable: \$([0-9,.]+)/);
+    if (match && match[1]) {
+      return parseFloat(match[1].replace(',', ''));
+    }
+    return null;
   },
 
   checkSquareRefundEligibility: async (returnId: number): Promise<ApiResponse<any>> => {
@@ -196,6 +241,30 @@ export const returnApi = {
 
       const response = await api.get(`/return/${returnId}/square-refund-eligibility`);
       console.log('Square eligibility response:', response.data);
+      
+      // Enhanced handling for fully refunded payments
+      if (response.data.success && !response.data.data.eligible) {
+        const eligibilityData = response.data.data;
+        
+        // Check if it's a fully refunded payment with helpful details
+        if (eligibilityData.details && eligibilityData.details.syncIssue) {
+          console.warn('🚨 Sync issue detected between database and Square:', {
+            squareAmount: eligibilityData.details.refundedInSquare,
+            databaseAmount: eligibilityData.details.refundedInDatabase,
+            otherReturns: eligibilityData.details.otherReturnsCount
+          });
+        }
+        
+        // Enhance the response with user-friendly information
+        return {
+          ...response.data,
+          data: {
+            ...eligibilityData,
+            userFriendlyMessage: createUserFriendlyMessage(eligibilityData),
+            actionable: true
+          }
+        };
+      }
       
       return response.data;
     } catch (error: any) {
@@ -456,3 +525,12 @@ export const squareRefundUtils = {
     return daysDiff <= maxDays;
   }
 };
+
+// Export the main API object
+export { returnRefundApi };
+
+// Export as returnApi for backward compatibility  
+export { returnRefundApi as returnApi };
+
+// Default export
+export default returnRefundApi;
