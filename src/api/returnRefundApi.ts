@@ -16,93 +16,236 @@ import {
 export const returnApi = {
   // Create a return request
   createReturn: async (data: CreateReturnRequest): Promise<ApiResponse<Return>> => {
-    const response = await api.post(`/return`, data);
-    return response.data;
+    try {
+      console.log('Creating return with data:', data);
+      const response = await api.post(`/return`, data);
+      console.log('Create return response:', response.data);
+      return response.data;
+    } catch (error: any) {
+      console.error('Error creating return:', error);
+      throw error;
+    }
   },
 
   // Get all returns (with filters)
   getAllReturns: async (filters?: ReturnFilters): Promise<ApiResponse<Return[]>> => {
-    const params = new URLSearchParams();
-    if (filters) {
-      Object.entries(filters).forEach(([key, value]) => {
-        if (value !== undefined && value !== null) {
-          params.append(key, value.toString());
-        }
-      });
+    try {
+      const params = new URLSearchParams();
+      if (filters) {
+        Object.entries(filters).forEach(([key, value]) => {
+          if (value !== undefined && value !== null) {
+            params.append(key, value.toString());
+          }
+        });
+      }
+      const response = await api.get(`/return?${params.toString()}`);
+      return response.data;
+    } catch (error: any) {
+      console.error('Error getting all returns:', error);
+      throw error;
     }
-    const response = await api.get(`/return?${params.toString()}`);
-    return response.data;
   },
 
   // Get return by ID
   getReturnById: async (id: number): Promise<ApiResponse<Return>> => {
-    const response = await api.get(`/return/${id}`);
-    return response.data;
+    try {
+      const response = await api.get(`/return/${id}`);
+      return response.data;
+    } catch (error: any) {
+      console.error(`Error getting return ${id}:`, error);
+      throw error;
+    }
   },
 
   // Get returns by order ID
   getReturnsByOrderId: async (orderId: number, filters?: ReturnFilters): Promise<ApiResponse<Return[]>> => {
-    const params = new URLSearchParams();
-    if (filters) {
-      Object.entries(filters).forEach(([key, value]) => {
-        if (value !== undefined && value !== null) {
-          params.append(key, value.toString());
-        }
-      });
+    try {
+      const params = new URLSearchParams();
+      if (filters) {
+        Object.entries(filters).forEach(([key, value]) => {
+          if (value !== undefined && value !== null) {
+            params.append(key, value.toString());
+          }
+        });
+      }
+      const response = await api.get(`/return/order/${orderId}?${params.toString()}`);
+      return response.data;
+    } catch (error: any) {
+      console.error(`Error getting returns for order ${orderId}:`, error);
+      throw error;
     }
-    const response = await api.get(`/return/order/${orderId}?${params.toString()}`);
-    return response.data;
   },
 
   // Get returns by user ID
   getReturnsByUserId: async (userId: number, filters?: ReturnFilters): Promise<ApiResponse<Return[]>> => {
-    const params = new URLSearchParams();
-    if (filters) {
-      Object.entries(filters).forEach(([key, value]) => {
-        if (value !== undefined && value !== null) {
-          params.append(key, value.toString());
-        }
-      });
+    try {
+      const params = new URLSearchParams();
+      if (filters) {
+        Object.entries(filters).forEach(([key, value]) => {
+          if (value !== undefined && value !== null) {
+            params.append(key, value.toString());
+          }
+        });
+      }
+      const response = await api.get(`/return/user/${userId}?${params.toString()}`);
+      return response.data;
+    } catch (error: any) {
+      console.error(`Error getting returns for user ${userId}:`, error);
+      throw error;
     }
-    const response = await api.get(`/return/user/${userId}?${params.toString()}`);
-    return response.data;
   },
 
   // Update return (admin only)
   updateReturn: async (id: number, data: Partial<Return>): Promise<ApiResponse<Return>> => {
-    const response = await api.put(`/return/${id}`, data);
-    return response.data;
+    try {
+      const response = await api.put(`/return/${id}`, data);
+      return response.data;
+    } catch (error: any) {
+      console.error(`Error updating return ${id}:`, error);
+      throw error;
+    }
   },
 
   // Delete return (admin only)
   deleteReturn: async (id: number): Promise<ApiResponse<boolean>> => {
-    const response = await api.delete(`/return/${id}`);
-    return response.data;
+    try {
+      const response = await api.delete(`/return/${id}`);
+      return response.data;
+    } catch (error: any) {
+      console.error(`Error deleting return ${id}:`, error);
+      throw error;
+    }
   },
 
   // Get return statistics
   getReturnStats: async (): Promise<ApiResponse<ReturnStats>> => {
-    const response = await api.get(`/return/stats/overview`);
-    return response.data;
+    try {
+      const response = await api.get(`/return/stats/overview`);
+      return response.data;
+    } catch (error: any) {
+      console.error('Error getting return stats:', error);
+      throw error;
+    }
   },
 
-  // Square Refund Integration APIs
+  // Square Refund Integration APIs with enhanced error handling
   processSquareRefund: async (returnId: number, amount: number, reason?: string): Promise<ApiResponse<any>> => {
-    const response = await api.post(`/return/${returnId}/process-square-refund`, {
-      amount,
-      reason
-    });
-    return response.data;
+    try {
+      console.log('🔄 Processing Square refund:', { returnId, amount, reason });
+      
+      // Validate inputs
+      if (!returnId || returnId <= 0) {
+        throw new Error('Valid return ID is required');
+      }
+      
+      if (!amount || amount <= 0) {
+        throw new Error('Valid refund amount is required');
+      }
+
+      // Convert amount to ensure it's a number
+      const numericAmount = Number(amount);
+      if (isNaN(numericAmount)) {
+        throw new Error('Refund amount must be a valid number');
+      }
+
+      const requestData = {
+        amount: numericAmount,
+        reason: reason || `Refund for return #${returnId}`
+      };
+
+      console.log('Square refund request data:', requestData);
+      
+      const response = await api.post(`/return/${returnId}/process-square-refund`, requestData);
+      
+      console.log('✅ Square refund response:', response.data);
+      return response.data;
+    } catch (error: any) {
+      console.error('❌ Square refund API error:', error);
+      
+      // Enhanced error handling for Square API errors
+      if (error.response?.data) {
+        const errorData = error.response.data;
+        console.error('Square refund error details:', errorData);
+        
+        // Return a structured error response
+        throw {
+          ...error,
+          squareError: true,
+          errorCode: errorData.code || 'SQUARE_REFUND_ERROR',
+          message: errorData.msg || errorData.message || 'Square refund failed',
+          details: errorData.data || errorData.details || {},
+          httpStatus: error.response.status
+        };
+      }
+      
+      throw error;
+    }
   },
 
   checkSquareRefundEligibility: async (returnId: number): Promise<ApiResponse<any>> => {
-    const response = await api.get(`/return/${returnId}/square-refund-eligibility`);
-    return response.data;
+    try {
+      console.log('🔍 Checking Square refund eligibility for return:', returnId);
+      
+      if (!returnId || returnId <= 0) {
+        return {
+          success: false,
+          data: { eligible: false, reason: 'Invalid return ID' },
+          message: 'Invalid return ID provided'
+        };
+      }
+
+      const response = await api.get(`/return/${returnId}/square-refund-eligibility`);
+      console.log('Square eligibility response:', response.data);
+      
+      return response.data;
+    } catch (error: any) {
+      console.error('❌ Square eligibility check error:', error);
+      
+      if (error.response?.data) {
+        return {
+          success: false,
+          data: { 
+            eligible: false, 
+            reason: error.response.data.msg || 'Eligibility check failed',
+            error: error.response.data
+          },
+          message: error.response.data.msg || 'Failed to check eligibility'
+        };
+      }
+      
+      // Return a safe default for network errors
+      return {
+        success: false,
+        data: { 
+          eligible: false, 
+          reason: 'Network error - unable to check eligibility' 
+        },
+        message: 'Failed to check Square refund eligibility'
+      };
+    }
   },
 
   getSquareRefundDetails: async (returnId: number): Promise<ApiResponse<any>> => {
-    const response = await api.get(`/return/${returnId}/square-refund-details`);
-    return response.data;
+    try {
+      console.log('Getting Square refund details for return:', returnId);
+      
+      const response = await api.get(`/return/${returnId}/square-refund-details`);
+      console.log('Square refund details response:', response.data);
+      
+      return response.data;
+    } catch (error: any) {
+      console.error('Error getting Square refund details:', error);
+      
+      if (error.response?.data) {
+        return {
+          success: false,
+          data: {},
+          message: error.response.data.msg || 'Failed to get refund details'
+        };
+      }
+      
+      throw error;
+    }
   }
 };
 
@@ -110,46 +253,77 @@ export const returnApi = {
 export const refundApi = {
   // Create a refund
   createRefund: async (data: CreateRefundRequest): Promise<ApiResponse<Refund>> => {
-    const response = await api.post(`/refund`, data);
-    return response.data;
+    try {
+      console.log('Creating refund with data:', data);
+      const response = await api.post(`/refund`, data);
+      return response.data;
+    } catch (error: any) {
+      console.error('Error creating refund:', error);
+      throw error;
+    }
   },
 
   // Get all refunds (with filters)
   getAllRefunds: async (filters?: RefundFilters): Promise<ApiResponse<Refund[]>> => {
-    const params = new URLSearchParams();
-    if (filters) {
-      Object.entries(filters).forEach(([key, value]) => {
-        if (value !== undefined && value !== null) {
-          params.append(key, value.toString());
-        }
-      });
+    try {
+      const params = new URLSearchParams();
+      if (filters) {
+        Object.entries(filters).forEach(([key, value]) => {
+          if (value !== undefined && value !== null) {
+            params.append(key, value.toString());
+          }
+        });
+      }
+      const response = await api.get(`/refund?${params.toString()}`);
+      return response.data;
+    } catch (error: any) {
+      console.error('Error getting all refunds:', error);
+      throw error;
     }
-    const response = await api.get(`/refund?${params.toString()}`);
-    return response.data;
   },
 
   // Get refund by ID
   getRefundById: async (id: number): Promise<ApiResponse<Refund>> => {
-    const response = await api.get(`/refund/${id}`);
-    return response.data;
+    try {
+      const response = await api.get(`/refund/${id}`);
+      return response.data;
+    } catch (error: any) {
+      console.error(`Error getting refund ${id}:`, error);
+      throw error;
+    }
   },
 
   // Update refund
   updateRefund: async (id: number, data: Partial<Refund>): Promise<ApiResponse<Refund>> => {
-    const response = await api.put(`/refund/${id}`, data);
-    return response.data;
+    try {
+      const response = await api.put(`/refund/${id}`, data);
+      return response.data;
+    } catch (error: any) {
+      console.error(`Error updating refund ${id}:`, error);
+      throw error;
+    }
   },
 
   // Process refund
   processRefund: async (id: number, transactionData: any): Promise<ApiResponse<Refund>> => {
-    const response = await api.post(`/refund/${id}/process`, transactionData);
-    return response.data;
+    try {
+      const response = await api.post(`/refund/${id}/process`, transactionData);
+      return response.data;
+    } catch (error: any) {
+      console.error(`Error processing refund ${id}:`, error);
+      throw error;
+    }
   },
 
   // Get refund statistics
   getRefundStats: async (): Promise<ApiResponse<RefundStats>> => {
-    const response = await api.get(`/refund/stats/overview`);
-    return response.data;
+    try {
+      const response = await api.get(`/refund/stats/overview`);
+      return response.data;
+    } catch (error: any) {
+      console.error('Error getting refund stats:', error);
+      throw error;
+    }
   }
 };
 
@@ -157,17 +331,29 @@ export const refundApi = {
 export const orderApi = {
   // Get user's orders for return/refund purposes
   getUserOrders: async (userId: number): Promise<ApiResponse<Order[]>> => {
-    console.log('orderApi.getUserOrders called with userId:', userId);
-    console.log('Making request to:', `/order/user/${userId}`);
-    const response = await api.get(`/order/user/${userId}`);
-    console.log('orderApi.getUserOrders response:', response.data);
-    return response.data;
+    try {
+      console.log('orderApi.getUserOrders called with userId:', userId);
+      console.log('Making request to:', `/order/user/${userId}`);
+      
+      const response = await api.get(`/order/user/${userId}`);
+      console.log('orderApi.getUserOrders response:', response.data);
+      
+      return response.data;
+    } catch (error: any) {
+      console.error(`Error getting orders for user ${userId}:`, error);
+      throw error;
+    }
   },
 
   // Get order by ID
   getOrderById: async (id: number): Promise<ApiResponse<Order>> => {
-    const response = await api.get(`/order/${id}`);
-    return response.data;
+    try {
+      const response = await api.get(`/order/${id}`);
+      return response.data;
+    } catch (error: any) {
+      console.error(`Error getting order ${id}:`, error);
+      throw error;
+    }
   }
 };
 
@@ -181,19 +367,92 @@ export const squareRefundApi = {
     returnId?: number;
     orderId?: number;
   }): Promise<ApiResponse<any>> => {
-    const response = await api.post(`/payments/square/refund`, data);
-    return response.data;
+    try {
+      console.log('Processing Square refund via payment API:', data);
+      
+      // Validate required fields
+      if (!data.paymentId) {
+        throw new Error('Payment ID is required');
+      }
+      
+      if (!data.amount || data.amount <= 0) {
+        throw new Error('Valid amount is required');
+      }
+
+      const response = await api.post(`/payments/square/refund`, {
+        paymentId: data.paymentId,
+        amount: Number(data.amount),
+        reason: data.reason || 'Customer requested refund',
+        returnId: data.returnId,
+        orderId: data.orderId
+      });
+      
+      console.log('Square payment refund response:', response.data);
+      return response.data;
+    } catch (error: any) {
+      console.error('Error processing Square payment refund:', error);
+      throw error;
+    }
   },
 
   // Get Square refund status for return
   getRefundForReturn: async (returnId: number): Promise<ApiResponse<any>> => {
-    const response = await api.get(`/payments/square/refund/return/${returnId}`);
-    return response.data;
+    try {
+      const response = await api.get(`/payments/square/refund/return/${returnId}`);
+      return response.data;
+    } catch (error: any) {
+      console.error(`Error getting Square refund for return ${returnId}:`, error);
+      if (error.response?.status === 404) {
+        return {
+          success: false,
+          data: null,
+          message: 'No Square refund found for this return'
+        };
+      }
+      throw error;
+    }
   },
 
   // Get all Square refunds for user
   getUserRefunds: async (userId: number, page: number = 1, limit: number = 10): Promise<ApiResponse<any>> => {
-    const response = await api.get(`/payments/square/refunds/user/${userId}?page=${page}&limit=${limit}`);
-    return response.data;
+    try {
+      const response = await api.get(`/payments/square/refunds/user/${userId}?page=${page}&limit=${limit}`);
+      return response.data;
+    } catch (error: any) {
+      console.error(`Error getting Square refunds for user ${userId}:`, error);
+      throw error;
+    }
+  }
+};
+
+// Utility functions for Square refunds
+export const squareRefundUtils = {
+  // Validate refund amount
+  validateRefundAmount: (amount: number, maxAmount: number): { valid: boolean; error?: string } => {
+    if (!amount || amount <= 0) {
+      return { valid: false, error: 'Refund amount must be greater than 0' };
+    }
+    
+    if (amount > maxAmount) {
+      return { valid: false, error: `Refund amount cannot exceed $${maxAmount}` };
+    }
+    
+    return { valid: true };
+  },
+
+  // Format amount for display
+  formatAmount: (amount: number): string => {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD'
+    }).format(amount);
+  },
+
+  // Check if refund is eligible based on time
+  isRefundEligible: (paymentDate: string, maxDays: number = 120): boolean => {
+    const payment = new Date(paymentDate);
+    const now = new Date();
+    const daysDiff = (now.getTime() - payment.getTime()) / (1000 * 60 * 60 * 24);
+    return daysDiff <= maxDays;
   }
 };
