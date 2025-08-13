@@ -540,7 +540,6 @@ const Shop: React.FC = () => {
             className="custom-form-control"
             autoComplete="off"
           />
-          <i className="bi bi-search search-icon"></i>
           {(searchQuery || searchInput) && (
             <Button
               variant="link"
@@ -558,6 +557,7 @@ const Shop: React.FC = () => {
               <i className="bi bi-x"></i>
             </Button>
           )}
+          <i className="bi bi-search search-icon"></i>
         </div>
       </div>
 

@@ -87,7 +87,7 @@ const Cart: React.FC<CartProps> = ({
   };
 
   return (
-    <>
+    <React.Fragment>
       {cartItems.length === 0 ? (
         <div className="text-center py-5">
           <div className="mb-3">
@@ -108,98 +108,123 @@ const Cart: React.FC<CartProps> = ({
           )}
         </div>
       ) : (
-        <table className="data-table">
-          <thead>
-            <tr>
-              <th scope="col">Product Info</th>
-              <th scope="col">Quantity</th>
-              <th scope="col" colSpan={2}>
-                Price
-              </th>
-              {!showGoToShopping && <th>Action</th>}
-            </tr>
-          </thead>
-          <tbody>
-            {cartItems.map((item) => (
-              <tr key={item.id}>
-                <td>
-                  <div className="d-flex align-items-center gap-3 pro-info py-2">
-                    <img
-                      src={item.image}
-                      alt={item.name}
-                      className="img-fluid m-0"
-                      style={{ width: "60px", height: "60px", objectFit: "cover" }}
-                    />
-                    <span>{item.name}</span>
-                  </div>
-                </td>
-                <td className="align-middle">
-                  <div className="d-flex align-items-Contact Numbernter justify-content-center">
-                    <button
-                      className="cart-plus-btn"
-                      onClick={() => handleQuantityChange(item.id, "decrement")}
-                      disabled={item.quantity <= 1}
-                    >
-                      <i className="fa-solid fa-minus small"></i>
-                    </button>
-                    <span className="cart-numbering">{item.quantity}</span>
-                    <button
-                      className="cart-plus-btn"
-                      onClick={() => handleQuantityChange(item.id, "increment")}
-                    >
-                      <i className="fa-solid fa-plus small"></i>
-                    </button>
-                  </div>
-                </td>
-                <td className="align-middle">
-                  USD{" "}
-                  {(
-                    (item.price - (item.discount || 0)) *
-                    item.quantity
-                  ).toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                </td>
-                <td className="align-middle" colSpan={2}>
-                  <button
-                    className="btn text-danger"
-                    onClick={() => handleDelete(item.id)}
-                  >
-                    <Trash size={18} />
-                  </button>
-                </td>
+        <React.Fragment>
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Product Info</th>
+                <th scope="col">Quantity</th>
+                <th scope="col" colSpan={2}>
+                  Price
+                </th>
+                {!showGoToShopping && <th>Action</th>}
               </tr>
-            ))}
-            {cartItems.length > 0 && showGoToShopping && (
-              <tr className="border-0">
-                <td className="pt-5 border-0 align-middle">
-                  <button
-                    className="login-button cart w-100 py-2"
-                    onClick={handleGoToShopping}
-                  >
-                    Shop Now
+            </thead>
+            <tbody>
+              {cartItems.map((item) => (
+                <tr key={item.id}>
+                  <td>
+                    <div className="d-flex align-items-center gap-3 pro-info py-2">
+                      <img
+                        src={item.image}
+                        alt={item.name}
+                        className="img-fluid m-0"
+                        style={{ width: "60px", height: "60px", objectFit: "cover" }}
+                      />
+                      <span>{item.name}</span>
+                    </div>
+                  </td>
+                  <td className="align-middle">
+                    <div className="d-flex align-items-Contact Numbernter justify-content-center">
+                      <button
+                        className="cart-plus-btn"
+                        onClick={() => handleQuantityChange(item.id, "decrement")}
+                        disabled={item.quantity <= 1}
+                      >
+                        <i className="fa-solid fa-minus small"></i>
+                      </button>
+                      <span className="cart-numbering">{item.quantity}</span>
+                      <button
+                        className="cart-plus-btn"
+                        onClick={() => handleQuantityChange(item.id, "increment")}
+                      >
+                        <i className="fa-solid fa-plus small"></i>
+                      </button>
+                    </div>
+                  </td>
+                  <td className="align-middle">
+                    USD{" "}
+                    {(
+                      (item.price - (item.discount || 0)) *
+                      item.quantity
+                    ).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                  </td>
+                  <td className="align-middle" colSpan={2}>
+                    <button
+                      className="btn text-danger"
+                      onClick={() => handleDelete(item.id)}
+                    >
+                      <Trash size={18} />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+              {cartItems.length > 0 && showGoToShopping && (
+                <tr className="border-0">
+                  <td className="pt-5 border-0 align-middle">
+                    <button
+                      className="login-button cart w-100 py-2"
+                      onClick={handleGoToShopping}
+                    >
+                      Shop Now
+                    </button>
+                  </td>
+                  <td className="pt-5 border-0 align-middle">
+                    <span className="ms-2">{cartItems.length} Items</span>
+                  </td>
+                  <td className="pt-5 border-0 align-middle" colSpan={2}>
+                    <span>
+                      Rs
+                      {cartItems
+                        .reduce(
+                          (total, item) =>
+                            total +
+                            (item.price - (item.discount || 0)) * item.quantity,
+                          0
+                        )
+                        .toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                    </span>
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+          {/* Coupon and Update Panel */}
+          <div className="mt-4 p-3 border rounded bg-light">
+            <div className="row align-items-center">
+              <div className="col-md-6">
+                <div className="d-flex gap-2">
+                  <input
+                    type="text"
+                    className="form-control"
+                    placeholder="Enter coupon code"
+                    style={{ maxWidth: "200px" }}
+                  />
+                  <button className="btn btn-outline-primary">
+                    Apply Coupon
                   </button>
-                </td>
-                <td className="pt-5 border-0 align-middle">
-                  <span className="ms-2">{cartItems.length} Items</span>
-                </td>
-                <td className="pt-5 border-0 align-middle" colSpan={2}>
-                  <span>
-                    Rs
-                    {cartItems
-                      .reduce(
-                        (total, item) =>
-                          total +
-                          (item.price - (item.discount || 0)) * item.quantity,
-                        0
-                      )
-                      .toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                  </span>
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+                </div>
+              </div>
+              <div className="col-md-6 text-md-end mt-2 mt-md-0">
+                <button className="btn btn-secondary">
+                  Update Cart
+                </button>
+              </div>
+            </div>
+          </div>
+        </React.Fragment>
       )}
-    </>
+    </React.Fragment>
   );
 };
 

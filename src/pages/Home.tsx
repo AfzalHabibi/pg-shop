@@ -469,7 +469,7 @@ const Landing: React.FC = () => {
         <div className="container">
           <div className="text-center mb-5">
             <h2 className="display-5 fw-bold mb-3">Featured Products</h2>
-            <p className="lead custom-text-primary">Handpicked selection of our finest spices and herbs</p>
+            <p className="lead custom-text-primary">Handpicked selection of our finest Apparels and Sages</p>
           </div>
 
           {/* Product Carousel */}
@@ -996,7 +996,7 @@ const Landing: React.FC = () => {
                     src={`/images/${img}`}
                     alt={`pic-${idx + 1}`}
                     className="img-fluid w-100"
-                    style={{ aspectRatio: '1/1', objectFit: 'cover' }}
+                    style={{ aspectRatio: '1/1', objectFit: 'contain' }}
                   />
                   <div className="position-absolute top-0 start-0 w-100 h-100 bg-dark bg-opacity-25 opacity-0 hover-opacity-100 d-flex align-items-center justify-content-center transition-all">
                     <i className="bi bi-instagram text-white fs-3"></i>
