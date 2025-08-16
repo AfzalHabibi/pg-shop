@@ -358,7 +358,7 @@ const Landing: React.FC = () => {
                   src={`/images/${slide.image}`}
                   className="d-block w-100"
                   alt={`Slide ${index + 1}`}
-                  style={{ height: '100vh', objectFit: 'cover' }}
+                  style={{ objectFit: 'cover' }}
                 />
                 {/* Enhanced overlay */}
                 <div className="position-absolute top-0 start-0 w-100 h-100"
@@ -367,8 +367,8 @@ const Landing: React.FC = () => {
               </div>
 
               {/* Dynamic Caption Overlay */}
-              <div className="position-absolute top-50 start-0 translate-middle-y ps-5 text-white"
-                    style={{ zIndex: 10, marginLeft: "10%", maxWidth: '600px' }}>
+              <div className="position-absolute top-50 start-0 translate-middle-y ps-5 text-white hero-caption"
+                    style={{ zIndex: 10, maxWidth: '600px' }}>
                 <div className={`animate__animated ${index === currentSlide ? 'animate__fadeInUp' : ''}`}>
                   <h1 className="display-4 fw-bold mb-4 lh-1 text-white">
                     {slide.title}
@@ -396,7 +396,6 @@ const Landing: React.FC = () => {
           type="button"
           data-bs-target="#carouselExampleIndicators"
           data-bs-slide="prev"
-          style={{ width: '5%' }}
         >
           <div className="bg-white bg-opacity-25 rounded-circle p-3 hover-lift">
             <span className="carousel-control-prev-icon" aria-hidden="true"></span>
@@ -409,7 +408,6 @@ const Landing: React.FC = () => {
           type="button"
           data-bs-target="#carouselExampleIndicators"
           data-bs-slide="next"
-          style={{ width: '5%' }}
         >
           <div className="bg-white bg-opacity-25 rounded-circle p-3 hover-lift">
             <span className="carousel-control-next-icon" aria-hidden="true"></span>
