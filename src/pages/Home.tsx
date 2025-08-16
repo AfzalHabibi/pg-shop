@@ -878,7 +878,7 @@ const Landing: React.FC = () => {
       </section>
 
       {/* Enhanced Shop Section */}
-      {/* <section className="shop-section py-5">
+      <section className="shop-section py-5">
         <div className="container-fluid p-0">
           <div className="row g-0 shadow-lg rounded-3 overflow-hidden mx-3">
             <div className="col-lg-4">
@@ -919,7 +919,7 @@ const Landing: React.FC = () => {
             </div>
           </div>
         </div>
-      </section> */}
+      </section>
 
       
 
