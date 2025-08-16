@@ -886,7 +886,7 @@ const Landing: React.FC = () => {
                 src="/images/h4-img5.png"
                 alt="Left Image"
                 className="img-fluid w-100 h-100"
-                style={{ objectFit: 'cover', minHeight: '400px' }}
+                style={{ objectFit: 'fill', minHeight: '400px' }}
               />
             </div>
             <div className="col-lg-4 d-flex align-items-center justify-content-center text-center text-white"
