@@ -160,7 +160,7 @@ const Header: React.FC = () => {
             type="button"
             onClick={() => setIsMenuOpen((prev) => !prev)}
           >
-            <span className="navbar-toggler-icon"></span>
+            <i className={`bi ${isMenuOpen ? "bi-x-lg" : "bi-list"}`}></i>
           </button>
 
           <div
@@ -205,8 +205,9 @@ const Header: React.FC = () => {
               </Link>
             </div>
 
-            <div className="navbar-nav ms-auto d-flex align-items-center gap-3">
-              <div className="position-relative">
+            <div className="navbar-nav ms-auto d-flex align-items-center gap-3 shopping-icons">
+              <div className="shopping-items d-flex align-items-center gap-3">
+                <div className="position-relative">
                 <button
                   onClick={handleWishlistClick}
                   className="nav-link bg-transparent border-0"
@@ -260,6 +261,7 @@ const Header: React.FC = () => {
                     }`}
                 />
               </button> */}
+              </div>
 
               <li className="nav-item">
                 {isAuthenticated ? (
@@ -273,7 +275,7 @@ const Header: React.FC = () => {
                       />
                     </Link>
                     <Link
-                      className="nav-link"
+                      className="nav-link login-btn"
                       to="/auth/login"
                       onClick={logout}
                     >
@@ -281,7 +283,7 @@ const Header: React.FC = () => {
                     </Link>
                   </div>
                 ) : (
-                  <Link className="nav-link" to="/auth/login">
+                  <Link className="nav-link login-btn" to="/auth/login">
                     <i className="fa fa-user"></i>
                     {/* Login */}
                   </Link>
