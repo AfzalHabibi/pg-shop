@@ -252,10 +252,8 @@ export const fetchUserOrders = createAsyncThunk(
   'returnRefund/fetchUserOrders',
   async (userId: number, { rejectWithValue }) => {
     try {
-      console.log('fetchUserOrders called with userId:', userId);
       // Use direct API call like in orderSlice
       const response = await api.get(`/order/user/${userId}`);
-      console.log('fetchUserOrders response:', response.data);
       
       // Handle response format like in orderSlice
       if (response.data?.data?.orders) {

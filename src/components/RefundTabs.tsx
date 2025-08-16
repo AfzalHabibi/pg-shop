@@ -70,7 +70,6 @@ const OrderSelection = ({
     (state: RootState) => state.returnRefund
   );
 
-  console.log("RefundTabs OrderSelection - Orders available:", userOrders?.length || 0);
 
   const isNextDisabled = !selectedOrder;
 

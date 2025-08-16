@@ -36,9 +36,7 @@ const returnRefundApi = {
   // Create a return request
   createReturn: async (data: CreateReturnRequest): Promise<ApiResponse<Return>> => {
     try {
-      console.log('Creating return with data:', data);
       const response = await api.post(`/return`, data);
-      console.log('Create return response:', response.data);
       return response.data;
     } catch (error: any) {
       console.error('Error creating return:', error);
@@ -150,7 +148,6 @@ const returnRefundApi = {
   // Square Refund Integration APIs with enhanced error handling
   processSquareRefund: async (returnId: number, amount?: number, reason?: string): Promise<ApiResponse<any>> => {
     try {
-      console.log('🔄 Processing Square refund:', { returnId, amount, reason });
       
       // Validate inputs
       if (!returnId || returnId <= 0) {
@@ -159,7 +156,6 @@ const returnRefundApi = {
 
       // If no amount provided, first check eligibility to get the available amount
       if (!amount || amount <= 0) {
-        console.log('📋 No amount provided, checking eligibility first...');
         const eligibilityResult = await returnRefundApi.checkSquareRefundEligibility(returnId);
         
         if (!eligibilityResult.success || !eligibilityResult.data?.eligible) {
@@ -168,7 +164,6 @@ const returnRefundApi = {
         
         // Use the available amount from eligibility check
         amount = eligibilityResult.data.amount;
-        console.log(`✅ Using available refund amount: $${amount}`);
       }
 
       // Convert amount to ensure it's a number
@@ -182,19 +177,15 @@ const returnRefundApi = {
         reason: reason || `Refund for return #${returnId}`
       };
 
-      console.log('Square refund request data:', requestData);
       
       const response = await api.post(`/return/${returnId}/process-square-refund`, requestData);
       
-      console.log('✅ Square refund response:', response.data);
       return response.data;
     } catch (error: any) {
-      console.error('❌ Square refund API error:', error);
       
       // Enhanced error handling for Square API errors
       if (error.response?.data) {
         const errorData = error.response.data;
-        console.error('Square refund error details:', errorData);
         
         // Extract specific error information
         const errorMessage = errorData.msg || errorData.message || 'Square refund failed';
@@ -229,7 +220,6 @@ const returnRefundApi = {
 
   checkSquareRefundEligibility: async (returnId: number): Promise<ApiResponse<any>> => {
     try {
-      console.log('🔍 Checking Square refund eligibility for return:', returnId);
       
       if (!returnId || returnId <= 0) {
         return {
@@ -240,7 +230,6 @@ const returnRefundApi = {
       }
 
       const response = await api.get(`/return/${returnId}/square-refund-eligibility`);
-      console.log('Square eligibility response:', response.data);
       
       // Enhanced handling for fully refunded payments
       if (response.data.success && !response.data.data.eligible) {
@@ -296,10 +285,8 @@ const returnRefundApi = {
 
   getSquareRefundDetails: async (returnId: number): Promise<ApiResponse<any>> => {
     try {
-      console.log('Getting Square refund details for return:', returnId);
       
       const response = await api.get(`/return/${returnId}/square-refund-details`);
-      console.log('Square refund details response:', response.data);
       
       return response.data;
     } catch (error: any) {
@@ -323,7 +310,6 @@ export const refundApi = {
   // Create a refund
   createRefund: async (data: CreateRefundRequest): Promise<ApiResponse<Refund>> => {
     try {
-      console.log('Creating refund with data:', data);
       const response = await api.post(`/refund`, data);
       return response.data;
     } catch (error: any) {
@@ -401,11 +387,8 @@ export const orderApi = {
   // Get user's orders for return/refund purposes
   getUserOrders: async (userId: number): Promise<ApiResponse<Order[]>> => {
     try {
-      console.log('orderApi.getUserOrders called with userId:', userId);
-      console.log('Making request to:', `/order/user/${userId}`);
       
       const response = await api.get(`/order/user/${userId}`);
-      console.log('orderApi.getUserOrders response:', response.data);
       
       return response.data;
     } catch (error: any) {
@@ -437,7 +420,6 @@ export const squareRefundApi = {
     orderId?: number;
   }): Promise<ApiResponse<any>> => {
     try {
-      console.log('Processing Square refund via payment API:', data);
       
       // Validate required fields
       if (!data.paymentId) {
@@ -456,7 +438,6 @@ export const squareRefundApi = {
         orderId: data.orderId
       });
       
-      console.log('Square payment refund response:', response.data);
       return response.data;
     } catch (error: any) {
       console.error('Error processing Square payment refund:', error);

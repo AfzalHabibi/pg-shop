@@ -99,7 +99,6 @@ const Landing: React.FC = () => {
       setWindowWidth(window.innerWidth);
       // Reset to first slide on resize to prevent layout issues
       setCurrentProductSlide(0);
-      console.log('Window resized to:', window.innerWidth);
     };
 
     window.addEventListener('resize', handleResize);
@@ -126,7 +125,7 @@ const Landing: React.FC = () => {
     
     const timer = setInterval(() => {
       if (!isTransitioning) {
-        setCurrentProductSlide(prev => prev >= maxSlides - 1 ? 0 : prev + 1);
+        setCurrentProductSlide(prev => Math.min(prev + 1, maxSlides - 1));
       }
     }, 4000); // Increased interval for better UX
     
@@ -136,25 +135,18 @@ const Landing: React.FC = () => {
   // Helper function to get items per slide based on screen size
   const getItemsPerSlide = () => {
     const width = windowWidth;
-    console.log('Current window width:', width);
-    
     if (width < 576) {
-      console.log('Returning 2 items (xs)');
       return 2; // xs
     }
     if (width < 768) {
-      console.log('Returning 2 items (sm)');
-      return 2; // sm
+      return 3; // sm
     }
     if (width < 992) {
-      console.log('Returning 4 items (md)');
       return 4; // md
     }
     if (width < 1200) {
-      console.log('Returning 4 items (lg)');
       return 4; // lg
     }
-    console.log('Returning 5 items (xl)');
     return 5; // xl and above
   };
 
@@ -171,60 +163,22 @@ const Landing: React.FC = () => {
     return featuredProducts.length - itemsPerSlide + 1;
   };
 
-  // Helper function to get visible products for current slide (ensuring full sets)
-  const getVisibleProducts = () => {
-    if (!featuredProducts || featuredProducts.length === 0) return [];
-    
-    const itemsPerSlide = getItemsPerSlide();
-    const startIndex = currentProductSlide;
-    
-    // Always ensure we show exactly itemsPerSlide items
-    // If we're near the end, adjust to show the last full set
-    const maxStartIndex = Math.max(0, featuredProducts.length - itemsPerSlide);
-    const adjustedStartIndex = Math.min(startIndex, maxStartIndex);
-    
-    return featuredProducts.slice(adjustedStartIndex, adjustedStartIndex + itemsPerSlide);
-  };
-
   // Navigation functions with smooth transitions (one-by-one movement)
   const handlePrevSlide = () => {
-    if (isTransitioning) return;
+    if (isTransitioning || currentProductSlide === 0) return;
     
     setIsTransitioning(true);
-    const maxSlides = getMaxSlides();
-    
-    // Move one step back, ensuring we don't go below 0
-    setCurrentProductSlide(prev => {
-      const newSlide = prev <= 0 ? maxSlides - 1 : prev - 1;
-      console.log('Prev slide:', prev, '->', newSlide, 'maxSlides:', maxSlides);
-      return newSlide;
-    });
+    setCurrentProductSlide(prev => Math.max(prev - 1, 0));
     
     setTimeout(() => setIsTransitioning(false), 600);
   };
 
   const handleNextSlide = () => {
-    if (isTransitioning) return;
-    
-    setIsTransitioning(true);
     const maxSlides = getMaxSlides();
-    
-    // Move one step forward, ensuring we don't exceed maxSlides
-    setCurrentProductSlide(prev => {
-      const newSlide = prev >= maxSlides - 1 ? 0 : prev + 1;
-      console.log('Next slide:', prev, '->', newSlide, 'maxSlides:', maxSlides);
-      return newSlide;
-    });
-    
-    setTimeout(() => setIsTransitioning(false), 600);
-  };
-
-  // Handle slide change with smooth transition
-  const handleSlideChange = (slideIndex: number) => {
-    if (slideIndex === currentProductSlide || isTransitioning) return;
+    if (isTransitioning || currentProductSlide >= maxSlides - 1) return;
     
     setIsTransitioning(true);
-    setCurrentProductSlide(slideIndex);
+    setCurrentProductSlide(prev => Math.min(prev + 1, maxSlides - 1));
     
     setTimeout(() => setIsTransitioning(false), 600);
   };
@@ -509,21 +463,18 @@ const Landing: React.FC = () => {
                   className="carousel-track"
                   style={{
                     transform: `translateX(-${currentProductSlide * (100 / getItemsPerSlide())}%)`,
-                    width: `${featuredProducts.length * (100 / getItemsPerSlide())}%`,
+                    // width: `${featuredProducts.length * (100 / getItemsPerSlide())}%`,
+                    width: `100%`,
                     transition: isTransitioning ? 'transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94)' : 'none'
                   }}
                 >
-                  {featuredProducts.map((product, index) => {
-                    const itemsPerSlide = getItemsPerSlide();
-                    const slideWidth = 100 / featuredProducts.length; // Each item takes equal space in the total width
-                    
-                    return (
+                  {featuredProducts.map((product, index) => (
                       <div 
                         className="product-slide" 
                         key={`product-${product.id}-${index}`}
                         style={{ 
-                          width: `${slideWidth}%`,
-                          minWidth: `${slideWidth}%`,
+                          width: `${100 / getItemsPerSlide()}%`,
+                          minWidth: `${100 / getItemsPerSlide()}%`,
                           flexShrink: 0
                         }}
                       >
@@ -575,8 +526,7 @@ const Landing: React.FC = () => {
                           </div>
                         </div>
                       </div>
-                    );
-                  })}
+                    ))}
                 </div>
               ) : (
                 <div className="text-center py-5">
@@ -592,7 +542,7 @@ const Landing: React.FC = () => {
                   className="carousel-control carousel-control-prev"
                   type="button"
                   onClick={handlePrevSlide}
-                  disabled={isTransitioning}
+                  disabled={isTransitioning || currentProductSlide === 0}
                 >
                   <div className="control-icon">
                     <i className="bi bi-chevron-left"></i>
@@ -603,7 +553,7 @@ const Landing: React.FC = () => {
                   className="carousel-control carousel-control-next"
                   type="button"
                   onClick={handleNextSlide}
-                  disabled={isTransitioning}
+                  disabled={isTransitioning || currentProductSlide >= getMaxSlides() - 1}
                 >
                   <div className="control-icon">
                     <i className="bi bi-chevron-right"></i>
@@ -611,21 +561,6 @@ const Landing: React.FC = () => {
                 </button>
               </>
             )}
-
-            {/* Carousel Indicators */}
-            {/* {featuredProducts && getMaxSlides() > 1 && (
-              <div className="carousel-indicators">
-                {Array.from({ length: getMaxSlides() }).map((_, index) => (
-                  <button
-                    key={index}
-                    type="button"
-                    className={`indicator ${index === currentProductSlide ? "active" : ""}`}
-                    onClick={() => handleSlideChange(index)}
-                    disabled={isTransitioning}
-                  />
-                ))}
-              </div>
-            )} */}
           </div>
         </div>
       </section>
@@ -1012,3 +947,5 @@ const Landing: React.FC = () => {
 };
 
 export default Landing;
+
+

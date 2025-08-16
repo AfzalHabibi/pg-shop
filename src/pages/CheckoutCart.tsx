@@ -205,7 +205,6 @@ const CheckoutCart: React.FC = () => {
       try {
         const response = await createOrderInDatabase("")
         setCurrentOrderId(response.id)
-        console.log("Order created:", response.id)
         
         setActiveStep("payment")
         setButtonText("Place Order")
@@ -280,7 +279,6 @@ const CheckoutCart: React.FC = () => {
 
       // You might need to create an updateOrder action in your Redux slice
       // For now, we'll use the existing order ID
-      console.log("Order updated with payment reference:", currentOrderId)
 
       // Upload payment image if provided
       const paymentImage = paymentData.get("paymentImage") as File
@@ -292,7 +290,6 @@ const CheckoutCart: React.FC = () => {
             "Content-Type": "multipart/form-data",
           },
         })
-        console.log("Payment image uploaded successfully.")
       }
 
       setShowPopup(true)
@@ -308,7 +305,6 @@ const CheckoutCart: React.FC = () => {
 
   const onSquarePaymentSuccess = async (paymentResult: any) => {
     try {
-      console.log("✅ Square payment successful:", paymentResult)
       if (!currentOrderId) {
         throw new Error("Order ID not found")
       }
@@ -319,7 +315,6 @@ const CheckoutCart: React.FC = () => {
         status: "PAID"
       }
 
-      console.log("Order updated with Square payment:", currentOrderId)
 
       setShowPopup(true)
       setActiveStep("cart")

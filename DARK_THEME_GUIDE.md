@@ -453,7 +453,6 @@ Only use `.dark-theme` prefixes when you need different styling beyond color var
 2. **Add theme indicator:**
    ```tsx
    const { theme } = useTheme();
-   console.log('Current theme:', theme);
    ```
 
 3. **Verify theme class application:**

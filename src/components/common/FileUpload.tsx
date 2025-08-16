@@ -131,9 +131,7 @@ const FileUpload: React.FC<FileUploadProps> = (props) => {
         if (mediaId) {
           await removeImageFromBackend(imageToRemove, mediaId);
         } else {
-          console.log(
-            "No media ID found for image, removing from local state only"
-          );
+         
         }
       }
 
@@ -160,12 +158,7 @@ const FileUpload: React.FC<FileUploadProps> = (props) => {
 
   const removeImageFromBackend = async (imageUrl: string, mediaId: number) => {
     try {
-      console.log(
-        "Removing image from backend:",
-        imageUrl,
-        "Media ID:",
-        mediaId
-      );
+     
 
       const response = await api.delete(`/media/delete/${mediaId}`);
       if (response.data.success) {

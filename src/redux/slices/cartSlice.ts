@@ -62,7 +62,6 @@ const cartSlice = createSlice({
       if (cartItems) {
         state.items = [];
         state.items = JSON.parse(cartItems);
-        console.log(JSON.parse(cartItems));
       }
     },
   },

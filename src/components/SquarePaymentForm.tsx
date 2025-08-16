@@ -80,7 +80,6 @@ const SquarePaymentForm: React.FC<SquarePaymentFormProps> = ({
       : "https://sandbox.web.squarecdn.com/v1/square.js"
     script.async = true
     script.onload = () => {
-      console.log("✅ Square.js loaded successfully")
       setIsSquareLoaded(true)
     }
     script.onerror = () => {
@@ -99,10 +98,6 @@ const SquarePaymentForm: React.FC<SquarePaymentFormProps> = ({
     }
 
     try {
-      console.log("🔧 Initializing Square Payment Form...")
-      console.log("Application ID:", SQUARE_APPLICATION_ID)
-      console.log("Location ID:", SQUARE_LOCATION_ID)
-
       const payments = window.Square.payments(SQUARE_APPLICATION_ID, SQUARE_LOCATION_ID)
       const card = await payments.card()
 
@@ -110,7 +105,6 @@ const SquarePaymentForm: React.FC<SquarePaymentFormProps> = ({
         await card.attach(cardContainerRef.current)
         cardInstanceRef.current = card // Store locally instead of Redux
         dispatch(setSquareInitialized(true))
-        console.log("✅ Square Payment Form initialized successfully")
       }
     } catch (e) {
       console.error("❌ Failed to initialize Square Payment Form:", e)
@@ -135,15 +129,13 @@ const SquarePaymentForm: React.FC<SquarePaymentFormProps> = ({
     setLocalError("")
 
     try {
-      console.log("💳 Starting payment tokenization...")
 
       // Tokenize the card using local ref
       const result = await cardInstanceRef.current.tokenize()
 
       // Rest of the payment logic remains the same
       if (result.status === "OK") {
-        console.log("✅ Card tokenized successfully")
-        console.log("Token:", result.token)
+      
 
         // Create payment with backend
         const paymentData = {
@@ -165,12 +157,10 @@ const SquarePaymentForm: React.FC<SquarePaymentFormProps> = ({
           ],
         }
 
-        console.log("📤 Sending payment request:", paymentData)
 
         const paymentResult = await dispatch(createSquarePayment(paymentData)).unwrap()
 
         if (paymentResult.success) {
-          console.log("✅ Payment successful:", paymentResult)
           onPaymentSuccess(paymentResult)
         } else {
           const errorMsg = paymentResult.error || "Payment failed. Please try again."

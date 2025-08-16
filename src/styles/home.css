@@ -163,14 +163,6 @@
   opacity: 1;
 }
 
-.carousel-control-prev {
-  left: 15px;
-}
-
-.carousel-control-next {
-  right: 15px;
-}
-
 .carousel-control:disabled {
   opacity: 0.3 !important;
   cursor: not-allowed;
@@ -343,7 +335,9 @@
   --total-items: 10; /* This should be set dynamically via JS if needed */
   --items-per-slide: 5; /* Default for XL screens */
 }
-
+#featuredProductsCarousel{
+  position: relative;
+}
 /* Ultra-specific selectors to override any Bootstrap classes */
 #featuredProductsCarousel .product-carousel-container .products-grid .home-feature-card {
   flex: 0 0 auto;
@@ -868,8 +862,16 @@ button:focus {
 .carousel-control-prev,
 .carousel-control-next {
   width: 5% !important;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
 }
-
+.carousel-control-prev{
+  left: -10px;
+}
+.carousel-control-next{
+  right: -10px;
+}
 .carousel-control-prev:hover div,
 .carousel-control-next:hover div {
   background-color: rgba(255, 255, 255, 0.4) !important;

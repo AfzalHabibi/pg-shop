@@ -625,7 +625,6 @@ const Profile: React.FC = () => {
 
   const handleLogout = () => {
     // Add your logout logic here
-    console.log("Logout clicked");
   };
 
   if (loading) {

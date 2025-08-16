@@ -74,14 +74,12 @@ const OrderSelection = ({
     (state: RootState) => state.returnRefund
   );
 
-  console.log("OrderSelection - Orders available:", userOrders?.length || 0);
 
   const isNextDisabled = !selectedOrder;
 
   const handleOrderSelect = (orderId: string) => {
     setSelectedOrder(orderId);
     // Note: We'll find the order in handleSubmitReturn instead of storing it in Redux
-    console.log("Order selected with ID:", orderId);
   };
 
   if (ordersLoading) {
@@ -766,7 +764,6 @@ const ReturnTabs = () => {
   
   // Wrapper to log what's being set as selectedOrder
   const safeSetSelectedOrder = (order: string | null) => {
-    console.log("safeSetSelectedOrder called with:", order, typeof order);
     if (typeof order === 'object' && order !== null) {
       console.error("WARNING: selectedOrder is being set to an object instead of string!");
       console.trace();
@@ -793,7 +790,6 @@ const ReturnTabs = () => {
   // Safety check: ensure userOrders is an array
   const ordersArray = Array.isArray(userOrders) ? userOrders : [];
   
-  console.log("ReturnTabs - Orders loaded:", ordersArray.length);
 
   // Mock user data - replace with actual user data from your auth system
   const mockUser = { id: 1 };
@@ -829,27 +825,14 @@ const ReturnTabs = () => {
   };
 
   const handleSubmitReturn = async () => {
-    // Get the selected order either from Redux state or find it by ID
-    console.log("handleSubmitReturn - Debug data:", {
-      selectedOrderFromState,
-      selectedOrder,
-      selectedOrderType: typeof selectedOrder,
-      userOrders: userOrders.length,
-      userOrdersStructure: userOrders.map(o => ({ id: o.id, type: typeof o.id, orderNumber: o.orderNumber })),
-      mockUserId: mockUser?.id,
-      condition,
-      mainReasons,
-      deliveryOption
-    });
+ 
 
     let orderToReturn;
     if (selectedOrderFromState) {
       orderToReturn = selectedOrderFromState;
-      console.log("Using selectedOrderFromState:", orderToReturn);
     } else if (selectedOrder) {
       // selectedOrder should be a string (order ID), find the order in userOrders
       orderToReturn = userOrders.find(o => o.id.toString() === selectedOrder.toString());
-      console.log("Searching for order with ID:", selectedOrder, "Found:", orderToReturn);
     }
     
     if (!orderToReturn || !mockUser?.id || !condition || mainReasons.length === 0 || !deliveryOption || !refundChoice) {
@@ -891,7 +874,6 @@ const ReturnTabs = () => {
       returnShippingMethod: deliveryOption,
       condition: condition,
       items: orderToReturn.items.map(item => {
-        console.log("Processing item:", item);
         return {
           orderItemId: item.id,
           variantId: item.variant?.id || undefined,
@@ -904,11 +886,9 @@ const ReturnTabs = () => {
       })
     };
 
-    console.log("Submitting return request:", returnData);
 
     try {
       const result = await dispatch(createReturn(returnData)).unwrap();
-      console.log("Return request created successfully:", result);
       
       // Show success message for return creation
       if (refundChoice !== 'original_payment') {
@@ -918,7 +898,6 @@ const ReturnTabs = () => {
       // Check if user selected original payment refund and process Square refund
       if (refundChoice === 'original_payment' && result) {
         try {
-          console.log("Processing Square refund for return:", result.id);
           
           // Import Square refund API
           const { returnApi } = await import("../api/returnRefundApi");
@@ -931,11 +910,7 @@ const ReturnTabs = () => {
             const availableAmount = eligibilityResult.data.amount || eligibilityResult.data.details?.availableForRefund;
             const requestedAmount = orderToReturn.totalAmount || 0;
             
-            console.log("Refund amount calculation:", {
-              requestedAmount,
-              availableAmount,
-              willUseAmount: availableAmount || requestedAmount
-            });
+           
             
             // Process Square refund with the available amount (don't pass specific amount)
             const squareRefundResult = await returnApi.processSquareRefund(
@@ -945,7 +920,6 @@ const ReturnTabs = () => {
             );
             
             if (squareRefundResult.success) {
-              console.log("Square refund processed successfully:", squareRefundResult.data);
               toast.success("Return created and refund processed successfully!");
               // Success modal will show with refund confirmation
             } else {
