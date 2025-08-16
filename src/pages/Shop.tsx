@@ -55,6 +55,10 @@ const Shop: React.FC = () => {
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [showMobileFilters, setShowMobileFilters] = useState(false);
 
+  // Expand/collapse states for filters
+  const [showAllCategories, setShowAllCategories] = useState(false);
+  const [showAllBrands, setShowAllBrands] = useState(false);
+
   // Calculate dynamic price range from all products
   const priceRange = useMemo(() => {
     if (!products || products.length === 0) return { min: 0, max: 1000 };
@@ -524,12 +528,12 @@ const Shop: React.FC = () => {
               // Maintain focus by preventing unnecessary re-renders
               const newValue = e.target.value;
               setSearchInput(newValue);
-              
+
               // Clear any existing timeout
               if (searchDebounceRef.current) {
                 clearTimeout(searchDebounceRef.current);
               }
-              
+
               // Set a new timeout to update the search query
               searchDebounceRef.current = setTimeout(() => {
                 setSearchQuery(newValue);
@@ -574,7 +578,7 @@ const Shop: React.FC = () => {
             onChange={() => handleCategoryChange(null)}
             className="modern-checkbox"
           />
-          {availableCategories.map((category) => (
+          {availableCategories.slice(0, showAllCategories ? availableCategories.length : 5).map((category) => (
             <div key={category.id} className="category-item">
               <Form.Check
                 type="radio"
@@ -617,6 +621,17 @@ const Shop: React.FC = () => {
               )}
             </div>
           ))}
+          {availableCategories.length > 5 && (
+            <Button
+              variant="link"
+              size="sm"
+              className="filter-toggle-btn mt-2 p-0"
+              onClick={() => setShowAllCategories(!showAllCategories)}
+            >
+              <i className={`bi bi-chevron-${showAllCategories ? 'up' : 'down'} me-1`}></i>
+              {showAllCategories ? 'Show Less' : `Show All (${availableCategories.length})`}
+            </Button>
+          )}
         </div>
       </div>
 
@@ -634,7 +649,7 @@ const Shop: React.FC = () => {
               onChange={() => handleBrandChange(null)}
               className="modern-checkbox"
             />
-            {availableBrands.map((brand) => (
+            {availableBrands.slice(0, showAllBrands ? availableBrands.length : 5).map((brand) => (
               <Form.Check
                 key={brand.id}
                 type="radio"
@@ -653,6 +668,17 @@ const Shop: React.FC = () => {
                 className="modern-checkbox"
               />
             ))}
+            {availableBrands.length > 5 && (
+              <Button
+                variant="link"
+                size="sm"
+                className="filter-toggle-btn mt-2 p-0"
+                onClick={() => setShowAllBrands(!showAllBrands)}
+              >
+                <i className={`bi bi-chevron-${showAllBrands ? 'up' : 'down'} me-1`}></i>
+                {showAllBrands ? 'Show Less' : `Show All (${availableBrands.length})`}
+              </Button>
+            )}
           </div>
         </div>
       )}
@@ -699,7 +725,15 @@ const Shop: React.FC = () => {
           </Button>
         </div>
       </div>
-
+      {/* Clear Filters */}
+      {(selectedCategoryId || selectedSubCategoryId || selectedBrandId || searchQuery) && (
+        <div className="filter-section">
+          <Button variant="outline-danger" onClick={resetFilters} className="w-100">
+            <i className="bi bi-x-circle me-2"></i>
+            Clear All Filters
+          </Button>
+        </div>
+      )}
       {/* Featured Products */}
       {featuredProducts.length > 0 && (
         <div className="filter-section">
@@ -739,15 +773,7 @@ const Shop: React.FC = () => {
         </div>
       )}
 
-      {/* Clear Filters */}
-      {(selectedCategoryId || selectedSubCategoryId || selectedBrandId || searchQuery) && (
-        <div className="filter-section">
-          <Button variant="outline-danger" onClick={resetFilters} className="w-100">
-            <i className="bi bi-x-circle me-2"></i>
-            Clear All Filters
-          </Button>
-        </div>
-      )}
+
     </div>
   );
 
@@ -964,8 +990,8 @@ const Shop: React.FC = () => {
                       bestVariant?.originalPrice && bestVariant.originalPrice > (bestVariant.price || 0);
                     const discountPercent = hasDiscount
                       ? Math.round(
-                          ((bestVariant.originalPrice! - (bestVariant.price || 0)) / bestVariant.originalPrice!) * 100
-                        )
+                        ((bestVariant.originalPrice! - (bestVariant.price || 0)) / bestVariant.originalPrice!) * 100
+                      )
                       : 0;
 
                     if (viewMode === "list") {
@@ -1048,9 +1074,8 @@ const Shop: React.FC = () => {
                                       onClick={() => handleWishlist(product)}
                                     >
                                       <i
-                                        className={`bi ${
-                                          bestVariant && isInWishlist(bestVariant.id) ? "bi-heart-fill text-danger" : "bi-heart"
-                                        }`}
+                                        className={`bi ${bestVariant && isInWishlist(bestVariant.id) ? "bi-heart-fill text-danger" : "bi-heart"
+                                          }`}
                                       ></i>
                                     </Button>
                                     <Button
@@ -1133,11 +1158,10 @@ const Shop: React.FC = () => {
                                   }}
                                 >
                                   <i
-                                    className={`bi ${
-                                      bestVariant && isInWishlist(bestVariant.id)
+                                    className={`bi ${bestVariant && isInWishlist(bestVariant.id)
                                         ? "bi-heart-fill text-danger"
                                         : "bi-heart"
-                                    }`}
+                                      }`}
                                   ></i>
                                 </Button>
                                 <Button
