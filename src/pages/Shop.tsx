@@ -1196,7 +1196,7 @@ const Shop: React.FC = () => {
                                     <p className="custom-text-primary small mb-0">{bestVariant.name}</p>
                                   )}
                                 </div>
-                                <div className="text-end">
+                                <div className="text-end" style={{ minWidth: "100px" }}>
                                   <div className="product-price fw-bold custom-text-primary">{getProductPrice(product)}</div>
                                   {hasDiscount && (
                                     <div className="custom-text-primary small text-decoration-line-through">
@@ -1213,10 +1213,38 @@ const Shop: React.FC = () => {
                                 )}
                               </div>
 
-                              <div className="product-meta small custom-text-primary">
-                                {product.brand && <span>by {product.brand.name}</span>}
-                                {bestVariant?.sku && <span> • SKU: {bestVariant.sku}</span>}
-                              </div>
+                                <div className="product-meta small custom-text-primary d-flex flex-wrap align-items-center gap-2">
+                                {product.brand && (
+                                  <span>
+                                    <i className="bi bi-award me-1"></i>
+                                    <span className="fw-medium">{product.brand.name}</span>
+                                  </span>
+                                )}
+                                {/* {bestVariant?.sku && (
+                                  <span>
+                                    <i className="bi bi-hash me-1"></i>
+                                    <span>SKU: {bestVariant.sku}</span>
+                                  </span>
+                                )} */}
+                                {/* {bestVariant?.countInStock !== undefined && (
+                                  <span>
+                                    <i className="bi bi-box-seam me-1"></i>
+                                    {bestVariant.countInStock > 0 ? (
+                                      <span>
+                                        {bestVariant.countInStock <= (bestVariant.lowStockThreshold || 5)
+                                          ? (
+                                            <span className="text-warning">Low Stock</span>
+                                          )
+                                          : (
+                                            <span>In Stock</span>
+                                          )}
+                                      </span>
+                                    ) : (
+                                      <span className="text-danger">Out of Stock</span>
+                                    )}
+                                  </span>
+                                )} */}
+                                </div>
                             </div>
                           </Card.Body>
                         </Card>
