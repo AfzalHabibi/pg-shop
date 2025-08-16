@@ -878,7 +878,7 @@ button:focus {
   transform: scale(1.1);
 }
 
-/* Hover Icons for Featured Products */
+/* Hover icons for featured products */
 .hover-icons-featured .btn {
   width: 40px;
   height: 40px;
@@ -957,5 +957,29 @@ button:focus {
 @media (max-width: 575.98px) {
   .product-carousel-container {
     padding: 0 10px;
+  }
+}
+
+/* Adjustments for small screen heights */
+@media (max-height: 600px) {
+  .carousel-item img {
+    height: 130vh !important;
+  }
+  
+  .carousel-caption h1 {
+    font-size: 2rem !important;
+  }
+  
+  .carousel-caption p {
+    font-size: 1rem !important;
+  }
+  
+  .carousel-caption .btn {
+    padding: 0.5rem 1rem !important;
+    font-size: 0.875rem !important;
+  }
+  
+  .position-absolute.top-50 {
+    top: 40% !important;
   }
 }
