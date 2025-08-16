@@ -74,14 +74,14 @@ const Footer: React.FC = () => {
           <div className="col-lg-4 mt-4 mt-lg-0">
             <ul className="footerLink list-unstyled">
               <li>
-                <Link to="#" className="nav-link footerText">About</Link>
+                <Link to="/about-us" className="nav-link footerText">About</Link>
               </li>
               <li>
-                <Link to="#" className="nav-link footerText">Contact</Link>
+                <Link to="/contact" className="nav-link footerText">Contact</Link>
               </li>
-              <li>
-                <Link to="#" className="nav-link footerText">Shipping &amp; Returns</Link>
-              </li>
+              {/* <li>
+                <Link to="/return" className="nav-link footerText">Shipping &amp; Returns</Link>
+              </li> */}
               {/* <li>
                 <Link to="#" className="nav-link footerText">Gift Cards</Link>
               </li> */}
@@ -89,7 +89,7 @@ const Footer: React.FC = () => {
                 <Link to="#" className="nav-link footerText">Wholesale</Link>
               </li> */}
               <li>
-                <Link to="#" className="nav-link footerText">FAQs</Link>
+                <Link to="/faqs" className="nav-link footerText">FAQs</Link>
               </li>
               {/* <li>
                 <Link to="#" className="nav-link footerText">Careers</Link>
