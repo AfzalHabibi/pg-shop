@@ -663,15 +663,18 @@ const Landing: React.FC = () => {
 {/* Enhanced Line Section */}
       <section className="line-section py-5 bg-light">
         <div className="container">
-          <div className="d-flex flex-wrap justify-content-center align-items-center gap-4 text-center">
-            <img src="/images/h1-img4.jpg" alt="img1" className="line-img rounded-circle shadow-sm" />
-            <span className="line-text fw-semibold fs-4">Parisian Gypsy FRAGRANCES</span>
-            <img src="/images/h1-img6.jpg" alt="img2" className="line-img rounded-circle shadow-sm" />
-            <span className="line-text fw-semibold fs-4">ARE MADE FROM 100% PURE</span>
-            <img src="/images/h1-img3.jpg" alt="img3" className="line-img rounded-circle shadow-sm" />
-            <span className="line-text fw-semibold fs-4">ORGANIC SAGES FROM CHINA, CHILE, ARABICA</span>
-            <img src="/images/h1-img5.jpg" alt="img4" className="line-img rounded-circle shadow-sm" />
-            <span className="line-text fw-semibold fs-4">Parisian Gypsy SAGES</span>
+          <div className="line-section-content d-flex flex-wrap justify-content-center align-items-center gap-3 text-center">
+            <img src="/images/h1-img4.jpg" alt="img1" className="line-img" />
+            <span className="line-text">Parisian Gypsy Goods</span>
+
+            <img src="/images/h1-img6.jpg" alt="img2" className="line-img" />
+            <span className="line-text">Made with Care</span>
+
+            <img src="/images/h1-img3.jpg" alt="img3" className="line-img" />
+            <span className="line-text">Organic and responsibly sourced materials</span>
+
+            <img src="/images/h1-img5.jpg" alt="img4" className="line-img" />
+            <span className="line-text">Smudge, Apparel, Jewelry & More</span>
           </div>
         </div>
       </section>

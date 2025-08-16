@@ -123,7 +123,7 @@ const AboutUs: React.FC = () => {
       <section className="tea-newsletter-section">
         <div className="tea-newsletter-bg">
           <div className="tea-newsletter-overlay">
-            <div className="container tea-newsletter-content">
+            {/* <div className="container tea-newsletter-content">
               <h2 className="tea-newsletter-heading">
                 SIGN UP FOR SPECIAL <br />
                 PROMOTIONS & UPDATES
@@ -138,7 +138,7 @@ const AboutUs: React.FC = () => {
                   Sign up
                 </button>
               </form>
-            </div>
+            </div> */}
           </div>
         </div>
       </section>
