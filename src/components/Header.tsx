@@ -152,7 +152,7 @@ const Header: React.FC = () => {
       >
         <div className="container-fluid">
           <Link ref={brandRef} className="navbar-brand brand-center" to="/">
-            <h4>PEONY</h4>
+            <h4>Parisian Gypsy</h4>
           </Link>
 
           <button

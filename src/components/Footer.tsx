@@ -8,38 +8,26 @@ const Footer: React.FC = () => {
     <section className="footer-section  pt-5">
       <div className="container">
         <div className="row FooterRow text-center">
-          {/* Left Column */}
+          {/* Left Column: Shop Categories */}
           <div className="col-lg-4 mb-4 mb-lg-0">
             <ul className="footerLink list-unstyled">
               <li>
-                <Link to="#" className="nav-link footerText">
-                  Clients
-                </Link>
+                <Link to="#" className="nav-link footerText">Apparel</Link>
               </li>
               <li>
-                <Link to="#" className="nav-link footerText">
-                  Work
-                </Link>
+                <Link to="#" className="nav-link footerText">Smudge</Link>
               </li>
               <li>
-                <Link to="#" className="nav-link footerText">
-                  Experties
-                </Link>
+                <Link to="#" className="nav-link footerText">Jewelry</Link>
               </li>
               <li>
-                <Link to="#" className="nav-link footerText">
-                  Leadership
-                </Link>
+                <Link to="#" className="nav-link footerText">Accessories</Link>
               </li>
               <li>
-                <Link to="#" className="nav-link footerText">
-                  Contact
-                </Link>
+                <Link to="#" className="nav-link footerText">Paper &amp; Stationery</Link>
               </li>
               <li>
-                <Link to="#" className="nav-link footerText">
-                  Careers
-                </Link>
+                <Link to="#" className="nav-link footerText">Novelty</Link>
               </li>
             </ul>
           </div>
@@ -47,69 +35,64 @@ const Footer: React.FC = () => {
           {/* Center Column */}
           <div className="col-lg-4 border-start border-end footerLink py-4">
             <div>
-              <h1 className="mb-3">PEONY</h1>
+              <h1 className="mb-3">Parisian Gypsy</h1>
             </div>
             <p className="footerText">
-              Lorem ipsum dolor sit amet, consectetur adipisci elitetede, sed do
-              eiusmod tempor
+              Free-spirited goods for everyday magic. Expressive apparel, ritual
+              smudge supplies, handcrafted jewelry, accessories, paper goods, and
+              novelty items.
             </p>
             <div className="my-3">
-              <img width="21" src="/images/peony-icon01.png" alt="Peony Icon" />
+              <img width="21" src="/images/peony-icon01.png" alt="Parisian Gypsy Icon" />
             </div>
             <div>
-              <Link to="#" className="nav-link footerText">
-                27 Rue du Aire 60000 Tillé, France
-              </Link>
+              <span className="nav-link footerText">Kansas City, MO, USA</span>
             </div>
             <div>
-              <Link to="#" className="nav-link footerText">
-                +589 55668 8569 44
-              </Link>
+              <a href="tel:+18162871779" className="nav-link footerText">
+                +1 816-287-1779
+              </a>
             </div>
             <div>
-              <Link to="#" className="nav-link footerText">
-                peony@qodeinteractive.com
-              </Link>
+              <a
+                href="https://parisiangypsy.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="nav-link footerText"
+              >
+                parisiangypsy.com
+              </a>
+            </div>
+            <div>
+              <a href="mailto:info@parisiangypsy.com" className="nav-link footerText">
+                info@parisiangypsy.com
+              </a>
             </div>
           </div>
 
-          {/* Right Column */}
+          {/* Right Column: Help & Info */}
           <div className="col-lg-4 mt-4 mt-lg-0">
             <ul className="footerLink list-unstyled">
               <li>
-                <Link to="#" className="nav-link footerText">
-                  About
-                </Link>
+                <Link to="#" className="nav-link footerText">About</Link>
               </li>
               <li>
-                <Link to="#" className="nav-link footerText">
-                  Certification
-                </Link>
+                <Link to="#" className="nav-link footerText">Contact</Link>
               </li>
               <li>
-                <Link to="#" className="nav-link footerText">
-                  Rewards
-                </Link>
+                <Link to="#" className="nav-link footerText">Shipping &amp; Returns</Link>
               </li>
               <li>
-                <Link to="#" className="nav-link footerText">
-                  Education
-                </Link>
+                <Link to="#" className="nav-link footerText">Gift Cards</Link>
               </li>
               <li>
-                <Link to="#" className="nav-link footerText">
-                  Retreats
-                </Link>
+                <Link to="#" className="nav-link footerText">Wholesale</Link>
               </li>
               <li>
-                <Link to="#" className="nav-link footerText">
-                  International
-                </Link>
+                <Link to="#" className="nav-link footerText">FAQs</Link>
               </li>
               <li>
-                <Link to="#" className="nav-link footerText">
-                  Specials
-                </Link>
+                <Link to="#" className="nav-link footerText">Careers</Link>
               </li>
             </ul>
           </div>
@@ -119,7 +102,7 @@ const Footer: React.FC = () => {
       {/* Bottom Copyright */}
       <div className="container-fluid">
         <div className="d-flex align-items-center justify-content-center pt-4 pb-4 footerText">
-          © {new Date().getFullYear()} DevGiant All Rights Reserved
+          © {new Date().getFullYear()} Parisian Gypsy All Rights Reserved
         </div>
       </div>
     </section>

@@ -1,6 +1,5 @@
 import React from "react";
 import bannerImage from "../../public/images/contact-img1.jpg"; // adjust path based on your project
-import { main } from "framer-motion/client";
 
 const Contact: React.FC = () => {
   const images = [
@@ -36,15 +35,39 @@ const Contact: React.FC = () => {
             {/* Contact Info */}
             <div className="col-lg-6 mb-4 mb-lg-0">
               <p className=" mb-1" style={{ fontSize: "14px" }}>
-                since 1982.
+                Since 2010
               </p>
-              <h1 className="display-5 mb-4">CONTACT US</h1>
+              <h1 className="display-5 mb-4">Contact Us</h1>
               <p className="mb-4" style={{ maxWidth: "90%" }}>
-                We craft laid-back, statement-making apparel for free spirits who love bold vibes and effortless style. From cheeky graphic tees to whimsical, flowy pants, every piece is designed for comfort, self-expression, and everyday magic. Whether you’re lounging, running errands, or making a statement, our unisex fits and playful designs have you covered. Sustainable fabrics, easy care, and vibes that speak for themselves."
+                We create free-spirited goods for everyday magic — expressive apparel,
+                ritual smudge supplies, handcrafted jewelry, accessories, paper goods,
+                and novelty items. Made for comfort, self‑expression, and bold vibes.
               </p>
-              <p className="mb-1">27 Rue du Aire 60000 Tillé, France</p>
-              <p className="mb-1">Monday to Friday: 9am to 8pm</p>
-              <p>peony@qodeinteractive.com</p>
+              <p className="mb-1">Kansas City, MO, USA</p>
+              <p className="mb-1">Mon–Fri: 9:00 AM – 8:00 PM CT</p>
+              <p className="mb-1">
+                <a href="tel:+18162871779" className="text-decoration-none text-reset">
+                  +1 816-287-1779
+                </a>
+              </p>
+              <p className="mb-1">
+                <a
+                  href="https://parisiangypsy.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-decoration-none text-reset"
+                >
+                  parisiangypsy.com
+                </a>
+              </p>
+              <p>
+                <a
+                  href="mailto:info@parisiangypsy.com"
+                  className="text-decoration-none text-reset"
+                >
+                  info@parisiangypsy.com
+                </a>
+              </p>
             </div>
 
             {/* Contact Form */}

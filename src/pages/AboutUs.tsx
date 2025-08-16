@@ -1,6 +1,5 @@
 import React from "react";
 import bannerImage from "../../public/images/p1-img1.jpg"; // adjust path based on your project
-import { main } from "framer-motion/client";
 
 const AboutUs: React.FC = () => {
   const products = [
@@ -32,7 +31,7 @@ const AboutUs: React.FC = () => {
           style={{ maxHeight: "100%", objectFit: "cover" }}
         />
         <div className="mainSection position-absolute top-50 start-50 translate-middle text-white">
-          <h1>ABOUT US</h1>
+          <h1>About Us</h1>
         </div>
       </div>
       {/* Line Section */}
@@ -40,18 +39,16 @@ const AboutUs: React.FC = () => {
         <div className="container">
           <div className="line-section-content d-flex flex-wrap justify-content-center align-items-center gap-3 text-center">
             <img src="/images/h1-img4.jpg" alt="img1" className="line-img" />
-            <span className="line-text">PEONY FRAGRANCES</span>
+            <span className="line-text">Parisian Gypsy Goods</span>
 
             <img src="/images/h1-img6.jpg" alt="img2" className="line-img" />
-            <span className="line-text">ARE MADE FROM 100% PURE</span>
+            <span className="line-text">Made with Care</span>
 
             <img src="/images/h1-img3.jpg" alt="img3" className="line-img" />
-            <span className="line-text">
-              ORGANIC INGREDIENS FROM CHINE, CHILE, ARABICA
-            </span>
+            <span className="line-text">Organic and responsibly sourced materials</span>
 
             <img src="/images/h1-img5.jpg" alt="img4" className="line-img" />
-            <span className="line-text">PEONY SMUDGE</span>
+            <span className="line-text">Smudge, Apparel, Jewelry & More</span>
           </div>
         </div>
       </section>
@@ -61,24 +58,25 @@ const AboutUs: React.FC = () => {
         <div className="container-fluid">
           <div className="row">
             <div className="abt-section-img col-md-6">
-              <img height={600} src="/images/h3-img4.jpg" alt="Peony Teas" />
+              <img height={600} src="/images/h3-img4.jpg" alt="Parisian Gypsy Teas" />
             </div>
             <div className="abt-section-info col-md-6 text-center">
-              <p className="abt-section-info-start">since 1982</p>
-              <h2 className="abt-section-info-title">PEONY TEAS</h2>
+              <p className="abt-section-info-start">Since 2010</p>
+              <h2 className="abt-section-info-title">The Parisian Gypsy Story</h2>
               <div className="mt-3 mb-3">
                 <img
                   src="https://peony.qodeinteractive.com/wp-content/uploads/2023/11/peony-icon01.png"
-                  alt="Peony Icon"
+                  alt="Parisian Gypsy Icon"
                 />
               </div>
               <p className="abt-section-info-descrip">
-                Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do
-                eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut
-                enim ad minim veniam, quis nostrud exercitation ullamco.
+                We’re a US-based brand crafting expressive apparel, ritual smudge
+                supplies, handcrafted jewelry, accessories, paper goods, and novelty
+                items. Everything we make is designed for comfort, self-expression,
+                and everyday magic — with mindful materials and small-batch love.
               </p>
-              <a href="#" className="abt-section-btn">
-                <span>Read more</span>
+              <a href="/about" className="abt-section-btn">
+                <span>Read our full story</span>
               </a>
             </div>
           </div>
@@ -87,10 +85,10 @@ const AboutUs: React.FC = () => {
       {/* Tea Collection Section */}
       <section className="tea-collection-section">
         <div className="container">
-          <h1 className="tea-collection-heading">JUST ARRIVED</h1>
+          <h1 className="tea-collection-heading">Just Arrived</h1>
           <p className="tea-collection-subtext">
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do
-            eiusmod tempor incididunt ut labore et dolore magna aliqua
+            Discover new drops across apparel, smudge kits, jewelry, accessories,
+            and stationery — curated for bold vibes and effortless style.
           </p>
           <div className="row">
             {products.map((img, idx) => (
@@ -105,7 +103,7 @@ const AboutUs: React.FC = () => {
                     </div>
                   </div>
                   <div className="tea-info">
-                    <span className="tea-title">Nilgiri</span>
+                    <span className="tea-title">Featured</span>
                     <span className="tea-price">$45</span>
                   </div>
                   <div className="tea-stars">
@@ -147,10 +145,9 @@ const AboutUs: React.FC = () => {
       {/* Flower Collection Section */}
       <section className="flower-collection-section my-5">
         <div className="container">
-          <h1 className="flower-collection-title">SPECIAL COLLECTION</h1>
+          <h1 className="flower-collection-title">Special Collection</h1>
           <p className="flower-collection-subtitle">
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do
-            eiusmod tempor incididunt ut labore et dolore magna aliqua
+            Limited-run pieces inspired by ritual, movement, and nature.
           </p>
           <div className="row flower-collection-cards">
             {[
@@ -165,7 +162,7 @@ const AboutUs: React.FC = () => {
               >
                 <img src={item.src} alt={item.title} />
                 <h4>{item.title}</h4>
-                <p>Lorem ipsum dolor sit amet labore et dolore magna</p>
+                <p>Handpicked designs, responsibly made.</p>
               </div>
             ))}
           </div>

@@ -1,6 +1,6 @@
 const config = {
+  API_URL: "http://localhost:3031/api/",
   // API_URL:"https://pg-api.cognitivebeam.com/api/",
-  API_URL: import.meta.env.API_URL || "http://localhost:3002/api/",
 };
 
 export default config;

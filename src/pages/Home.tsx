@@ -571,10 +571,10 @@ const Landing: React.FC = () => {
           <div className="row align-items-center g-5">
             <div className="col-md-6">
               <div className="pe-lg-4">
-                <p className="text-uppercase custom-text-primary fw-semibold mb-2 tracking-wider">since 1982</p>
-                <h2 className="display-4 fw-bold mb-4 text-dark">Peony Apparel</h2>
+                <p className="text-uppercase custom-text-primary fw-semibold mb-2 tracking-wider">since 2010</p>
+                <h2 className="display-4 fw-bold mb-4 text-dark">Parisian Gypsy Apparel</h2>
                 <p className="lead custom-text-primary mb-4 lh-lg">
-                  "Welcome to [Your Brand Name] – Where Comfort Meets Attitude
+                  "Welcome to Parisian Gypsy – Where Comfort Meets Attitude
                   We craft laid-back, statement-making apparel for free spirits who love bold vibes and effortless style.
                   From cheeky graphic tees to whimsical, flowy pants, every piece is designed for comfort, self-expression,
                   and everyday magic. Whether you're lounging, running errands, or making a statement, our unisex fits and
@@ -905,13 +905,13 @@ const Landing: React.FC = () => {
         <div className="container">
           <div className="d-flex flex-wrap justify-content-center align-items-center gap-4 text-center">
             <img src="/images/h1-img4.jpg" alt="img1" className="line-img rounded-circle shadow-sm" />
-            <span className="line-text fw-semibold fs-4">PEONY FRAGRANCES</span>
+            <span className="line-text fw-semibold fs-4">Parisian Gypsy FRAGRANCES</span>
             <img src="/images/h1-img6.jpg" alt="img2" className="line-img rounded-circle shadow-sm" />
             <span className="line-text fw-semibold fs-4">ARE MADE FROM 100% PURE</span>
             <img src="/images/h1-img3.jpg" alt="img3" className="line-img rounded-circle shadow-sm" />
             <span className="line-text fw-semibold fs-4">ORGANIC SAGES FROM CHINA, CHILE, ARABICA</span>
             <img src="/images/h1-img5.jpg" alt="img4" className="line-img rounded-circle shadow-sm" />
-            <span className="line-text fw-semibold fs-4">PEONY SAGES</span>
+            <span className="line-text fw-semibold fs-4">Parisian Gypsy SAGES</span>
           </div>
         </div>
       </section>
@@ -921,7 +921,7 @@ const Landing: React.FC = () => {
         <div className="container">
           <div className="text-center mb-5">
             <h2 className="display-5 fw-bold mb-3">Follow Us on Instagram</h2>
-            <p className="lead custom-text-primary">@peonysices</p>
+            <p className="lead custom-text-primary">@parisian_gypsy</p>
           </div>
           <div className="row g-3">
             {images.map((img, idx) => (
