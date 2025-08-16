@@ -53,7 +53,7 @@ const Footer: React.FC = () => {
                 +1 816-287-1779
               </a>
             </div>
-            <div>
+            {/* <div>
               <a
                 href="https://parisiangypsy.com"
                 target="_blank"
@@ -62,7 +62,7 @@ const Footer: React.FC = () => {
               >
                 parisiangypsy.com
               </a>
-            </div>
+            </div> */}
             <div>
               <a href="mailto:info@parisiangypsy.com" className="nav-link footerText">
                 info@parisiangypsy.com
@@ -82,18 +82,18 @@ const Footer: React.FC = () => {
               <li>
                 <Link to="#" className="nav-link footerText">Shipping &amp; Returns</Link>
               </li>
-              <li>
+              {/* <li>
                 <Link to="#" className="nav-link footerText">Gift Cards</Link>
-              </li>
-              <li>
+              </li> */}
+              {/* <li>
                 <Link to="#" className="nav-link footerText">Wholesale</Link>
-              </li>
+              </li> */}
               <li>
                 <Link to="#" className="nav-link footerText">FAQs</Link>
               </li>
-              <li>
+              {/* <li>
                 <Link to="#" className="nav-link footerText">Careers</Link>
-              </li>
+              </li> */}
             </ul>
           </div>
         </div>
