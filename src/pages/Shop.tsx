@@ -1041,7 +1041,7 @@ const Shop: React.FC = () => {
                                     </div>
                                   </div>
 
-                                  <div className="product-actions d-flex gap-2">
+                                  <div className="d-flex align-items-center justify-content-between gap-2">
                                     <Button
                                       variant="outline-secondary"
                                       size="sm"
