@@ -427,12 +427,12 @@ const Landing: React.FC = () => {
           {/* Product Carousel */}
           <div
             id="featuredProductsCarousel"
-            className={`product-carousel-wrapper ${isTransitioning ? 'transitioning' : ''}`}
+            className={`product-carousel-wrapper ${isTransitioning ? 'transitioning' : ''}`} 
             onMouseEnter={() => setIsProductAutoPlaying(false)}
             onMouseLeave={() => setIsProductAutoPlaying(true)}
           >
             {/* Carousel Content */}
-            <div className="carousel-track-container">
+            <div className="carousel-track-container ">
               {featuredProductsLoading ? (
                 // Loading skeleton
                 <div className="carousel-track">
@@ -565,8 +565,8 @@ const Landing: React.FC = () => {
 
       {/* Enhanced About Section */}
       <section className="about-section py-5">
-        <div className="container">
-          <div className="row align-items-center g-5">
+        <div className="container py-5">
+          <div className="row align-items-center g-5 py-5">
             <div className="col-md-6">
               <div className="pe-lg-4">
                 <p className="text-uppercase custom-text-primary fw-semibold mb-2 tracking-wider">since 2010</p>
@@ -608,7 +608,7 @@ const Landing: React.FC = () => {
       </section>
 
       {/* Enhanced Intro Section */}
-      <section className="intro-section py-5 bg-light">
+      {/* <section className="intro-section py-5 bg-light">
         <div className="container-fluid p-0">
           <div className="row g-0">
             <div className="col-lg-6">
@@ -658,11 +658,32 @@ const Landing: React.FC = () => {
             </div>
           </div>
         </div>
+      </section> */}
+
+{/* Enhanced Line Section */}
+      <section className="line-section p-5 bg-light">
+        <div className="container p-5">
+            <div className="line-section-content d-flex flex-wrap justify-content-center align-items-center gap-3 text-center p-5">
+            <span className="display-6 fw-normal text-muted" style={{ fontFamily: 'serif', fontStyle: 'italic' }}>&ldquo;</span>
+            <img src="/images/h1-img4.jpg" alt="img1" className="line-img" />
+            <span className="line-text">Parisian Gypsy Goods</span>
+
+            <img src="/images/h1-img6.jpg" alt="img2" className="line-img" />
+            <span className="line-text">Made with Care</span>
+
+            <img src="/images/h1-img3.jpg" alt="img3" className="line-img" />
+            <span className="line-text">Organic and responsibly sourced materials</span>
+
+            <img src="/images/h1-img5.jpg" alt="img4" className="line-img" />
+            <span className="line-text">Smudge, Apparel, Jewelry &amp; More</span>
+            <span className="display-6 fw-normal text-muted" style={{ fontFamily: 'serif', fontStyle: 'italic' }}>&rdquo;</span>
+            </div>
+        </div>
       </section>
 
       {/* Popular Products Section */}
       <section className="collection-section py-5">
-        <div className="container">
+        <div className="container py-5">
           <div className="text-center mb-5">
             <h2 className="display-4 fw-bold mb-3">MOST POPULAR PRODUCTS</h2>
             <p className="lead custom-text-primary mx-auto" style={{ maxWidth: '600px' }}>
@@ -670,9 +691,9 @@ const Landing: React.FC = () => {
             </p>
           </div>
 
-          <div className="row g-4">
+          <div className="row g-4 py-5">
             {/* Left: Most popular product variant */}
-            <div className="col-12 col-lg-6">
+            <div className="col-12 col-lg-6 py-5">
               <div className="collection-section-box-img rounded-3 shadow-lg overflow-hidden position-relative h-100">
                 {popularProductsLoading ? (
                   <div className="bg-light d-flex align-items-center justify-content-center" style={{ height: '100%', minHeight: 400 }}>
@@ -739,7 +760,7 @@ const Landing: React.FC = () => {
             </div>
 
             {/* Right: Next 4 most popular product variants */}
-            <div className="col-12 col-lg-6">
+            <div className="col-12 col-lg-6 ">
               <div className="row g-4">
                 {popularProductsLoading
                   ? Array.from({ length: 4 }).map((_, idx) => (
@@ -819,10 +840,12 @@ const Landing: React.FC = () => {
         </div>
       </section>
 
+
+
       {/* Enhanced Clients Section */}
       <section className="client-section py-5 bg-light">
-        <div className="container text-center">
-          <div className="row justify-content-center">
+        <div className="container text-center py-5">
+          <div className="row justify-content-center ">
             <div className="col-lg-8">
               <h3 className="display-6 fw-normal mb-5 custom-text-primary lh-lg">
                 "From classic blends to rare and exotic finds, we strive to offer something for everyone to enjoy."
@@ -863,7 +886,7 @@ const Landing: React.FC = () => {
                 src="/images/h4-img5.png"
                 alt="Left Image"
                 className="img-fluid w-100 h-100"
-                style={{ objectFit: 'cover', minHeight: '400px' }}
+                style={{ objectFit: 'fill', minHeight: '400px' }}
               />
             </div>
             <div className="col-lg-4 d-flex align-items-center justify-content-center text-center text-white"
@@ -898,25 +921,11 @@ const Landing: React.FC = () => {
         </div>
       </section>
 
-      {/* Enhanced Line Section */}
-      <section className="line-section py-5 bg-light">
-        <div className="container">
-          <div className="d-flex flex-wrap justify-content-center align-items-center gap-4 text-center">
-            <img src="/images/h1-img4.jpg" alt="img1" className="line-img rounded-circle shadow-sm" />
-            <span className="line-text fw-semibold fs-4">Parisian Gypsy FRAGRANCES</span>
-            <img src="/images/h1-img6.jpg" alt="img2" className="line-img rounded-circle shadow-sm" />
-            <span className="line-text fw-semibold fs-4">ARE MADE FROM 100% PURE</span>
-            <img src="/images/h1-img3.jpg" alt="img3" className="line-img rounded-circle shadow-sm" />
-            <span className="line-text fw-semibold fs-4">ORGANIC SAGES FROM CHINA, CHILE, ARABICA</span>
-            <img src="/images/h1-img5.jpg" alt="img4" className="line-img rounded-circle shadow-sm" />
-            <span className="line-text fw-semibold fs-4">Parisian Gypsy SAGES</span>
-          </div>
-        </div>
-      </section>
+      
 
       {/* Enhanced Picture Section */}
       <section className="pictures-section py-5">
-        <div className="container">
+        <div className="container py-5">
           <div className="text-center mb-5">
             <h2 className="display-5 fw-bold mb-3">Follow Us on Instagram</h2>
             <p className="lead custom-text-primary">@parisian_gypsy</p>

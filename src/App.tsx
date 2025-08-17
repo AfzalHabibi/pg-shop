@@ -29,6 +29,7 @@ import VerifyOtp from "./pages/auth/OtpVerification";
 import ResetPassword from "./pages/auth/ResetPassword";
 import Blog from "./pages/Blog";
 import BlogSingle from "./pages/BlogSingle";
+import Faqs from "./pages/Faqs";
 // Lazy-loaded pages
 const Home = React.lazy(() => import("./pages/Home"));
 const AboutUs = React.lazy(() => import("./pages/AboutUs"));
@@ -56,6 +57,7 @@ const App: React.FC = () => {
                   <Route path="contact" element={<Contact />} />
                   <Route path="/blog" element={<Blog />} />
                   <Route path="/blog/single" element={<BlogSingle />} />
+                  <Route path="/faqs" element={<Faqs />} />
                   {/* Protected routes */}
                   <Route element={<PrivateRoute />}>
                     <Route path="checkout/cart" element={<CheckoutCart />} />

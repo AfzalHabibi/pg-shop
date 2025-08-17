@@ -151,9 +151,60 @@ const Header: React.FC = () => {
           }`}
       >
         <div className="container-fluid">
-          <Link ref={brandRef} className="navbar-brand brand-center" to="/">
-            <h4>Parisian Gypsy</h4>
-          </Link>
+            <Link
+            ref={brandRef}
+            className="d-flex align-items-center navbar-brand brand-center gap-2"
+            to="/"
+            style={{
+              textDecoration: "none",
+              color: "inherit",
+              // padding: "0.25rem 1rem",
+              borderRadius: "12px",
+              // transition: "box-shadow 0.2s, background 0.2s",
+              // boxShadow: "0 2px 12px rgba(0,0,0,0.07)",
+              // background: "rgba(255,255,255,0.85)",
+              backdropFilter: "blur(2px)",
+              minWidth: 0,
+            }}
+            >
+            <img
+              src="/images/logos/parisian_gypsy_transaparent_2.PNG"
+              alt="Parisian Gypsy logo"
+              style={{
+              height: "55px",
+              width: "55px",
+              objectFit: "contain",
+              borderRadius: "50%",
+              boxShadow: "0 2px 8px rgba(0,0,0,0.10)",
+              border: "1px solid #e0c3a3",
+              marginRight: "10px",
+              }}
+              loading="eager"
+            />
+            <div style={{ display: "flex", flexDirection: "column", lineHeight: 1 }}>
+              <span
+              style={{
+                fontWeight: 700,
+                fontSize: "1.35rem",
+                letterSpacing: "1px",
+                color: "#b48a78",
+              }}
+              >
+              Parisian
+              </span>
+              <span
+              style={{
+                fontWeight: 400,
+                fontSize: "1.1rem",
+                color: "#7c5c4a",
+                letterSpacing: "0.5px",
+                marginTop: "px",
+              }}
+              >
+              Gypsy
+              </span>
+            </div>
+            </Link>
 
           <button
             className="navbar-toggler toggle-btn"
@@ -180,7 +231,7 @@ const Header: React.FC = () => {
                 to="/about-us"
                 onClick={() => setIsMenuOpen(false)}
               >
-                About us
+                Our Story
               </Link>
               <Link
                 className="nav-link"
@@ -189,13 +240,13 @@ const Header: React.FC = () => {
               >
                 Shop
               </Link>
-              <Link
+              {/* <Link
                 className="nav-link"
                 to="/blog"
                 onClick={() => setIsMenuOpen(false)}
               >
                 Blog
-              </Link>
+              </Link> */}
               <Link
                 className="nav-link"
                 to="/contact"
