@@ -22,12 +22,25 @@ export interface ProductVariant {
   size?: string
   color?: string
   countInStock?: number
+  primaryImage: string;
+  primaryImageId: number;
   lowStockThreshold?: number
   images?: any // JSON array of image URLs
   attributes?: any // JSON object for size, color, etc.
   weight?: number
+  length?: number
+  width?: number
+  height?: number
   dimensions?: any // JSON object for dimensions
   status?: string
+  product?: {
+    id: number;
+    name: string;
+    brand?: any;
+    category?: {
+      name: string;
+    };
+  };
   variantImages?: Array<{
     id: number
     url: string

@@ -17,6 +17,10 @@ interface OrderItem {
     sku: string;
     price: number;
     originalPrice?: number;
+    weight?: number
+    length?: number
+    width?: number
+    height?: number
     images?: any;
     variantImages?: Array<{
       id: number;
@@ -60,7 +64,7 @@ interface Order {
   billingAddressId?: number;
   createdAt: string;
   updatedAt: string;
-  
+
   // Relations
   user?: {
     id: number;
@@ -153,7 +157,7 @@ export const updateOrder = createAsyncThunk(
 export const createOrder = createAsyncThunk(
   "order/createOrder",
   async (newOrderData: any, { rejectWithValue, dispatch }) => {
-    try { 
+    try {
       const response = await api.post("order", newOrderData);
       dispatch(addOrder(response.data.data)); // Update store after successful creation
       return response.data.data;

@@ -20,6 +20,10 @@ export interface WishlistItem {
     price: number;
     detailDescription: string;
     originalPrice?: number;
+    width: number,
+    height: number,
+    length: number,
+    weight: number,
     product: {
       id: number;
       name: string;

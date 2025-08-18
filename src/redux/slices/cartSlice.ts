@@ -14,6 +14,10 @@ interface CartItem {
   type: string;
   maxQuantity?: number;
   attributes?: any;
+  weight?: number;
+  length?: number;
+  width?: number;
+  height?: number;
 }
 
 interface CartState {

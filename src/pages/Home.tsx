@@ -8,33 +8,8 @@ import { addToCart } from "../redux/slices/cartSlice";
 import { useWishlist } from "../hooks/useWishlist";
 import "../styles/home.css"
 import CustomLoader from "../components/ui/CustomLoader";
-
-// Interface for popular product variant data
-interface PopularVariant {
-  id: number;
-  name: string;
-  price: number;
-  originalPrice?: number;
-  primaryImage: string;
-  primaryImageId: number;
-  sku: string;
-  size?: string;
-  color?: string;
-  countInStock: number;
-  attributes?: any;
-  salesCount: number;
-  viewCount: number;
-  isFeatured: boolean;
-  product?: {
-    id: number;
-    name: string;
-    brand?: any;
-    category?: {
-      name: string;
-    };
-  };
-}
-
+import { ProductVariant as PopularVariant } from "../redux/slices/productSlice";
+import { Weight } from "lucide-react";
 // Slide content interface
 interface SlideContent {
   image: string;
@@ -251,6 +226,10 @@ const Landing: React.FC = () => {
       price: variant.price || 0,
       originalPrice: variant.originalPrice,
       sku: variant.sku,
+      width: variant.width,
+      height: variant.height,
+      length: variant.length,
+      weight: variant.weight,
       quantity: 1,
       image: getVariantImage(variant),
       type: variant.product?.category?.name || "product",
@@ -287,7 +266,11 @@ const Landing: React.FC = () => {
       image: getProductImage(product),
       type: product.category?.name || "product",
       maxQuantity: featuredVariant.countInStock || 0,
-      attributes: featuredVariant.attributes
+      attributes: featuredVariant.attributes,
+      width: featuredVariant.width,
+      height: featuredVariant.height,
+      length: featuredVariant.length,
+      weight: featuredVariant.weight,
     };
 
     dispatch(addToCart(cartItem));

@@ -21,10 +21,10 @@ import { fetchReviews } from "../redux/slices/reviewSlice"
 import { Camera, User, ShoppingBag, Package, Heart, LogOut } from 'lucide-react';
 import { useMemo } from "react";
 import {
-    fetchWishlist,
-    removeFromWishlist,
-    removeFromWishlistByVariant,
-    WishlistItem,
+  fetchWishlist,
+  removeFromWishlist,
+  removeFromWishlistByVariant,
+  WishlistItem,
 } from "../redux/slices/wishlistSlice";
 import "../styles/profile.css";
 import "../styles/check-out.css";
@@ -72,28 +72,28 @@ const COUNTRIES_DATA = {
   "USA": {
     name: "United States",
     states: [
-      "Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut", 
-      "Delaware", "Florida", "Georgia", "Hawaii", "Idaho", "Illinois", "Indiana", "Iowa", 
-      "Kansas", "Kentucky", "Louisiana", "Maine", "Maryland", "Massachusetts", "Michigan", 
-      "Minnesota", "Mississippi", "Missouri", "Montana", "Nebraska", "Nevada", "New Hampshire", 
-      "New Jersey", "New Mexico", "New York", "North Carolina", "North Dakota", "Ohio", 
-      "Oklahoma", "Oregon", "Pennsylvania", "Rhode Island", "South Carolina", "South Dakota", 
-      "Tennessee", "Texas", "Utah", "Vermont", "Virginia", "Washington", "West Virginia", 
+      "Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut",
+      "Delaware", "Florida", "Georgia", "Hawaii", "Idaho", "Illinois", "Indiana", "Iowa",
+      "Kansas", "Kentucky", "Louisiana", "Maine", "Maryland", "Massachusetts", "Michigan",
+      "Minnesota", "Mississippi", "Missouri", "Montana", "Nebraska", "Nevada", "New Hampshire",
+      "New Jersey", "New Mexico", "New York", "North Carolina", "North Dakota", "Ohio",
+      "Oklahoma", "Oregon", "Pennsylvania", "Rhode Island", "South Carolina", "South Dakota",
+      "Tennessee", "Texas", "Utah", "Vermont", "Virginia", "Washington", "West Virginia",
       "Wisconsin", "Wyoming"
     ]
   },
   "PAK": {
     name: "Pakistan",
     states: [
-      "Punjab", "Sindh", "Khyber Pakhtunkhwa", "Balochistan", "Gilgit-Baltistan", 
+      "Punjab", "Sindh", "Khyber Pakhtunkhwa", "Balochistan", "Gilgit-Baltistan",
       "Azad Jammu and Kashmir", "Islamabad Capital Territory"
     ]
   },
   "CAN": {
     name: "Canada",
     states: [
-      "Alberta", "British Columbia", "Manitoba", "New Brunswick", "Newfoundland and Labrador", 
-      "Northwest Territories", "Nova Scotia", "Nunavut", "Ontario", "Prince Edward Island", 
+      "Alberta", "British Columbia", "Manitoba", "New Brunswick", "Newfoundland and Labrador",
+      "Northwest Territories", "Nova Scotia", "Nunavut", "Ontario", "Prince Edward Island",
       "Quebec", "Saskatchewan", "Yukon"
     ]
   },
@@ -106,7 +106,7 @@ const COUNTRIES_DATA = {
   "AUS": {
     name: "Australia",
     states: [
-      "New South Wales", "Victoria", "Queensland", "Western Australia", "South Australia", 
+      "New South Wales", "Victoria", "Queensland", "Western Australia", "South Australia",
       "Tasmania", "Australian Capital Territory", "Northern Territory"
     ]
   }
@@ -261,7 +261,7 @@ const Profile: React.FC = () => {
     if (user) {
       const userCountry = defaultAddress?.country || "";
       const userState = defaultAddress?.state || "";
-      
+
       reset({
         firstName: user?.firstName || "",
         lastName: user?.lastName || "",
@@ -440,9 +440,9 @@ const Profile: React.FC = () => {
         dispatch(clearCart());
         order?.items?.map((item) => {
           const variantImage = item.variant?.variantImages?.[0]?.url ||
-                               (item.variant?.images ? JSON.parse(item.variant.images)[0] : null) ||
-                              "/images/ProductsDescription/image15.png";
-                              
+            (item.variant?.images ? JSON.parse(item.variant.images)[0] : null) ||
+            "/images/ProductsDescription/image15.png";
+
           dispatch(
             addToCart({
               id: item.variant.id,
@@ -454,7 +454,11 @@ const Profile: React.FC = () => {
               type: "product",
               quantity: item.quantity,
               image: variantImage,
-              sku: item.variant.sku
+              sku: item.variant.sku,
+              width: item.variant.width,
+              height: item.variant.height,
+              length: item.variant.length,
+              weight: item.variant.weight,
             })
           );
         });
@@ -504,8 +508,8 @@ const Profile: React.FC = () => {
 
   const handleWriteReview = async (item: OrderItem) => {
     const variantImage = item.variant?.variantImages?.[0]?.url ||
-                         (item.variant?.images ? JSON.parse(item.variant.images)[0] : null) ||
-                        "/images/ProductsDescription/image15.png";
+      (item.variant?.images ? JSON.parse(item.variant.images)[0] : null) ||
+      "/images/ProductsDescription/image15.png";
 
     let itemDetails = {
       name: item.variant?.name || 'Unknown Product',
@@ -946,8 +950,8 @@ const Profile: React.FC = () => {
                               <span className="custom-text-primary">
                                 Current: {theme === 'light' ? 'Light Mode' : 'Dark Mode'}
                               </span>
-                              <ThemeToggle 
-                                size="md" 
+                              <ThemeToggle
+                                size="md"
                                 showLabel={true}
                                 className="theme-toggle-profile"
                               />
@@ -1435,27 +1439,25 @@ const Profile: React.FC = () => {
                                       </span>
                                     </td>
                                     <td className="align-middle">
-                                      <span className={`badge ${
-                                        returnItem.status === 'approved' ? 'bg-success' :
-                                        returnItem.status === 'rejected' ? 'bg-danger' :
-                                        returnItem.status === 'processing' ? 'bg-warning' :
-                                        'bg-secondary'
-                                      }`}>
+                                      <span className={`badge ${returnItem.status === 'approved' ? 'bg-success' :
+                                          returnItem.status === 'rejected' ? 'bg-danger' :
+                                            returnItem.status === 'processing' ? 'bg-warning' :
+                                              'bg-secondary'
+                                        }`}>
                                         {returnItem.status || 'Pending'}
                                       </span>
                                     </td>
                                     <td className="align-middle">
                                       {returnItem.refunds && returnItem.refunds.length > 0 ? (
-                                        <span className={`badge ${
-                                          returnItem.refunds.some((r: any) => r.status === 'COMPLETED') ? 'bg-success' :
-                                          returnItem.refunds.some((r: any) => r.status === 'PROCESSING') ? 'bg-warning' :
-                                          returnItem.refunds.some((r: any) => r.status === 'FAILED') ? 'bg-danger' :
-                                          'bg-secondary'
-                                        }`}>
+                                        <span className={`badge ${returnItem.refunds.some((r: any) => r.status === 'COMPLETED') ? 'bg-success' :
+                                            returnItem.refunds.some((r: any) => r.status === 'PROCESSING') ? 'bg-warning' :
+                                              returnItem.refunds.some((r: any) => r.status === 'FAILED') ? 'bg-danger' :
+                                                'bg-secondary'
+                                          }`}>
                                           {returnItem.refunds.some((r: any) => r.status === 'COMPLETED') ? 'Refunded' :
-                                           returnItem.refunds.some((r: any) => r.status === 'PROCESSING') ? 'Processing' :
-                                           returnItem.refunds.some((r: any) => r.status === 'FAILED') ? 'Failed' :
-                                           'Pending'}
+                                            returnItem.refunds.some((r: any) => r.status === 'PROCESSING') ? 'Processing' :
+                                              returnItem.refunds.some((r: any) => r.status === 'FAILED') ? 'Failed' :
+                                                'Pending'}
                                         </span>
                                       ) : (
                                         <span className="badge bg-secondary">
@@ -1494,9 +1496,9 @@ const Profile: React.FC = () => {
             <div className="success-icon-container">
               <div className="review-icon">
                 <svg width="60" height="60" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <circle cx="30" cy="30" r="30" fill="var(--color-accent)" fillOpacity="0.1"/>
-                  <circle cx="30" cy="30" r="20" fill="var(--color-accent)"/>
-                  <path d="M22 26h16m-16 4h12m-8 4h8" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                  <circle cx="30" cy="30" r="30" fill="var(--color-accent)" fillOpacity="0.1" />
+                  <circle cx="30" cy="30" r="20" fill="var(--color-accent)" />
+                  <path d="M22 26h16m-16 4h12m-8 4h8" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </div>
             </div>
@@ -1529,11 +1531,10 @@ const Profile: React.FC = () => {
                       {[1, 2, 3, 4, 5].map((val) => (
                         <i
                           key={val}
-                          className={`bi ${
-                            val <= reviewRating ? "bi-star-fill" : "bi-star"
-                          } rating-star`}
+                          className={`bi ${val <= reviewRating ? "bi-star-fill" : "bi-star"
+                            } rating-star`}
                           onClick={() => setReviewRating(val)}
-                          style={{ 
+                          style={{
                             color: val <= reviewRating ? 'var(--color-accent)' : '#ddd',
                             cursor: 'pointer',
                             fontSize: '1.5rem',
@@ -1589,12 +1590,12 @@ const Profile: React.FC = () => {
             </div>
 
             {/* Close Button */}
-            <button 
-              type="button" 
+            <button
+              type="button"
               className="btn-close position-absolute top-0 end-0 m-3"
               onClick={handleCloseReviewModal}
               aria-label="Close"
-              style={{ 
+              style={{
                 background: 'none',
                 border: 'none',
                 fontSize: '1.5rem',

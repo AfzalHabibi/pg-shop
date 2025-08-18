@@ -341,6 +341,9 @@ const ShopDetail: React.FC = () => {
         quantity: quantity,
         image: mainImage || "/images/shop-img-01.jpg",
         sku: selectedVariant.sku || product.sku || "",
+        height: selectedVariant.height || 0,
+        length: selectedVariant.length || 0,
+        weight: selectedVariant.weight || 0,
       })
     );
     toast.success(
@@ -501,6 +504,10 @@ const ShopDetail: React.FC = () => {
         quantity: 1,
         image: getRelatedProductImage(relatedProduct),
         sku: defaultVariant.sku || relatedProduct.sku || "",
+        weight: defaultVariant.weight || 0,
+        length: defaultVariant.length || 0,
+        width: defaultVariant.width || 0,
+        height: defaultVariant.height || 0,
       })
     );
     toast.success(`${relatedProduct.name} has been added to the cart!`);

@@ -453,6 +453,7 @@ const Shop: React.FC = () => {
 
   const handleAddToCart = (product: Product) => {
     const defaultVariant = product.variants?.find((v) => v.isDefault) || product.variants?.[0];
+    console.log("Default Variant:456", product);
     if (!defaultVariant) {
       toast.error("Product variant not available");
       return;
@@ -476,6 +477,10 @@ const Shop: React.FC = () => {
       type: product.category?.name || "product",
       maxQuantity: defaultVariant.countInStock || 0,
       attributes: defaultVariant.attributes,
+      width: defaultVariant.width,
+      height: defaultVariant.height,
+      length: defaultVariant.length,
+      weight: defaultVariant.weight,
     };
 
     dispatch(addToCart(cartItem));
