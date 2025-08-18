@@ -79,6 +79,10 @@ const CheckoutCart: React.FC = () => {
   const [buttonText, setButtonText] = useState("Add Shipping Address")
   const [shippingData, setShippingData] = useState<ShippingFormData | null>(null)
   const [showPopup, setShowPopup] = useState(false)
+  // Shippo shipment integration state
+  const [shippingRates, setShippingRates] = useState<any[]>([])
+  const [selectedShippingRate, setSelectedShippingRate] = useState<any>(null)
+  const [shipmentId, setShipmentId] = useState<string>("")
   const [paymentMethod, setPaymentMethod] = useState<"bank" | "card">("card")
   const [currentOrderId, setCurrentOrderId] = useState<string>("")
   const [selectedCountry, setSelectedCountry] = useState<string>("")
@@ -197,21 +201,51 @@ const CheckoutCart: React.FC = () => {
     setShippingData(data)
   }
 
+  // Fetch shipping rates from backend (Shippo integration)
+  const fetchShippingRates = async (address: ShippingFormData) => {
+    try {
+      const payload = {
+        toAddress: {
+          name: `${address.firstName} ${address.lastName}`,
+          email: address.email,
+          phone: address.contactNumber,
+          addressLine1: address.address,
+          city: address.city,
+          state: address.state,
+          country: address.Country,
+          postalCode: address.zipCode,
+        },
+        items: cartItems.map((item) => ({
+          variantId: item.variantId || item.id,
+          quantity: item.quantity,
+        })),
+      }
+      const res = await api.post("/shipping/shipments", payload)
+      if (res.data.success && res.data.data) {
+        setShippingRates(res.data.data.rates || [])
+        setShipmentId(res.data.data.shipmentId || "")
+        setSelectedShippingRate(null)
+      } else {
+        setShippingRates([])
+        setShipmentId("")
+        setSelectedShippingRate(null)
+        alert("No shipping rates found for this address.")
+      }
+    } catch (err) {
+      setShippingRates([])
+      setShipmentId("")
+      setSelectedShippingRate(null)
+      alert("Failed to fetch shipping rates.")
+    }
+  }
+
   const onShippingSubmit = async (data: ShippingFormData) => {
     if (validateShippingForm(data)) {
       saveShippingData(data)
-      
-      // Create order immediately when shipping is validated
-      try {
-        const response = await createOrderInDatabase("")
-        setCurrentOrderId(response.id)
-        
-        setActiveStep("payment")
-        setButtonText("Place Order")
-      } catch (error) {
-        console.error("Order creation failed:", error)
-        alert(`Failed to create order: ${error}`)
-      }
+      // Fetch shipping rates from backend
+      await fetchShippingRates(data)
+      setActiveStep("shipping")
+      setButtonText("Select Shipping Option")
     }
   }
 
@@ -219,7 +253,9 @@ const CheckoutCart: React.FC = () => {
     if (!shippingData) {
       throw new Error("Shipping data is required")
     }
-
+    if (!selectedShippingRate || !shipmentId) {
+      throw new Error("Shipping option must be selected")
+    }
     const orderData = {
       userId: user?.id,
       items: cartItems.map((item) => ({
@@ -228,7 +264,7 @@ const CheckoutCart: React.FC = () => {
         price: item.price,
         discount: item.discount || 0,
       })),
-      shippingAmount: deliveryCharges,
+      shippingAmount: selectedShippingRate.amount,
       discountAmount: 0,
       status: paymentReference ? "PENDING" : "PENDING",
       paymentReference: paymentReference || "",
@@ -243,8 +279,11 @@ const CheckoutCart: React.FC = () => {
         country: shippingData.Country,
         postalCode: shippingData.zipCode,
       },
+      shipmentId,
+      shippingRateId: selectedShippingRate.id,
+      shippingCarrier: selectedShippingRate.carrier,
+      shippingService: selectedShippingRate.servicelevel,
     }
-
     const response = await dispatch(createOrder(orderData)).unwrap()
     return response
   }
@@ -359,172 +398,225 @@ const CheckoutCart: React.FC = () => {
         )
       case "shipping":
         return (
-          <form
-            id="shipping-address-form"
-            className="col-lg-8"
-            onSubmit={handleSubmit(onShippingSubmit)}
-          >
-            <div className="row mb-3">
-              <div className="col-md-6">
-                <label htmlFor="firstName" className="form-label">
-                  First Name
-                </label>
-                <input
-                  type="text"
-                  className="custom-form-control"
-                  id="firstName"
-                  {...register("firstName", { required: "First name is required" })}
-                  placeholder="FIRST NAME"
-                />
-                {errors.firstName && (
-                  <div className="text-danger small">{errors.firstName.message}</div>
-                )}
+          <div className="col-lg-8">
+            {/* Shipping Address Form */}
+            <form
+              id="shipping-address-form"
+              onSubmit={handleSubmit(onShippingSubmit)}
+            >
+              <div className="row mb-3">
+                <div className="col-md-6">
+                  <label htmlFor="firstName" className="form-label">
+                    First Name
+                  </label>
+                  <input
+                    type="text"
+                    className="custom-form-control"
+                    id="firstName"
+                    {...register("firstName", { required: "First name is required" })}
+                    placeholder="FIRST NAME"
+                  />
+                  {errors.firstName && (
+                    <div className="text-danger small">{errors.firstName.message}</div>
+                  )}
+                </div>
+                <div className="col-md-6">
+                  <label htmlFor="lastName" className="form-label">
+                    Last Name
+                  </label>
+                  <input
+                    type="text"
+                    className="custom-form-control"
+                    id="lastName"
+                    {...register("lastName", { required: "Last name is required" })}
+                    placeholder="LAST NAME"
+                  />
+                  {errors.lastName && (
+                    <div className="text-danger small">{errors.lastName.message}</div>
+                  )}
+                </div>
               </div>
-              <div className="col-md-6">
-                <label htmlFor="lastName" className="form-label">
-                  Last Name
-                </label>
-                <input
-                  type="text"
-                  className="custom-form-control"
-                  id="lastName"
-                  {...register("lastName", { required: "Last name is required" })}
-                  placeholder="LAST NAME"
-                />
-                {errors.lastName && (
-                  <div className="text-danger small">{errors.lastName.message}</div>
-                )}
+              <div className="row mb-3">
+                <div className="col-md-6">
+                  <label htmlFor="email" className="form-label">
+                    Email Address
+                  </label>
+                  <input
+                    type="email"
+                    className="custom-form-control"
+                    id="email"
+                    {...register("email", { 
+                      required: "Email is required",
+                      pattern: {
+                        value: /^\S+@\S+$/i,
+                        message: "Invalid email address"
+                      }
+                    })}
+                    placeholder="EMAIL ADDRESS"
+                  />
+                  {errors.email && (
+                    <div className="text-danger small">{errors.email.message}</div>
+                  )}
+                </div>
+                <div className="col-md-6">
+                  <label htmlFor="contactNumber" className="form-label">
+                    Contact Number
+                  </label>
+                  <input
+                    type="tel"
+                    className="custom-form-control"
+                    id="contactNumber"
+                    {...register("contactNumber", { required: "Contact number is required" })}
+                    placeholder="CONTACT NUMBER"
+                  />
+                  {errors.contactNumber && (
+                    <div className="text-danger small">{errors.contactNumber.message}</div>
+                  )}
+                </div>
               </div>
-            </div>
-            <div className="row mb-3">
-              <div className="col-md-6">
-                <label htmlFor="email" className="form-label">
-                  Email Address
-                </label>
-                <input
-                  type="email"
-                  className="custom-form-control"
-                  id="email"
-                  {...register("email", { 
-                    required: "Email is required",
-                    pattern: {
-                      value: /^\S+@\S+$/i,
-                      message: "Invalid email address"
-                    }
-                  })}
-                  placeholder="EMAIL ADDRESS"
-                />
-                {errors.email && (
-                  <div className="text-danger small">{errors.email.message}</div>
-                )}
+              <div className="row mb-3">
+                <div className="col-md-4">
+                  <label htmlFor="Country" className="form-label">
+                    Country/Region
+                  </label>
+                  <select
+                    className="custom-form-select"
+                    id="Country"
+                    {...register("Country", { required: "Country is required" })}
+                  >
+                    <option value="">Select Country</option>
+                    {Object.entries(COUNTRIES_DATA).map(([code, country]) => (
+                      <option key={code} value={code}>
+                        {country.name}
+                      </option>
+                    ))}
+                  </select>
+                  {errors.Country && (
+                    <div className="text-danger small">{errors.Country.message}</div>
+                  )}
+                </div>
+                <div className="col-md-4">
+                  <label htmlFor="state" className="form-label">
+                    State/Province
+                  </label>
+                  <select
+                    className="custom-form-select"
+                    id="state"
+                    {...register("state", { required: "State is required" })}
+                    disabled={!selectedCountry}
+                  >
+                    <option value="">Select State/Province</option>
+                    {availableStates.map((state) => (
+                      <option key={state} value={state}>
+                        {state}
+                      </option>
+                    ))}
+                  </select>
+                  {errors.state && (
+                    <div className="text-danger small">{errors.state.message}</div>
+                  )}
+                </div>
+                <div className="col-md-4">
+                  <label htmlFor="city" className="form-label">
+                    City
+                  </label>
+                  <input
+                    type="text"
+                    className="custom-form-control"
+                    id="city"
+                    {...register("city", { required: "City is required" })}
+                    placeholder="CITY"
+                  />
+                  {errors.city && (
+                    <div className="text-danger small">{errors.city.message}</div>
+                  )}
+                </div>
               </div>
-              <div className="col-md-6">
-                <label htmlFor="contactNumber" className="form-label">
-                  Contact Number
-                </label>
-                <input
-                  type="tel"
-                  className="custom-form-control"
-                  id="contactNumber"
-                  {...register("contactNumber", { required: "Contact number is required" })}
-                  placeholder="CONTACT NUMBER"
-                />
-                {errors.contactNumber && (
-                  <div className="text-danger small">{errors.contactNumber.message}</div>
-                )}
+              <div className="row mb-3">
+                <div className="col-md-8">
+                  <label htmlFor="address" className="form-label">
+                    Address
+                  </label>
+                  <input
+                    type="text"
+                    className="custom-form-control"
+                    id="address"
+                    {...register("address", { required: "Address is required" })}
+                    placeholder="ADDRESS"
+                  />
+                  {errors.address && (
+                    <div className="text-danger small">{errors.address.message}</div>
+                  )}
+                </div>
+                <div className="col-md-4">
+                  <label htmlFor="zipCode" className="form-label">
+                    Zip/Postal Code
+                  </label>
+                  <input
+                    type="text"
+                    className="custom-form-control"
+                    id="zipCode"
+                    {...register("zipCode", { required: "Postal code is required" })}
+                    placeholder="ZIP/POSTAL CODE"
+                  />
+                  {errors.zipCode && (
+                    <div className="text-danger small">{errors.zipCode.message}</div>
+                  )}
+                </div>
               </div>
-            </div>
-            <div className="row mb-3">
-              <div className="col-md-4">
-                <label htmlFor="Country" className="form-label">
-                  Country/Region
-                </label>
-                <select
-                  className="custom-form-select"
-                  id="Country"
-                  {...register("Country", { required: "Country is required" })}
-                >
-                  <option value="">Select Country</option>
-                  {Object.entries(COUNTRIES_DATA).map(([code, country]) => (
-                    <option key={code} value={code}>
-                      {country.name}
-                    </option>
+              <div className="text-end">
+                <button type="submit" className="btn-primary px-4 py-2 mt-2">
+                  Get Shipping Rates
+                </button>
+              </div>
+            </form>
+            {/* Shipping Rate Selection */}
+            {shippingRates.length > 0 && (
+              <div className="mt-4">
+                <h5>Select a Shipping Option</h5>
+                <div className="list-group">
+                  {shippingRates.map((rate) => (
+                    <label key={rate.id} className={`list-group-item list-group-item-action d-flex justify-content-between align-items-center ${selectedShippingRate && selectedShippingRate.id === rate.id ? 'active' : ''}`} style={{ cursor: 'pointer' }}>
+                      <input
+                        type="radio"
+                        name="shippingRate"
+                        value={rate.id}
+                        checked={selectedShippingRate && selectedShippingRate.id === rate.id}
+                        onChange={() => setSelectedShippingRate(rate)}
+                        className="form-check-input me-2"
+                      />
+                      <div className="flex-grow-1">
+                        <div><strong>{rate.carrier}</strong> - {rate.servicelevel}</div>
+                        <div className="small text-muted">Est. {rate.estimated_days ? `${rate.estimated_days} days` : 'N/A'}</div>
+                      </div>
+                      <div className="ms-3">
+                        <span className="badge bg-primary">${rate.amount?.toFixed(2)}</span>
+                      </div>
+                    </label>
                   ))}
-                </select>
-                {errors.Country && (
-                  <div className="text-danger small">{errors.Country.message}</div>
-                )}
+                </div>
+                <div className="text-end mt-3">
+                  <button
+                    className="btn-primary px-4 py-2"
+                    disabled={!selectedShippingRate}
+                    onClick={async () => {
+                      // After selecting shipping, create order and move to payment
+                      try {
+                        const response = await createOrderInDatabase("")
+                        setCurrentOrderId(response.id)
+                        setActiveStep("payment")
+                        setButtonText("Place Order")
+                      } catch (error) {
+                        alert(`Failed to create order: ${error}`)
+                      }
+                    }}
+                  >
+                    Continue to Payment
+                  </button>
+                </div>
               </div>
-              <div className="col-md-4">
-                <label htmlFor="state" className="form-label">
-                  State/Province
-                </label>
-                <select
-                  className="custom-form-select"
-                  id="state"
-                  {...register("state", { required: "State is required" })}
-                  disabled={!selectedCountry}
-                >
-                  <option value="">Select State/Province</option>
-                  {availableStates.map((state) => (
-                    <option key={state} value={state}>
-                      {state}
-                    </option>
-                  ))}
-                </select>
-                {errors.state && (
-                  <div className="text-danger small">{errors.state.message}</div>
-                )}
-              </div>
-              <div className="col-md-4">
-                <label htmlFor="city" className="form-label">
-                  City
-                </label>
-                <input
-                  type="text"
-                  className="custom-form-control"
-                  id="city"
-                  {...register("city", { required: "City is required" })}
-                  placeholder="CITY"
-                />
-                {errors.city && (
-                  <div className="text-danger small">{errors.city.message}</div>
-                )}
-              </div>
-            </div>
-            <div className="row mb-3">
-              <div className="col-md-8">
-                <label htmlFor="address" className="form-label">
-                  Address
-                </label>
-                <input
-                  type="text"
-                  className="custom-form-control"
-                  id="address"
-                  {...register("address", { required: "Address is required" })}
-                  placeholder="ADDRESS"
-                />
-                {errors.address && (
-                  <div className="text-danger small">{errors.address.message}</div>
-                )}
-              </div>
-              <div className="col-md-4">
-                <label htmlFor="zipCode" className="form-label">
-                  Zip/Postal Code
-                </label>
-                <input
-                  type="text"
-                  className="custom-form-control"
-                  id="zipCode"
-                  {...register("zipCode", { required: "Postal code is required" })}
-                  placeholder="ZIP/POSTAL CODE"
-                />
-                {errors.zipCode && (
-                  <div className="text-danger small">{errors.zipCode.message}</div>
-                )}
-              </div>
-            </div>
-          </form>
+            )}
+          </div>
         )
       case "payment":
         return (
@@ -810,3 +902,4 @@ const CheckoutCart: React.FC = () => {
 }
 
 export default CheckoutCart
+
