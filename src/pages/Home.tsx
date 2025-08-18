@@ -172,7 +172,7 @@ const Landing: React.FC = () => {
         }
       }
     }
-    return "/images/04-product-01.jpg";
+    return "./images/no-image.png";
   };
 
   // Helper function to get product price
@@ -676,7 +676,7 @@ const Landing: React.FC = () => {
 
           <div className="row g-4 py-5">
             {/* Left: Most popular product variant */}
-            <div className="col-12 col-lg-6 py-5">
+            <div className="col-12 col-lg-6 py-5 h-100">
               <div className="collection-section-box-img rounded-3 shadow-lg overflow-hidden position-relative h-100">
                 {popularProductsLoading ? (
                   <div className="bg-light d-flex align-items-center justify-content-center" style={{ height: '100%', minHeight: 400 }}>
