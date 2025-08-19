@@ -26,7 +26,8 @@ interface ShippingFormData {
   Country: string
   state: string
   city: string
-  address: string
+  addressLine1: string
+  addressLine2?: string
   zipCode: string
 }
 
@@ -167,7 +168,8 @@ const CheckoutCart: React.FC = () => {
       Country: defaultAddress?.country || "USA",
       state: defaultAddress?.state || "",
       city: defaultAddress?.city || "",
-      address: defaultAddress?.addressLine1 || "",
+      addressLine1: defaultAddress?.addressLine1 || "",
+      addressLine2: defaultAddress?.addressLine2 || "",
       zipCode: defaultAddress?.postalCode || "",
     },
   })
@@ -218,7 +220,8 @@ const CheckoutCart: React.FC = () => {
         Country: userCountry,
         state: userState,
         city: defaultAddress?.city || "",
-        address: defaultAddress?.addressLine1 || "",
+        addressLine1: defaultAddress?.addressLine1 || "",
+        addressLine2: defaultAddress?.addressLine2 || "",
         zipCode: defaultAddress?.postalCode || "",
       })
 
@@ -233,7 +236,7 @@ const CheckoutCart: React.FC = () => {
 
   const validateShippingForm = (data: ShippingFormData): boolean => {
     return !!(data.firstName && data.lastName && data.email && data.contactNumber && 
-              data.Country && data.state && data.city && data.address && data.zipCode)
+              data.Country && data.state && data.city && data.addressLine1 && data.zipCode)
   }
 
   const saveShippingData = (data: ShippingFormData) => {
@@ -249,8 +252,8 @@ const CheckoutCart: React.FC = () => {
         fromAddressId: 11,
         toAddress: {
           name: `${shippingData.firstName} ${shippingData.lastName}`,
-          street1: shippingData.address,
-          street2: "",
+          street1: shippingData.addressLine1,
+          street2: shippingData.addressLine2 || "",
           city: shippingData.city,
           state: shippingData.state,
           zip: shippingData.zipCode,
@@ -305,7 +308,6 @@ const CheckoutCart: React.FC = () => {
         paymentReference: paymentResult.payment.squarePaymentId,
         status: "PAID"
       }
-
 
       setShowPopup(true)
       setActiveStep("cart")
@@ -484,21 +486,33 @@ const CheckoutCart: React.FC = () => {
                   )}
                 </div>
               </div>
-              <div className="row mb-3">
-                <div className="col-md-8">
-                  <label htmlFor="address" className="form-label">
-                    Address
+                <div className="row mb-3">
+                  <div className="col-md-4">
+                  <label htmlFor="addressLine1" className="form-label">
+                    Address Line 1
                   </label>
                   <input
                     type="text"
                     className="custom-form-control"
-                    id="address"
-                    {...register("address", { required: "Address is required" })}
-                    placeholder="ADDRESS"
+                    id="addressLine1"
+                    {...register("addressLine1", { required: "Address Line 1 is required" })}
+                    placeholder="ADDRESS LINE 1"
                   />
-                  {errors.address && (
-                    <div className="text-danger small">{errors.address.message}</div>
+                  {errors.addressLine1 && (
+                    <div className="text-danger small">{errors.addressLine1.message}</div>
                   )}
+                </div>
+                <div className="col-md-4">
+                  <label htmlFor="addressLine2" className="form-label">
+                    Address Line 2 (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    className="custom-form-control"
+                    id="addressLine2"
+                    {...register("addressLine2")}
+                    placeholder="ADDRESS LINE 2 (APT, SUITE, ETC.)"
+                  />
                 </div>
                 <div className="col-md-4">
                   <label htmlFor="zipCode" className="form-label">
@@ -515,7 +529,8 @@ const CheckoutCart: React.FC = () => {
                     <div className="text-danger small">{errors.zipCode.message}</div>
                   )}
                 </div>
-              </div>
+                </div>
+                
             </form>
           </div>
         )
@@ -525,7 +540,6 @@ const CheckoutCart: React.FC = () => {
            <Row className="returnProDelMethods">
             {deliveryOptions.map((option, idx) => (
               <Col
-
                 key={idx}
                 className="d-flex align-items-center justify-content-between text-white rounded px-3 py-3 mx-2 my-2"
                 onClick={() => setSelectedOption(option.value)}
@@ -658,7 +672,8 @@ const CheckoutCart: React.FC = () => {
                         email: shippingData.email,
                         firstName: shippingData.firstName,
                         lastName: shippingData.lastName,
-                        addressLine1: shippingData.address,
+                        addressLine1: shippingData.addressLine1,
+                        addressLine2: shippingData.addressLine2 || "",
                         city: shippingData.city,
                         state: shippingData.state,
                         postalCode: shippingData.zipCode,
@@ -910,11 +925,8 @@ const CheckoutCart: React.FC = () => {
           </div>
         </div>
       )}
-
-      
     </div>
   )
 }
 
 export default CheckoutCart
-
