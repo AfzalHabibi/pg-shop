@@ -1,4 +1,4 @@
-"use client";
+"use client"
 import type React from "react"
 import "../styles/CheckoutNav.css" // Assuming this path is correct
 
@@ -35,16 +35,17 @@ const OrderSummary: React.FC<OrderSummaryProps> = ({
         return
       }
       setActiveStep("shipping")
-      setButtonText("Proceed to Pay")
+      setButtonText("Add Shipping Address")
     } else if (activeStep === "shipping") {
-      // Trigger the form submission in CheckoutCart
       await onPlaceOrder()
+    } else if (activeStep === "delivery") {
+      setActiveStep("payment")
+      setButtonText("Use Card Above")
     } else if (activeStep === "payment") {
       await onPlaceOrder()
     }
   }
 
-  // Disable button if cart is empty or processing
   const isButtonDisabled = subTotal === 0 || isProcessing
 
   return (
@@ -85,7 +86,9 @@ const OrderSummary: React.FC<OrderSummaryProps> = ({
         )}
       </button>
       {buttonText === "Use Card Above" && (
-        <small className="custom-text-primary d-block text-center mt-2">Complete your payment using the card form above</small>
+        <small className="custom-text-primary d-block text-center mt-2">
+          Complete your payment using the card form above
+        </small>
       )}
     </div>
   )

@@ -1,34 +1,31 @@
-import React from "react";
-import "../styles/CheckoutNav.css";
-import { MapPin, ShoppingCart, CreditCard, Check } from "lucide-react";
+"use client"
 
+import React from "react"
+import "../styles/CheckoutNav.css"
+import { MapPin, ShoppingCart, CreditCard, Check } from "lucide-react"
 
-type CheckoutStep = "cart" | "shipping" | "delivery" | "payment";
+type CheckoutStep = "cart" | "shipping" | "delivery" | "payment"
 
 interface CheckoutNavProps {
-  activeStep?: CheckoutStep;
-  onTabClick?: (tab: CheckoutStep) => void;
+  activeStep?: CheckoutStep
+  onTabClick?: (tab: CheckoutStep) => void
 }
 
-
-const CheckoutNav: React.FC<CheckoutNavProps> = ({
-  activeStep = "cart",
-  onTabClick,
-}) => {
+const CheckoutNav: React.FC<CheckoutNavProps> = ({ activeStep = "cart", onTabClick }) => {
   const steps = [
     { key: "cart", icon: ShoppingCart, label: "Cart Details", number: 1 },
     { key: "shipping", icon: MapPin, label: "Shipping Address", number: 2 },
     { key: "delivery", icon: Check, label: "Delivery Option", number: 3 },
     { key: "payment", icon: CreditCard, label: "Payment", number: 4 },
-  ];
+  ]
 
   const getStepStatus = (stepKey: string) => {
-    const currentIndex = steps.findIndex(step => step.key === activeStep);
-    const stepIndex = steps.findIndex(step => step.key === stepKey);
-    if (stepIndex < currentIndex) return "completed";
-    if (stepIndex === currentIndex) return "active";
-    return "inactive";
-  };
+    const currentIndex = steps.findIndex((step) => step.key === activeStep)
+    const stepIndex = steps.findIndex((step) => step.key === stepKey)
+    if (stepIndex < currentIndex) return "completed"
+    if (stepIndex === currentIndex) return "active"
+    return "inactive"
+  }
 
   return (
     <div className="checkout-nav">
@@ -36,7 +33,7 @@ const CheckoutNav: React.FC<CheckoutNavProps> = ({
         <h1 className="checkout-title">Secure Checkout</h1>
         <p className="checkout-subtitle">Complete your purchase in 3 simple steps</p>
       </div>
-      
+
       <div className="progress-container">
         {/* <div className="progress-bar">
           <div 
@@ -46,17 +43,14 @@ const CheckoutNav: React.FC<CheckoutNavProps> = ({
             }}
           />
         </div> */}
-        
+
         <div className="steps-container">
           {steps.map((step, index) => {
-            const Icon = step.icon;
-            const status = getStepStatus(step.key);
+            const Icon = step.icon
+            const status = getStepStatus(step.key)
             return (
               <React.Fragment key={step.key}>
-                <div
-                  className={`step step-${status}`}
-                  onClick={() => onTabClick?.(step.key as CheckoutStep)}
-                >
+                <div className={`step step-${status}`} onClick={() => onTabClick?.(step.key as CheckoutStep)}>
                   <div className="step-circle">
                     {status === "completed" ? (
                       <Check className="step-icon check-icon" />
@@ -79,12 +73,12 @@ const CheckoutNav: React.FC<CheckoutNavProps> = ({
                   <div className={`step-connector ${status === "completed" ? "completed" : ""}`} />
                 )}
               </React.Fragment>
-            );
+            )
           })}
         </div>
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default CheckoutNav;
+export default CheckoutNav
