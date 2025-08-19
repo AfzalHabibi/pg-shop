@@ -85,11 +85,11 @@ const CheckoutCart: React.FC = () => {
       return data ? JSON.parse(data) : null;
     } catch { return null; }
   };
+
   const [activeStep, setActiveStep] = useState<"cart" | "shipping" | "delivery" | "payment">(getInitialStep() as any)
   const [buttonText, setButtonText] = useState("Add Shipping Address")
   const [shippingData, setShippingData] = useState<ShippingFormData | null>(getInitialShipping())
   const [showPopup, setShowPopup] = useState(false)
-  // Shippo shipment integration state
   const [shippingRates, setShippingRates] = useState<any[]>([])
   const [selectedShippingRate, setSelectedShippingRate] = useState<any>(null)
   const [shipmentId, setShipmentId] = useState<string>("")
@@ -97,11 +97,13 @@ const CheckoutCart: React.FC = () => {
   const [currentOrderId, setCurrentOrderId] = useState<string>("")
   const [selectedCountry, setSelectedCountry] = useState<string>("")
   const [availableStates, setAvailableStates] = useState<string[]>([])
-  const [deliveryCharges, setDeliveryCharges] = useState<number>(0);
-  // Delivery options UI (static for now, can be dynamic)
+  const [deliveryCharges, setDeliveryCharges] = useState<number>(0)
+  const [selectedOption, setSelectedOption] = useState<string | null>(null)
+  const [errorMessage, setErrorMessage] = useState<string>("")
+
   const deliveryOptions = [
     {
-      title: "Express courier - $19",
+      title: "Express courier",
       desc: "Send it by Tomorrow",
       logos: [
         "https://flowbite.s3.amazonaws.com/blocks/e-commerce/brand-logos/fedex.svg",
@@ -110,7 +112,7 @@ const CheckoutCart: React.FC = () => {
       value: "express",
     },
     {
-      title: "Standard courier - $9",
+      title: "Standard courier",
       desc: "Send it in 3-5 days",
       logos: [
         "https://flowbite.s3.amazonaws.com/blocks/e-commerce/brand-logos/fedex.svg",
@@ -126,7 +128,6 @@ const CheckoutCart: React.FC = () => {
       value: "dropoff",
     },
   ];
-  const [selectedOption, setSelectedOption] = useState<string | null>(null);
 
   const cartItems = useSelector((state: RootState) => state.cart.items)
   const { isProcessing: isPaymentProcessing, error: paymentError } = useSelector((state: RootState) => state.payment)
@@ -138,12 +139,8 @@ const CheckoutCart: React.FC = () => {
   const taxAmount = subTotal * 0.15
   const total = subTotal + taxAmount + deliveryCharges
 
-  // Memoize user object to prevent infinite loops
-  const user = useMemo(() => {
-    return userInformation() as any
-  }, [userInformation])
+  const user = useMemo(() => userInformation() as any, [userInformation])
 
-  // Get default address from user's addresses
   const defaultAddress = useMemo(() => {
     if (user?.addresses && Array.isArray(user.addresses)) {
       return user.addresses.find((addr: any) => addr.isDefault) || user.addresses[0] || {}
@@ -151,7 +148,6 @@ const CheckoutCart: React.FC = () => {
     return {}
   }, [user?.addresses])
 
-  // React Hook Form setup
   const {
     register,
     handleSubmit,
@@ -176,15 +172,14 @@ const CheckoutCart: React.FC = () => {
 
   const watchedCountry = watch("Country")
 
-  // If cart is empty, stay on page and show message
   useEffect(() => {
     if (cartItems.length === 0) {
-      // Optionally show a message instead of redirect
-      // setActiveStep("cart");
+      setActiveStep("cart")
+      localStorage.setItem("checkoutActiveStep", "cart")
+      setButtonText("Add Shipping Address")
     }
   }, [cartItems])
 
-  // Clear payment errors when component mounts
   useEffect(() => {
     dispatch(clearPaymentError())
     return () => {
@@ -192,13 +187,11 @@ const CheckoutCart: React.FC = () => {
     }
   }, [dispatch])
 
-  // Handle country change and update available states
   useEffect(() => {
     if (watchedCountry && COUNTRIES_DATA[watchedCountry as keyof typeof COUNTRIES_DATA]) {
       const countryData = COUNTRIES_DATA[watchedCountry as keyof typeof COUNTRIES_DATA]
       setAvailableStates(countryData.states)
       setSelectedCountry(watchedCountry)
-      // Reset state when country changes
       setValue("state", "")
     } else {
       setAvailableStates([])
@@ -206,12 +199,10 @@ const CheckoutCart: React.FC = () => {
     }
   }, [watchedCountry, setValue])
 
-  // Reset form when user data changes
   useEffect(() => {
     if (user) {
       const userCountry = defaultAddress?.country || "USA"
       const userState = defaultAddress?.state || ""
-      
       reset({
         firstName: user?.firstName || "",
         lastName: user?.lastName || "",
@@ -224,29 +215,33 @@ const CheckoutCart: React.FC = () => {
         addressLine2: defaultAddress?.addressLine2 || "",
         zipCode: defaultAddress?.postalCode || "",
       })
-
-      // Set initial country and states
       if (userCountry && COUNTRIES_DATA[userCountry as keyof typeof COUNTRIES_DATA]) {
-        const countryData = COUNTRIES_DATA[userCountry as keyof typeof COUNTRIES_DATA]
-        setAvailableStates(countryData.states)
+        setAvailableStates(COUNTRIES_DATA[userCountry as keyof typeof COUNTRIES_DATA].states)
         setSelectedCountry(userCountry)
       }
     }
   }, [user?.id, defaultAddress, reset])
 
-  const validateShippingForm = (data: ShippingFormData): boolean => {
-    return !!(data.firstName && data.lastName && data.email && data.contactNumber && 
-              data.Country && data.state && data.city && data.addressLine1 && data.zipCode)
-  }
+  useEffect(() => {
+    if (activeStep === "delivery" && shippingRates.length === 0 && shippingData) {
+      fetchShippingRates()
+    }
+  }, [activeStep, shippingRates, shippingData])
 
-  const saveShippingData = (data: ShippingFormData) => {
-    setShippingData(data);
-    localStorage.setItem("checkoutShippingData", JSON.stringify(data));
-  }
+  useEffect(() => {
+    if (selectedOption) {
+      const rate = getRateForOption(selectedOption)
+      const amount = rate ? parseFloat(rate.amount) : getFixedPriceForOption(selectedOption)
+      setDeliveryCharges(amount)
+      setSelectedShippingRate(rate)
+    } else {
+      setDeliveryCharges(0)
+      setSelectedShippingRate(null)
+    }
+  }, [selectedOption, shippingRates])
 
-  // Fetch shipping rates for delivery step
-  const fetchShippingRates = async (optionValue: string) => {
-    if (!shippingData) return;
+  const fetchShippingRates = async () => {
+    if (!shippingData) return
     try {
       const payload = {
         fromAddressId: 11,
@@ -258,77 +253,246 @@ const CheckoutCart: React.FC = () => {
           state: shippingData.state,
           zip: shippingData.zipCode,
           country: shippingData.Country,
-          phone: shippingData.contactNumber,
-          email: shippingData.email,
+          phone: shippingData.contactNumber || "",
+          email: shippingData.email || "",
           company: "",
           isDefault: true
         },
-        items: cartItems.map((item) => ({
-          variantId: item.variantId || item.id,
-          quantity: item.quantity,
-        })),
-      };
-      const res = await api.post("/shipping/rates/checkout", payload);
-      if (res.data && Array.isArray(res.data.rates)) {
-        setShippingRates(res.data.rates);
-        // Pick the rate matching the option, fallback to first
-        const found = res.data.rates.find((r: any) => r.serviceLevel === optionValue) || res.data.rates[0];
-        setSelectedShippingRate(found);
-        setDeliveryCharges(found ? Number(found.amount) : 0);
-      } else {
-        setShippingRates([]);
-        setSelectedShippingRate(null);
-        setDeliveryCharges(0);
-        alert("No shipping rates found for this address.");
+        items: cartItems.map(item => ({
+          variantId: item.id || item.variantId,
+          quantity: item.quantity
+        }))
       }
-    } catch (err: any) {
-      setShippingRates([]);
-      setSelectedShippingRate(null);
-      setDeliveryCharges(0);
-      alert(err?.response?.data?.message || "Failed to fetch shipping rates.");
+      const response = await api.post("/shipping/rates/checkout", payload)
+      if (response.data && Array.isArray(response.data.rates)) {
+        setShippingRates(response.data.rates)
+        const found = response.data.rates.find((r: any) =>
+          selectedOption === "express" ?
+            (r.servicelevel?.tokenized_name?.toLowerCase().includes("express") ||
+             r.servicelevel?.tokenized_name?.toLowerCase().includes("overnight") ||
+             r.provider?.toUpperCase() === "FEDEX" ||
+             r.provider?.toUpperCase() === "UPS") :
+            selectedOption === "standard" ?
+              (r.servicelevel?.tokenized_name?.toLowerCase().includes("standard") ||
+               r.servicelevel?.tokenized_name?.toLowerCase().includes("ground")) :
+              false
+        ) || response.data.rates[0]
+        setSelectedShippingRate(found)
+        setDeliveryCharges(found ? Number(found.amount) : getFixedPriceForOption(selectedOption || "standard"))
+        setErrorMessage("")
+      } else {
+        setShippingRates([])
+        setSelectedShippingRate(null)
+        setDeliveryCharges(getFixedPriceForOption(selectedOption || "standard"))
+        setErrorMessage("No shipping rates found for this address.")
+      }
+    } catch (error: any) {
+      console.error("Failed to fetch shipping rates:", error)
+      setShippingRates([])
+      setSelectedShippingRate(null)
+      setDeliveryCharges(getFixedPriceForOption(selectedOption || "standard"))
+      setErrorMessage(error.response?.data?.message || "Failed to fetch shipping rates. Please try again.")
     }
-  };
+  }
+
+  const getRateForOption = (value: string) => {
+    if (value === "dropoff") return null
+    return shippingRates.find(r =>
+      value === "express" ?
+        (r.servicelevel?.tokenized_name?.toLowerCase().includes("express") ||
+         r.servicelevel?.tokenized_name?.toLowerCase().includes("overnight") ||
+         r.provider?.toUpperCase() === "FEDEX" ||
+         r.provider?.toUpperCase() === "UPS") :
+        (r.servicelevel?.tokenized_name?.toLowerCase().includes("standard") ||
+         r.servicelevel?.tokenized_name?.toLowerCase().includes("ground"))
+    )
+  }
+
+  const getFixedPriceForOption = (value: string) => {
+    if (value === "express") return 19
+    if (value === "standard") return 9
+    if (value === "dropoff") return 0
+    return 0
+  }
+
+  const enhancedDeliveryOptions = useMemo(() => {
+    return deliveryOptions.map(option => {
+      const rate = getRateForOption(option.value)
+      const price = rate ? parseFloat(rate.amount).toFixed(2) : getFixedPriceForOption(option.value).toFixed(2)
+      const title = `${option.title} - $${price}`
+      return { ...option, title, price: parseFloat(price) }
+    })
+  }, [shippingRates])
+
+  const validateShippingForm = (data: ShippingFormData): boolean => {
+    return !!(data.firstName && data.lastName && data.email && data.contactNumber && 
+              data.Country && data.state && data.city && data.addressLine1 && data.zipCode)
+  }
+
+  const saveShippingData = (data: ShippingFormData) => {
+    setShippingData(data)
+    localStorage.setItem("checkoutShippingData", JSON.stringify(data))
+  }
 
   const onShippingSubmit = async (data: ShippingFormData) => {
     if (validateShippingForm(data)) {
-      saveShippingData(data);
-      setActiveStep("delivery");
-      localStorage.setItem("checkoutActiveStep", "delivery");
+      saveShippingData(data)
+      setActiveStep("delivery")
+      localStorage.setItem("checkoutActiveStep", "delivery")
+      setButtonText("Proceed to Pay")
     }
-  };
+  }
+
+  const createOrderAndShipment = async () => {
+    if (!shippingData || !selectedOption) return false
+    try {
+      // Create shipping address
+      const addressPayload = {
+        name: `${shippingData.firstName} ${shippingData.lastName}`,
+        street1: shippingData.addressLine1,
+        street2: shippingData.addressLine2 || "",
+        city: shippingData.city,
+        state: shippingData.state,
+        zip: shippingData.zipCode,
+        country: shippingData.Country,
+        phone: shippingData.contactNumber || "",
+        email: shippingData.email || "",
+        company: "",
+        isDefault: true
+      }
+      const addressResponse = await api.post("/shipping/addresses", addressPayload)
+      const toAddressId = addressResponse.data.data.address.id
+
+      // Create order
+      const orderPayload = {
+        items: cartItems.map(item => ({
+          variantId: item.id || item.variantId,
+          quantity: item.quantity,
+          price: item.price,
+          discount: item.discount || 0
+        })),
+        shippingAddress: addressPayload,
+        billingAddress: addressPayload,
+        subtotal: subTotal,
+        taxAmount,
+        shippingAmount: deliveryCharges,
+        totalAmount: total
+      }
+      const orderResponse = await api.post("/order", orderPayload)
+      const orderId = orderResponse.data.data.id
+      setCurrentOrderId(orderId.toString())
+
+      // Create shipment
+      const shipmentPayload = {
+        orderId,
+        fromAddressId: 11,
+        toAddressId,
+        items: cartItems.map(item => ({
+          variantId: item.id || item.variantId,
+          quantity: item.quantity
+        })),
+        carrierAccounts: ["usps", "fedex"],
+        serviceLevels: [selectedOption === "express" ? "usps_priority" : "fedex_ground"],
+        async: false,
+        metadata: `Order #${orderId}`,
+        signatureConfirmation: true
+      }
+      const shipmentResponse = await api.post("/shipping/shipments", shipmentPayload)
+      setShipmentId(shipmentResponse.data.data.id)
+      return true
+    } catch (error: any) {
+      console.error("Failed to create order or shipment:", error)
+      setErrorMessage(error.response?.data?.error || "Failed to create order or shipment. Please try again.")
+      return false
+    }
+  }
 
   const onSquarePaymentSuccess = async (paymentResult: any) => {
     try {
       if (!currentOrderId) {
         throw new Error("Order ID not found")
       }
-
-      // Update the existing order with Square payment reference instead of creating new one
       const updateData = {
         paymentReference: paymentResult.payment.squarePaymentId,
         status: "PAID"
       }
-
+      await api.patch(`/order/${currentOrderId}`, updateData)
       setShowPopup(true)
       setActiveStep("cart")
       setButtonText("Add Shipping Address")
       setShippingData(null)
-      // Keep currentOrderId for the popup display
-    } catch (error) {
+      localStorage.removeItem("checkoutShippingData")
+      localStorage.removeItem("checkoutActiveStep")
+      setDeliveryCharges(0)
+      setSelectedOption(null)
+      setShippingRates([])
+      setSelectedShippingRate(null)
+      setShipmentId("")
+      dispatch(clearCart())
+    } catch (error: any) {
       console.error("Order update after payment failed:", error)
-      alert(`Payment successful but order update failed: ${error}`)
+      setErrorMessage(`Payment successful but order update failed: ${error}`)
     }
   }
 
   const onSquarePaymentError = (error: string) => {
     console.error("❌ Square payment failed:", error)
-    alert(`Payment failed: ${error}`)
+    setErrorMessage(`Payment failed: ${error}`)
+  }
+
+  const onPlaceOrderBank = async (paymentForm: HTMLFormElement) => {
+    if (!shippingData) {
+      setErrorMessage("Please complete the shipping information.")
+      setActiveStep("shipping")
+      setButtonText("Proceed to Pay")
+      return
+    }
+    if (!currentOrderId) {
+      setErrorMessage("Order not found. Please go back to shipping and try again.")
+      setActiveStep("shipping")
+      return
+    }
+    if (!paymentForm.checkValidity()) {
+      paymentForm.reportValidity()
+      return
+    }
+    const paymentData = new FormData(paymentForm)
+    try {
+      const updateData = {
+        paymentReference: paymentData.get("referenceNumber") as string,
+        status: "PENDING"
+      }
+      await api.patch(`/order/${currentOrderId}`, updateData)
+      const paymentImage = paymentData.get("paymentImage") as File
+      if (paymentImage) {
+        const imageFormData = new FormData()
+        imageFormData.append("file", paymentImage)
+        await api.post(`/media/upload?type=order&sub_type=${currentOrderId}`, imageFormData, {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        })
+      }
+      setShowPopup(true)
+      setActiveStep("cart")
+      setButtonText("Add Shipping Address")
+      setShippingData(null)
+      localStorage.removeItem("checkoutShippingData")
+      localStorage.removeItem("checkoutActiveStep")
+      setDeliveryCharges(0)
+      setSelectedOption(null)
+      setShippingRates([])
+      setSelectedShippingRate(null)
+      setShipmentId("")
+      dispatch(clearCart())
+    } catch (error: any) {
+      console.error("Order update failed:", error)
+      setErrorMessage(`Failed to update order: ${error}`)
+    }
   }
 
   const closePopup = () => {
     setShowPopup(false)
-    dispatch(clearCart())
-    dispatch(resetPaymentState())
     setCurrentOrderId("")
     navigate("/")
   }
@@ -347,17 +511,23 @@ const CheckoutCart: React.FC = () => {
       case "cart":
         return (
           <div id="cart-detail" className="col-lg-8">
+            {cartItems.length === 0 && (
+              <div className="alert alert-info" role="alert">
+                Your cart is empty. Please add items to proceed.
+              </div>
+            )}
             <Cart showGoToShopping={false} />
           </div>
         )
       case "shipping":
         return (
           <div className="col-lg-8">
-            {/* Shipping Address Form */}
-            <form
-              id="shipping-address-form"
-              onSubmit={handleSubmit(onShippingSubmit)}
-            >
+            {errorMessage && (
+              <div className="alert alert-danger" role="alert">
+                {errorMessage}
+              </div>
+            )}
+            <form id="shipping-address-form" onSubmit={handleSubmit(onShippingSubmit)}>
               <div className="row mb-3">
                 <div className="col-md-6">
                   <label htmlFor="firstName" className="form-label">
@@ -486,8 +656,8 @@ const CheckoutCart: React.FC = () => {
                   )}
                 </div>
               </div>
-                <div className="row mb-3">
-                  <div className="col-md-4">
+              <div className="row mb-3">
+                <div className="col-md-4">
                   <label htmlFor="addressLine1" className="form-label">
                     Address Line 1
                   </label>
@@ -529,70 +699,79 @@ const CheckoutCart: React.FC = () => {
                     <div className="text-danger small">{errors.zipCode.message}</div>
                   )}
                 </div>
-                </div>
-                
+              </div>
             </form>
           </div>
         )
       case "delivery":
         return (
           <div className="col-lg-8">
-           <Row className="returnProDelMethods">
-            {deliveryOptions.map((option, idx) => (
-              <Col
-                key={idx}
-                className="d-flex align-items-center justify-content-between text-white rounded px-3 py-3 mx-2 my-2"
-                onClick={() => setSelectedOption(option.value)}
-                style={{
-                  cursor: "pointer",
-                  backgroundColor: "var(--darkWhiteColor)",
-                  border: selectedOption === option.value ? "2px solid var(--greenColor)" : "2px solid transparent",
-                }}
-              >
-                <div className="d-flex">
-                  <input
-                    className="form-check-input"
-                    type="radio"
-                    name="delivery"
-                    checked={selectedOption === option.value}
-                    onChange={() => setSelectedOption(option.value)}
-                  />
-                  <div className="px-3 returnMethodcardText">
-                    <h6
-                      className="fs-6 m-0"
-                      style={{ color: "var(--black-color)" }}
-                    >
-                      {option.title}
-                    </h6>
-                    <p
-                      className="fs-6 m-0"
-                      style={{ color: "var(--black-color)" }}
-                    >
-                      {option.desc}
-                    </p>
-                  </div>
-                </div>
-                <div className="d-flex">
-                  {option.logos.map((logo, logoIdx) => (
-                    <img
-                      key={logoIdx}
-                      style={{
-                        width: logoIdx === 0 ? "50px" : "20px",
-                        marginLeft: logoIdx === 0 ? 0 : "20px",
-                      }}
-                      src={logo}
-                      alt="logo"
+            {errorMessage && (
+              <div className="alert alert-danger" role="alert">
+                {errorMessage}
+              </div>
+            )}
+            <Row className="returnProDelMethods">
+              {enhancedDeliveryOptions.map((option, idx) => (
+                <Col
+                  key={idx}
+                  className="d-flex align-items-center justify-content-between text-white rounded px-3 py-3 mx-2 my-2"
+                  onClick={() => setSelectedOption(option.value)}
+                  style={{
+                    cursor: "pointer",
+                    backgroundColor: "var(--darkWhiteColor)",
+                    border: selectedOption === option.value ? "2px solid var(--greenColor)" : "2px solid transparent",
+                  }}
+                >
+                  <div className="d-flex">
+                    <input
+                      className="form-check-input"
+                      type="radio"
+                      name="delivery"
+                      checked={selectedOption === option.value}
+                      onChange={() => setSelectedOption(option.value)}
                     />
-                  ))}
-                </div>
-              </Col>
-            ))}
-          </Row>
+                    <div className="px-3 returnMethodcardText">
+                      <h6
+                        className="fs-6 m-0"
+                        style={{ color: "var(--black-color)" }}
+                      >
+                        {option.title}
+                      </h6>
+                      <p
+                        className="fs-6 m-0"
+                        style={{ color: "var(--black-color)" }}
+                      >
+                        {option.desc}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="d-flex">
+                    {option.logos.map((logo, logoIdx) => (
+                      <img
+                        key={logoIdx}
+                        style={{
+                          width: logoIdx === 0 ? "50px" : "20px",
+                          marginLeft: logoIdx === 0 ? 0 : "20px",
+                        }}
+                        src={logo}
+                        alt="logo"
+                      />
+                    ))}
+                  </div>
+                </Col>
+              ))}
+            </Row>
           </div>
         )
       case "payment":
         return (
           <div className="col-lg-8">
+            {errorMessage && (
+              <div className="alert alert-danger" role="alert">
+                {errorMessage}
+              </div>
+            )}
             <ul className="nav nav-tabs mb-4" id="paymentTabs" role="tablist">
               <li className="nav-item" role="presentation">
                 <button
@@ -662,7 +841,6 @@ const CheckoutCart: React.FC = () => {
               )}
               {paymentMethod === "card" && shippingData && (
                 <div className="tab-pane fade show active" id="card-payment" role="tabpanel" aria-labelledby="card-tab">
-                  {/* Create order first, then render SquarePaymentForm with correct orderId */}
                   {currentOrderId ? (
                     <SquarePaymentForm
                       amount={total}
@@ -706,54 +884,6 @@ const CheckoutCart: React.FC = () => {
     }
   }
 
-  // Place order for bank transfer (must be inside component for state access)
-  const onPlaceOrderBank = async (paymentForm: HTMLFormElement) => {
-    if (!shippingData) {
-      alert("Please complete the shipping information.");
-      setActiveStep("shipping");
-      setButtonText("Proceed to Pay");
-      return;
-    }
-    if (!currentOrderId) {
-      alert("Order not found. Please go back to shipping and try again.");
-      setActiveStep("shipping");
-      return;
-    }
-    if (!paymentForm.checkValidity()) {
-      paymentForm.reportValidity();
-      return;
-    }
-    const paymentData = new FormData(paymentForm);
-    try {
-      // Update the existing order with payment reference instead of creating new one
-      const updateData = {
-        paymentReference: paymentData.get("referenceNumber") as string,
-        status: "PENDING"
-      };
-      // You might need to create an updateOrder action in your Redux slice
-      // For now, we'll use the existing order ID
-      // Upload payment image if provided
-      const paymentImage = paymentData.get("paymentImage") as File;
-      if (paymentImage) {
-        const imageFormData = new FormData();
-        imageFormData.append("file", paymentImage);
-        await api.post(`/media/upload?type=order&sub_type=${currentOrderId}`, imageFormData, {
-          headers: {
-            "Content-Type": "multipart/form-data",
-          },
-        });
-      }
-      setShowPopup(true);
-      setActiveStep("cart");
-      setButtonText("Add Shipping Address");
-      setShippingData(null);
-      setCurrentOrderId("");
-    } catch (error) {
-      console.error("Order update failed:", error);
-      alert(`Failed to update order: ${error}`);
-    }
-  };
-
   return (
     <div className="container py-100">
       <CheckoutNav
@@ -765,15 +895,20 @@ const CheckoutCart: React.FC = () => {
           } else if (step === "shipping" && cartItems.length > 0) {
             setActiveStep(step)
             setButtonText("Proceed to Pay")
-          } else if (step === "payment" && shippingData) {
+          } else if (step === "delivery" && shippingData) {
             setActiveStep(step)
-            setButtonText("Place Order")
+            setButtonText("Proceed to Pay")
+          } else if (step === "payment" && shippingData && selectedOption) {
+            setActiveStep(step)
+            setButtonText(paymentMethod === "card" ? "Use Card Above" : "Place Order")
+            if (!currentOrderId) {
+              createOrderAndShipment()
+            }
           } else {
-            alert("Please complete the previous steps before proceeding.")
+            setErrorMessage("Please complete the previous steps before proceeding.")
           }
         }}
       />
-
       <div className="row mt-4">
         {renderActiveTabContent()}
         <div className="col-lg-4">
@@ -784,31 +919,34 @@ const CheckoutCart: React.FC = () => {
             activeStep={activeStep}
             cartItems={cartItems}
             setActiveStep={(step) => {
-              setActiveStep(step);
-              localStorage.setItem("checkoutActiveStep", step);
+              setActiveStep(step)
+              localStorage.setItem("checkoutActiveStep", step)
             }}
             setButtonText={setButtonText}
             onPlaceOrder={async () => {
               if (activeStep === "shipping") {
-                // When "Proceed to Pay" is clicked, validate and save shipping data first
-                const formElement = document.getElementById("shipping-address-form") as HTMLFormElement;
+                const formElement = document.getElementById("shipping-address-form") as HTMLFormElement
                 if (formElement) {
-                  const submitEvent = new Event('submit', { bubbles: true, cancelable: true });
-                  formElement.dispatchEvent(submitEvent);
+                  const submitEvent = new Event('submit', { bubbles: true, cancelable: true })
+                  formElement.dispatchEvent(submitEvent)
                 }
               } else if (activeStep === "delivery") {
-                if (!selectedShippingRate) {
-                  alert("Please select a delivery option.");
-                  return;
+                if (!selectedOption) {
+                  setErrorMessage("Please select a delivery option.")
+                  return
                 }
-                setActiveStep("payment");
-                localStorage.setItem("checkoutActiveStep", "payment");
+                const success = await createOrderAndShipment()
+                if (success) {
+                  setActiveStep("payment")
+                  localStorage.setItem("checkoutActiveStep", "payment")
+                  setButtonText(paymentMethod === "card" ? "Use Card Above" : "Place Order")
+                }
               } else if (activeStep === "payment") {
                 if (paymentMethod === "bank") {
-                  const paymentForm = document.getElementById("bank-transfer-form") as HTMLFormElement;
-                  await onPlaceOrderBank(paymentForm);
+                  const paymentForm = document.getElementById("bank-transfer-form") as HTMLFormElement
+                  await onPlaceOrderBank(paymentForm)
                 } else {
-                  alert("Please complete payment using the card form above.");
+                  setErrorMessage("Please complete payment using the card form above.")
                 }
               }
             }}
@@ -816,12 +954,9 @@ const CheckoutCart: React.FC = () => {
           />
         </div>
       </div>
-
-      {/* Professional Success Popup */}
       {showPopup && (
         <div className="success-popup-overlay" onClick={closePopup}>
           <div className="success-popup-modal" onClick={(e) => e.stopPropagation()}>
-            {/* Success Icon */}
             <div className="success-icon-container">
               <div className="success-checkmark">
                 <svg width="60" height="60" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -831,14 +966,9 @@ const CheckoutCart: React.FC = () => {
                 </svg>
               </div>
             </div>
-
-            {/* Success Title */}
             <h2 className="success-title">Payment Successful!</h2>
             <p className="success-subtitle">Thank you for your purchase. Your order has been confirmed.</p>
-
-            {/* Content Grid */}
             <div className="success-content-grid">
-              {/* Order Details */}
               <div className="order-details-section">
                 <h3 className="section-title">Order Details</h3>
                 <div className="order-info">
@@ -859,8 +989,6 @@ const CheckoutCart: React.FC = () => {
                     <span className="info-value">{cartItems.length}</span>
                   </div>
                 </div>
-
-                {/* Order Status */}
                 <div className="order-status-section">
                   <h4 className="status-title">Order Status</h4>
                   <div className="status-badge">
@@ -872,8 +1000,6 @@ const CheckoutCart: React.FC = () => {
                   </div>
                 </div>
               </div>
-
-              {/* What's Next */}
               <div className="whats-next-section">
                 <h3 className="section-title">What's Next?</h3>
                 <div className="next-steps">
@@ -888,7 +1014,6 @@ const CheckoutCart: React.FC = () => {
                       <p>You will receive an email confirmation shortly.</p>
                     </div>
                   </div>
-
                   <div className="next-step-item">
                     <div className="step-icon shipping-icon">
                       <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -902,7 +1027,6 @@ const CheckoutCart: React.FC = () => {
                       <p>Your order will be processed and shipped soon.</p>
                     </div>
                   </div>
-
                   <div className="next-step-item">
                     <div className="step-icon tracking-icon">
                       <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -917,8 +1041,6 @@ const CheckoutCart: React.FC = () => {
                 </div>
               </div>
             </div>
-
-            {/* Continue Shopping Button */}
             <button className="continue-shopping-btn" onClick={closePopup}>
               Continue Shopping
             </button>
