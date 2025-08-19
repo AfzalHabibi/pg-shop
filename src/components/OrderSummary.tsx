@@ -6,9 +6,9 @@ interface OrderSummaryProps {
   subTotal: number
   deliveryCharges: number
   buttonText: string
-  activeStep: "cart" | "shipping" | "payment"
+  activeStep: "cart" | "shipping" | "delivery" | "payment"
   cartItems: any[]
-  setActiveStep: (step: "cart" | "shipping" | "payment") => void
+  setActiveStep: (step: "cart" | "shipping" | "delivery" | "payment") => void
   setButtonText: (text: string) => void
   onPlaceOrder: () => Promise<void>
   isProcessing?: boolean
