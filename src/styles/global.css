@@ -357,6 +357,9 @@ a:hover {
   background: rgba(166, 117, 25, 0.1);
 }
 
+.pure-white-text {
+  color: white !important;
+}
 /* =================================
    THEME-AWARE COMPONENT STYLES
    ================================= */

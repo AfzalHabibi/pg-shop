@@ -83,7 +83,7 @@ const Header: React.FC = () => {
   useEffect(() => {
     const updateLogoPosition = () => {
       if (isAboutPage || isShopOrBlogPage) {
-        brandRef.current?.classList.remove("center-logo");
+        brandRef.current?.classList.remove("center-");
         return;
       }
 

@@ -30,8 +30,8 @@ const AboutUs: React.FC = () => {
           className="w-100 banner-img"
           style={{ maxHeight: "100%", objectFit: "cover" }}
         />
-        <div className="mainSection position-absolute top-50 start-50 translate-middle text-white">
-          <h1>About Us</h1>
+        <div className="mainSection position-absolute top-50 start-50 translate-middle pure-white-text">
+          <h1 className="pure-white-text">About Us</h1>
         </div>
       </div>
       {/* Line Section */}
@@ -122,7 +122,7 @@ const AboutUs: React.FC = () => {
       {/* Tea Newsletter Section */}
       <section className="tea-newsletter-section">
         <div className="tea-newsletter-bg">
-          <div className="tea-newsletter-overlay">
+          <div className="">
             {/* <div className="container tea-newsletter-content">
               <h2 className="tea-newsletter-heading">
                 SIGN UP FOR SPECIAL <br />
