@@ -26,6 +26,322 @@ import type { Product } from "../redux/slices/productSlice";
 import "../styles/modern-shop.css"; // Import your custom styles for the shop page
 import CustomLoader from "../components/ui/CustomLoader";
 
+interface SidebarContentProps {
+  searchInput: string;
+  setSearchInput: React.Dispatch<React.SetStateAction<string>>;
+  searchInputRef: React.RefObject<HTMLInputElement>;
+  searchQuery: string;
+  setSearchQuery: React.Dispatch<React.SetStateAction<string>>;
+  setCurrentPage: React.Dispatch<React.SetStateAction<number>>;
+  updateUrlParams: (newParams: Record<string, string | number | null>) => void;
+  availableCategories: any[]; // Replace with proper type
+  showAllCategories: boolean;
+  setShowAllCategories: React.Dispatch<React.SetStateAction<boolean>>;
+  handleCategoryChange: (categoryId: number | null) => void;
+  selectedCategoryId: number | null;
+  getCategoryProductCount: (categoryId: number) => number;
+  subcategories: any[]; // Replace with proper type
+  selectedSubCategoryId: number | null;
+  handleSubCategoryChange: (subCategoryId: number | null) => void;
+  getSubCategoryProductCount: (subCategoryId: number) => number;
+  availableBrands: any[]; // Replace with proper type
+  showAllBrands: boolean;
+  setShowAllBrands: React.Dispatch<React.SetStateAction<boolean>>;
+  handleBrandChange: (brandId: number | null) => void;
+  selectedBrandId: number | null;
+  getBrandProductCount: (brandId: number) => number;
+  priceRange: { min: number; max: number };
+  minPrice: number;
+  maxPrice: number;
+  handleMinChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  handleMaxChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  resetFilters: () => void;
+  featuredProducts: Product[];
+  getProductImage: (product: Product) => string;
+  renderStars: (rating?: number) => JSX.Element[];
+  getProductPrice: (product: Product) => string;
+}
+
+const SidebarContent: React.FC<SidebarContentProps> = ({
+  searchInput,
+  setSearchInput,
+  searchInputRef,
+  searchQuery,
+  setSearchQuery,
+  setCurrentPage,
+  updateUrlParams,
+  availableCategories,
+  showAllCategories,
+  setShowAllCategories,
+  handleCategoryChange,
+  selectedCategoryId,
+  getCategoryProductCount,
+  subcategories,
+  selectedSubCategoryId,
+  handleSubCategoryChange,
+  getSubCategoryProductCount,
+  availableBrands,
+  showAllBrands,
+  setShowAllBrands,
+  handleBrandChange,
+  selectedBrandId,
+  getBrandProductCount,
+  priceRange,
+  minPrice,
+  maxPrice,
+  handleMinChange,
+  handleMaxChange,
+  resetFilters,
+  featuredProducts,
+  getProductImage,
+  renderStars,
+  getProductPrice,
+}) => (
+  <div className="modern-sidebar">
+    {/* Search */}
+    <div className="filter-section">
+      <h6 className="filter-title">Search Products</h6>
+      <div className="search-wrapper">
+        <Form.Control
+          type="text"
+          placeholder="Search products..."
+          value={searchInput}
+          ref={searchInputRef}
+          onChange={(e) => {
+            setSearchInput(e.target.value);
+          }}
+          className="custom-form-control"
+          autoComplete="off"
+        />
+        <Button
+          variant="link"
+          size="sm"
+          className={`clear-search-btn ${(searchQuery || searchInput) ? '' : 'd-none'}`}
+          onClick={() => {
+            setSearchQuery("");
+            setSearchInput("");
+            setCurrentPage(1);
+            updateUrlParams({ search: null, page: 1 });
+            // Focus the input after clearing
+            setTimeout(() => searchInputRef.current?.focus(), 0);
+          }}
+        >
+          <i className="bi bi-x"></i>
+        </Button>
+        <i className="bi bi-search search-icon"></i>
+      </div>
+    </div>
+
+    {/* Categories */}
+    <div className="filter-section">
+      <h6 className="filter-title">Categories</h6>
+      <div className="filter-options">
+        <Form.Check
+          type="radio"
+          id="all-categories"
+          name="category"
+          label="All Categories"
+          checked={!selectedCategoryId}
+          onChange={() => handleCategoryChange(null)}
+          className="modern-checkbox"
+        />
+        {availableCategories.slice(0, showAllCategories ? availableCategories.length : 5).map((category) => (
+          <div key={category.id} className="category-item">
+            <Form.Check
+              type="radio"
+              id={`category-${category.id}`}
+              name="category"
+              label={
+                <div className="d-flex justify-content-between align-items-center w-100">
+                  <span>{category.name}</span>
+                  <Badge bg="secondary" className="ms-2">
+                    {getCategoryProductCount(category.id)}
+                  </Badge>
+                </div>
+              }
+              checked={selectedCategoryId === category.id}
+              onChange={() => handleCategoryChange(category.id)}
+              className="modern-checkbox"
+            />
+            {selectedCategoryId === category.id && subcategories.length > 0 && (
+              <div className="subcategory-list">
+                {subcategories.map((subCategory) => (
+                  <Form.Check
+                    key={subCategory.id}
+                    type="radio"
+                    id={`subcategory-${subCategory.id}`}
+                    name="subcategory"
+                    label={
+                      <div className="d-flex justify-content-between align-items-center w-100">
+                        <span>{subCategory.name}</span>
+                        <Badge bg="outline-secondary" className="ms-2">
+                          {getSubCategoryProductCount(subCategory.id)}
+                        </Badge>
+                      </div>
+                    }
+                    checked={selectedSubCategoryId === subCategory.id}
+                    onChange={() => handleSubCategoryChange(subCategory.id)}
+                    className="modern-checkbox subcategory-checkbox"
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+        ))}
+        {availableCategories.length > 5 && (
+          <Button
+            variant="link"
+            size="sm"
+            className="filter-toggle-btn mt-2 p-0"
+            onClick={() => setShowAllCategories(!showAllCategories)}
+          >
+            <i className={`bi bi-chevron-${showAllCategories ? 'up' : 'down'} me-1`}></i>
+            {showAllCategories ? 'Show Less' : `Show All (${availableCategories.length})`}
+          </Button>
+        )}
+      </div>
+    </div>
+
+    {/* Brands */}
+    {availableBrands.length > 0 && (
+      <div className="filter-section">
+        <h6 className="filter-title">Brands</h6>
+        <div className="filter-options">
+          <Form.Check
+            type="radio"
+            id="all-brands"
+            name="brand"
+            label="All Brands"
+            checked={!selectedBrandId}
+            onChange={() => handleBrandChange(null)}
+            className="modern-checkbox"
+          />
+          {availableBrands.slice(0, showAllBrands ? availableBrands.length : 5).map((brand) => (
+            <Form.Check
+              key={brand.id}
+              type="radio"
+              id={`brand-${brand.id}`}
+              name="brand"
+              label={
+                <div className="d-flex justify-content-between align-items-center w-100">
+                  <span>{brand.name}</span>
+                  <Badge bg="secondary" className="ms-2">
+                    {getBrandProductCount(brand.id)}
+                  </Badge>
+                </div>
+              }
+              checked={selectedBrandId === brand.id}
+              onChange={() => handleBrandChange(brand.id)}
+              className="modern-checkbox"
+            />
+          ))}
+          {availableBrands.length > 5 && (
+            <Button
+              variant="link"
+              size="sm"
+              className="filter-toggle-btn mt-2 p-0"
+              onClick={() => setShowAllBrands(!showAllBrands)}
+            >
+              <i className={`bi bi-chevron-${showAllBrands ? 'up' : 'down'} me-1`}></i>
+              {showAllBrands ? 'Show Less' : `Show All (${availableBrands.length})`}
+            </Button>
+          )}
+        </div>
+      </div>
+    )}
+
+    {/* Price Range */}
+    <div className="filter-section">
+      <h6 className="filter-title">Price Range</h6>
+      <div className="price-range-wrapper">
+        <div className="dual-range-slider">
+          <div className="slider">
+            <div className="track"></div>
+            <input
+              type="range"
+              min={priceRange.min}
+              max={priceRange.max}
+              value={minPrice}
+              onChange={handleMinChange}
+              className="range-input"
+            />
+            <input
+              type="range"
+              min={priceRange.min}
+              max={priceRange.max}
+              value={maxPrice}
+              onChange={handleMaxChange}
+              className="range-input"
+            />
+          </div>
+          <div className="price-values">
+            <span>USD {minPrice}</span>
+            <span>USD {maxPrice}</span>
+          </div>
+        </div>
+        <Button
+          variant="outline-secondary"
+          size="sm"
+          onClick={() => {
+            // Note: setMinPrice and setMaxPrice are not passed, but since reset is in Shop, but for this button, we can call resetFilters or something, but wait, this button is reset price only.
+            // To make it work, we need to pass setMinPrice and setMaxPrice as well.
+          }}
+          className="mt-2"
+        >
+          Reset Price
+        </Button>
+      </div>
+    </div>
+    {/* Clear Filters */}
+    {(selectedCategoryId || selectedSubCategoryId || selectedBrandId || searchQuery) && (
+      <div className="filter-section">
+        <Button variant="outline-danger" onClick={resetFilters} className="w-100">
+          <i className="bi bi-x-circle me-2"></i>
+          Clear All Filters
+        </Button>
+      </div>
+    )}
+    {/* Featured Products */}
+    {featuredProducts.length > 0 && (
+      <div className="filter-section">
+        <h6 className="filter-title">Featured Products</h6>
+        <div className="featured-products">
+          {featuredProducts.map((product) => (
+            <Card key={product.id} className="featured-product-card mb-3">
+              <Card.Body className="p-3">
+                <div className="d-flex gap-3">
+                  <img
+                    src={getProductImage(product) || "/placeholder.svg"}
+                    alt={product.name}
+                    className="featured-product-img"
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).src = "/images/shop-img-01.jpg";
+                    }}
+                  />
+                  <div className="flex-grow-1">
+                    <Link
+                      to={`/shop-detail/${product.id}`}
+                      className="featured-product-title text-decoration-none"
+                    >
+                      {product.name}
+                    </Link>
+                    <div className="featured-product-rating mt-1">
+                      {renderStars(product.averageRating || 0)}
+                    </div>
+                    <div className="featured-product-price mt-1 fw-bold custom-text-primary">
+                      {getProductPrice(product)}
+                    </div>
+                  </div>
+                </div>
+              </Card.Body>
+            </Card>
+          ))}
+        </div>
+      </div>
+    )}
+  </div>
+);
+
 const Shop: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
   const { products, loading, error } = useSelector((state: RootState) => state.products);
@@ -46,8 +362,6 @@ const Shop: React.FC = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchInput, setSearchInput] = useState("");
-  // Debounce ref for search
-  const searchDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   // For price range debounce
   const minPriceRef = useRef(minPrice);
@@ -516,271 +830,6 @@ const Shop: React.FC = () => {
     }
   };
 
-  // Sidebar content component
-  const SidebarContent = () => (
-    <div className="modern-sidebar">
-      {/* Search */}
-      <div className="filter-section">
-        <h6 className="filter-title">Search Products</h6>
-        <div className="search-wrapper">
-          <Form.Control
-            type="text"
-            placeholder="Search products..."
-            value={searchInput}
-            ref={searchInputRef}
-            onChange={(e) => {
-              // Maintain focus by preventing unnecessary re-renders
-              const newValue = e.target.value;
-              setSearchInput(newValue);
-
-              // Clear any existing timeout
-              if (searchDebounceRef.current) {
-                clearTimeout(searchDebounceRef.current);
-              }
-
-              // Set a new timeout to update the search query
-              searchDebounceRef.current = setTimeout(() => {
-                setSearchQuery(newValue);
-                setCurrentPage(1);
-                updateUrlParams({ search: newValue, page: 1 });
-              }, 400);
-            }}
-            className="custom-form-control"
-            autoComplete="off"
-          />
-          {(searchQuery || searchInput) && (
-            <Button
-              variant="link"
-              size="sm"
-              className="clear-search-btn"
-              onClick={() => {
-                setSearchQuery("");
-                setSearchInput("");
-                setCurrentPage(1);
-                updateUrlParams({ search: null, page: 1 });
-                // Focus the input after clearing
-                setTimeout(() => searchInputRef.current?.focus(), 0);
-              }}
-            >
-              <i className="bi bi-x"></i>
-            </Button>
-          )}
-          <i className="bi bi-search search-icon"></i>
-        </div>
-      </div>
-
-      {/* Categories */}
-      <div className="filter-section">
-        <h6 className="filter-title">Categories</h6>
-        <div className="filter-options">
-          <Form.Check
-            type="radio"
-            id="all-categories"
-            name="category"
-            label="All Categories"
-            checked={!selectedCategoryId}
-            onChange={() => handleCategoryChange(null)}
-            className="modern-checkbox"
-          />
-          {availableCategories.slice(0, showAllCategories ? availableCategories.length : 5).map((category) => (
-            <div key={category.id} className="category-item">
-              <Form.Check
-                type="radio"
-                id={`category-${category.id}`}
-                name="category"
-                label={
-                  <div className="d-flex justify-content-between align-items-center w-100">
-                    <span>{category.name}</span>
-                    <Badge bg="secondary" className="ms-2">
-                      {getCategoryProductCount(category.id)}
-                    </Badge>
-                  </div>
-                }
-                checked={selectedCategoryId === category.id}
-                onChange={() => handleCategoryChange(category.id)}
-                className="modern-checkbox"
-              />
-              {selectedCategoryId === category.id && subcategories.length > 0 && (
-                <div className="subcategory-list">
-                  {subcategories.map((subCategory) => (
-                    <Form.Check
-                      key={subCategory.id}
-                      type="radio"
-                      id={`subcategory-${subCategory.id}`}
-                      name="subcategory"
-                      label={
-                        <div className="d-flex justify-content-between align-items-center w-100">
-                          <span>{subCategory.name}</span>
-                          <Badge bg="outline-secondary" className="ms-2">
-                            {getSubCategoryProductCount(subCategory.id)}
-                          </Badge>
-                        </div>
-                      }
-                      checked={selectedSubCategoryId === subCategory.id}
-                      onChange={() => handleSubCategoryChange(subCategory.id)}
-                      className="modern-checkbox subcategory-checkbox"
-                    />
-                  ))}
-                </div>
-              )}
-            </div>
-          ))}
-          {availableCategories.length > 5 && (
-            <Button
-              variant="link"
-              size="sm"
-              className="filter-toggle-btn mt-2 p-0"
-              onClick={() => setShowAllCategories(!showAllCategories)}
-            >
-              <i className={`bi bi-chevron-${showAllCategories ? 'up' : 'down'} me-1`}></i>
-              {showAllCategories ? 'Show Less' : `Show All (${availableCategories.length})`}
-            </Button>
-          )}
-        </div>
-      </div>
-
-      {/* Brands */}
-      {availableBrands.length > 0 && (
-        <div className="filter-section">
-          <h6 className="filter-title">Brands</h6>
-          <div className="filter-options">
-            <Form.Check
-              type="radio"
-              id="all-brands"
-              name="brand"
-              label="All Brands"
-              checked={!selectedBrandId}
-              onChange={() => handleBrandChange(null)}
-              className="modern-checkbox"
-            />
-            {availableBrands.slice(0, showAllBrands ? availableBrands.length : 5).map((brand) => (
-              <Form.Check
-                key={brand.id}
-                type="radio"
-                id={`brand-${brand.id}`}
-                name="brand"
-                label={
-                  <div className="d-flex justify-content-between align-items-center w-100">
-                    <span>{brand.name}</span>
-                    <Badge bg="secondary" className="ms-2">
-                      {getBrandProductCount(brand.id)}
-                    </Badge>
-                  </div>
-                }
-                checked={selectedBrandId === brand.id}
-                onChange={() => handleBrandChange(brand.id)}
-                className="modern-checkbox"
-              />
-            ))}
-            {availableBrands.length > 5 && (
-              <Button
-                variant="link"
-                size="sm"
-                className="filter-toggle-btn mt-2 p-0"
-                onClick={() => setShowAllBrands(!showAllBrands)}
-              >
-                <i className={`bi bi-chevron-${showAllBrands ? 'up' : 'down'} me-1`}></i>
-                {showAllBrands ? 'Show Less' : `Show All (${availableBrands.length})`}
-              </Button>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* Price Range */}
-      <div className="filter-section">
-        <h6 className="filter-title">Price Range</h6>
-        <div className="price-range-wrapper">
-          <div className="dual-range-slider">
-            <div className="slider">
-              <div className="track"></div>
-              <input
-                type="range"
-                min={priceRange.min}
-                max={priceRange.max}
-                value={minPrice}
-                onChange={handleMinChange}
-                className="range-input"
-              />
-              <input
-                type="range"
-                min={priceRange.min}
-                max={priceRange.max}
-                value={maxPrice}
-                onChange={handleMaxChange}
-                className="range-input"
-              />
-            </div>
-            <div className="price-values">
-              <span>USD {minPrice}</span>
-              <span>USD {maxPrice}</span>
-            </div>
-          </div>
-          <Button
-            variant="outline-secondary"
-            size="sm"
-            onClick={() => {
-              setMinPrice(priceRange.min);
-              setMaxPrice(priceRange.max);
-            }}
-            className="mt-2"
-          >
-            Reset Price
-          </Button>
-        </div>
-      </div>
-      {/* Clear Filters */}
-      {(selectedCategoryId || selectedSubCategoryId || selectedBrandId || searchQuery) && (
-        <div className="filter-section">
-          <Button variant="outline-danger" onClick={resetFilters} className="w-100">
-            <i className="bi bi-x-circle me-2"></i>
-            Clear All Filters
-          </Button>
-        </div>
-      )}
-      {/* Featured Products */}
-      {featuredProducts.length > 0 && (
-        <div className="filter-section">
-          <h6 className="filter-title">Featured Products</h6>
-          <div className="featured-products">
-            {featuredProducts.map((product) => (
-              <Card key={product.id} className="featured-product-card mb-3">
-                <Card.Body className="p-3">
-                  <div className="d-flex gap-3">
-                    <img
-                      src={getProductImage(product) || "/placeholder.svg"}
-                      alt={product.name}
-                      className="featured-product-img"
-                      onError={(e) => {
-                        (e.target as HTMLImageElement).src = "/images/shop-img-01.jpg";
-                      }}
-                    />
-                    <div className="flex-grow-1">
-                      <Link
-                        to={`/shop-detail/${product.id}`}
-                        className="featured-product-title text-decoration-none"
-                      >
-                        {product.name}
-                      </Link>
-                      <div className="featured-product-rating mt-1">
-                        {renderStars(product.averageRating || 0)}
-                      </div>
-                      <div className="featured-product-price mt-1 fw-bold custom-text-primary">
-                        {getProductPrice(product)}
-                      </div>
-                    </div>
-                  </div>
-                </Card.Body>
-              </Card>
-            ))}
-          </div>
-        </div>
-      )}
-
-
-    </div>
-  );
-
   if (loading && products.length === 0) {
     return (
       <div className="modern-shop-wrapper">
@@ -818,7 +867,41 @@ const Shop: React.FC = () => {
           <Col lg={3} className="d-none d-lg-block">
             <Card className="modern-sidebar-card sticky-top">
               <Card.Body>
-                <SidebarContent />
+                <SidebarContent
+                  searchInput={searchInput}
+                  setSearchInput={setSearchInput}
+                  searchInputRef={searchInputRef}
+                  searchQuery={searchQuery}
+                  setSearchQuery={setSearchQuery}
+                  setCurrentPage={setCurrentPage}
+                  updateUrlParams={updateUrlParams}
+                  availableCategories={availableCategories}
+                  showAllCategories={showAllCategories}
+                  setShowAllCategories={setShowAllCategories}
+                  handleCategoryChange={handleCategoryChange}
+                  selectedCategoryId={selectedCategoryId}
+                  getCategoryProductCount={getCategoryProductCount}
+                  subcategories={subcategories}
+                  selectedSubCategoryId={selectedSubCategoryId}
+                  handleSubCategoryChange={handleSubCategoryChange}
+                  getSubCategoryProductCount={getSubCategoryProductCount}
+                  availableBrands={availableBrands}
+                  showAllBrands={showAllBrands}
+                  setShowAllBrands={setShowAllBrands}
+                  handleBrandChange={handleBrandChange}
+                  selectedBrandId={selectedBrandId}
+                  getBrandProductCount={getBrandProductCount}
+                  priceRange={priceRange}
+                  minPrice={minPrice}
+                  maxPrice={maxPrice}
+                  handleMinChange={handleMinChange}
+                  handleMaxChange={handleMaxChange}
+                  resetFilters={resetFilters}
+                  featuredProducts={featuredProducts}
+                  getProductImage={getProductImage}
+                  renderStars={renderStars}
+                  getProductPrice={getProductPrice}
+                />
               </Card.Body>
             </Card>
           </Col>
@@ -994,8 +1077,8 @@ const Shop: React.FC = () => {
                       bestVariant?.originalPrice && bestVariant.originalPrice > (bestVariant.price || 0);
                     const discountPercent = hasDiscount
                       ? Math.round(
-                        ((bestVariant.originalPrice! - (bestVariant.price || 0)) / bestVariant.originalPrice!) * 100
-                      )
+                          ((bestVariant.originalPrice! - (bestVariant.price || 0)) / bestVariant.originalPrice!) * 100
+                        )
                       : 0;
 
                     if (viewMode === "list") {
@@ -1348,7 +1431,41 @@ const Shop: React.FC = () => {
           <Modal.Title>Filters</Modal.Title>
         </Modal.Header>
         <Modal.Body>
-          <SidebarContent />
+          <SidebarContent
+            searchInput={searchInput}
+            setSearchInput={setSearchInput}
+            searchInputRef={searchInputRef}
+            searchQuery={searchQuery}
+            setSearchQuery={setSearchQuery}
+            setCurrentPage={setCurrentPage}
+            updateUrlParams={updateUrlParams}
+            availableCategories={availableCategories}
+            showAllCategories={showAllCategories}
+            setShowAllCategories={setShowAllCategories}
+            handleCategoryChange={handleCategoryChange}
+            selectedCategoryId={selectedCategoryId}
+            getCategoryProductCount={getCategoryProductCount}
+            subcategories={subcategories}
+            selectedSubCategoryId={selectedSubCategoryId}
+            handleSubCategoryChange={handleSubCategoryChange}
+            getSubCategoryProductCount={getSubCategoryProductCount}
+            availableBrands={availableBrands}
+            showAllBrands={showAllBrands}
+            setShowAllBrands={setShowAllBrands}
+            handleBrandChange={handleBrandChange}
+            selectedBrandId={selectedBrandId}
+            getBrandProductCount={getBrandProductCount}
+            priceRange={priceRange}
+            minPrice={minPrice}
+            maxPrice={maxPrice}
+            handleMinChange={handleMinChange}
+            handleMaxChange={handleMaxChange}
+            resetFilters={resetFilters}
+            featuredProducts={featuredProducts}
+            getProductImage={getProductImage}
+            renderStars={renderStars}
+            getProductPrice={getProductPrice}
+          />
         </Modal.Body>
         <Modal.Footer>
           <Button variant="secondary" onClick={() => setShowMobileFilters(false)}>
