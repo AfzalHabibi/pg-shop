@@ -480,7 +480,7 @@ const Landing: React.FC = () => {
                   <h1 className="display-4 fw-bold mb-4 lh-1 text-white">{slide.title}</h1>
                   <p className="lead mb-4 opacity-90 text-white">{slide.subtitle}</p>
                   <div className="d-flex gap-3">
-                    <Link to="/shop" className="btn btn-light btn-lg rounded-pill px-4 py-2 fw-semibold">
+                    <Link to="/shop" className="btn btn-light btn-lg rounded-pill px-4 py-2 fw-semibold hover-lift">
                       {slide.primaryButton}
                     </Link>
                     <Link to="/about-us" className="btn btn-outline-light btn-lg rounded-pill px-4 py-2">
@@ -965,7 +965,7 @@ const Landing: React.FC = () => {
                   style={{ width: "150px", height: "150px", objectFit: "cover" }}
                 />
                 <h2 className="display-6 fw-bold mb-4">Paradise on your plate</h2>
-                <Link to="/shop" className="btn btn-light btn-lg rounded-pill px-4 py-2 fw-semibold hover-lift">
+                <Link to="/shop" className="btn btn-light btn-lg rounded-pill px-4 py-2 fw-semibold hover-lift hover-lift">
                   Shop now
                 </Link>
               </div>

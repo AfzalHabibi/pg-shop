@@ -1158,21 +1158,21 @@ const ShopDetail: React.FC = () => {
                   </div>
                 </div>
                 <div className="action-buttons">
-                  <Button
+                  <button
                     className="add-to-cart-btn"
                     onClick={handleAddToCart}
                     disabled={selectedVariant?.countInStock === 0}
                   >
                     <i className="bi bi-cart3 me-2"></i>
                     Add to Cart
-                  </Button>
-                  <Button
+                  </button>
+                  <button
                     className="buy-now-btn"
                     onClick={buyNow}
                     disabled={selectedVariant?.countInStock === 0}
                   >
                     Buy Now
-                  </Button>
+                  </button>
                 </div>
               </div>
 

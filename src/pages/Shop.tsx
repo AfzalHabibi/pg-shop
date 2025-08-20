@@ -112,8 +112,8 @@ const SidebarContent: React.FC<SidebarContentProps> = ({
           className="custom-form-control"
           autoComplete="off"
         />
-        <Button
-          variant="link"
+        <button
+          // variant="link"
           size="sm"
           className={`clear-search-btn ${(searchQuery || searchInput) ? '' : 'd-none'}`}
           onClick={() => {
@@ -125,7 +125,7 @@ const SidebarContent: React.FC<SidebarContentProps> = ({
           }}
         >
           <i className="bi bi-x"></i>
-        </Button>
+        </button>
         <i className="bi bi-search search-icon"></i>
       </div>
     </div>
@@ -286,17 +286,15 @@ const SidebarContent: React.FC<SidebarContentProps> = ({
             <span>USD {maxPrice}</span>
           </div>
         </div>
-        <Button
-          variant="outline-secondary"
-          size="sm"
+        <button
           onClick={() => {
             handleMinChange(priceRange.min);
             handleMaxChange(priceRange.max);
           }}
-          className="mt-2 w-100"
+          className="btn btn-outline-primary mt-2 w-100"
         >
           Reset Price
-        </Button>
+        </button>
       </div>
     </div>
 
@@ -1045,9 +1043,9 @@ const Shop: React.FC = () => {
                   <i className="bi bi-search fs-1 custom-text-primary mb-3"></i>
                   <h3>No products found</h3>
                   <p className="custom-text-primary mb-4">Try adjusting your filters or search terms.</p>
-                  <Button variant="primary" onClick={resetFilters}>
+                  <button className="btn btn-outline-primary" onClick={resetFilters}>
                     Clear All Filters
-                  </Button>
+                  </button>
                 </Card.Body>
               </Card>
             ) : (

@@ -960,7 +960,7 @@ const Profile: React.FC = () => {
                         </div>
                         <div className="col-12">
                           <div className="text-end">
-                            <button type="submit" className="btn-primary p-2">
+                            <button type="submit" className="btn-outline-primary btn">
                               Save Changes
                             </button>
                           </div>
@@ -1269,7 +1269,7 @@ const Profile: React.FC = () => {
                         <p className="custom-text-primary mb-4">
                           Browse our products and add items to your wishlist
                         </p>
-                        <Link to="/shop" className="btn-primary p-2" style={{ textDecoration: "none" }}>
+                        <Link to="/shop" className="btn-outline-primary btn" style={{ textDecoration: "none" }}>
                           Continue Shopping
                         </Link>
                       </div>
@@ -1382,7 +1382,7 @@ const Profile: React.FC = () => {
                         <p className="custom-text-primary mb-4">
                           You haven't made any return requests yet
                         </p>
-                        <Link to="/return" className="btn-primary p-2" style={{ textDecoration: "none" }}>
+                        <Link to="/return" className="btn-outline-primary btn" style={{ textDecoration: "none" }}>
                           Create Return Request
                         </Link>
                       </div>
@@ -1391,7 +1391,7 @@ const Profile: React.FC = () => {
                         <div className="col-12">
                           <div className="d-flex justify-content-between align-items-center mb-3">
                             <h4>Return Requests ({userReturns.length})</h4>
-                            <Link to="/return" className="btn-primary p-2" style={{ textDecoration: "none" }}>
+                            <Link to="/return" className="btn-outline-primary btn" style={{ textDecoration: "none" }}>
                               New Return Request
                             </Link>
                           </div>
