@@ -501,10 +501,16 @@ a:hover {
   background-color: var(--header-bg) !important;
 }
 
-.navbar-nav .nav-link {
+.navbar-nav .nav-link,.footerLink .nav-link {
   color: var(--header-text) !important;
+  font-weight: 550;
+  font-size: 18px;
+  transition: all 0.3s ease;
 }
+.navbar-nav .nav-link:hover,.navbar-nav .nav-link.active ,.footerLink .nav-link:hover,a:hover{
+  color: var(--greenColor) !important;
 
+}
 .navbar-brand {
   color: var(--custom-text-primary) !important;
 }

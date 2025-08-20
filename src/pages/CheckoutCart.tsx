@@ -346,8 +346,6 @@ const CheckoutCart: React.FC = () => {
         })),
       }
 
-      console.log("[v0] Fetching shipping rates with payload:", payload)
-
       const response = await api.post("/shipping/rates/checkout", payload)
       if (response.data && response.data.data && Array.isArray(response.data.data.rates)) {
         const rates = response.data.data.rates
@@ -419,7 +417,6 @@ const CheckoutCart: React.FC = () => {
     if (matchingRate) {
       setSelectedShippingRate(matchingRate)
       setDeliveryCharges(Number.parseFloat(matchingRate.amount) || 0)
-      console.log("[v0] Selected shipping rate:", matchingRate)
     }
   }
 
@@ -453,7 +450,6 @@ const CheckoutCart: React.FC = () => {
   }, [shippingRates])
 
   const onShippingSubmit = async (data: ShippingFormData) => {
-    console.log("[v0] Shipping form submitted:", data)
     setShippingData(data)
     localStorage.setItem("checkoutShippingData", JSON.stringify(data))
 
@@ -525,12 +521,10 @@ const CheckoutCart: React.FC = () => {
 
   const createOrderAndShipment = async (): Promise<boolean> => {
     try {
-      console.log("[v0] Starting createOrderAndShipment...")
       setIsCreatingOrder(true)
       setErrorMessage("")
 
       // Create shipping address
-      console.log("[v0] Creating shipping address...")
       const isoCountry = COUNTRY_ISO_MAP[shippingData?.Country as keyof typeof COUNTRY_ISO_MAP] || 'US'
       const addressPayload = {
         name: `${shippingData?.firstName} ${shippingData?.lastName}`,
@@ -548,16 +542,13 @@ const CheckoutCart: React.FC = () => {
 
       const addressResponse = await api.post("/shipping/addresses", addressPayload)
       if (addressResponse.status !== 200 && addressResponse.status !== 201) {
-        console.log("[v0] Address creation failed:", addressResponse.statusText)
         throw new Error("Failed to create shipping address")
       }
 
       const addressData = addressResponse.data
-      console.log("[v0] Address created successfully:", addressData.data.address.id)
       const toAddressId = addressData.data.address.id
 
       // Create order
-      console.log("[v0] Creating order...")
       const orderPayload = {
         items: cartItems.map((item) => ({
           variantId: item.id || item.variantId,
@@ -575,16 +566,13 @@ const CheckoutCart: React.FC = () => {
 
       const orderResponse = await api.post("/order", orderPayload)
       if (orderResponse.status !== 200 && orderResponse.status !== 201) {
-        console.log("[v0] Order creation failed:", orderResponse.statusText)
         throw new Error("Failed to create order")
       }
 
       const orderData = orderResponse.data
-      console.log("[v0] Order created successfully:", orderData.data.id)
       setCurrentOrderId(orderData.data.id)
 
       // Create shipment
-      console.log("[v0] Creating shipment...")
       const shipmentPayload = {
         orderId: orderData.data.id,
         // fromAddressId: 11,
@@ -602,15 +590,12 @@ const CheckoutCart: React.FC = () => {
 
       const shipmentResponse = await api.post("/shipping/shipments", shipmentPayload)
       if (shipmentResponse.status !== 200 && shipmentResponse.status !== 201) {
-        console.log("[v0] Shipment creation failed:", shipmentResponse.statusText)
         throw new Error("Failed to create shipment")
       }
 
       const shipmentData = shipmentResponse.data
-      console.log("[v0] Shipment created successfully:", shipmentData.data.id)
       setShipmentId(shipmentData.data.id)
 
-      console.log("[v0] All operations completed successfully")
       return true
     } catch (error: any) {
       console.error("[v0] Error in createOrderAndShipment:", error)
@@ -623,7 +608,6 @@ const CheckoutCart: React.FC = () => {
   }
 
   const onSquarePaymentSuccess = async (paymentResult: any) => {
-    console.log("[v0] Payment successful:", paymentResult)
     try {
       dispatch(clearCart())
       localStorage.removeItem("checkoutActiveStep")
@@ -1155,38 +1139,29 @@ const CheckoutCart: React.FC = () => {
             }}
             setButtonText={setButtonText}
             onPlaceOrder={async () => {
-              console.log("[v0] onPlaceOrder called, activeStep:", activeStep)
               if (activeStep === "shipping") {
                 const formElement = document.getElementById("shipping-address-form") as HTMLFormElement
                 if (formElement) {
                   const submitEvent = new Event("submit", { bubbles: true, cancelable: true })
                   formElement.dispatchEvent(submitEvent)
                 }
-              } else if (activeStep === "delivery") {
-                console.log("[v0] Button clicked on delivery step")
-                console.log("[v0] selectedOption:", selectedOption)
-                console.log("[v0] shippingData:", shippingData)
-                console.log("[v0] cartItems:", cartItems)
+                } else if (activeStep === "delivery") {
 
                 if (!selectedOption) {
-                  console.log("[v0] No delivery option selected")
                   setErrorMessage("Please select a delivery option.")
                   return
                 }
 
                 if (!shippingData) {
-                  console.log("[v0] No shipping data available")
                   setErrorMessage("Shipping information is missing.")
                   return
                 }
 
                 if (!cartItems || cartItems.length === 0) {
-                  console.log("[v0] No cart items available")
                   setErrorMessage("Cart is empty.")
                   return
                 }
 
-                console.log("[v0] All validations passed, switching to payment step")
                 setActiveStep("payment")
                 localStorage.setItem("checkoutActiveStep", "payment")
                 setButtonText(paymentMethod === "card" ? "Use Card Above" : "Place Order")

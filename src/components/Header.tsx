@@ -13,6 +13,13 @@ import { useEffect, useRef } from "react";
 import { fetchWishlistCount, fetchWishlist } from "../redux/slices/wishlistSlice";
 
 const Header: React.FC = () => {
+  // Helper to check if a link is active
+  const isActiveLink = (path: string, options?: { startsWith?: boolean }) => {
+    if (options?.startsWith) {
+      return location.pathname.startsWith(path);
+    }
+    return location.pathname === path;
+  };
   const location = useLocation();
   const navigate = useNavigate();
   const dispatch = useDispatch<AppDispatch>();
@@ -219,41 +226,41 @@ const Header: React.FC = () => {
             id="navbarContent"
           >
             <div className="navbar-nav me-auto">
-              <Link
-                className="nav-link"
-                to="/"
-                onClick={() => setIsMenuOpen(false)}
-              >
-                Home
-              </Link>
-              <Link
-                className="nav-link"
-                to="/about-us"
-                onClick={() => setIsMenuOpen(false)}
-              >
-                Our Story
-              </Link>
-              <Link
-                className="nav-link"
-                to="/shop"
-                onClick={() => setIsMenuOpen(false)}
-              >
-                Shop
-              </Link>
-              {/* <Link
-                className="nav-link"
-                to="/blog"
-                onClick={() => setIsMenuOpen(false)}
-              >
-                Blog
-              </Link> */}
-              <Link
-                className="nav-link"
-                to="/contact"
-                onClick={() => setIsMenuOpen(false)}
-              >
-                Contact us
-              </Link>
+                <Link
+                  className={`nav-link${isActiveLink('/') ? ' active' : ''}`}
+                  to="/"
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  Home
+                </Link>
+                <Link
+                  className={`nav-link${isActiveLink('/about-us') ? ' active' : ''}`}
+                  to="/about-us"
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  Our Story
+                </Link>
+                <Link
+                  className={`nav-link${isActiveLink('/shop', { startsWith: true }) ? ' active' : ''}`}
+                  to="/shop"
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  Shop
+                </Link>
+                {/* <Link
+                  className={`nav-link${isActiveLink('/blog', { startsWith: true }) ? ' active' : ''}`}
+                  to="/blog"
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  Blog
+                </Link> */}
+                <Link
+                  className={`nav-link${isActiveLink('/contact') ? ' active' : ''}`}
+                  to="/contact"
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  Contact us
+                </Link>
             </div>
 
             <div className="navbar-nav ms-auto d-flex align-items-center gap-3 shopping-icons">

@@ -47,7 +47,6 @@ const Cart: React.FC<CartProps> = ({
       dispatch(updateQuantity({ id, quantity: newQuantity }));
     }
   };
-  console.log("Cart Items:50", cartItems);
   const handleDelete = (id: number) => {
     // Get current theme colors from CSS variables
     const isDarkTheme = document.documentElement.classList.contains('dark-theme');
