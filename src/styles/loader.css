@@ -1,16 +1,13 @@
 /* =================================
    CIRCULAR LOADER COMPONENT STYLES
    ================================= */
-
 .loader-overlay {
   position: fixed;
   top: 0;
   left: 0;
   width: 100vw;
   height: 100vh;
-  /* Updated background to match reference image exactly */
   background: #0a0a0a;
-  /* Using standard CSS flex properties that work with Bootstrap */
   display: flex;
   align-items: center;
   justify-content: center;
@@ -18,16 +15,13 @@
 }
 
 .loader-container {
-  /* Bootstrap-compatible flex properties */
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  /* Simplified animation for cleaner appearance */
   animation: fadeIn 0.2s ease-out;
 }
 
-/* Simplified fade-in animation */
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -37,14 +31,35 @@
   }
 }
 
-/* Smooth animation for the progress circle */
-.loader-container svg circle {
-  transition: stroke-dashoffset 0.1s ease-out;
+/* Spinner arc rotation */
+.spinner-circle {
+  transform-origin: 50% 50%;
+  animation: rotateSpinner 1.4s linear infinite;
 }
 
-/* Responsive adjustments */
+@keyframes rotateSpinner {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
 @media (max-width: 768px) {
   .loader-container {
     transform: scale(0.9);
+  }
+}
+.loader-spinner {
+  transform-origin: 50% 50%;
+  animation: spin 1.2s linear infinite;
+}
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
   }
 }
