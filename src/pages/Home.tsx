@@ -6,7 +6,7 @@ import { Link } from "react-router-dom"
 import { useDispatch, useSelector } from "react-redux"
 import { toast } from "react-toastify"
 import type { AppDispatch, RootState } from "../redux/store"
-import { fetchFeaturedProductVariants, fetchPopularProducts, type Product } from "../redux/slices/productSlice"
+import { fetchFeaturedProductVariants, fetchPopularProducts, type Product, setFeaturedProducts, setPopularProducts } from "../redux/slices/productSlice"
 import { addToCart } from "../redux/slices/cartSlice"
 import { useWishlist } from "../hooks/useWishlist"
 import "../styles/home.css"
@@ -21,6 +21,9 @@ interface SlideContent {
   primaryButton: string
   secondaryButton: string
 }
+
+const FEATURED_CACHE_KEY = 'featuredProducts_v1';
+const POPULAR_CACHE_KEY = 'popularProducts_v1';
 
 const Landing: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>()
@@ -68,35 +71,77 @@ const Landing: React.FC = () => {
     {
       image: "h4-rev-img3.jpg",
       title: "Sacred rituals meet modern wellness",
-      subtitle: "Transform your daily routine with our authentic ceremonial products and healing botanicals.",
+      subtitle: "Transform your daily routine with our authentic ceremonial products and healing Botanicals.",
       primaryButton: "Start Journey",
       secondaryButton: "Read Stories",
     },
   ]
 
+  // Preload hero images
+  useEffect(() => {
+    slideContent.forEach((slide) => {
+      const img = new Image();
+      img.src = `/images/${slide.image}`;
+    });
+  }, []);
+
   useEffect(() => {
     if (!mountedRef.current) {
       mountedRef.current = true
 
-      // Check if we need to fetch featured products
-      if (!featuredProducts || featuredProducts.length === 0) {
-        setShowFeaturedLoader(true)
-        dispatch(fetchFeaturedProductVariants({ limit: 10, variantIsFeatured: true }))
+      // Load cached featured products
+      const cachedFeatured = localStorage.getItem(FEATURED_CACHE_KEY)
+      if (cachedFeatured) {
+        try {
+          const parsed = JSON.parse(cachedFeatured)
+          dispatch(setFeaturedProducts(parsed))
+          setIsInitialFeaturedLoad(false)
+          setShowFeaturedLoader(false)
+        } catch (e) {
+          console.error('Invalid featured products cache', e)
+          setShowFeaturedLoader(true)
+        }
       } else {
-        setIsInitialFeaturedLoad(false)
-        setShowFeaturedLoader(false)
+        setShowFeaturedLoader(true)
       }
 
-      // Check if we need to fetch popular products
-      if (!popularProducts || popularProducts.length === 0) {
-        setShowPopularLoader(true)
-        dispatch(fetchPopularProducts())
+      // Always fetch to update featured products
+      dispatch(fetchFeaturedProductVariants({ limit: 10, variantIsFeatured: true }))
+
+      // Load cached popular products
+      const cachedPopular = localStorage.getItem(POPULAR_CACHE_KEY)
+      if (cachedPopular) {
+        try {
+          const parsed = JSON.parse(cachedPopular)
+          dispatch(setPopularProducts(parsed))
+          setIsInitialPopularLoad(false)
+          setShowPopularLoader(false)
+        } catch (e) {
+          console.error('Invalid popular products cache', e)
+          setShowPopularLoader(true)
+        }
       } else {
-        setIsInitialPopularLoad(false)
-        setShowPopularLoader(false)
+        setShowPopularLoader(true)
       }
+
+      // Always fetch to update popular products
+      dispatch(fetchPopularProducts())
     }
-  }, [dispatch, featuredProducts, popularProducts])
+  }, [dispatch])
+
+  // Cache featured products when updated
+  useEffect(() => {
+    if (featuredProducts && featuredProducts.length > 0) {
+      localStorage.setItem(FEATURED_CACHE_KEY, JSON.stringify(featuredProducts))
+    }
+  }, [featuredProducts])
+
+  // Cache popular products when updated
+  useEffect(() => {
+    if (popularProducts && popularProducts.length > 0) {
+      localStorage.setItem(POPULAR_CACHE_KEY, JSON.stringify(popularProducts))
+    }
+  }, [popularProducts])
 
   useEffect(() => {
     if (isInitialFeaturedLoad && featuredProducts && featuredProducts.length > 0) {
@@ -376,8 +421,8 @@ const Landing: React.FC = () => {
     "h4-insta-img10.jpg",
   ]
 
-  const shouldShowFeaturedLoader = showFeaturedLoader || (featuredProductsLoading && isInitialFeaturedLoad)
-  const shouldShowPopularLoader = showPopularLoader || (popularProductsLoading && isInitialPopularLoad)
+  const shouldShowFeaturedLoader = showFeaturedLoader || (featuredProductsLoading && isInitialFeaturedLoad && (!featuredProducts || featuredProducts.length === 0))
+  const shouldShowPopularLoader = showPopularLoader || (popularProductsLoading && isInitialPopularLoad && (!popularProducts || popularProducts.length === 0))
 
   return (
     <main>
@@ -521,7 +566,6 @@ const Landing: React.FC = () => {
                   className="carousel-track"
                   style={{
                     transform: `translateX(-${currentProductSlide * (100 / getItemsPerSlide())}%)`,
-                    // width: `${featuredProducts.length * (100 / getItemsPerSlide())}%`,
                     width: `100%`,
                     transition: isTransitioning ? "transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94)" : "none",
                   }}

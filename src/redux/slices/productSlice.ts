@@ -456,6 +456,18 @@ const productSlice = createSlice({
     setLoading(state, action) {
       state.loading = action.payload
     },
+    // NEW: Set featured products
+    setFeaturedProducts(state, action) {
+      state.featuredProducts = action.payload
+      state.featuredProductsLoading = false
+      state.featuredProductsError = null
+    },
+    // NEW: Set popular products
+    setPopularProducts(state, action) {
+      state.popularProducts = action.payload
+      state.popularProductsLoading = false
+      state.popularProductsError = null
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -550,7 +562,7 @@ const productSlice = createSlice({
 })
 
 // Export actions
-export const { removeProduct, editProduct, addProduct, updateProductField, clearSelectedProduct, setLoading } =
+export const { removeProduct, editProduct, addProduct, updateProductField, clearSelectedProduct, setLoading, setFeaturedProducts, setPopularProducts } =
   productSlice.actions
 
 export default productSlice.reducer
