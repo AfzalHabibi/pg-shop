@@ -480,12 +480,12 @@ const Landing: React.FC = () => {
                   <h1 className="display-4 fw-bold mb-4 lh-1 text-white">{slide.title}</h1>
                   <p className="lead mb-4 opacity-90 text-white">{slide.subtitle}</p>
                   <div className="d-flex gap-3">
-                    <button className="btn btn-light btn-lg rounded-pill px-4 py-2 fw-semibold">
+                    <Link to="/shop" className="btn btn-light btn-lg rounded-pill px-4 py-2 fw-semibold">
                       {slide.primaryButton}
-                    </button>
-                    <button className="btn btn-outline-light btn-lg rounded-pill px-4 py-2">
+                    </Link>
+                    <Link to="/about-us" className="btn btn-outline-light btn-lg rounded-pill px-4 py-2">
                       {slide.secondaryButton}
-                    </button>
+                    </Link>
                   </div>
                 </div>
               </div>
