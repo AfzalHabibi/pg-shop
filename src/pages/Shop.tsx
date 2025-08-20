@@ -1,18 +1,5 @@
-// Debounce hook for any value
-function useDebounce<T>(value: T, delay: number): T {
-  const [debouncedValue, setDebouncedValue] = useState(value);
-  useEffect(() => {
-    const handler = setTimeout(() => {
-      setDebouncedValue(value);
-    }, delay);
-    return () => {
-      clearTimeout(handler);
-    };
-  }, [value, delay]);
-  return debouncedValue;
-}
 import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
-import { Container, Row, Col, Card, Button, Form, Badge, Modal, Spinner } from "react-bootstrap";
+import { Container, Row, Col, Card, Button, Form, Badge, Modal } from "react-bootstrap";
 import { Link, useSearchParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
@@ -34,17 +21,17 @@ interface SidebarContentProps {
   setSearchQuery: React.Dispatch<React.SetStateAction<string>>;
   setCurrentPage: React.Dispatch<React.SetStateAction<number>>;
   updateUrlParams: (newParams: Record<string, string | number | null>) => void;
-  availableCategories: any[]; // Replace with proper type
+  availableCategories: any[];
   showAllCategories: boolean;
   setShowAllCategories: React.Dispatch<React.SetStateAction<boolean>>;
   handleCategoryChange: (categoryId: number | null) => void;
   selectedCategoryId: number | null;
   getCategoryProductCount: (categoryId: number) => number;
-  subcategories: any[]; // Replace with proper type
+  subcategories: any[];
   selectedSubCategoryId: number | null;
   handleSubCategoryChange: (subCategoryId: number | null) => void;
   getSubCategoryProductCount: (subCategoryId: number) => number;
-  availableBrands: any[]; // Replace with proper type
+  availableBrands: any[];
   showAllBrands: boolean;
   setShowAllBrands: React.Dispatch<React.SetStateAction<boolean>>;
   handleBrandChange: (brandId: number | null) => void;
@@ -53,15 +40,27 @@ interface SidebarContentProps {
   priceRange: { min: number; max: number };
   minPrice: number;
   maxPrice: number;
-  handleMinChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  handleMaxChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  handleMinChange: (value: number) => void;
+  handleMaxChange: (value: number) => void;
   resetFilters: () => void;
   featuredProducts: Product[];
   getProductImage: (product: Product) => string;
   renderStars: (rating?: number) => JSX.Element[];
   getProductPrice: (product: Product) => string;
 }
-
+// Debounce hook for any value
+function useDebounce<T>(value: T, delay: number): T {
+  const [debouncedValue, setDebouncedValue] = useState(value);
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedValue(value);
+    }, delay);
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [value, delay]);
+  return debouncedValue;
+}
 const SidebarContent: React.FC<SidebarContentProps> = ({
   searchInput,
   setSearchInput,
@@ -122,7 +121,6 @@ const SidebarContent: React.FC<SidebarContentProps> = ({
             setSearchInput("");
             setCurrentPage(1);
             updateUrlParams({ search: null, page: 1 });
-            // Focus the input after clearing
             setTimeout(() => searchInputRef.current?.focus(), 0);
           }}
         >
@@ -256,25 +254,34 @@ const SidebarContent: React.FC<SidebarContentProps> = ({
       <div className="price-range-wrapper">
         <div className="dual-range-slider">
           <div className="slider">
-            <div className="track"></div>
+            <div
+              className="track"
+              style={{
+                background: `linear-gradient(to right, 
+                  #dee2e6 ${(minPrice - priceRange.min) / (priceRange.max - priceRange.min) * 100}%, 
+                  #0d6efd ${(minPrice - priceRange.min) / (priceRange.max - priceRange.min) * 100}%, 
+                  #0d6efd ${(maxPrice - priceRange.min) / (priceRange.max - priceRange.min) * 100}%, 
+                  #dee2e6 ${(maxPrice - priceRange.min) / (priceRange.max - priceRange.min) * 100}%)`
+              }}
+            ></div>
             <input
               type="range"
               min={priceRange.min}
               max={priceRange.max}
               value={minPrice}
-              onChange={handleMinChange}
-              className="range-input"
+              onChange={(e) => handleMinChange(parseInt(e.target.value))}
+              className="range-input range-min"
             />
             <input
               type="range"
               min={priceRange.min}
               max={priceRange.max}
               value={maxPrice}
-              onChange={handleMaxChange}
-              className="range-input"
+              onChange={(e) => handleMaxChange(parseInt(e.target.value))}
+              className="range-input range-max"
             />
           </div>
-          <div className="price-values">
+          <div className="price-values d-flex justify-content-between">
             <span>USD {minPrice}</span>
             <span>USD {maxPrice}</span>
           </div>
@@ -283,15 +290,16 @@ const SidebarContent: React.FC<SidebarContentProps> = ({
           variant="outline-secondary"
           size="sm"
           onClick={() => {
-            // Note: setMinPrice and setMaxPrice are not passed, but since reset is in Shop, but for this button, we can call resetFilters or something, but wait, this button is reset price only.
-            // To make it work, we need to pass setMinPrice and setMaxPrice as well.
+            handleMinChange(priceRange.min);
+            handleMaxChange(priceRange.max);
           }}
-          className="mt-2"
+          className="mt-2 w-100"
         >
           Reset Price
         </Button>
       </div>
     </div>
+
     {/* Clear Filters */}
     {(selectedCategoryId || selectedSubCategoryId || selectedBrandId || searchQuery) && (
       <div className="filter-section">
@@ -301,6 +309,7 @@ const SidebarContent: React.FC<SidebarContentProps> = ({
         </Button>
       </div>
     )}
+
     {/* Featured Products */}
     {featuredProducts.length > 0 && (
       <div className="filter-section">
@@ -352,7 +361,6 @@ const Shop: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [minPrice, setMinPrice] = useState(0);
   const [maxPrice, setMaxPrice] = useState(1000);
-  // Debounced price range state
   const [debouncedMinPrice, setDebouncedMinPrice] = useState(0);
   const [debouncedMaxPrice, setDebouncedMaxPrice] = useState(1000);
   const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(null);
@@ -363,13 +371,10 @@ const Shop: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [searchInput, setSearchInput] = useState("");
   const searchInputRef = useRef<HTMLInputElement>(null);
-  // For price range debounce
   const minPriceRef = useRef(minPrice);
   const maxPriceRef = useRef(maxPrice);
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [showMobileFilters, setShowMobileFilters] = useState(false);
-
-  // Expand/collapse states for filters
   const [showAllCategories, setShowAllCategories] = useState(false);
   const [showAllBrands, setShowAllBrands] = useState(false);
 
@@ -405,7 +410,7 @@ const Shop: React.FC = () => {
     }
   }, [priceRange]);
 
-  // Use custom debounce hook for search input
+  // Debounce search input
   const debouncedSearch = useDebounce(searchInput, 400);
 
   useEffect(() => {
@@ -414,7 +419,7 @@ const Shop: React.FC = () => {
     updateUrlParams({ search: debouncedSearch, page: 1 });
   }, [debouncedSearch]);
 
-  // Debounced price range effect (UI always shows latest, debounce for filtering only)
+  // Debounced price range effect
   useEffect(() => {
     minPriceRef.current = minPrice;
     maxPriceRef.current = maxPrice;
@@ -463,7 +468,6 @@ const Shop: React.FC = () => {
       );
       if (!hasValidVariants) return false;
 
-      // Search filter
       if (searchQuery.trim()) {
         const searchTerm = searchQuery.toLowerCase();
         const productMatches =
@@ -482,22 +486,18 @@ const Shop: React.FC = () => {
         if (!productMatches && !variantMatches) return false;
       }
 
-      // Category filter
       if (selectedCategoryId && product.categoryId !== selectedCategoryId) {
         return false;
       }
 
-      // Subcategory filter
       if (selectedSubCategoryId && product.subCategoryId !== selectedSubCategoryId) {
         return false;
       }
 
-      // Brand filter
       if (selectedBrandId && product.brandId !== selectedBrandId) {
         return false;
       }
 
-      // Price range filter (debounced)
       const hasVariantInPriceRange = product.variants.some((variant) => {
         if (variant.status !== "ACTIVE" || variant.isVisible === false) return false;
         const price = variant.price || 0;
@@ -508,7 +508,6 @@ const Shop: React.FC = () => {
       return true;
     });
 
-    // Sort products
     switch (sortBy) {
       case "price-low":
         return filtered.sort((a, b) => {
@@ -810,30 +809,31 @@ const Shop: React.FC = () => {
     toggleWishlist(featuredVariant.id);
   };
 
-  const handleMinChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const newMin = parseInt(e.target.value);
-    const minGap = 5;
-    if (maxPrice - newMin <= minGap) {
-      setMinPrice(maxPrice - minGap);
-    } else {
-      setMinPrice(newMin);
-    }
-  };
+  const handleMinChange = useCallback((newMin: number) => {
+    requestAnimationFrame(() => {
+      const minGap = 5;
+      if (maxPrice - newMin <= minGap) {
+        setMinPrice(maxPrice - minGap);
+      } else {
+        setMinPrice(newMin);
+      }
+    });
+  }, [maxPrice]);
 
-  const handleMaxChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const newMax = parseInt(e.target.value);
-    const minGap = 5;
-    if (newMax - minPrice <= minGap) {
-      setMaxPrice(minPrice + minGap);
-    } else {
-      setMaxPrice(newMax);
-    }
-  };
+  const handleMaxChange = useCallback((newMax: number) => {
+    requestAnimationFrame(() => {
+      const minGap = 5;
+      if (newMax - minPrice <= minGap) {
+        setMaxPrice(minPrice + minGap);
+      } else {
+        setMaxPrice(newMax);
+      }
+    });
+  }, [minPrice]);
 
   if (loading && products.length === 0) {
     return (
       <div className="modern-shop-wrapper">
-        {/* Breadcrumb */}
         <section className="breadcrum-area py-3">
           <Container>
             <div className="main-area">
@@ -842,8 +842,6 @@ const Shop: React.FC = () => {
             </div>
           </Container>
         </section>
-
-        {/* Loading State */}
         <CustomLoader />
       </div>
     );
@@ -851,7 +849,6 @@ const Shop: React.FC = () => {
 
   return (
     <div className="modern-shop-wrapper">
-      {/* Breadcrumb */}
       <section className="breadcrum-area py-3">
         <Container>
           <div className="main-area">
@@ -863,7 +860,6 @@ const Shop: React.FC = () => {
 
       <Container className="py-5">
         <Row className="g-4">
-          {/* Desktop Sidebar */}
           <Col lg={3} className="d-none d-lg-block">
             <Card className="modern-sidebar-card sticky-top">
               <Card.Body>
@@ -906,9 +902,7 @@ const Shop: React.FC = () => {
             </Card>
           </Col>
 
-          {/* Main Content */}
           <Col lg={9}>
-            {/* Header */}
             <Card className="modern-header-card mb-4">
               <Card.Body>
                 <Row className="align-items-center">
@@ -918,7 +912,6 @@ const Shop: React.FC = () => {
                   </Col>
                   <Col md={6}>
                     <div className="d-flex justify-content-md-end gap-3 mt-3 mt-md-0">
-                      {/* Mobile Filter Button */}
                       <Button
                         variant="outline-primary"
                         className="d-lg-none"
@@ -927,8 +920,6 @@ const Shop: React.FC = () => {
                         <i className="bi bi-funnel me-2"></i>
                         Filters
                       </Button>
-
-                      {/* View Mode Toggle */}
                       <div className="btn-group" role="group">
                         <Button
                           variant={viewMode === "grid" ? "primary" : "outline-primary"}
@@ -945,8 +936,6 @@ const Shop: React.FC = () => {
                           <i className="bi bi-list"></i>
                         </Button>
                       </div>
-
-                      {/* Sort Dropdown */}
                       <Form.Select
                         value={sortBy}
                         onChange={(e) => setSortBy(e.target.value)}
@@ -964,8 +953,6 @@ const Shop: React.FC = () => {
                     </div>
                   </Col>
                 </Row>
-
-                {/* Active Filters */}
                 {(selectedCategoryId || selectedSubCategoryId || selectedBrandId || searchQuery) && (
                   <div className="active-filters mt-4 pt-3 border-top">
                     <div className="d-flex align-items-center gap-2 flex-wrap">
@@ -1030,8 +1017,6 @@ const Shop: React.FC = () => {
                     </div>
                   </div>
                 )}
-
-                {/* Results Count */}
                 <div className="results-count mt-3 pt-3 border-top">
                   <p className="custom-text-primary mb-0">
                     Showing {paginatedProducts.length > 0 ? startIndex + 1 : 0}–{startIndex + paginatedProducts.length}{" "}
@@ -1044,7 +1029,6 @@ const Shop: React.FC = () => {
               </Card.Body>
             </Card>
 
-            {/* Error State */}
             {error && (
               <Card className="mb-4">
                 <Card.Body className="text-center text-danger">
@@ -1055,7 +1039,6 @@ const Shop: React.FC = () => {
               </Card>
             )}
 
-            {/* No Products Found */}
             {filteredProducts.length === 0 && !loading ? (
               <Card className="text-center py-5">
                 <Card.Body>
@@ -1069,7 +1052,6 @@ const Shop: React.FC = () => {
               </Card>
             ) : (
               <>
-                {/* Product Grid/List */}
                 <Row className={viewMode === "grid" ? "g-4" : "g-3"}>
                   {paginatedProducts.map((product) => {
                     const bestVariant = getBestVariantDeal(product);
@@ -1136,24 +1118,20 @@ const Shop: React.FC = () => {
                                         )}
                                       </div>
                                     </div>
-
                                     <div className="product-rating mb-2">
                                       {renderStars(product.averageRating || 0)}
                                       {product.reviewCount && (
                                         <span className="custom-text-primary small ms-2">({product.reviewCount})</span>
                                       )}
                                     </div>
-
                                     <p className="custom-text-primary small mb-3 product-description">
                                       {product.shortDescription || product.description}
                                     </p>
-
                                     <div className="product-meta small custom-text-primary mb-3">
                                       {product.brand && <span>by {product.brand.name}</span>}
                                       {bestVariant?.sku && <span> • SKU: {bestVariant.sku}</span>}
                                     </div>
                                   </div>
-
                                   <div className="d-flex align-items-center justify-content-between gap-2">
                                     <Button
                                       variant="outline-secondary"
@@ -1161,8 +1139,7 @@ const Shop: React.FC = () => {
                                       onClick={() => handleWishlist(product)}
                                     >
                                       <i
-                                        className={`bi ${bestVariant && isInWishlist(bestVariant.id) ? "bi-heart-fill text-danger" : "bi-heart"
-                                          }`}
+                                        className={`bi ${bestVariant && isInWishlist(bestVariant.id) ? "bi-heart-fill text-danger" : "bi-heart"}`}
                                       ></i>
                                     </Button>
                                     <Button
@@ -1205,12 +1182,6 @@ const Shop: React.FC = () => {
                                 Featured
                               </Badge>
                             )}
-                            {/* {bestVariant && (bestVariant.countInStock || 0) <= (bestVariant.lowStockThreshold || 5) && (
-                              <Badge bg="warning" text="dark" className="stock-badge">
-                                {(bestVariant.countInStock || 0) <= 0 ? "Out of Stock" : "Low Stock"}
-                              </Badge>
-                            )} */}
-
                             <Link to={`/shop-detail/${product.id}`}>
                               <img
                                 src={getProductImage(product) || "/placeholder.svg"}
@@ -1221,7 +1192,6 @@ const Shop: React.FC = () => {
                                 }}
                               />
                             </Link>
-
                             <div className="product-overlay">
                               <div className="product-actions">
                                 <Button
@@ -1245,10 +1215,7 @@ const Shop: React.FC = () => {
                                   }}
                                 >
                                   <i
-                                    className={`bi ${bestVariant && isInWishlist(bestVariant.id)
-                                        ? "bi-heart-fill text-danger"
-                                        : "bi-heart"
-                                      }`}
+                                    className={`bi ${bestVariant && isInWishlist(bestVariant.id) ? "bi-heart-fill text-danger" : "bi-heart"}`}
                                   ></i>
                                 </Button>
                                 <Button
@@ -1268,7 +1235,6 @@ const Shop: React.FC = () => {
                               </div>
                             </div>
                           </div>
-
                           <Card.Body className="d-flex flex-column">
                             <div className="flex-grow-1">
                               <div className="d-flex justify-content-between align-items-start mb-2">
@@ -1292,46 +1258,20 @@ const Shop: React.FC = () => {
                                   )}
                                 </div>
                               </div>
-
                               <div className="product-rating mb-2">
                                 {renderStars(product.averageRating || 0)}
                                 {product.reviewCount && (
                                   <span className="custom-text-primary small ms-2">({product.reviewCount})</span>
                                 )}
                               </div>
-
-                                <div className="product-meta small custom-text-primary d-flex flex-wrap align-items-center gap-2">
+                              <div className="product-meta small custom-text-primary d-flex flex-wrap align-items-center gap-2">
                                 {product.brand && (
                                   <span>
                                     <i className="bi bi-award me-1"></i>
                                     <span className="fw-medium">{product.brand.name}</span>
                                   </span>
                                 )}
-                                {/* {bestVariant?.sku && (
-                                  <span>
-                                    <i className="bi bi-hash me-1"></i>
-                                    <span>SKU: {bestVariant.sku}</span>
-                                  </span>
-                                )} */}
-                                {/* {bestVariant?.countInStock !== undefined && (
-                                  <span>
-                                    <i className="bi bi-box-seam me-1"></i>
-                                    {bestVariant.countInStock > 0 ? (
-                                      <span>
-                                        {bestVariant.countInStock <= (bestVariant.lowStockThreshold || 5)
-                                          ? (
-                                            <span className="text-warning">Low Stock</span>
-                                          )
-                                          : (
-                                            <span>In Stock</span>
-                                          )}
-                                      </span>
-                                    ) : (
-                                      <span className="text-danger">Out of Stock</span>
-                                    )}
-                                  </span>
-                                )} */}
-                                </div>
+                              </div>
                             </div>
                           </Card.Body>
                         </Card>
@@ -1340,7 +1280,6 @@ const Shop: React.FC = () => {
                   })}
                 </Row>
 
-                {/* Pagination */}
                 {totalPages > 1 && (
                   <Card className="mt-4">
                     <Card.Body>
@@ -1360,7 +1299,6 @@ const Shop: React.FC = () => {
                                 <i className="bi bi-chevron-left"></i> Previous
                               </Button>
                             </li>
-
                             {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
                               const pageNum = i + 1;
                               return (
@@ -1378,13 +1316,11 @@ const Shop: React.FC = () => {
                                 </li>
                               );
                             })}
-
                             {totalPages > 5 && currentPage < totalPages - 2 && (
                               <li className="page-item disabled">
                                 <span className="page-link">...</span>
                               </li>
                             )}
-
                             {totalPages > 5 && (
                               <li className={`page-item ${currentPage === totalPages ? "active" : ""}`}>
                                 <Button
@@ -1399,7 +1335,6 @@ const Shop: React.FC = () => {
                                 </Button>
                               </li>
                             )}
-
                             <li className={`page-item ${currentPage >= totalPages ? "disabled" : ""}`}>
                               <Button
                                 variant="link"
@@ -1425,7 +1360,6 @@ const Shop: React.FC = () => {
         </Row>
       </Container>
 
-      {/* Mobile Filter Modal */}
       <Modal show={showMobileFilters} onHide={() => setShowMobileFilters(false)} size="lg">
         <Modal.Header closeButton>
           <Modal.Title>Filters</Modal.Title>
