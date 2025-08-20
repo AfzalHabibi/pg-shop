@@ -45,7 +45,7 @@ const App: React.FC = () => {
     <Provider store={store}>
       <ThemeProvider>
         <AuthProvider>
-          <Router>
+          <Router>  
             <Suspense fallback={<Loader />}>
               {/* <RouteLoader /> ✅ Show loader on every route change */}
               <Routes>

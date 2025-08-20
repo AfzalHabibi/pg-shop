@@ -1,55 +1,50 @@
 /* =================================
-   LOADER COMPONENT STYLES
+   CIRCULAR LOADER COMPONENT STYLES
    ================================= */
 
 .loader-overlay {
   position: fixed;
   top: 0;
   left: 0;
-  width: 100%;
-  height: 100%;
-  background: var(--background-color);
+  width: 100vw;
+  height: 100vh;
+  /* Updated background to match reference image exactly */
+  background: #0a0a0a;
+  /* Using standard CSS flex properties that work with Bootstrap */
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: var(--z-modal);
+  z-index: 9999;
 }
 
 .loader-container {
+  /* Bootstrap-compatible flex properties */
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  width: 300px;
+  /* Simplified animation for cleaner appearance */
+  animation: fadeIn 0.2s ease-out;
 }
 
-.logo-container {
-  margin-bottom: 20px;
+/* Simplified fade-in animation */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
-.logo {
-  width: 150px;
-  height: auto;
+/* Smooth animation for the progress circle */
+.loader-container svg circle {
+  transition: stroke-dashoffset 0.1s ease-out;
 }
 
-.progress-bar-container {
-  width: 100%;
-  height: 4px;
-  background-color: rgba(255, 255, 255, 0.2);
-  border-radius: 2px;
-  overflow: hidden;
-  margin-bottom: 10px;
-}
-
-.progress-bar {
-  height: 100%;
-  background: var(--white-color);
-  transition: width 0.3s ease-in-out;
-}
-
-.loading-text {
-  color: var(--tertiary-color);
-  font-size: 16px;
-  margin-top: 10px;
-  font-family: Arial, sans-serif;
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .loader-container {
+    transform: scale(0.9);
+  }
 }
