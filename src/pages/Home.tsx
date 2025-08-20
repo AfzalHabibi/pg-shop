@@ -304,7 +304,8 @@ const Landing: React.FC = () => {
   return (
     <main>
       {/* Enhanced Carousel Section with Dynamic Content */}
-      <div
+      {/* Hero-section start */}
+      <section
         id="carouselExampleIndicators"
         className="carousel slide position-relative"
         data-bs-ride="carousel"
@@ -397,8 +398,8 @@ const Landing: React.FC = () => {
           </div>
           <span className="visually-hidden">Next</span>
         </button>
-      </div>
-
+      </section>
+      {/* Hero-section end */}
       {/* Enhanced Product Carousel with Smooth Transitions */}
       <section className="product-slider py-5 bg-light">
         <div className="container">
