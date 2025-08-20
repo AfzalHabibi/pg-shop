@@ -12,7 +12,7 @@ interface CircularLoaderProps {
 
 const CircularLoader: React.FC<CircularLoaderProps> = ({
   size = 110,
-  strokeWidth = 3,
+  strokeWidth = 2,
   duration = 1000,
   className = "",
 }) => {
@@ -49,7 +49,7 @@ const CircularLoader: React.FC<CircularLoaderProps> = ({
               cx={size / 2}
               cy={size / 2}
               r={radius}
-              stroke="rgba(255,255,255,0.15)"
+              stroke="rgba(255,255,255,0.6)"
               strokeWidth={strokeWidth}
               fill="transparent"
             />
@@ -60,10 +60,10 @@ const CircularLoader: React.FC<CircularLoaderProps> = ({
               cy={size / 2}
               r={radius}
               stroke="#ffffff"
-              strokeWidth={strokeWidth}
+              strokeWidth={strokeWidth+2}
               fill="transparent"
               strokeDasharray={circumference}
-              strokeDashoffset={circumference * 0.75} // 25% arc
+              strokeDashoffset={circumference * 0.85} // 25% arc
               strokeLinecap="round"
               className="loader-spinner"
             />
@@ -72,7 +72,7 @@ const CircularLoader: React.FC<CircularLoaderProps> = ({
           {/* Percentage text */}
           <div className="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center">
             <span
-              className="text-white fw-normal"
+              className="text-white fw-bold"
               style={{ fontSize: "16px", letterSpacing: "0.05em" }}
             >
               {Math.round(progress)}%
