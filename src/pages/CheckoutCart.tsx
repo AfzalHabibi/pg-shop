@@ -22,7 +22,7 @@ interface ShippingFormData {
   lastName: string
   email: string
   contactNumber: string
-  Country: string // 2-letter ISO code
+  Country: string
   state: string
   city: string
   addressLine1: string
@@ -32,7 +32,7 @@ interface ShippingFormData {
 
 // Country and State data
 const COUNTRIES_DATA = {
-  US: {
+  USA: {
     name: "United States",
     states: [
       "Alabama",
@@ -87,7 +87,7 @@ const COUNTRIES_DATA = {
       "Wyoming",
     ],
   },
-  PK: {
+  PAK: {
     name: "Pakistan",
     states: [
       "Punjab",
@@ -99,7 +99,7 @@ const COUNTRIES_DATA = {
       "Islamabad Capital Territory",
     ],
   },
-  CA: {
+  CAN: {
     name: "Canada",
     states: [
       "Alberta",
@@ -117,11 +117,11 @@ const COUNTRIES_DATA = {
       "Yukon",
     ],
   },
-  GB: {
+  GBR: {
     name: "United Kingdom",
     states: ["England", "Scotland", "Wales", "Northern Ireland"],
   },
-  AU: {
+  AUS: {
     name: "Australia",
     states: [
       "New South Wales",
@@ -134,6 +134,14 @@ const COUNTRIES_DATA = {
       "Northern Territory",
     ],
   },
+}
+
+const COUNTRY_ISO_MAP = {
+  USA: 'US',
+  PAK: 'PK',
+  CAN: 'CA',
+  GBR: 'GB',
+  AUS: 'AU',
 }
 
 const CheckoutCart: React.FC = () => {
@@ -216,7 +224,7 @@ const CheckoutCart: React.FC = () => {
       lastName: user?.lastName || "",
       email: user?.email || "",
       contactNumber: user?.phoneNumber || "",
-  Country: (defaultAddress?.country && defaultAddress?.country.length === 2 ? defaultAddress?.country : "US"),
+      Country: defaultAddress?.country || "USA",
       state: defaultAddress?.state || "",
       city: defaultAddress?.city || "",
       addressLine1: defaultAddress?.addressLine1 || "",
@@ -256,12 +264,7 @@ const CheckoutCart: React.FC = () => {
 
   useEffect(() => {
     if (user) {
-      // Convert 3-letter country code to 2-letter if needed
-      let userCountry = defaultAddress?.country || "US"
-      if (userCountry.length === 3) {
-        const map3to2 = { USA: "US", CAN: "CA", GBR: "GB", AUS: "AU", PAK: "PK" }
-        userCountry = map3to2[userCountry] || userCountry
-      }
+      const userCountry = defaultAddress?.country || "USA"
       const userState = defaultAddress?.state || ""
       reset({
         firstName: user?.firstName || "",
@@ -321,6 +324,7 @@ const CheckoutCart: React.FC = () => {
     setHasAttemptedRatesFetch(true)
 
     try {
+      const isoCountry = COUNTRY_ISO_MAP[shippingData.Country as keyof typeof COUNTRY_ISO_MAP] || 'US'
       const payload = {
         fromAddressId: 11,
         toAddress: {
@@ -330,7 +334,7 @@ const CheckoutCart: React.FC = () => {
           city: shippingData.city,
           state: shippingData.state,
           zip: shippingData.zipCode,
-          country: shippingData.Country,
+          country: isoCountry,
           phone: shippingData.contactNumber || "",
           email: shippingData.email || "",
           company: "",
@@ -448,58 +452,26 @@ const CheckoutCart: React.FC = () => {
     })
   }, [shippingRates])
 
-  const validateShippingForm = (data: ShippingFormData): boolean => {
-    return !!(
-      data.firstName &&
-      data.lastName &&
-      data.email &&
-      data.contactNumber &&
-      data.Country &&
-      data.state &&
-      data.city &&
-      data.addressLine1 &&
-      data.zipCode
-    )
-  }
-
-  const saveShippingData = (data: ShippingFormData) => {
-    // Ensure country is 2-letter code before saving
-    let country = data.Country
-    if (country.length === 3) {
-      const map3to2 = { USA: "US", CAN: "CA", GBR: "GB", AUS: "AU", PAK: "PK" }
-      country = map3to2[country] || country
-    }
-    const newData = { ...data, Country: country }
-    setShippingData(newData)
-    localStorage.setItem("checkoutShippingData", JSON.stringify(newData))
-  }
-
   const onShippingSubmit = async (data: ShippingFormData) => {
-    // Ensure country is 2-letter code before submitting
-    let country = data.Country
-    if (country.length === 3) {
-      const map3to2 = { USA: "US", CAN: "CA", GBR: "GB", AUS: "AU", PAK: "PK" }
-      country = map3to2[country] || country
-    }
-    const newData = { ...data, Country: country }
-    console.log("[v0] Shipping form submitted:", newData)
-    setShippingData(newData)
-    localStorage.setItem("checkoutShippingData", JSON.stringify(newData))
+    console.log("[v0] Shipping form submitted:", data)
+    setShippingData(data)
+    localStorage.setItem("checkoutShippingData", JSON.stringify(data))
 
     setIsLoadingRates(true)
     try {
+      const isoCountry = COUNTRY_ISO_MAP[data.Country as keyof typeof COUNTRY_ISO_MAP] || 'US'
       const payload = {
         fromAddressId: 11,
         toAddress: {
-          name: `${newData.firstName} ${newData.lastName}`,
-          street1: newData.addressLine1,
-          street2: newData.addressLine2 || "",
-          city: newData.city,
-          state: newData.state,
-          zip: newData.zipCode,
-          country: newData.Country,
-          phone: newData.contactNumber || "",
-          email: newData.email || "",
+          name: `${data.firstName} ${data.lastName}`,
+          street1: data.addressLine1,
+          street2: data.addressLine2 || "",
+          city: data.city,
+          state: data.state,
+          zip: data.zipCode,
+          country: isoCountry,
+          phone: data.contactNumber || "",
+          email: data.email || "",
           company: "",
           isDefault: true,
         },
@@ -559,12 +531,7 @@ const CheckoutCart: React.FC = () => {
 
       // Create shipping address
       console.log("[v0] Creating shipping address...")
-      // Ensure country is 2-letter code for address creation
-      let country = shippingData?.Country || "US"
-      if (country.length === 3) {
-        const map3to2 = { USA: "US", CAN: "CA", GBR: "GB", AUS: "AU", PAK: "PK" }
-        country = map3to2[country] || country
-      }
+      const isoCountry = COUNTRY_ISO_MAP[shippingData?.Country as keyof typeof COUNTRY_ISO_MAP] || 'US'
       const addressPayload = {
         name: `${shippingData?.firstName} ${shippingData?.lastName}`,
         street1: shippingData?.addressLine1,
@@ -572,16 +539,15 @@ const CheckoutCart: React.FC = () => {
         city: shippingData?.city,
         state: shippingData?.state,
         zip: shippingData?.zipCode,
-        country,
+        country: isoCountry,
         phone: shippingData?.contactNumber || "",
         email: shippingData?.email || "",
         company: "",
         isDefault: false,
       }
 
-      // Create shipping address via API
       const addressResponse = await api.post("/shipping/addresses", addressPayload)
-      if (addressResponse.status !== 200) {
+      if (addressResponse.status !== 200 && addressResponse.status !== 201) {
         console.log("[v0] Address creation failed:", addressResponse.statusText)
         throw new Error("Failed to create shipping address")
       }
@@ -608,7 +574,7 @@ const CheckoutCart: React.FC = () => {
       }
 
       const orderResponse = await api.post("/order", orderPayload)
-      if (orderResponse.status !== 200) {
+      if (orderResponse.status !== 200 && orderResponse.status !== 201) {
         console.log("[v0] Order creation failed:", orderResponse.statusText)
         throw new Error("Failed to create order")
       }
@@ -635,7 +601,7 @@ const CheckoutCart: React.FC = () => {
       }
 
       const shipmentResponse = await api.post("/shipping/shipments", shipmentPayload)
-      if (shipmentResponse.status !== 200) {
+      if (shipmentResponse.status !== 200 && shipmentResponse.status !== 201) {
         console.log("[v0] Shipment creation failed:", shipmentResponse.statusText)
         throw new Error("Failed to create shipment")
       }
@@ -649,6 +615,7 @@ const CheckoutCart: React.FC = () => {
     } catch (error: any) {
       console.error("[v0] Error in createOrderAndShipment:", error)
       setErrorMessage(error.message || "Failed to process order")
+      setActiveStep("delivery")
       return false
     } finally {
       setIsCreatingOrder(false)
@@ -1119,7 +1086,7 @@ const CheckoutCart: React.FC = () => {
                           city: shippingData.city,
                           state: shippingData.state,
                           postalCode: shippingData.zipCode,
-                          country: shippingData.Country,
+                          country: COUNTRY_ISO_MAP[shippingData.Country as keyof typeof COUNTRY_ISO_MAP] || 'US',
                         }}
                         items={cartItems.map((item) => ({
                           name: item.name || "Product",
@@ -1155,7 +1122,7 @@ const CheckoutCart: React.FC = () => {
     <div className="container py-100">
       <CheckoutNav
         activeStep={activeStep}
-        onTabClick={async (step) => {
+        onTabClick={(step) => {
           if (step === "cart") {
             setActiveStep(step)
             setButtonText("Add Shipping Address")
@@ -1187,7 +1154,7 @@ const CheckoutCart: React.FC = () => {
               localStorage.setItem("checkoutActiveStep", step)
             }}
             setButtonText={setButtonText}
-            onPlaceOrder={async () => {
+            onPlaceOrder={() => {
               console.log("[v0] onPlaceOrder called, activeStep:", activeStep)
               if (activeStep === "shipping") {
                 const formElement = document.getElementById("shipping-address-form") as HTMLFormElement
@@ -1219,22 +1186,14 @@ const CheckoutCart: React.FC = () => {
                   return
                 }
 
-                console.log("[v0] All validations passed, calling createOrderAndShipment...")
-                const success = await createOrderAndShipment()
-                console.log("[v0] createOrderAndShipment result:", success)
-                if (success) {
-                  console.log("[v0] Switching to payment step")
-                  setActiveStep("payment")
-                  localStorage.setItem("checkoutActiveStep", "payment")
-                  setButtonText(paymentMethod === "card" ? "Use Card Above" : "Place Order")
-                } else {
-                  console.log("[v0] createOrderAndShipment failed")
-                  setErrorMessage("Failed to create order. Please try again.")
-                }
+                console.log("[v0] All validations passed, switching to payment step")
+                setActiveStep("payment")
+                localStorage.setItem("checkoutActiveStep", "payment")
+                setButtonText(paymentMethod === "card" ? "Use Card Above" : "Place Order")
               } else if (activeStep === "payment") {
                 if (paymentMethod === "bank") {
                   const paymentForm = document.getElementById("bank-transfer-form") as HTMLFormElement
-                  await onPlaceOrderBank(paymentForm)
+                  onPlaceOrderBank(paymentForm)
                 } else {
                   setErrorMessage("Please complete payment using the card form above.")
                 }
