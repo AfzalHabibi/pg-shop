@@ -12,22 +12,22 @@ const Footer: React.FC = () => {
           <div className="col-lg-4 mb-4 mb-lg-0">
             <ul className="footerLink list-unstyled">
               <li>
-                <Link to="#" className="nav-link footerText">Apparel</Link>
+                <Link to="/shop" className="nav-link footerText">Apparel</Link>
               </li>
               <li>
-                <Link to="#" className="nav-link footerText">Smudge</Link>
+                <Link to="/shop" className="nav-link footerText">Smudge</Link>
               </li>
               <li>
-                <Link to="#" className="nav-link footerText">Jewelry</Link>
+                <Link to="/shop" className="nav-link footerText">Jewelry</Link>
               </li>
               <li>
-                <Link to="#" className="nav-link footerText">Accessories</Link>
+                <Link to="/shop" className="nav-link footerText">Accessories</Link>
               </li>
               <li>
-                <Link to="#" className="nav-link footerText">Paper &amp; Stationery</Link>
+                <Link to="/shop" className="nav-link footerText">Paper &amp; Stationery</Link>
               </li>
               <li>
-                <Link to="#" className="nav-link footerText">Novelty</Link>
+                <Link to="/shop" className="nav-link footerText">Novelty</Link>
               </li>
             </ul>
           </div>
@@ -46,11 +46,13 @@ const Footer: React.FC = () => {
               <img width="21" src="/images/peony-icon01.png" alt="Parisian Gypsy Icon" />
             </div>
             <div>
-              <span className="nav-link footerText">Kansas City, MO, USA</span>
+              <span className="nav-link footerText">Pamela Ferrel-Sirhindi
+                609 Saint Andrews Dr
+                Kansas City MO, 64145, USA</span>
             </div>
             <div>
-              <a href="tel:+18162871779" className="nav-link footerText">
-                +1 816-287-1779
+              <a href="tel:+1 816 520 8808" className="nav-link footerText">
+                +1 816 520 8808
               </a>
             </div>
             {/* <div>
@@ -64,8 +66,8 @@ const Footer: React.FC = () => {
               </a>
             </div> */}
             <div>
-              <a href="mailto:info@parisiangypsy.com" className="nav-link footerText">
-                info@parisiangypsy.com
+              <a href="mailto:psirhindi@gmail.com" className="nav-link footerText">
+                psirhindi@gmail.com
               </a>
             </div>
           </div>

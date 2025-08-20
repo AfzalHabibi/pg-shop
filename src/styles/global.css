@@ -2594,6 +2594,9 @@ textarea.custom-form-control {
   -webkit-appearance: none;
   margin: 0;
 }
+.nav-item{
+  flex: 1;
+}
 .product-detail .quantity-arrows input[type="number"] {
   appearance: textfield; /* Standard */
   -moz-appearance: textfield; /* Firefox */

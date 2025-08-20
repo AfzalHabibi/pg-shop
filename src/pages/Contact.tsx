@@ -43,29 +43,29 @@ const Contact: React.FC = () => {
                 ritual smudge supplies, handcrafted jewelry, accessories, paper goods,
                 and novelty items. Made for comfort, self‑expression, and bold vibes.
               </p>
-              <p className="mb-1">Kansas City, MO, USA</p>
+              <p className="mb-1">Pamela Ferrel-Sirhindi
+                609 Saint Andrews Dr
+                Kansas City MO, 64145, USA</p>
               <p className="mb-1">Mon–Fri: 9:00 AM – 8:00 PM CT</p>
               <p className="mb-1">
-                <a href="tel:+18162871779" className="text-decoration-none text-reset">
-                  +1 816-287-1779
+                <a href="tel:+1 816 520 8808" className="text-decoration-none text-reset">
+                  +1 816 520 8808
                 </a>
               </p>
               <p className="mb-1">
                 <a
-                  href="https://parisiangypsy.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href="mailto:psirhindi@gmail.com"
                   className="text-decoration-none text-reset"
                 >
-                  parisiangypsy.com
+                  psirhindi@gmail.com
                 </a>
               </p>
               <p>
                 <a
-                  href="mailto:info@parisiangypsy.com"
+                  href="mailto:psirhindi@gmail.com"
                   className="text-decoration-none text-reset"
                 >
-                  info@parisiangypsy.com
+                  psirhindi@gmail.com
                 </a>
               </p>
             </div>

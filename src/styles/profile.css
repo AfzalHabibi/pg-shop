@@ -287,17 +287,18 @@
 }
 
 .nav-tabs .nav-link {
-    border: 2px solid var(--border-color);
-    border-radius: 8px;
+    border: 1px solid var(--greenColor);
+    border-radius: 8px 8px 0 0;
     margin-right: 10px;
     color: var(--grey-text-color);
     font-weight: 600;
     padding: 12px 20px;
+    width: 100%;
 }
 
-.nav-tabs .nav-link.active {
-    background: linear-gradient(135deg, var(--greenColor) 0%, var(--lightGreenColor) 100%);
-    /* color: white !important; */
+.nav-tabs .nav-link.active,.nav-tabs .nav-link:hover {
+    background: var(--greenColor);
+    color: white !important;
     border-color: transparent;
 }
 

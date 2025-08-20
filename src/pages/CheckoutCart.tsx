@@ -326,7 +326,7 @@ const CheckoutCart: React.FC = () => {
     try {
       const isoCountry = COUNTRY_ISO_MAP[shippingData.Country as keyof typeof COUNTRY_ISO_MAP] || 'US'
       const payload = {
-        fromAddressId: 11,
+        // fromAddressId: 11,
         toAddress: {
           name: `${shippingData.firstName} ${shippingData.lastName}`,
           street1: shippingData.addressLine1,
@@ -461,7 +461,7 @@ const CheckoutCart: React.FC = () => {
     try {
       const isoCountry = COUNTRY_ISO_MAP[data.Country as keyof typeof COUNTRY_ISO_MAP] || 'US'
       const payload = {
-        fromAddressId: 11,
+        // fromAddressId: 11,
         toAddress: {
           name: `${data.firstName} ${data.lastName}`,
           street1: data.addressLine1,
@@ -587,7 +587,7 @@ const CheckoutCart: React.FC = () => {
       console.log("[v0] Creating shipment...")
       const shipmentPayload = {
         orderId: orderData.data.id,
-        fromAddressId: 11,
+        // fromAddressId: 11,
         toAddressId: toAddressId,
         items: cartItems.map((item) => ({
           variantId: item.id || item.variantId,
