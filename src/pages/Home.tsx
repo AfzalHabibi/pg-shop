@@ -330,7 +330,7 @@ const Landing: React.FC = () => {
         </div>
 
         {/* Slides with Dynamic Content */}
-        <div className="carousel-inner">
+        <div className="carousel-inner home-carousel">
           {slideContent.map((slide, index) => (
             <div
               className={`carousel-item ${index === currentSlide ? "active" : ""}`}
@@ -561,7 +561,7 @@ const Landing: React.FC = () => {
                   and everyday magic. Whether you're lounging, running errands, or making a statement, our unisex fits and
                   playful designs have you covered. Sustainable fabrics, easy care, and vibes that speak for themselves."
                 </p>
-                <Link to="#" className="btn btn-outline-success btn-lg rounded-pill px-4 py-2 hover-lift">
+                <Link to="/about-us" className="btn btn-outline-success btn-lg rounded-pill px-4 py-2 hover-lift">
                   <span>Read more</span>
                 </Link>
               </div>

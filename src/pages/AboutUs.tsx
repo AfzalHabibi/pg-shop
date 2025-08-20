@@ -31,7 +31,7 @@ const AboutUs: React.FC = () => {
           style={{ maxHeight: "100%", objectFit: "cover" }}
         />
         <div className="mainSection position-absolute top-50 start-50 translate-middle pure-white-text">
-          <h1 className="pure-white-text">About Us</h1>
+          <h1 className="pure-white-text">Our Story</h1>
         </div>
       </div>
       {/* Line Section */}

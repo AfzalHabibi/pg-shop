@@ -43,16 +43,14 @@
 }
 
 .product-image-container {
+  position: relative;
+  background: var(--primaryColor);
+  padding: 1rem;
+  overflow: hidden;
+  transition: transform 0.3s ease;
   width: 100%;
   aspect-ratio: 1;
   margin: 0 auto;
-  border-radius: 15px;
-  overflow: hidden;
-  background: var(--darkWhiteColor);
-  border: 3px solid var(--primaryColor);
-  box-shadow: var(--shadow-md);
-  transition: all 0.3s ease;
-  position: relative;
 }
 
 .product-image-container:hover {
@@ -84,7 +82,6 @@
   opacity: 0;
   visibility: hidden;
   transition: all 0.3s ease;
-  border-radius: 15px;
 }
 
 .product-image-container:hover .product-hover-overlay {
@@ -220,13 +217,16 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
-.shopping-icons{
+
+.shopping-icons {
   gap: 1rem;
 }
-.login-btn>i{
+
+.login-btn>i {
   display: inline-block;
 }
-.login-btn{
+
+.login-btn {
   display: flex;
   align-items: center;
   align-items: center;
@@ -945,6 +945,19 @@ button:focus {
 .carousel-control-next:hover div {
   background-color: rgba(255, 255, 255, 0.4) !important;
   transform: scale(1.1);
+}
+
+.home-carousel~.carousel-control-prev,
+.home-carousel~.carousel-control-next {
+  top: 50% !important;
+}
+
+.home-carousel~.carousel-control-prev {
+  left: 30px !important;
+}
+
+.home-carousel~.carousel-control-next {
+  right: 30px !important;
 }
 
 /* Hover icons for featured products */
