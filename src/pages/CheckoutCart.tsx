@@ -1154,7 +1154,7 @@ const CheckoutCart: React.FC = () => {
               localStorage.setItem("checkoutActiveStep", step)
             }}
             setButtonText={setButtonText}
-            onPlaceOrder={() => {
+            onPlaceOrder={async () => {
               console.log("[v0] onPlaceOrder called, activeStep:", activeStep)
               if (activeStep === "shipping") {
                 const formElement = document.getElementById("shipping-address-form") as HTMLFormElement
@@ -1193,7 +1193,7 @@ const CheckoutCart: React.FC = () => {
               } else if (activeStep === "payment") {
                 if (paymentMethod === "bank") {
                   const paymentForm = document.getElementById("bank-transfer-form") as HTMLFormElement
-                  onPlaceOrderBank(paymentForm)
+                  await onPlaceOrderBank(paymentForm)
                 } else {
                   setErrorMessage("Please complete payment using the card form above.")
                 }
@@ -1350,7 +1350,7 @@ const CheckoutCart: React.FC = () => {
                 </div>
               </div>
             </div>
-            <button className="continue-shopping-btn" onClick={closePopup}>
+            <button className="continue-shopping-btn mx-auto" onClick={closePopup}>
               Continue Shopping
             </button>
           </div>
