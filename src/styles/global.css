@@ -790,7 +790,7 @@ p, span, div {
 }
 
 .dark-theme .login-button:hover {
-  background-color: var(--color-accent-light);
+  background-color: var(--color-accent-light) !important;
 }
 
 .dark-theme .login-button.cart:hover {

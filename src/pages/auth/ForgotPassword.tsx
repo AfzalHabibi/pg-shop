@@ -56,7 +56,7 @@ const ForgotPassword: React.FC = () => {
             required
           />
         </div>
-        <button type="submit" className="login-button w-100">
+        <button type="submit" className="btn btn-outline-primary w-100 py-3 rounded-0">
           Send Reset Link
         </button>
         <div className="text-center mt-4">

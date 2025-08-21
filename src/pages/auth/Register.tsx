@@ -56,7 +56,7 @@ const Register: React.FC = () => {
           formatDateToDDMMYYYY(data.dateOfBirth) : undefined
       };
 
-      const response = await api.post("/auth/customer-signup", formattedData);
+      const response = await api.post("/auth/signup", formattedData);
       if (response.status === 201) {
         toast.success("Account created successfully! Please verify OTP sent to your email.");
         navigate(`/auth/verify-otp?email=${data.email}`);
@@ -74,14 +74,14 @@ const Register: React.FC = () => {
         <h2 className="fs-36 text-center mb-5">Register</h2>
         
         {/* Google Login Button */}
-        <div className="mb-4">
+        {/* <div className="mb-4">
           <GoogleLoginButton redirectTo="/" buttonText="Sign up with Google" />
-        </div>
+        </div> */}
         
         {/* Divider */}
-        <div className="text-center mb-4">
+        {/* <div className="text-center mb-4">
           <span className="fs-14 text-muted">or create account with email</span>
-        </div>
+        </div> */}
 
         <form onSubmit={handleSubmit(onSubmit)}>
           <div className="row mb-3">
@@ -145,7 +145,7 @@ const Register: React.FC = () => {
               <span className="white-clr">6 characters</span>
             </p>
           </div>
-          <button type="submit" className="login-button w-100">
+          <button type="submit" className="btn btn-outline-primary w-100 py-3 rounded-0">
             Register
           </button>
           <div className="text-center mt-4">
