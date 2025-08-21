@@ -380,6 +380,12 @@ const Shop: React.FC = () => {
     mainSection: useRef(null),
   };
   const visible = useScrollAnimation(refs);
+
+
+
+useEffect(() => {
+  document.title = "Shop | Parisian Gypsy";
+}, []);
   // Calculate dynamic price range from all products
   const priceRange = useMemo(() => {
     if (!products || products.length === 0) return { min: 0, max: 1000 };

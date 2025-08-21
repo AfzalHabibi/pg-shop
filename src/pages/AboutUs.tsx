@@ -1,8 +1,13 @@
-import React, { useRef } from "react";
+import React, { useEffect, useRef } from "react";
 import { useScrollAnimation } from "../hooks/useScrollAnimation";
 import bannerImage from "../../public/images/p1-img1.jpg"; // adjust path based on your project
 
 const AboutUs: React.FC = () => {
+
+    // For page title
+    useEffect(() => {
+      document.title = "About Us | Parisian Gypsy";
+    }, []);
   // Generic refs for all animated sections
   const refs = {
     mainSection: useRef(null),
@@ -39,7 +44,12 @@ const AboutUs: React.FC = () => {
           src={bannerImage}
           alt="Banner"
           className="w-100 banner-img"
-          style={{ maxHeight: "100%", objectFit: "cover" }}
+          style={{
+        maxHeight: "80vh",
+        minHeight: "600px",
+        objectFit: "cover",
+        objectPosition: "top",
+          }}
         />
         <div
           ref={refs.mainSection}

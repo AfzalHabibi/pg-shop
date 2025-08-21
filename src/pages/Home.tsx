@@ -43,6 +43,11 @@ const Landing: React.FC = () => {
   const [showPopularLoader, setShowPopularLoader] = useState(false)
   const mountedRef = useRef(false)
 
+  // For page title
+  useEffect(() => {
+    document.title = "Home | Parisian Gypsy";
+  }, []);
+
   // animation on scroll (generic)
   const refs = {
     about: useRef(null),

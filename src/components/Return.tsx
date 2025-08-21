@@ -12,7 +12,7 @@ const ReturnLayout = () => {
           src={bannerImage}
           alt="Banner"
           className="w-100 banner-img"
-          style={{ maxHeight: "100%", objectFit: "cover" }}
+          style={{ maxHeight: "70vh", minHeight: "500px", objectFit: "cover", objectPosition: "top" }}
         />
         <div className="mainSection position-absolute top-50 start-50 translate-middle" >
             <h1 className="pure-white-text">PRODUCT RETURN</h1>

@@ -216,7 +216,10 @@ const Profile: React.FC = () => {
       setActiveSection(section as "profile" | "orders" | "reviews" | "wishlist" | "returns");
     }
   }, [location.search]);
-
+    // For page title
+    useEffect(() => {
+      document.title = "Profile | Parisian Gypsy";
+    }, []);
   const {
     register,
     handleSubmit,

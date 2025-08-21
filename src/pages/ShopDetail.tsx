@@ -81,6 +81,12 @@ const ShopDetail: React.FC = () => {
     }
     dispatch(fetchProducts({}));
   }, [dispatch, id]);
+  // For page title
+  useEffect(() => {
+  document.title = product?.name
+    ? `${product.name} | Parisian Gypsy`
+    : "Product Details | Parisian Gypsy";
+}, [product?.name]);
 
   // Handle scroll to review form when redirected from login
   useEffect(() => {

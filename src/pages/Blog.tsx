@@ -1,8 +1,12 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { Container } from "react-bootstrap";
 import { Link } from "react-router-dom";
 
 const Blog: React.FC = () => {
+    // For page title
+    useEffect(() => {
+      document.title = "Blog | Parisian Gypsy";
+    }, []);
   return (
     <>
       {/* Breadcrumb Area */}
