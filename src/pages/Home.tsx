@@ -12,6 +12,7 @@ import { useWishlist } from "../hooks/useWishlist"
 import "../styles/home.css"
 import CustomLoader from "../components/ui/CustomLoader"
 import type { ProductVariant as PopularVariant } from "../redux/slices/productSlice"
+import { useScrollAnimation } from "../hooks/useScrollAnimation";
 
 // Slide content interface
 interface SlideContent {
@@ -41,6 +42,13 @@ const Landing: React.FC = () => {
   const [showFeaturedLoader, setShowFeaturedLoader] = useState(false)
   const [showPopularLoader, setShowPopularLoader] = useState(false)
   const mountedRef = useRef(false)
+
+    // animation on scroll
+    const aboutRef = useRef(null);
+const lineRef = useRef(null);
+const popProductRef = useRef(null);
+const brandRef = useRef(null);
+const [aboutVisible, lineVisible, popProductVisible, brandVisible] = (useScrollAnimation([aboutRef, lineRef, popProductRef, brandRef]) as [boolean, boolean, boolean, boolean]);
 
   // Type cast popularProducts to PopularVariant[] since that's what the API returns
   const popularVariants = popularProducts as unknown as PopularVariant[]
@@ -672,7 +680,10 @@ const Landing: React.FC = () => {
       </section>
 
       {/* Enhanced About Section */}
-      <section className="about-section py-5">
+      <section
+        ref={aboutRef}
+        className={`about-section py-5 ${aboutVisible ? ' animate-fade-in' : ' hidden-section'}`}
+      >
         <div className="container py-5">
           <div className="row align-items-center g-5 py-5">
             <div className="col-md-6">
@@ -716,7 +727,7 @@ const Landing: React.FC = () => {
       </section>
 
       {/* Enhanced Line Section */}
-      <section className="line-section p-5 bg-light">
+      <section ref={lineRef} className={`line-section p-5 bg-light ${lineVisible ? 'animate-fade-from-bottom' : 'hidden-section'}`}>
         <div className="container p-5">
           <div className="line-section-content d-flex flex-wrap justify-content-center align-items-center gap-3 text-center p-5">
             <span className="display-6 fw-normal text-muted" style={{ fontFamily: "serif", fontStyle: "italic" }}>
@@ -741,7 +752,7 @@ const Landing: React.FC = () => {
       </section>
 
       {/* Popular Products Section */}
-      <section className="collection-section py-5">
+      <section ref={popProductRef} className={`collection-section py-5 ${popProductVisible ? 'animate-fade-from-bottom' : 'hidden-section'}`}>
         <div className="container py-5">
           <div className="text-center mb-5">
             <h2 className="display-4 fw-bold mb-3">MOST POPULAR PRODUCTS</h2>
@@ -909,7 +920,7 @@ const Landing: React.FC = () => {
       </section>
 
       {/* Enhanced Clients Section */}
-      <section className="client-section py-5 bg-light">
+      <section ref={brandRef} className={`client-section py-5 bg-light ${brandVisible ? 'animate-fade-in' : 'hidden-section'}`}>
         <div className="container text-center py-5">
           <div className="row justify-content-center ">
             <div className="col-lg-8">

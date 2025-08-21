@@ -1,4 +1,6 @@
+
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Marcellus&display=swap");
+
 
 /* =================================
    GLOBAL RESET & BASE STYLES
@@ -233,6 +235,15 @@ body {
 a:hover {
   color: var(--custom-text-primary);
 }
+
+/* Hide section before animation starts */
+.hidden-section {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transition: opacity 0.3s;
+}
+
 
 /* =================================
    THEME TOGGLE COMPONENT STYLES
@@ -3224,3 +3235,85 @@ table {
 .thumb-nav.next {
   right: 5px;
 }
+
+.hidden-section{
+  opacity: 0;
+}
+
+/* general animation  */
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+@keyframes fadeTop {
+  0% {
+    opacity: 0;
+    transform: translateY(-50px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+/* fadeBottom */
+@keyframes fadeBottom {
+  0% {
+    opacity: 0;
+    transform: translateY(50px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes fadeLeft {
+  0% {
+    opacity: 0;
+    transform: translateX(50px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@keyframes fadeRight {
+  0% {
+    opacity: 0;
+    transform: translateX(50px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.7s ease-in-out;
+}
+
+.animate-fade-from-top {
+  animation: fadeTop 1s ease-out;
+}
+.animate-fade-from-bottom {
+  animation: fadeBottom 1s ease-out;
+}
+.animate-fade-from-left {
+  animation: fadeLeft 0.7s ease-out;
+}
+.animate-fade-from-right {
+  animation: fadeRight 0.7s ease-out;
+}
+/* general animation  */
