@@ -46,7 +46,7 @@ const Footer: React.FC = () => {
               <img width="21" src="/images/peony-icon01.png" alt="Parisian Gypsy Icon" />
             </div>
             <div>
-              <span className="nav-link footerText">Pamela Ferrel-Sirhindi
+              <span className="nav-link footerText">
                 609 Saint Andrews Dr
                 Kansas City MO, 64145, USA</span>
             </div>

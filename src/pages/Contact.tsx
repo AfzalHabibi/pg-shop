@@ -43,7 +43,7 @@ const Contact: React.FC = () => {
                 ritual smudge supplies, handcrafted jewelry, accessories, paper goods,
                 and novelty items. Made for comfort, self‑expression, and bold vibes.
               </p>
-              <p className="mb-1">Pamela Ferrel-Sirhindi
+              <p className="mb-1">
                 609 Saint Andrews Dr
                 Kansas City MO, 64145, USA</p>
               <p className="mb-1">Mon–Fri: 9:00 AM – 8:00 PM CT</p>
