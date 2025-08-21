@@ -690,7 +690,7 @@ const Landing: React.FC = () => {
       {/* Enhanced About Section */}
       <section
         ref={refs.about}
-        className={`about-section py-5 ${visible.about ? 'animate-fade-in' : 'hidden-section'}`}
+        className={`about-section py-5 ${visible.about ? 'animate-fade-in' : 'hidden-section loading'}`}
       >
         <div className="container py-5">
           <div className="row align-items-center g-5 py-5">
@@ -735,7 +735,7 @@ const Landing: React.FC = () => {
       </section>
 
       {/* Enhanced Line Section */}
-  <section ref={refs.line} className={`line-section p-5 bg-light ${visible.line ? 'animate-fade-from-bottom' : 'hidden-section'}`}>
+  <section ref={refs.line} className={`line-section p-5 bg-light ${visible.line ? 'animate-fade-from-bottom' : 'hidden-section loading'}`}>
         <div className="container p-5">
           <div className="line-section-content d-flex flex-wrap justify-content-center align-items-center gap-3 text-center p-5">
             <span className="display-6 fw-normal text-muted" style={{ fontFamily: "serif", fontStyle: "italic" }}>
@@ -760,7 +760,7 @@ const Landing: React.FC = () => {
       </section>
 
       {/* Popular Products Section */}
-  <section ref={refs.popProduct} className={`collection-section py-5 ${visible.popProduct ? 'animate-fade-from-bottom' : 'hidden-section'}`}>
+  <section ref={refs.popProduct} className={`collection-section py-5 ${visible.popProduct ? 'animate-fade-from-bottom' : 'hidden-section loading'}`}>
         <div className="container py-5">
           <div className="text-center mb-5">
             <h2 className="display-4 fw-bold mb-3">MOST POPULAR PRODUCTS</h2>
@@ -928,7 +928,7 @@ const Landing: React.FC = () => {
       </section>
 
       {/* Enhanced Clients Section */}
-  <section ref={refs.brand} className={`client-section py-5 bg-light ${visible.brand ? 'animate-fade-in' : 'hidden-section'}`}>
+  <section ref={refs.brand} className={`client-section py-5 bg-light ${visible.brand ? 'animate-fade-in' : 'hidden-section loading'}`}>
         <div className="container text-center py-5">
           <div className="row justify-content-center ">
             <div className="col-lg-8">
@@ -1002,7 +1002,7 @@ const Landing: React.FC = () => {
       </section>
 
       {/* Enhanced Picture Section */}
-      <section ref={refs.picture} className={`pictures-section py-5 ${visible.picture ? 'animate-fade-in' : 'hidden-section'}`}>
+      <section ref={refs.picture} className={`pictures-section py-5 ${visible.picture ? 'animate-fade-in' : 'hidden-section loading'}`}>
         <div className="container py-5">
           <div className="text-center mb-5">
             <h2 className="display-5 fw-bold mb-3">Follow Us on Instagram</h2>
