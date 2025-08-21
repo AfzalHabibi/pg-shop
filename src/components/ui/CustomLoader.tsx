@@ -11,7 +11,7 @@ interface CircularLoaderProps {
 }
 
 const CircularLoader: React.FC<CircularLoaderProps> = ({
-  size = 110,
+  size = 130,
   strokeWidth = 2,
   duration = 1000,
   className = "",
