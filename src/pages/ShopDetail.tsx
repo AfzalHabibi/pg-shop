@@ -82,12 +82,27 @@ const ShopDetail: React.FC = () => {
     dispatch(fetchProducts({}));
   }, [dispatch, id]);
   // For page title
-  useEffect(() => {
+useEffect(() => {
   document.title = product?.name
     ? `${product.name} | Parisian Gypsy`
     : "Product Details | Parisian Gypsy";
-}, [product?.name]);
 
+  // Safely update meta tags if they exist
+  const metaDesc = document.querySelector("meta[name='description']");
+  if (metaDesc) {
+    metaDesc.setAttribute("content", product?.metaDescription || product?.description || "");
+  }
+
+  const metaKeywords = document.querySelector("meta[name='keywords']");
+  if (metaKeywords) {
+    metaKeywords.setAttribute("content", product?.metaKeywords || "Parisian Gypsy " + product?.name);
+  }
+
+  const canonical = document.querySelector("link[rel='canonical']");
+  if (canonical) {
+    canonical.setAttribute("href", `https://parisiangypsy.com/shop-detail/${product?.slug || product?.id}`);
+  }
+}, [product?.name]);
   // Handle scroll to review form when redirected from login
   useEffect(() => {
     if (location.state?.scrollToReviews) {
