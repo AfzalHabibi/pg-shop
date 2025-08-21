@@ -1,7 +1,18 @@
-import React from "react";
+import React, { useRef } from "react";
+import { useScrollAnimation } from "../hooks/useScrollAnimation";
 import bannerImage from "../../public/images/p1-img1.jpg"; // adjust path based on your project
 
 const AboutUs: React.FC = () => {
+  // Generic refs for all animated sections
+  const refs = {
+    mainSection: useRef(null),
+    line: useRef(null),
+    about: useRef(null),
+    tea: useRef(null),
+    flower: useRef(null),
+    pictures: useRef(null),
+  };
+  const visible = useScrollAnimation(refs);
   const products = [
     "/images/shop-img-01.jpg",
     "/images/shop-img-03.jpg",
@@ -30,12 +41,18 @@ const AboutUs: React.FC = () => {
           className="w-100 banner-img"
           style={{ maxHeight: "100%", objectFit: "cover" }}
         />
-        <div className="mainSection position-absolute top-50 start-50 translate-middle pure-white-text">
+        <div
+          ref={refs.mainSection}
+          className={`mainSection position-absolute top-50 start-50 translate-middle pure-white-text ${visible.mainSection ? "animate-fade-from-bottom" : "hidden-section"}`}
+        >
           <h1 className="pure-white-text">Our Story</h1>
         </div>
       </div>
       {/* Line Section */}
-      <section className="line-section py-5">
+      <section
+        ref={refs.line}
+        className={`line-section py-5 ${visible.line ? "animate-fade-in" : "hidden-section"}`}
+      >
         <div className="container">
           <div className="line-section-content d-flex flex-wrap justify-content-center align-items-center gap-3 text-center">
             <img src="/images/h1-img4.jpg" alt="img1" className="line-img" />
@@ -54,7 +71,10 @@ const AboutUs: React.FC = () => {
       </section>
 
       {/* About Section */}
-      <section className="abt-section">
+      <section
+        ref={refs.about}
+        className={`abt-section ${visible.about ? "animate-fade-from-bottom" : "hidden-section"}`}
+      >
         <div className="container-fluid">
           <div className="row">
             <div className="abt-section-img col-md-6">
@@ -83,7 +103,10 @@ const AboutUs: React.FC = () => {
         </div>
       </section>
       {/* Tea Collection Section */}
-      <section className="tea-collection-section">
+      <section
+        ref={refs.tea}
+        className={`tea-collection-section ${visible.tea ? "animate-fade-in" : "hidden-section"}`}
+      >
         <div className="container">
           <h1 className="tea-collection-heading">Just Arrived</h1>
           <p className="tea-collection-subtext">
@@ -143,7 +166,10 @@ const AboutUs: React.FC = () => {
         </div>
       </section>
       {/* Flower Collection Section */}
-      <section className="flower-collection-section my-5">
+      <section
+        ref={refs.flower}
+        className={`flower-collection-section my-5 ${visible.flower ? "animate-fade-from-bottom" : "hidden-section"}`}
+      >
         <div className="container">
           <h1 className="flower-collection-title">Special Collection</h1>
           <p className="flower-collection-subtitle">
@@ -169,7 +195,10 @@ const AboutUs: React.FC = () => {
         </div>
       </section>
       {/* Picture Section */}
-      <section className="pictures-section">
+      <section
+        ref={refs.pictures}
+        className={`pictures-section ${visible.pictures ? "animate-fade-in" : "hidden-section"}`}
+      >
         <div className="container">
           <div className="picture-cards">
             {images.map((img, idx) => (

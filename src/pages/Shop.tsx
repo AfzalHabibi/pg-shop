@@ -12,6 +12,7 @@ import type { RootState, AppDispatch } from "../redux/store";
 import type { Product } from "../redux/slices/productSlice";
 import "../styles/modern-shop.css"; // Import your custom styles for the shop page
 import CustomLoader from "../components/ui/CustomLoader";
+import { useScrollAnimation } from "../hooks/useScrollAnimation";
 
 interface SidebarContentProps {
   searchInput: string;
@@ -375,6 +376,10 @@ const Shop: React.FC = () => {
   const [showAllCategories, setShowAllCategories] = useState(false);
   const [showAllBrands, setShowAllBrands] = useState(false);
 
+   const refs = {
+    mainSection: useRef(null),
+  };
+  const visible = useScrollAnimation(refs);
   // Calculate dynamic price range from all products
   const priceRange = useMemo(() => {
     if (!products || products.length === 0) return { min: 0, max: 1000 };
@@ -855,7 +860,7 @@ const Shop: React.FC = () => {
         </Container>
       </section>
 
-      <Container className="py-5">
+      <Container ref={refs.mainSection} className={`py-5 ${visible.mainSection ? "animate-fade-from-bottom" : "hidden-section"}`}>
         <Row className="g-4">
           <Col lg={3} className="d-none d-lg-block">
             <Card className="modern-sidebar-card sticky-top">

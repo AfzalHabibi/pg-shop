@@ -29,6 +29,7 @@ import { useWishlist } from "../hooks/useWishlist";
 import "../styles/modern-shop-detail.css";
 import "../styles/check-out.css";
 import { DEFAULT_COLORS } from "../constants/productConstants";
+import { useScrollAnimation } from "../hooks/useScrollAnimation";
 
 const ShopDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -69,7 +70,10 @@ const ShopDetail: React.FC = () => {
   // Modal state for review form
   const [showReviewModal, setShowReviewModal] = useState(false);
   const [isSubmittingReview, setIsSubmittingReview] = useState(false);
-
+  const refs = {
+      mainSection: useRef(null),
+    };
+    const visible = useScrollAnimation(refs);
   // Fetch product data when component mounts or id changes
   useEffect(() => {
     if (id) {
@@ -649,7 +653,7 @@ const ShopDetail: React.FC = () => {
       </div>
 
       {/* Product Detail */}
-      <Container className="py-5">
+      <Container className={`py-5 ${visible.mainSection ? "animate-fade-from-bottom" : "hidden-section"}`} ref={refs.mainSection}>
         <Row className="g-5">
           {/* Left Column - Images */}
           <Col lg={6}>

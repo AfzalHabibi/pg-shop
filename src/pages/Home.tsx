@@ -43,12 +43,15 @@ const Landing: React.FC = () => {
   const [showPopularLoader, setShowPopularLoader] = useState(false)
   const mountedRef = useRef(false)
 
-    // animation on scroll
-    const aboutRef = useRef(null);
-const lineRef = useRef(null);
-const popProductRef = useRef(null);
-const brandRef = useRef(null);
-const [aboutVisible, lineVisible, popProductVisible, brandVisible] = (useScrollAnimation([aboutRef, lineRef, popProductRef, brandRef]) as [boolean, boolean, boolean, boolean]);
+  // animation on scroll (generic)
+  const refs = {
+    about: useRef(null),
+    line: useRef(null),
+    popProduct: useRef(null),
+    brand: useRef(null),
+    picture: useRef(null),
+  };
+  const visible = useScrollAnimation(refs);
 
   // Type cast popularProducts to PopularVariant[] since that's what the API returns
   const popularVariants = popularProducts as unknown as PopularVariant[]
@@ -681,8 +684,8 @@ const [aboutVisible, lineVisible, popProductVisible, brandVisible] = (useScrollA
 
       {/* Enhanced About Section */}
       <section
-        ref={aboutRef}
-        className={`about-section py-5 ${aboutVisible ? ' animate-fade-in' : ' hidden-section'}`}
+        ref={refs.about}
+        className={`about-section py-5 ${visible.about ? 'animate-fade-in' : 'hidden-section'}`}
       >
         <div className="container py-5">
           <div className="row align-items-center g-5 py-5">
@@ -727,7 +730,7 @@ const [aboutVisible, lineVisible, popProductVisible, brandVisible] = (useScrollA
       </section>
 
       {/* Enhanced Line Section */}
-      <section ref={lineRef} className={`line-section p-5 bg-light ${lineVisible ? 'animate-fade-from-bottom' : 'hidden-section'}`}>
+  <section ref={refs.line} className={`line-section p-5 bg-light ${visible.line ? 'animate-fade-from-bottom' : 'hidden-section'}`}>
         <div className="container p-5">
           <div className="line-section-content d-flex flex-wrap justify-content-center align-items-center gap-3 text-center p-5">
             <span className="display-6 fw-normal text-muted" style={{ fontFamily: "serif", fontStyle: "italic" }}>
@@ -752,7 +755,7 @@ const [aboutVisible, lineVisible, popProductVisible, brandVisible] = (useScrollA
       </section>
 
       {/* Popular Products Section */}
-      <section ref={popProductRef} className={`collection-section py-5 ${popProductVisible ? 'animate-fade-from-bottom' : 'hidden-section'}`}>
+  <section ref={refs.popProduct} className={`collection-section py-5 ${visible.popProduct ? 'animate-fade-from-bottom' : 'hidden-section'}`}>
         <div className="container py-5">
           <div className="text-center mb-5">
             <h2 className="display-4 fw-bold mb-3">MOST POPULAR PRODUCTS</h2>
@@ -920,7 +923,7 @@ const [aboutVisible, lineVisible, popProductVisible, brandVisible] = (useScrollA
       </section>
 
       {/* Enhanced Clients Section */}
-      <section ref={brandRef} className={`client-section py-5 bg-light ${brandVisible ? 'animate-fade-in' : 'hidden-section'}`}>
+  <section ref={refs.brand} className={`client-section py-5 bg-light ${visible.brand ? 'animate-fade-in' : 'hidden-section'}`}>
         <div className="container text-center py-5">
           <div className="row justify-content-center ">
             <div className="col-lg-8">
@@ -994,7 +997,7 @@ const [aboutVisible, lineVisible, popProductVisible, brandVisible] = (useScrollA
       </section>
 
       {/* Enhanced Picture Section */}
-      <section className="pictures-section py-5">
+      <section ref={refs.picture} className={`pictures-section py-5 ${visible.picture ? 'animate-fade-in' : 'hidden-section'}`}>
         <div className="container py-5">
           <div className="text-center mb-5">
             <h2 className="display-5 fw-bold mb-3">Follow Us on Instagram</h2>

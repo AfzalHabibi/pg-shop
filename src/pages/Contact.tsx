@@ -1,7 +1,14 @@
-import React from "react";
+import React, { useRef } from "react";
 import bannerImage from "../../public/images/contact-img1.jpg"; // adjust path based on your project
+import { useScrollAnimation } from "../hooks/useScrollAnimation";
 
 const Contact: React.FC = () => {
+
+   const refs = {
+      mainSection: useRef(null),
+      picture: useRef(null),
+    };
+    const visible = useScrollAnimation(refs);
   const images = [
     "h1-insta-gallery-img1.jpg",
     "h1-insta-gallery-img2.jpg",
@@ -24,7 +31,7 @@ const Contact: React.FC = () => {
           className="w-100 banner-img"
           style={{ maxHeight: "100%", objectFit: "cover" }}
         />
-        <div className="mainSection position-absolute top-50 start-50 translate-middle text-white">
+        <div ref={refs.mainSection}  className={`mainSection position-absolute top-50 start-50 translate-middle text-white ${visible.mainSection ? "animate-fade-in" : "hidden-section"}`}>
           <h1 className="pure-white-text">CONTACT US</h1>
         </div>
       </div>
@@ -105,7 +112,10 @@ const Contact: React.FC = () => {
         </div>
       </section>
       {/* Picture Section */}
-      <section className="pictures-section">
+      <section
+        ref={refs.picture}
+        className={`pictures-section ${visible.picture ? "animate-fade-from-bottom" : "hidden-section"}`}
+      >
         <div className="container">
           <h1>#essentialoils</h1>
           <div className="picture-cards">
