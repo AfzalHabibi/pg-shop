@@ -3305,10 +3305,10 @@ table {
 }
 
 .animate-fade-from-top {
-  animation: fadeTop 1s ease-out;
+  animation: fadeTop 0.7s ease-out;
 }
 .animate-fade-from-bottom {
-  animation: fadeBottom 1s ease-out;
+  animation: fadeBottom 0.7s ease-out;
 }
 .animate-fade-from-left {
   animation: fadeLeft 0.7s ease-out;
