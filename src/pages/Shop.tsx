@@ -45,6 +45,7 @@ interface SidebarContentProps {
   resetFilters: () => void;
   featuredProducts: Product[];
   getProductImage: (product: Product) => string;
+  // @ts-ignore
   renderStars: (rating?: number) => JSX.Element[];
   getProductPrice: (product: Product) => string;
 }
@@ -113,8 +114,6 @@ const SidebarContent: React.FC<SidebarContentProps> = ({
           autoComplete="off"
         />
         <button
-          // variant="link"
-          size="sm"
           className={`clear-search-btn ${(searchQuery || searchInput) ? '' : 'd-none'}`}
           onClick={() => {
             setSearchQuery("");
