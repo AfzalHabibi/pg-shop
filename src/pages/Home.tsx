@@ -769,10 +769,10 @@ const Landing: React.FC = () => {
             </p>
           </div>
 
-          <div className="row g-4 py-5">
+          <div className="row g-4 py-5 h-100">
             {/* Left: Most popular product variant */}
-            <div className="col-12 col-lg-6 py-5 h-100">
-              <div className="collection-section-box-img rounded-3 shadow-lg overflow-hidden position-relative h-100">
+            <div className="col-12 col-lg-6 h-100">
+              <div className="collection-section-box-img rounded-3 shadow-lg position-relative h-100">
                 {shouldShowPopularLoader ? (
                   <div
                     className="bg-light d-flex align-items-center justify-content-center"
@@ -844,7 +844,7 @@ const Landing: React.FC = () => {
             </div>
 
             {/* Right: Next 4 most popular product variants */}
-            <div className="col-12 col-lg-6 ">
+            <div className="col-12 col-lg-6 h-100">
               <div className="row g-4">
                 {shouldShowPopularLoader
                   ? Array.from({ length: 4 }).map((_, idx) => (
