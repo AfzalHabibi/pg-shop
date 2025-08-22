@@ -537,7 +537,7 @@ const Landing: React.FC = () => {
       {/* Hero-section end */}
       {/* Enhanced Product Carousel with Smooth Transitions */}
       <section className="product-slider py-5 bg-light">
-        <div className="container">
+        <div className="custom-container">
           <div className="text-center mb-5">
             <h2 className="display-5 fw-bold mb-3">Featured Products</h2>
             <p className="lead custom-text-primary">Handpicked selection of our finest Apparels and Sages</p>
@@ -692,10 +692,10 @@ const Landing: React.FC = () => {
         ref={refs.about}
         className={`about-section py-5 ${visible.about ? 'animate-fade-in' : 'hidden-section loading'}`}
       >
-        <div className="container py-5">
-          <div className="row align-items-center g-5 py-5">
+        <div className="custom-container py-5">
+          <div className="row align-items-center g-5 py-5 px-3">
             <div className="col-md-6">
-              <div className="pe-lg-4">
+              <div className="pe-lg-4 px-3">
                 <p className="text-uppercase custom-text-primary fw-semibold mb-2 tracking-wider">since 2010</p>
                 <h2 className="display-4 fw-bold mb-4 text-dark">Parisian Gypsy Apparel</h2>
                 <p className="lead custom-text-primary mb-4 lh-lg">
@@ -712,7 +712,7 @@ const Landing: React.FC = () => {
             </div>
             <div className="col-md-6">
               <div className="row g-3">
-                <div className="col-6">
+                <div className="col-md-6">
                   <img
                     src="/images/bg-1.jpg"
                     alt="bg-1"
@@ -720,7 +720,7 @@ const Landing: React.FC = () => {
                     style={{ height: "400px", objectFit: "cover" }}
                   />
                 </div>
-                <div className="col-6">
+                <div className="col-md-6">
                   <img
                     src="/images/bg-2.jpg"
                     alt="bg-2"
@@ -735,9 +735,9 @@ const Landing: React.FC = () => {
       </section>
 
       {/* Enhanced Line Section */}
-  <section ref={refs.line} className={`line-section p-5 bg-light ${visible.line ? 'animate-fade-from-bottom' : 'hidden-section loading'}`}>
-        <div className="container p-5">
-          <div className="line-section-content d-flex flex-wrap justify-content-center align-items-center gap-3 text-center p-5">
+  <section ref={refs.line} className={`line-section bg-light ${visible.line ? 'animate-fade-from-bottom' : 'hidden-section loading'}`}>
+        <div className="custom-container py-5">
+          <div className="line-section-content d-flex flex-wrap justify-content-center align-items-center gap-3 text-center py-3">
             <span className="display-6 fw-normal text-muted" style={{ fontFamily: "serif", fontStyle: "italic" }}>
               &ldquo;
             </span>
@@ -761,7 +761,7 @@ const Landing: React.FC = () => {
 
       {/* Popular Products Section */}
   <section ref={refs.popProduct} className={`collection-section py-5 ${visible.popProduct ? 'animate-fade-from-bottom' : 'hidden-section loading'}`}>
-        <div className="container py-5">
+        <div className="custom-container py-5">
           <div className="text-center mb-5">
             <h2 className="display-4 fw-bold mb-3">MOST POPULAR PRODUCTS</h2>
             <p className="lead custom-text-primary mx-auto" style={{ maxWidth: "600px" }}>
@@ -848,7 +848,7 @@ const Landing: React.FC = () => {
               <div className="row g-4">
                 {shouldShowPopularLoader
                   ? Array.from({ length: 4 }).map((_, idx) => (
-                      <div className="col-6" key={`popular-loading-${idx}`}>
+                      <div className="col-md-6" key={`popular-loading-${idx}`}>
                         <div className="card border-0 shadow-sm h-100">
                           <div className="card-body p-3">
                             <div className="placeholder-glow">
@@ -867,7 +867,7 @@ const Landing: React.FC = () => {
                       ? popularVariants.slice(1, 5)
                       : [null, null, null, null]
                     ).map((variant, idx) => (
-                      <div className="col-6" key={`popular-item-${idx}`}>
+                      <div className="col-md-6" key={`popular-item-${idx}`}>
                         <div className="card border-0 shadow-sm hover-lift position-relative overflow-hidden spice-card h-100">
                           <div className="position-relative">
                             <img
@@ -929,7 +929,7 @@ const Landing: React.FC = () => {
 
       {/* Enhanced Clients Section */}
   <section ref={refs.brand} className={`client-section py-5 bg-light ${visible.brand ? 'animate-fade-in' : 'hidden-section loading'}`}>
-        <div className="container text-center py-5">
+        <div className="custom-container text-center py-5">
           <div className="row justify-content-center ">
             <div className="col-lg-8">
               <h3 className="display-6 fw-normal mb-5 custom-text-primary lh-lg">
@@ -1003,7 +1003,7 @@ const Landing: React.FC = () => {
 
       {/* Enhanced Picture Section */}
       <section ref={refs.picture} className={`pictures-section py-5 ${visible.picture ? 'animate-fade-in' : 'hidden-section loading'}`}>
-        <div className="container py-5">
+        <div className="custom-container py-5">
           <div className="text-center mb-5">
             <h2 className="display-5 fw-bold mb-3">Follow Us on Instagram</h2>
             <p className="lead custom-text-primary">@parisian_gypsy</p>

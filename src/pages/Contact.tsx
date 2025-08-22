@@ -40,7 +40,7 @@ const Contact: React.FC = () => {
       </div>
       {/* Contact Section */}
       <section className="contact-section py-5">
-        <div className="container">
+        <div className="custom-container">
           <div className="row align-items-center">
             {/* Contact Info */}
             <div className="col-lg-6 mb-4 mb-lg-0">
@@ -119,7 +119,7 @@ const Contact: React.FC = () => {
         ref={refs.picture}
         className={`pictures-section ${visible.picture ? "animate-fade-from-bottom" : "hidden-section"}`}
       >
-        <div className="container">
+        <div className="custom-container">
           <h1>#essentialoils</h1>
           <div className="picture-cards">
             {images.map((img, idx) => (

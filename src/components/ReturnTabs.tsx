@@ -110,7 +110,7 @@ const OrderSelection = ({
         1. Select the order you want to return
       </h2>
       <div
-        className="rounded container text-white py-5"
+        className="rounded custom-container text-white py-5"
         style={{ backgroundColor: "var(--darkWhiteColor)" }}
       >
         {eligibleOrders.length === 0 ? (
@@ -240,7 +240,7 @@ const ReturnReason = ({
         following questions.
       </p>
 
-      <div className="rounded container text-white p-0 m-0">
+      <div className="rounded custom-container text-white p-0 m-0">
         {/* Order Info */}
         {selectedOrder && (
           <div
@@ -1016,7 +1016,7 @@ const ReturnTabs = () => {
   };
 
   return (
-    <div className="container py-5">
+    <div className="custom-container py-5">
       <h2 className="heading-return mb-4 text-start fw-bold mx-5">
         Product Return Form
       </h2>

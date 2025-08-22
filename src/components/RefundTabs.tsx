@@ -103,7 +103,7 @@ const OrderSelection = ({
         1. Select the order you want to refund
       </h2>
       <div
-        className="rounded container text-white py-5"
+        className="rounded custom-container text-white py-5"
         style={{ backgroundColor: "var(--darkWhiteColor)" }}
       >
         {eligibleOrders.length === 0 ? (
@@ -322,7 +322,7 @@ const BankDetails = ({
         3. Enter your bank details:
       </h2>
       <div
-        className="rounded container py-5"
+        className="rounded custom-container py-5"
         style={{ backgroundColor: "var(--darkWhiteColor)" }}
       >
         <Row>
@@ -646,7 +646,7 @@ const RefundTabs = () => {
   };
 
   return (
-    <div className="container py-5">
+    <div className="custom-container py-5">
       <h2 className="heading-return mb-4 text-start fw-bold mx-5">
         Refund Request Form
       </h2>

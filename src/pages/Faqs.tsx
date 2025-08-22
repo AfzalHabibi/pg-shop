@@ -49,7 +49,7 @@ const Faqs: React.FC = () => {
   }, []);
 
   return (
-    <section className="container mt-5 pt-5 pb-5" style={{ paddingTop: "6rem" }}>
+    <section className="custom-container mt-5 pt-5 pb-5" style={{ paddingTop: "6rem" }}>
       <div className="row p-5 justify-content-center">
         <div className="col-lg-10">
           <h1 className="mb-4 text-center">Frequently Asked Questions</h1>

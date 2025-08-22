@@ -23,7 +23,7 @@ const BlogSingle: React.FC = () => {
 
       {/* blog-single */}
       <section className="blog-single py-5">
-        <div className="container">
+        <div className="custom-container">
           <div className="row">
             {/* Blog Content */}
             <div className="col-lg-9 mb-5">
@@ -193,7 +193,7 @@ const BlogSingle: React.FC = () => {
         </div>
       </section>
       <section className="comment-section">
-        <div className="container my-5">
+        <div className="custom-container my-5">
           <h1 className="mb-4">3 Comments</h1>
 
           {/* Comment 1 */}

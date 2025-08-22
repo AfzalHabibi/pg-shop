@@ -1108,7 +1108,7 @@ const CheckoutCart: React.FC = () => {
   }
 
   return (
-    <div className="container py-100">
+    <div className="custom-container py-100">
       <CheckoutNav
         activeStep={activeStep}
         onTabClick={(step) => {

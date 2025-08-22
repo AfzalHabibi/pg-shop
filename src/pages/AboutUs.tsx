@@ -63,7 +63,7 @@ const AboutUs: React.FC = () => {
         ref={refs.line}
         className={`line-section py-5 ${visible.line ? "animate-fade-in" : "hidden-section"}`}
       >
-        <div className="container">
+        <div className="custom-container">
           <div className="line-section-content d-flex flex-wrap justify-content-center align-items-center gap-3 text-center">
             <img src="/images/h1-img4.jpg" alt="img1" className="line-img" />
             <span className="line-text">Parisian Gypsy Goods</span>
@@ -117,7 +117,7 @@ const AboutUs: React.FC = () => {
         ref={refs.tea}
         className={`tea-collection-section ${visible.tea ? "animate-fade-in" : "hidden-section"}`}
       >
-        <div className="container">
+        <div className="custom-container">
           <h1 className="tea-collection-heading">Just Arrived</h1>
           <p className="tea-collection-subtext">
             Discover new drops across apparel, smudge kits, jewelry, accessories,
@@ -156,7 +156,7 @@ const AboutUs: React.FC = () => {
       <section className="tea-newsletter-section">
         <div className="tea-newsletter-bg">
           <div className="">
-            {/* <div className="container tea-newsletter-content">
+            {/* <div className="custom-container tea-newsletter-content">
               <h2 className="tea-newsletter-heading">
                 SIGN UP FOR SPECIAL <br />
                 PROMOTIONS & UPDATES
@@ -180,7 +180,7 @@ const AboutUs: React.FC = () => {
         ref={refs.flower}
         className={`flower-collection-section my-5 ${visible.flower ? "animate-fade-from-bottom" : "hidden-section"}`}
       >
-        <div className="container">
+        <div className="custom-container">
           <h1 className="flower-collection-title">Special Collection</h1>
           <p className="flower-collection-subtitle">
             Limited-run pieces inspired by ritual, movement, and nature.
@@ -209,7 +209,7 @@ const AboutUs: React.FC = () => {
         ref={refs.pictures}
         className={`pictures-section ${visible.pictures ? "animate-fade-in" : "hidden-section"}`}
       >
-        <div className="container">
+        <div className="custom-container">
           <div className="picture-cards">
             {images.map((img, idx) => (
               <div className="picture-card" key={idx}>

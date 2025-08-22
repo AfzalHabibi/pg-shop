@@ -21,7 +21,7 @@ const Blog: React.FC = () => {
 
       {/* Blog List Section */}
       <section className="blog-section py-5">
-        <div className="container">
+        <div className="custom-container">
           <div className="row g-5">
             {/* Blog Post 1 */}
             <div className="col-12 blog-post">
