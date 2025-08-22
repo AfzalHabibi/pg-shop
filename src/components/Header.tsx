@@ -181,9 +181,6 @@ const Header: React.FC = () => {
               height: "55px",
               width: "55px",
               objectFit: "contain",
-              borderRadius: "50%",
-              boxShadow: "0 2px 8px rgba(0,0,0,0.10)",
-              border: "1px solid #e0c3a3",
               marginRight: "10px",
               }}
               loading="eager"
