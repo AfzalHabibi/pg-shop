@@ -706,7 +706,7 @@
 .collection-section-box-img img {
   width: 100%;
   border-radius: 200px 200px 0 0;
-  max-width: 400px;
+  max-width: 460px;
   height: auto;
   object-fit: cover;
 }
@@ -1007,7 +1007,7 @@ button:focus {
 }
 
 .hero-caption {
-  margin-left: 10%;
+  margin-left: 8%;
 }
 
 /* Responsive Design for Product Carousel */

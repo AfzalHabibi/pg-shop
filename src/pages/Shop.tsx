@@ -376,16 +376,16 @@ const Shop: React.FC = () => {
   const [showAllCategories, setShowAllCategories] = useState(false);
   const [showAllBrands, setShowAllBrands] = useState(false);
 
-   const refs = {
+  const refs = {
     mainSection: useRef(null),
   };
   const visible = useScrollAnimation(refs);
 
 
 
-useEffect(() => {
-  document.title = "Shop | Parisian Gypsy";
-}, []);
+  useEffect(() => {
+    document.title = "Shop | Parisian Gypsy";
+  }, []);
   // Calculate dynamic price range from all products
   const priceRange = useMemo(() => {
     if (!products || products.length === 0) return { min: 0, max: 1000 };
@@ -842,14 +842,20 @@ useEffect(() => {
   if (loading && products.length === 0) {
     return (
       <div className="modern-shop-wrapper">
-        <section className="breadcrum-area py-3">
-          <Container>
-            <div className="main-area">
-              <Link to="/">Home</Link>
-              <span> / Shop</span>
-            </div>
-          </Container>
-        </section>
+        <div className="modern-breadcrumb">
+          <div className="custom-container">
+            <nav aria-label="breadcrumb">
+              <ol className="breadcrumb mb-0">
+                <li className="breadcrumb-item">
+                  <Link to="/">Home</Link>
+                </li>
+                <li className="breadcrumb-item">
+                  <span> / Shop</span>
+                </li>
+              </ol>
+            </nav>
+          </div>
+        </div>
         <CustomLoader />
       </div>
     );
@@ -857,16 +863,23 @@ useEffect(() => {
 
   return (
     <div className="modern-shop-wrapper">
-      <section className="breadcrum-area py-3">
-        <Container>
-          <div className="main-area">
-            <Link to="/">Home</Link>
-            <span> / Shop</span>
-          </div>
-        </Container>
-      </section>
+      {/* Breadcrumb */}
+      <div className="modern-breadcrumb">
+        <div className="custom-container">
+          <nav aria-label="breadcrumb">
+            <ol className="breadcrumb mb-0">
+              <li className="breadcrumb-item">
+                <Link to="/">Home</Link>
+              </li>
+              <li className="breadcrumb-item">
+                <span>/ Shop</span>
+              </li>
+            </ol>
+          </nav>
+        </div>
+      </div>
 
-      <Container ref={refs.mainSection} className={`py-5 ${visible.mainSection ? "animate-fade-from-bottom" : "hidden-section"}`}>
+      <div ref={refs.mainSection} className={`custom-container pb-5`}>
         <Row className="g-4">
           <Col lg={3} className="d-none d-lg-block">
             <Card className="modern-sidebar-card sticky-top">
@@ -1067,8 +1080,8 @@ useEffect(() => {
                       bestVariant?.originalPrice && bestVariant.originalPrice > (bestVariant.price || 0);
                     const discountPercent = hasDiscount
                       ? Math.round(
-                          ((bestVariant.originalPrice! - (bestVariant.price || 0)) / bestVariant.originalPrice!) * 100
-                        )
+                        ((bestVariant.originalPrice! - (bestVariant.price || 0)) / bestVariant.originalPrice!) * 100
+                      )
                       : 0;
 
                     if (viewMode === "list") {
@@ -1366,7 +1379,7 @@ useEffect(() => {
             )}
           </Col>
         </Row>
-      </Container>
+      </div>
 
       <Modal show={showMobileFilters} onHide={() => setShowMobileFilters(false)} size="lg">
         <Modal.Header closeButton>

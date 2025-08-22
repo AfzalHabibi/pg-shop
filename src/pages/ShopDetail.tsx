@@ -601,9 +601,9 @@ useEffect(() => {
   if (loading) {
     return (
       <div className="modern-shop-detail-wrapper">
-        <Container className="py-5">
+        <div className="custom-container py-5">
           <CustomLoader />
-        </Container>
+        </div>
       </div>
     );
   }
@@ -611,7 +611,7 @@ useEffect(() => {
   if (error) {
     return (
       <div className="modern-shop-detail-wrapper">
-        <Container className="py-5">
+        <div className="custom-container py-5">
           <Card className="text-center">
             <Card.Body>
               <i className="bi bi-exclamation-triangle text-danger fs-1 mb-3"></i>
@@ -622,7 +622,7 @@ useEffect(() => {
               </Button>
             </Card.Body>
           </Card>
-        </Container>
+        </div>
       </div>
     );
   }
@@ -630,7 +630,7 @@ useEffect(() => {
   if (!product) {
     return (
       <div className="modern-shop-detail-wrapper">
-        <Container className="py-5">
+        <div className="custom-container py-5">
           <Card className="text-center">
             <Card.Body>
               <i className="bi bi-search custom-text-primary fs-1 mb-3"></i>
@@ -643,7 +643,7 @@ useEffect(() => {
               </Button>
             </Card.Body>
           </Card>
-        </Container>
+        </div>
       </div>
     );
   }
@@ -652,29 +652,29 @@ useEffect(() => {
     <div className="modern-shop-detail-wrapper">
       {/* Breadcrumb */}
       <div className="modern-breadcrumb">
-        <Container>
+        <div className="custom-container">
           <nav aria-label="breadcrumb">
             <ol className="breadcrumb mb-0">
               <li className="breadcrumb-item">
                 <Link to="/" className="text-decoration-none">
-                  Home
+                  Home /
                 </Link>
               </li>
               <li className="breadcrumb-item">
                 <Link to="/shop" className="text-decoration-none">
-                  Shop
+                   Shop /
                 </Link>
               </li>
               <li className="breadcrumb-item" aria-current="page">
-                {product.name || "Product"}
+                 {product.name || "Product"}
               </li>
             </ol>
           </nav>
-        </Container>
+        </div>
       </div>
 
       {/* Product Detail */}
-      <Container className={`py-5 ${visible.mainSection ? "animate-fade-from-bottom" : "hidden-section"}`} ref={refs.mainSection}>
+      <div className={`custom-container pb-5`} >
         <Row className="g-5">
           {/* Left Column - Images */}
           <Col lg={6}>
@@ -1286,12 +1286,12 @@ useEffect(() => {
             </div>
           </Col>
         </Row>
-      </Container>
+      </div>
 
       {/* Related Products */}
       {relatedProducts.length > 0 && (
         <div className="related-products-section py-5 bg-light">
-          <Container>
+          <div className="custom-container">
             <div className="section-header text-center mb-5">
               <h2 className="section-title">Recommended Products</h2>
               <p className="section-subtitle custom-text-primary">
@@ -1417,7 +1417,7 @@ useEffect(() => {
                 );
               })}
             </Row>
-          </Container>
+          </div>
         </div>
       )}
 
