@@ -13,7 +13,7 @@ const Layout: React.FC = () => {
                 <i className="fas fa-arrow-left"></i>
               </Link>
               <img
-                src="/images/logos/parisian_gypsy.png"
+                src="/images/logos/parisian_gypsy_transaparent_2.PNG"
                 alt="Voyager Logo"
                 className="login-logo"
               />
