@@ -1,7 +1,17 @@
-import React from "react";
-import bannerImage from "../../public/images/contact-img1.jpg"; // adjust path based on your project
+import React, { useEffect, useRef } from "react";
+import bannerImage from "../../public/images/contact.jpg"; // adjust path based on your project
+import { useScrollAnimation } from "../hooks/useScrollAnimation";
 
 const Contact: React.FC = () => {
+    // For page title
+    useEffect(() => {
+      document.title = "Contact | Parisian Gypsy";
+    }, []);
+   const refs = {
+      mainSection: useRef(null),
+      picture: useRef(null),
+    };
+    const visible = useScrollAnimation(refs);
   const images = [
     "h1-insta-gallery-img1.jpg",
     "h1-insta-gallery-img2.jpg",
@@ -22,15 +32,15 @@ const Contact: React.FC = () => {
           src={bannerImage}
           alt="Banner"
           className="w-100 banner-img"
-          style={{ maxHeight: "100%", objectFit: "cover" }}
+          style={{ maxHeight: "70vh", minHeight: "500px", objectFit: "cover", objectPosition: "top" }}
         />
-        <div className="mainSection position-absolute top-50 start-50 translate-middle text-white">
+        <div ref={refs.mainSection}  className={`mainSection position-absolute top-50 start-50 translate-middle text-white ${visible.mainSection ? "animate-fade-in" : "hidden-section"}`}>
           <h1 className="pure-white-text">CONTACT US</h1>
         </div>
       </div>
       {/* Contact Section */}
       <section className="contact-section py-5">
-        <div className="container">
+        <div className="custom-container">
           <div className="row align-items-center">
             {/* Contact Info */}
             <div className="col-lg-6 mb-4 mb-lg-0">
@@ -105,8 +115,11 @@ const Contact: React.FC = () => {
         </div>
       </section>
       {/* Picture Section */}
-      <section className="pictures-section">
-        <div className="container">
+      <section
+        ref={refs.picture}
+        className={`pictures-section ${visible.picture ? "animate-fade-from-bottom" : "hidden-section"}`}
+      >
+        <div className="custom-container">
           <h1>#essentialoils</h1>
           <div className="picture-cards">
             {images.map((img, idx) => (

@@ -6,7 +6,7 @@ import { Link } from "react-router-dom";
 const Footer: React.FC = () => {
   return (
     <section className="footer-section  pt-5">
-      <div className="container">
+      <div className="custom-container">
         <div className="row FooterRow text-center">
           {/* Left Column: Shop Categories */}
           <div className="col-lg-4 mb-4 mb-lg-0">

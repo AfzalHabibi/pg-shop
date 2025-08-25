@@ -12,6 +12,7 @@ import type { RootState, AppDispatch } from "../redux/store";
 import type { Product } from "../redux/slices/productSlice";
 import "../styles/modern-shop.css"; // Import your custom styles for the shop page
 import CustomLoader from "../components/ui/CustomLoader";
+import { useScrollAnimation } from "../hooks/useScrollAnimation";
 
 interface SidebarContentProps {
   searchInput: string;
@@ -375,6 +376,16 @@ const Shop: React.FC = () => {
   const [showAllCategories, setShowAllCategories] = useState(false);
   const [showAllBrands, setShowAllBrands] = useState(false);
 
+  const refs = {
+    mainSection: useRef(null),
+  };
+  const visible = useScrollAnimation(refs);
+
+
+
+  useEffect(() => {
+    document.title = "Shop | Parisian Gypsy";
+  }, []);
   // Calculate dynamic price range from all products
   const priceRange = useMemo(() => {
     if (!products || products.length === 0) return { min: 0, max: 1000 };
@@ -831,14 +842,20 @@ const Shop: React.FC = () => {
   if (loading && products.length === 0) {
     return (
       <div className="modern-shop-wrapper">
-        <section className="breadcrum-area py-3">
-          <Container>
-            <div className="main-area">
-              <Link to="/">Home</Link>
-              <span> / Shop</span>
-            </div>
-          </Container>
-        </section>
+        <div className="modern-breadcrumb">
+          <div className="custom-container">
+            <nav aria-label="breadcrumb">
+              <ol className="breadcrumb mb-0">
+                <li className="breadcrumb-item">
+                  <Link to="/">Home</Link>
+                </li>
+                <li className="breadcrumb-item">
+                  <span> / Shop</span>
+                </li>
+              </ol>
+            </nav>
+          </div>
+        </div>
         <CustomLoader />
       </div>
     );
@@ -846,16 +863,23 @@ const Shop: React.FC = () => {
 
   return (
     <div className="modern-shop-wrapper">
-      <section className="breadcrum-area py-3">
-        <Container>
-          <div className="main-area">
-            <Link to="/">Home</Link>
-            <span> / Shop</span>
-          </div>
-        </Container>
-      </section>
+      {/* Breadcrumb */}
+      <div className="modern-breadcrumb">
+        <div className="custom-container">
+          <nav aria-label="breadcrumb">
+            <ol className="breadcrumb mb-0">
+              <li className="breadcrumb-item">
+                <Link to="/">Home</Link>
+              </li>
+              <li className="breadcrumb-item">
+                <span>/ Shop</span>
+              </li>
+            </ol>
+          </nav>
+        </div>
+      </div>
 
-      <Container className="py-5">
+      <div ref={refs.mainSection} className={`custom-container pb-5`}>
         <Row className="g-4">
           <Col lg={3} className="d-none d-lg-block">
             <Card className="modern-sidebar-card sticky-top">
@@ -1056,8 +1080,8 @@ const Shop: React.FC = () => {
                       bestVariant?.originalPrice && bestVariant.originalPrice > (bestVariant.price || 0);
                     const discountPercent = hasDiscount
                       ? Math.round(
-                          ((bestVariant.originalPrice! - (bestVariant.price || 0)) / bestVariant.originalPrice!) * 100
-                        )
+                        ((bestVariant.originalPrice! - (bestVariant.price || 0)) / bestVariant.originalPrice!) * 100
+                      )
                       : 0;
 
                     if (viewMode === "list") {
@@ -1355,7 +1379,7 @@ const Shop: React.FC = () => {
             )}
           </Col>
         </Row>
-      </Container>
+      </div>
 
       <Modal show={showMobileFilters} onHide={() => setShowMobileFilters(false)} size="lg">
         <Modal.Header closeButton>

@@ -29,6 +29,7 @@ import { useWishlist } from "../hooks/useWishlist";
 import "../styles/modern-shop-detail.css";
 import "../styles/check-out.css";
 import { DEFAULT_COLORS } from "../constants/productConstants";
+import { useScrollAnimation } from "../hooks/useScrollAnimation";
 
 const ShopDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -69,7 +70,10 @@ const ShopDetail: React.FC = () => {
   // Modal state for review form
   const [showReviewModal, setShowReviewModal] = useState(false);
   const [isSubmittingReview, setIsSubmittingReview] = useState(false);
-
+  const refs = {
+      mainSection: useRef(null),
+    };
+    const visible = useScrollAnimation(refs);
   // Fetch product data when component mounts or id changes
   useEffect(() => {
     if (id) {
@@ -77,7 +81,28 @@ const ShopDetail: React.FC = () => {
     }
     dispatch(fetchProducts({}));
   }, [dispatch, id]);
+  // For page title
+useEffect(() => {
+  document.title = product?.name
+    ? `${product.name} | Parisian Gypsy`
+    : "Product Details | Parisian Gypsy";
 
+  // Safely update meta tags if they exist
+  const metaDesc = document.querySelector("meta[name='description']");
+  if (metaDesc) {
+    metaDesc.setAttribute("content", product?.metaDescription || product?.description || "");
+  }
+
+  const metaKeywords = document.querySelector("meta[name='keywords']");
+  if (metaKeywords) {
+    metaKeywords.setAttribute("content", product?.metaKeywords || "Parisian Gypsy " + product?.name);
+  }
+
+  const canonical = document.querySelector("link[rel='canonical']");
+  if (canonical) {
+    canonical.setAttribute("href", `https://parisiangypsy.com/shop-detail/${product?.slug || product?.id}`);
+  }
+}, [product?.name]);
   // Handle scroll to review form when redirected from login
   useEffect(() => {
     if (location.state?.scrollToReviews) {
@@ -576,9 +601,9 @@ const ShopDetail: React.FC = () => {
   if (loading) {
     return (
       <div className="modern-shop-detail-wrapper">
-        <Container className="py-5">
+        <div className="custom-container py-5">
           <CustomLoader />
-        </Container>
+        </div>
       </div>
     );
   }
@@ -586,7 +611,7 @@ const ShopDetail: React.FC = () => {
   if (error) {
     return (
       <div className="modern-shop-detail-wrapper">
-        <Container className="py-5">
+        <div className="custom-container py-5">
           <Card className="text-center">
             <Card.Body>
               <i className="bi bi-exclamation-triangle text-danger fs-1 mb-3"></i>
@@ -597,7 +622,7 @@ const ShopDetail: React.FC = () => {
               </Button>
             </Card.Body>
           </Card>
-        </Container>
+        </div>
       </div>
     );
   }
@@ -605,7 +630,7 @@ const ShopDetail: React.FC = () => {
   if (!product) {
     return (
       <div className="modern-shop-detail-wrapper">
-        <Container className="py-5">
+        <div className="custom-container py-5">
           <Card className="text-center">
             <Card.Body>
               <i className="bi bi-search custom-text-primary fs-1 mb-3"></i>
@@ -618,7 +643,7 @@ const ShopDetail: React.FC = () => {
               </Button>
             </Card.Body>
           </Card>
-        </Container>
+        </div>
       </div>
     );
   }
@@ -627,29 +652,29 @@ const ShopDetail: React.FC = () => {
     <div className="modern-shop-detail-wrapper">
       {/* Breadcrumb */}
       <div className="modern-breadcrumb">
-        <Container>
+        <div className="custom-container">
           <nav aria-label="breadcrumb">
             <ol className="breadcrumb mb-0">
               <li className="breadcrumb-item">
                 <Link to="/" className="text-decoration-none">
-                  Home
+                  Home /
                 </Link>
               </li>
               <li className="breadcrumb-item">
                 <Link to="/shop" className="text-decoration-none">
-                  Shop
+                   Shop /
                 </Link>
               </li>
               <li className="breadcrumb-item" aria-current="page">
-                {product.name || "Product"}
+                 {product.name || "Product"}
               </li>
             </ol>
           </nav>
-        </Container>
+        </div>
       </div>
 
       {/* Product Detail */}
-      <Container className="py-5">
+      <div className={`custom-container pb-5`} >
         <Row className="g-5">
           {/* Left Column - Images */}
           <Col lg={6}>
@@ -1261,12 +1286,12 @@ const ShopDetail: React.FC = () => {
             </div>
           </Col>
         </Row>
-      </Container>
+      </div>
 
       {/* Related Products */}
       {relatedProducts.length > 0 && (
         <div className="related-products-section py-5 bg-light">
-          <Container>
+          <div className="custom-container">
             <div className="section-header text-center mb-5">
               <h2 className="section-title">Recommended Products</h2>
               <p className="section-subtitle custom-text-primary">
@@ -1392,7 +1417,7 @@ const ShopDetail: React.FC = () => {
                 );
               })}
             </Row>
-          </Container>
+          </div>
         </div>
       )}
 

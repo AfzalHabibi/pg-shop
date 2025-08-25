@@ -145,6 +145,11 @@ const COUNTRY_ISO_MAP = {
 }
 
 const CheckoutCart: React.FC = () => {
+
+    // For page title
+    useEffect(() => {
+      document.title = "Checkout | Parisian Gypsy";
+    }, []);
   // State persistence helpers
   const getInitialStep = () => localStorage.getItem("checkoutActiveStep") || "cart"
   const getInitialShipping = () => {
@@ -1103,7 +1108,7 @@ const CheckoutCart: React.FC = () => {
   }
 
   return (
-    <div className="container py-100">
+    <div className="custom-container py-100">
       <CheckoutNav
         activeStep={activeStep}
         onTabClick={(step) => {

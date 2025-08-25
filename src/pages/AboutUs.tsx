@@ -1,7 +1,23 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
+import { useScrollAnimation } from "../hooks/useScrollAnimation";
 import bannerImage from "../../public/images/p1-img1.jpg"; // adjust path based on your project
 
 const AboutUs: React.FC = () => {
+
+    // For page title
+    useEffect(() => {
+      document.title = "About Us | Parisian Gypsy";
+    }, []);
+  // Generic refs for all animated sections
+  const refs = {
+    mainSection: useRef(null),
+    line: useRef(null),
+    about: useRef(null),
+    tea: useRef(null),
+    flower: useRef(null),
+    pictures: useRef(null),
+  };
+  const visible = useScrollAnimation(refs);
   const products = [
     "/images/shop-img-01.jpg",
     "/images/shop-img-03.jpg",
@@ -28,15 +44,26 @@ const AboutUs: React.FC = () => {
           src={bannerImage}
           alt="Banner"
           className="w-100 banner-img"
-          style={{ maxHeight: "100%", objectFit: "cover" }}
+          style={{
+        maxHeight: "80vh",
+        minHeight: "600px",
+        objectFit: "cover",
+        objectPosition: "top",
+          }}
         />
-        <div className="mainSection position-absolute top-50 start-50 translate-middle pure-white-text">
+        <div
+          ref={refs.mainSection}
+          className={`mainSection position-absolute top-50 start-50 translate-middle pure-white-text ${visible.mainSection ? "animate-fade-from-bottom" : "hidden-section"}`}
+        >
           <h1 className="pure-white-text">Our Story</h1>
         </div>
       </div>
       {/* Line Section */}
-      <section className="line-section py-5">
-        <div className="container">
+      <section
+        ref={refs.line}
+        className={`line-section py-5 ${visible.line ? "animate-fade-in" : "hidden-section"}`}
+      >
+        <div className="custom-container">
           <div className="line-section-content d-flex flex-wrap justify-content-center align-items-center gap-3 text-center">
             <img src="/images/h1-img4.jpg" alt="img1" className="line-img" />
             <span className="line-text">Parisian Gypsy Goods</span>
@@ -54,7 +81,10 @@ const AboutUs: React.FC = () => {
       </section>
 
       {/* About Section */}
-      <section className="abt-section">
+      <section
+        ref={refs.about}
+        className={`abt-section ${visible.about ? "animate-fade-from-bottom" : "hidden-section"}`}
+      >
         <div className="container-fluid">
           <div className="row">
             <div className="abt-section-img col-md-6">
@@ -83,8 +113,11 @@ const AboutUs: React.FC = () => {
         </div>
       </section>
       {/* Tea Collection Section */}
-      <section className="tea-collection-section">
-        <div className="container">
+      <section
+        ref={refs.tea}
+        className={`tea-collection-section ${visible.tea ? "animate-fade-in" : "hidden-section"}`}
+      >
+        <div className="custom-container">
           <h1 className="tea-collection-heading">Just Arrived</h1>
           <p className="tea-collection-subtext">
             Discover new drops across apparel, smudge kits, jewelry, accessories,
@@ -123,7 +156,7 @@ const AboutUs: React.FC = () => {
       <section className="tea-newsletter-section">
         <div className="tea-newsletter-bg">
           <div className="">
-            {/* <div className="container tea-newsletter-content">
+            {/* <div className="custom-container tea-newsletter-content">
               <h2 className="tea-newsletter-heading">
                 SIGN UP FOR SPECIAL <br />
                 PROMOTIONS & UPDATES
@@ -143,8 +176,11 @@ const AboutUs: React.FC = () => {
         </div>
       </section>
       {/* Flower Collection Section */}
-      <section className="flower-collection-section my-5">
-        <div className="container">
+      <section
+        ref={refs.flower}
+        className={`flower-collection-section my-5 ${visible.flower ? "animate-fade-from-bottom" : "hidden-section"}`}
+      >
+        <div className="custom-container">
           <h1 className="flower-collection-title">Special Collection</h1>
           <p className="flower-collection-subtitle">
             Limited-run pieces inspired by ritual, movement, and nature.
@@ -169,8 +205,11 @@ const AboutUs: React.FC = () => {
         </div>
       </section>
       {/* Picture Section */}
-      <section className="pictures-section">
-        <div className="container">
+      <section
+        ref={refs.pictures}
+        className={`pictures-section ${visible.pictures ? "animate-fade-in" : "hidden-section"}`}
+      >
+        <div className="custom-container">
           <div className="picture-cards">
             {images.map((img, idx) => (
               <div className="picture-card" key={idx}>

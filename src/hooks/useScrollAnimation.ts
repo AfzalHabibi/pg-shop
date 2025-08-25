@@ -2,49 +2,55 @@
 import { useEffect, useState, RefObject } from "react"
 
 
+
 /**
  * useScrollAnimation
  * Triggers animation when the element(s) are at least 15% visible in the viewport.
- * Accepts a single ref or an array of refs, returns a boolean or array of booleans.
+ * Accepts an object of refs, returns an object of visibility states keyed by section name.
  * Usage:
- *   const aboutRef = useRef(null);
- *   const lineRef = useRef(null);
- *   const [aboutVisible, lineVisible] = useScrollAnimation([aboutRef, lineRef]);
- *   <section ref={aboutRef} className={aboutVisible ? 'animate-fade-from-bottom' : 'hidden-section'}>...</section>
- *   <section ref={lineRef} className={lineVisible ? 'animate-fade-from-bottom' : 'hidden-section'}>...</section>
+ *   const refs = {
+ *     about: useRef(null),
+ *     line: useRef(null),
+ *     popProduct: useRef(null),
+ *     brand: useRef(null),
+ *   };
+ *   const visible = useScrollAnimation(refs);
+ *   <section ref={refs.about} className={visible.about ? 'animate-fade-from-bottom' : 'hidden-section'}>...</section>
+ *   <section ref={refs.line} className={visible.line ? 'animate-fade-from-bottom' : 'hidden-section'}>...</section>
  */
 export function useScrollAnimation<T extends HTMLElement = HTMLElement>(
-  refs: RefObject<T> | RefObject<T>[]
-): boolean | boolean[] {
-  const refArray = Array.isArray(refs) ? refs : [refs];
-  const [visibleArr, setVisibleArr] = useState(() => refArray.map(() => false));
+  refs: { [key: string]: RefObject<T> }
+): { [key: string]: boolean } {
+  const keys = Object.keys(refs);
+  const [visible, setVisible] = useState(() => {
+    const obj: { [key: string]: boolean } = {};
+    keys.forEach((key) => { obj[key] = false; });
+    return obj;
+  });
 
   useEffect(() => {
     const observers: IntersectionObserver[] = [];
-    refArray.forEach((ref, idx) => {
+    keys.forEach((key) => {
+      const ref = refs[key];
       if (!ref.current) return;
       const observer = new window.IntersectionObserver(
         ([entry]) => {
           if (entry.isIntersecting) {
-            setVisibleArr((prev) => {
-              const next = [...prev];
-              next[idx] = true;
-              return next;
-            });
+            setVisible((prev) => ({ ...prev, [key]: true }));
             observer.disconnect();
           }
         },
         {
           root: null,
           rootMargin: "0px 0px -100px 0px",
-          threshold: 0.15,
+          threshold: 0.1,
         }
       );
       observer.observe(ref.current);
       observers.push(observer);
     });
     return () => observers.forEach((obs) => obs.disconnect());
-  }, [refArray]);
+  }, [refs, keys]);
 
-  return Array.isArray(refs) ? visibleArr : visibleArr[0];
+  return visible;
 }

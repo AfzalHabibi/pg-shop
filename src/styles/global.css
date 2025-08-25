@@ -227,6 +227,20 @@ body {
   min-height: 100vh;
 }
 
+/* custom-container */
+.custom-container {
+  max-width: 1550px;
+  width: 100%;
+  margin: 0 auto;
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
+}
+@media (max-width:768px) {
+  .custom-container {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+}
 /* Enhanced theme transitions for all elements */
 * {
   transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
@@ -242,6 +256,7 @@ a:hover {
   pointer-events: none;
   visibility: hidden;
   transition: opacity 0.3s;
+  position: relative;
 }
 
 
@@ -789,7 +804,7 @@ p, span, div {
 }
 
 .dark-theme .login-button:hover {
-  background-color: var(--color-accent-light);
+  background-color: var(--color-accent-light) !important;
 }
 
 .dark-theme .login-button.cart:hover {
@@ -1518,22 +1533,6 @@ textarea.custom-form-control {
   margin-bottom: 40px;
 }
 
-.collection-section-box-img {
-  background-color: #8c3b22;
-  padding: 54px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  overflow: hidden;
-}
-
-.collection-section-box-img img {
-  width: 100%;
-  border-radius: 200px 200px 0 0;
-  max-width: 400px;
-  height: auto;
-  object-fit: cover;
-}
 
 .hover-effect img {
   width: 100%;
@@ -1593,7 +1592,6 @@ textarea.custom-form-control {
 /* shop-section */
 .shop-section {
   padding: 60px 0px;
-  background-color: #fff;
 }
 
 .shop-section .container {
@@ -1824,8 +1822,8 @@ textarea.custom-form-control {
   }
 
   .line-img {
-    width: 50px;
-    height: 50px;
+    width: 30px;
+    height: 30px;
   }
 }
 
@@ -3236,10 +3234,6 @@ table {
   right: 5px;
 }
 
-.hidden-section{
-  opacity: 0;
-}
-
 /* general animation  */
 
 @keyframes fadeIn {
@@ -3305,10 +3299,10 @@ table {
 }
 
 .animate-fade-from-top {
-  animation: fadeTop 1s ease-out;
+  animation: fadeTop 0.7s ease-out;
 }
 .animate-fade-from-bottom {
-  animation: fadeBottom 1s ease-out;
+  animation: fadeBottom 0.7s ease-out;
 }
 .animate-fade-from-left {
   animation: fadeLeft 0.7s ease-out;

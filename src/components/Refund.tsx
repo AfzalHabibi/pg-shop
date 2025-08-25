@@ -12,14 +12,14 @@ const RefundLayout = () => {
           src={bannerImage}
           alt="Banner"
           className="w-100 banner-img"
-          style={{ maxHeight: "100%", objectFit: "cover" }}
+          style={{ maxHeight: "70vh", minHeight: "500px", objectFit: "cover", objectPosition: "top" }}
         />
         <div className="mainSection position-absolute top-50 start-50 translate-middle text-white">
           <h1>REQUEST REFUND</h1>
         </div>
       </div>
       
-      <div className="container py-5">
+      <div className="custom-container py-5">
         <div className="mx-5">
           {/* Direct Refund Workflow - No Tabs */}
           <RefundTabs />

@@ -62,14 +62,14 @@ const Login: React.FC = () => {
         <h1 className="fs-36 text-center mb-5">Login</h1>
         
         {/* Google Login Button */}
-        <div className="mb-4">
+        {/* <div className="mb-4">
           <GoogleLoginButton redirectTo={redirectTo} />
-        </div>
+        </div> */}
         
         {/* Divider */}
-        <div className="text-center mb-4">
+        {/* <div className="text-center mb-4">
           <span className="fs-14 text-muted">or continue with email</span>
-        </div>
+        </div> */}
 
         <form onSubmit={handleSubmit(onSubmit)}>
           <div className="mb-3">
@@ -102,7 +102,7 @@ const Login: React.FC = () => {
               Forgot Password?
             </Link>
           </div>
-          <button type="submit" className="login-button w-100">
+          <button type="submit" className="btn btn-outline-primary w-100 py-3 rounded-0">
             Login
           </button>
           <div className="text-center mt-4">
