@@ -127,7 +127,7 @@
 .profile-nav-link:hover,
 .profile-nav-link.active {
     background: rgba(255, 255, 255, 0.2);
-    color: white;
+    color: white !important;
     transform: translateX(5px);
 }
 
