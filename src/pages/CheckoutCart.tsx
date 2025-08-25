@@ -16,6 +16,7 @@ import api from "../api/axiosInstance"
 import "../styles/check-out.css"
 import CustomLoader from "../components/ui/CustomLoader"
 import { Col, Row } from "react-bootstrap"
+import { toast } from "react-toastify"
 
 interface ShippingFormData {
   firstName: string
@@ -146,10 +147,10 @@ const COUNTRY_ISO_MAP = {
 
 const CheckoutCart: React.FC = () => {
 
-    // For page title
-    useEffect(() => {
-      document.title = "Checkout | Parisian Gypsy";
-    }, []);
+  // For page title
+  useEffect(() => {
+    document.title = "Checkout | Parisian Gypsy";
+  }, []);
   // State persistence helpers
   const getInitialStep = () => localStorage.getItem("checkoutActiveStep") || "cart"
   const getInitialShipping = () => {
@@ -201,7 +202,7 @@ const CheckoutCart: React.FC = () => {
   const { isProcessing: isPaymentProcessing, error: paymentError } = useSelector((state: RootState) => state.payment)
   const dispatch = useDispatch<AppDispatch>()
   const navigate = useNavigate()
-  const { userInformation } = useAuth()
+  const { userInformation,updateUser } = useAuth()
 
   const subTotal = cartItems.reduce((total, item) => total + (item.price - (item.discount || 0)) * item.quantity, 0)
   const taxAmount = subTotal * 0.15
@@ -360,10 +361,10 @@ const CheckoutCart: React.FC = () => {
           rates.find((r: any) =>
             selectedOption === "express"
               ? r.attributes?.includes("FASTEST") ||
-                r.service?.toLowerCase().includes("express") ||
-                r.service?.toLowerCase().includes("overnight") ||
-                r.carrier?.toUpperCase() === "FEDEX" ||
-                r.carrier?.toUpperCase() === "UPS"
+              r.service?.toLowerCase().includes("express") ||
+              r.service?.toLowerCase().includes("overnight") ||
+              r.carrier?.toUpperCase() === "FEDEX" ||
+              r.carrier?.toUpperCase() === "UPS"
               : selectedOption === "standard"
                 ? r.service?.toLowerCase().includes("standard") || r.service?.toLowerCase().includes("ground")
                 : false,
@@ -430,10 +431,10 @@ const CheckoutCart: React.FC = () => {
     return shippingRates.find((r) =>
       value === "express"
         ? r.attributes?.includes("FASTEST") ||
-          r.service?.toLowerCase().includes("express") ||
-          r.service?.toLowerCase().includes("overnight") ||
-          r.carrier?.toUpperCase() === "FEDEX" ||
-          r.carrier?.toUpperCase() === "UPS"
+        r.service?.toLowerCase().includes("express") ||
+        r.service?.toLowerCase().includes("overnight") ||
+        r.carrier?.toUpperCase() === "FEDEX" ||
+        r.carrier?.toUpperCase() === "UPS"
         : r.service?.toLowerCase().includes("standard") || r.service?.toLowerCase().includes("ground"),
     )
   }
@@ -483,861 +484,883 @@ const CheckoutCart: React.FC = () => {
       }
 
       const response = await api.post("/shipping/rates/checkout", payload)
-      if (response.data && response.data.data && Array.isArray(response.data.data.rates)) {
-        const rates = response.data.data.rates
-        setShippingRates(rates)
 
-        const found =
-          rates.find((r: any) =>
-            selectedOption === "express"
-              ? r.attributes?.includes("FASTEST") ||
-                r.service?.toLowerCase().includes("express") ||
-                r.service?.toLowerCase().includes("overnight") ||
-                r.carrier?.toUpperCase() === "FEDEX" ||
-                r.carrier?.toUpperCase() === "UPS"
-              : selectedOption === "standard"
-                ? r.service?.toLowerCase().includes("standard") || r.service?.toLowerCase().includes("ground")
-                : false,
-          ) || rates[0]
-
-        setSelectedShippingRate(found)
-        setDeliveryCharges(found ? Number(found.amount) : getFixedPriceForOption(selectedOption || "standard"))
-        setErrorMessage("")
-      } else {
-        setShippingRates([])
-        setSelectedShippingRate(null)
-        setDeliveryCharges(getFixedPriceForOption(selectedOption || "standard"))
-        setErrorMessage("No shipping rates found for this address.")
+      // Save address to user profile
+      try {
+         const addressPayload = {
+          addressLine1: data.addressLine1,
+          addressLine2: data.addressLine2 || "",
+          city: data.city,
+          state: data.state,
+          postalCode: data.zipCode,
+          country: data.Country,
+          type: "SHIPPING"
+        }
+        const response = await api.put("auth/update_profile", addressPayload);
+        if (response.status === 200) {
+          const updatedUser = { ...user, ...response.data.data };
+          updateUser(updatedUser);
+        }
+      } catch (error: any) {
+        toast.error(error.response?.data.msg || "Something Went Wrong.");
       }
-    } catch (error: any) {
-      console.error("Failed to fetch shipping rates:", error)
+
+
+    if (response.data && response.data.data && Array.isArray(response.data.data.rates)) {
+      const rates = response.data.data.rates
+      setShippingRates(rates)
+
+      const found =
+        rates.find((r: any) =>
+          selectedOption === "express"
+            ? r.attributes?.includes("FASTEST") ||
+            r.service?.toLowerCase().includes("express") ||
+            r.service?.toLowerCase().includes("overnight") ||
+            r.carrier?.toUpperCase() === "FEDEX" ||
+            r.carrier?.toUpperCase() === "UPS"
+            : selectedOption === "standard"
+              ? r.service?.toLowerCase().includes("standard") || r.service?.toLowerCase().includes("ground")
+              : false,
+        ) || rates[0]
+
+      setSelectedShippingRate(found)
+      setDeliveryCharges(found ? Number(found.amount) : getFixedPriceForOption(selectedOption || "standard"))
+      setErrorMessage("")
+    } else {
       setShippingRates([])
       setSelectedShippingRate(null)
       setDeliveryCharges(getFixedPriceForOption(selectedOption || "standard"))
-      setErrorMessage(error.response?.data?.message || "Failed to fetch shipping rates. Please try again.")
-    } finally {
-      setIsLoadingRates(false)
+      setErrorMessage("No shipping rates found for this address.")
+    }
+  } catch (error: any) {
+    console.error("Failed to fetch shipping rates:", error)
+    setShippingRates([])
+    setSelectedShippingRate(null)
+    setDeliveryCharges(getFixedPriceForOption(selectedOption || "standard"))
+    setErrorMessage(error.response?.data?.message || "Failed to fetch shipping rates. Please try again.")
+  } finally {
+    setIsLoadingRates(false)
+  }
+
+  setActiveStep("delivery")
+  localStorage.setItem("checkoutActiveStep", "delivery")
+  setButtonText("Proceed to Pay")
+}
+
+const createOrderAndShipment = async (): Promise<boolean> => {
+  try {
+    setIsCreatingOrder(true)
+    setErrorMessage("")
+
+    // Create shipping address
+    const isoCountry = COUNTRY_ISO_MAP[shippingData?.Country as keyof typeof COUNTRY_ISO_MAP] || 'US'
+    const addressPayload = {
+      name: `${shippingData?.firstName} ${shippingData?.lastName}`,
+      street1: shippingData?.addressLine1,
+      street2: shippingData?.addressLine2 || "",
+      city: shippingData?.city,
+      state: shippingData?.state,
+      zip: shippingData?.zipCode,
+      country: isoCountry,
+      phone: shippingData?.contactNumber || "",
+      email: shippingData?.email || "",
+      company: "",
+      isDefault: false,
     }
 
+    const addressResponse = await api.post("/shipping/addresses", addressPayload)
+    if (addressResponse.status !== 200 && addressResponse.status !== 201) {
+      throw new Error("Failed to create shipping address")
+    }
+
+    const addressData = addressResponse.data
+    const toAddressId = addressData.data.address.id
+
+    // Create order
+    const orderPayload = {
+      items: cartItems.map((item) => ({
+        variantId: item.id || item.variantId,
+        quantity: item.quantity,
+        price: item.price,
+        discount: item.discount || 0,
+      })),
+      shippingAddress: addressPayload,
+      billingAddress: addressPayload,
+      subtotal: subTotal,
+      taxAmount,
+      shippingAmount: deliveryCharges,
+      totalAmount: total,
+    }
+
+    const orderResponse = await api.post("/order", orderPayload)
+    if (orderResponse.status !== 200 && orderResponse.status !== 201) {
+      throw new Error("Failed to create order")
+    }
+
+    const orderData = orderResponse.data
+    setCurrentOrderId(orderData.data.id)
+
+    // Create shipment
+    const shipmentPayload = {
+      orderId: orderData.data.id,
+      // fromAddressId: 11,
+      toAddressId: toAddressId,
+      items: cartItems.map((item) => ({
+        variantId: item.id || item.variantId,
+        quantity: item.quantity,
+      })),
+      carrierAccounts: ["usps", "fedex"],
+      serviceLevels: [selectedOption === "express" ? "usps_priority" : "fedex_ground"],
+      async: false,
+      metadata: `Order #${orderData.data.id}`,
+      signatureConfirmation: true,
+    }
+
+    const shipmentResponse = await api.post("/shipping/shipments", shipmentPayload)
+    if (shipmentResponse.status !== 200 && shipmentResponse.status !== 201) {
+      throw new Error("Failed to create shipment")
+    }
+
+    const shipmentData = shipmentResponse.data
+    setShipmentId(shipmentData.data.id)
+
+    return true
+  } catch (error: any) {
+    console.error("[v0] Error in createOrderAndShipment:", error)
+    setErrorMessage(error.message || "Failed to process order")
     setActiveStep("delivery")
-    localStorage.setItem("checkoutActiveStep", "delivery")
+    return false
+  } finally {
+    setIsCreatingOrder(false)
+  }
+}
+
+const onSquarePaymentSuccess = async (paymentResult: any) => {
+  try {
+    dispatch(clearCart())
+    localStorage.removeItem("checkoutActiveStep")
+    localStorage.removeItem("checkoutShippingData")
+    setShowPopup(true)
+  } catch (error: any) {
+    console.error("[v0] Error in payment flow:", error)
+    setErrorMessage(error.message || "Payment processing failed")
+  }
+}
+
+const onSquarePaymentError = (error: string) => {
+  console.error("❌ Square payment failed:", error)
+  setErrorMessage(`Payment failed: ${error}`)
+}
+
+const onPlaceOrderBank = async (paymentForm: HTMLFormElement) => {
+  if (!shippingData) {
+    setErrorMessage("Please complete the shipping information.")
+    setActiveStep("shipping")
     setButtonText("Proceed to Pay")
+    return
   }
-
-  const createOrderAndShipment = async (): Promise<boolean> => {
-    try {
-      setIsCreatingOrder(true)
-      setErrorMessage("")
-
-      // Create shipping address
-      const isoCountry = COUNTRY_ISO_MAP[shippingData?.Country as keyof typeof COUNTRY_ISO_MAP] || 'US'
-      const addressPayload = {
-        name: `${shippingData?.firstName} ${shippingData?.lastName}`,
-        street1: shippingData?.addressLine1,
-        street2: shippingData?.addressLine2 || "",
-        city: shippingData?.city,
-        state: shippingData?.state,
-        zip: shippingData?.zipCode,
-        country: isoCountry,
-        phone: shippingData?.contactNumber || "",
-        email: shippingData?.email || "",
-        company: "",
-        isDefault: false,
-      }
-
-      const addressResponse = await api.post("/shipping/addresses", addressPayload)
-      if (addressResponse.status !== 200 && addressResponse.status !== 201) {
-        throw new Error("Failed to create shipping address")
-      }
-
-      const addressData = addressResponse.data
-      const toAddressId = addressData.data.address.id
-
-      // Create order
-      const orderPayload = {
-        items: cartItems.map((item) => ({
-          variantId: item.id || item.variantId,
-          quantity: item.quantity,
-          price: item.price,
-          discount: item.discount || 0,
-        })),
-        shippingAddress: addressPayload,
-        billingAddress: addressPayload,
-        subtotal: subTotal,
-        taxAmount,
-        shippingAmount: deliveryCharges,
-        totalAmount: total,
-      }
-
-      const orderResponse = await api.post("/order", orderPayload)
-      if (orderResponse.status !== 200 && orderResponse.status !== 201) {
-        throw new Error("Failed to create order")
-      }
-
-      const orderData = orderResponse.data
-      setCurrentOrderId(orderData.data.id)
-
-      // Create shipment
-      const shipmentPayload = {
-        orderId: orderData.data.id,
-        // fromAddressId: 11,
-        toAddressId: toAddressId,
-        items: cartItems.map((item) => ({
-          variantId: item.id || item.variantId,
-          quantity: item.quantity,
-        })),
-        carrierAccounts: ["usps", "fedex"],
-        serviceLevels: [selectedOption === "express" ? "usps_priority" : "fedex_ground"],
-        async: false,
-        metadata: `Order #${orderData.data.id}`,
-        signatureConfirmation: true,
-      }
-
-      const shipmentResponse = await api.post("/shipping/shipments", shipmentPayload)
-      if (shipmentResponse.status !== 200 && shipmentResponse.status !== 201) {
-        throw new Error("Failed to create shipment")
-      }
-
-      const shipmentData = shipmentResponse.data
-      setShipmentId(shipmentData.data.id)
-
-      return true
-    } catch (error: any) {
-      console.error("[v0] Error in createOrderAndShipment:", error)
-      setErrorMessage(error.message || "Failed to process order")
-      setActiveStep("delivery")
-      return false
-    } finally {
-      setIsCreatingOrder(false)
+  if (!currentOrderId) {
+    setErrorMessage("Order not found. Please go back to shipping and try again.")
+    setActiveStep("shipping")
+    return
+  }
+  if (!paymentForm.checkValidity()) {
+    paymentForm.reportValidity()
+    return
+  }
+  const paymentData = new FormData(paymentForm)
+  try {
+    const updateData = {
+      paymentReference: paymentData.get("referenceNumber") as string,
+      status: "PENDING",
     }
-  }
-
-  const onSquarePaymentSuccess = async (paymentResult: any) => {
-    try {
-      dispatch(clearCart())
-      localStorage.removeItem("checkoutActiveStep")
-      localStorage.removeItem("checkoutShippingData")
-      setShowPopup(true)
-    } catch (error: any) {
-      console.error("[v0] Error in payment flow:", error)
-      setErrorMessage(error.message || "Payment processing failed")
+    await api.patch(`/order/${currentOrderId}`, updateData)
+    const paymentImage = paymentData.get("paymentImage") as File
+    if (paymentImage) {
+      const imageFormData = new FormData()
+      imageFormData.append("file", paymentImage)
+      await api.post(`/media/upload?type=order&sub_type=${currentOrderId}`, imageFormData, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      })
     }
+    setShowPopup(true)
+    setActiveStep("cart")
+    setButtonText("Add Shipping Address")
+    setShippingData(null)
+    localStorage.removeItem("checkoutShippingData")
+    localStorage.removeItem("checkoutActiveStep")
+    setDeliveryCharges(0)
+    setSelectedOption(null)
+    setShippingRates([])
+    setSelectedShippingRate(null)
+    setShipmentId("")
+    dispatch(clearCart())
+  } catch (error: any) {
+    console.error("Order update failed:", error)
+    setErrorMessage(`Failed to update order: ${error.message}`)
   }
+}
 
-  const onSquarePaymentError = (error: string) => {
-    console.error("❌ Square payment failed:", error)
-    setErrorMessage(`Payment failed: ${error}`)
-  }
+const closePopup = () => {
+  setShowPopup(false)
+  setCurrentOrderId("")
+  navigate("/")
+}
 
-  const onPlaceOrderBank = async (paymentForm: HTMLFormElement) => {
-    if (!shippingData) {
-      setErrorMessage("Please complete the shipping information.")
-      setActiveStep("shipping")
-      setButtonText("Proceed to Pay")
-      return
-    }
-    if (!currentOrderId) {
-      setErrorMessage("Order not found. Please go back to shipping and try again.")
-      setActiveStep("shipping")
-      return
-    }
-    if (!paymentForm.checkValidity()) {
-      paymentForm.reportValidity()
-      return
-    }
-    const paymentData = new FormData(paymentForm)
-    try {
-      const updateData = {
-        paymentReference: paymentData.get("referenceNumber") as string,
-        status: "PENDING",
-      }
-      await api.patch(`/order/${currentOrderId}`, updateData)
-      const paymentImage = paymentData.get("paymentImage") as File
-      if (paymentImage) {
-        const imageFormData = new FormData()
-        imageFormData.append("file", paymentImage)
-        await api.post(`/media/upload?type=order&sub_type=${currentOrderId}`, imageFormData, {
-          headers: {
-            "Content-Type": "multipart/form-data",
-          },
-        })
-      }
-      setShowPopup(true)
-      setActiveStep("cart")
-      setButtonText("Add Shipping Address")
-      setShippingData(null)
-      localStorage.removeItem("checkoutShippingData")
-      localStorage.removeItem("checkoutActiveStep")
-      setDeliveryCharges(0)
-      setSelectedOption(null)
-      setShippingRates([])
-      setSelectedShippingRate(null)
-      setShipmentId("")
-      dispatch(clearCart())
-    } catch (error: any) {
-      console.error("Order update failed:", error)
-      setErrorMessage(`Failed to update order: ${error.message}`)
-    }
-  }
+const getCurrentDate = () => {
+  const now = new Date()
+  return now.toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  })
+}
 
-  const closePopup = () => {
-    setShowPopup(false)
-    setCurrentOrderId("")
-    navigate("/")
-  }
+const renderActiveTabContent = () => {
+  switch (activeStep) {
+    case "cart":
+      return (
+        <div id="cart-detail" className="col-lg-8">
+          {cartItems.length === 0 && (
+            <div className="alert alert-info" role="alert">
+              Your cart is empty. Please add items to proceed.
+            </div>
+          )}
+          <Cart showGoToShopping={false} />
+        </div>
+      )
+    case "shipping":
+      return (
+        <div className="col-lg-8">
+          {errorMessage && (
+            <div className="alert alert-danger" role="alert">
+              {errorMessage}
+            </div>
+          )}
+          <form id="shipping-address-form" onSubmit={handleSubmit(onShippingSubmit)}>
+            <div className="row mb-3">
+              <div className="col-md-6">
+                <label htmlFor="firstName" className="form-label">
+                  First Name *
+                </label>
+                <input
+                  type="text"
+                  className="custom-form-control"
+                  id="firstName"
+                  {...register("firstName", { required: "First name is required" })}
+                  placeholder="FIRST NAME"
+                />
+                {errors.firstName && <div className="text-danger small">{errors.firstName.message}</div>}
+              </div>
+              <div className="col-md-6">
+                <label htmlFor="lastName" className="form-label">
+                  Last Name *
+                </label>
+                <input
+                  type="text"
+                  className="custom-form-control"
+                  id="lastName"
+                  {...register("lastName", { required: "Last name is required" })}
+                  placeholder="LAST NAME"
+                />
+                {errors.lastName && <div className="text-danger small">{errors.lastName.message}</div>}
+              </div>
+            </div>
+            <div className="row mb-3">
+              <div className="col-md-6">
+                <label htmlFor="email" className="form-label">
+                  Email Address *
+                </label>
+                <input
+                  type="email"
+                  className="custom-form-control"
+                  id="email"
+                  {...register("email", {
+                    required: "Email is required",
+                    pattern: {
+                      value: /^\S+@\S+$/i,
+                      message: "Invalid email address",
+                    },
+                  })}
+                  placeholder="EMAIL ADDRESS"
+                />
+                {errors.email && <div className="text-danger small">{errors.email.message}</div>}
+              </div>
+              <div className="col-md-6">
+                <label htmlFor="contactNumber" className="form-label">
+                  Contact Number *
+                </label>
+                <input
+                  type="tel"
+                  className="custom-form-control"
+                  id="contactNumber"
+                  {...register("contactNumber", { required: "Contact number is required" })}
+                  placeholder="CONTACT NUMBER"
+                />
+                {errors.contactNumber && <div className="text-danger small">{errors.contactNumber.message}</div>}
+              </div>
+            </div>
+            <div className="row mb-3">
+              <div className="col-md-4">
+                <label htmlFor="Country" className="form-label">
+                  Country/Region *
+                </label>
+                <select
+                  className="custom-form-select"
+                  id="Country"
+                  {...register("Country", { required: "Country is required" })}
+                >
+                  <option value="">Select Country*</option>
+                  {Object.entries(COUNTRIES_DATA).map(([code, country]) => (
+                    <option key={code} value={code}>
+                      {country.name}
+                    </option>
+                  ))}
+                </select>
+                {errors.Country && <div className="text-danger small">{errors.Country.message}</div>}
+              </div>
+              <div className="col-md-4">
+                <label htmlFor="state" className="form-label">
+                  State/Province *
+                </label>
+                <select
+                  className="custom-form-select"
+                  id="state"
+                  {...register("state", { required: "State is required" })}
+                  disabled={!selectedCountry}
+                >
+                  <option value="">Select State/Province *</option>
+                  {availableStates.map((state) => (
+                    <option key={state} value={state}>
+                      {state}
+                    </option>
+                  ))}
+                </select>
+                {errors.state && <div className="text-danger small">{errors.state.message}</div>}
+              </div>
+              <div className="col-md-4">
+                <label htmlFor="city" className="form-label">
+                  City *
+                </label>
+                <input
+                  type="text"
+                  className="custom-form-control"
+                  id="city"
+                  {...register("city", { required: "City is required" })}
+                  placeholder="CITY"
+                />
+                {errors.city && <div className="text-danger small">{errors.city.message}</div>}
+              </div>
+            </div>
+            <div className="row mb-3">
+              <div className="col-md-4">
+                <label htmlFor="addressLine1" className="form-label">
+                  Address Line 1 *
+                </label>
+                <input
+                  type="text"
+                  className="custom-form-control"
+                  id="addressLine1"
+                  {...register("addressLine1", { required: "Address Line 1 is required" })}
+                  placeholder="ADDRESS LINE 1"
+                />
+                {errors.addressLine1 && <div className="text-danger small">{errors.addressLine1.message}</div>}
+              </div>
+              <div className="col-md-4">
+                <label htmlFor="addressLine2" className="form-label">
+                  Address Line 2 (Optional)
+                </label>
+                <input
+                  type="text"
+                  className="custom-form-control"
+                  id="addressLine2"
+                  {...register("addressLine2")}
+                  placeholder="ADDRESS LINE 2 (APT, SUITE, ETC.)"
+                />
+              </div>
+              <div className="col-md-4">
+                <label htmlFor="zipCode" className="form-label">
+                  Zip/Postal Code *
+                </label>
+                <input
+                  type="text"
+                  className="custom-form-control"
+                  id="zipCode"
+                  {...register("zipCode", { required: "Postal code is required" })}
+                  placeholder="ZIP/POSTAL CODE"
+                />
+                {errors.zipCode && <div className="text-danger small">{errors.zipCode.message}</div>}
+              </div>
+            </div>
+          </form>
+        </div>
+      )
+    case "delivery":
+      return (
+        <div className="col-lg-8">
+          {errorMessage && (
+            <div className="alert alert-danger" role="alert">
+              {errorMessage}
+            </div>
+          )}
 
-  const getCurrentDate = () => {
-    const now = new Date()
-    return now.toLocaleDateString("en-GB", {
-      day: "2-digit",
-      month: "2-digit",
-      year: "numeric",
-    })
-  }
+          <div className="delivery-options-container">
+            <h4 className="mb-4">Choose Delivery Option</h4>
 
-  const renderActiveTabContent = () => {
-    switch (activeStep) {
-      case "cart":
-        return (
-          <div id="cart-detail" className="col-lg-8">
-            {cartItems.length === 0 && (
-              <div className="alert alert-info" role="alert">
-                Your cart is empty. Please add items to proceed.
-              </div>
-            )}
-            <Cart showGoToShopping={false} />
-          </div>
-        )
-      case "shipping":
-        return (
-          <div className="col-lg-8">
-            {errorMessage && (
-              <div className="alert alert-danger" role="alert">
-                {errorMessage}
-              </div>
-            )}
-            <form id="shipping-address-form" onSubmit={handleSubmit(onShippingSubmit)}>
-              <div className="row mb-3">
-                <div className="col-md-6">
-                  <label htmlFor="firstName" className="form-label">
-                    First Name
-                  </label>
-                  <input
-                    type="text"
-                    className="custom-form-control"
-                    id="firstName"
-                    {...register("firstName", { required: "First name is required" })}
-                    placeholder="FIRST NAME"
-                  />
-                  {errors.firstName && <div className="text-danger small">{errors.firstName.message}</div>}
+            {isLoadingRates && (
+              <div className="text-center p-4">
+                <div className="spinner-border" role="status">
+                  <span className="visually-hidden">Loading shipping rates...</span>
                 </div>
-                <div className="col-md-6">
-                  <label htmlFor="lastName" className="form-label">
-                    Last Name
-                  </label>
-                  <input
-                    type="text"
-                    className="custom-form-control"
-                    id="lastName"
-                    {...register("lastName", { required: "Last name is required" })}
-                    placeholder="LAST NAME"
-                  />
-                  {errors.lastName && <div className="text-danger small">{errors.lastName.message}</div>}
-                </div>
-              </div>
-              <div className="row mb-3">
-                <div className="col-md-6">
-                  <label htmlFor="email" className="form-label">
-                    Email Address
-                  </label>
-                  <input
-                    type="email"
-                    className="custom-form-control"
-                    id="email"
-                    {...register("email", {
-                      required: "Email is required",
-                      pattern: {
-                        value: /^\S+@\S+$/i,
-                        message: "Invalid email address",
-                      },
-                    })}
-                    placeholder="EMAIL ADDRESS"
-                  />
-                  {errors.email && <div className="text-danger small">{errors.email.message}</div>}
-                </div>
-                <div className="col-md-6">
-                  <label htmlFor="contactNumber" className="form-label">
-                    Contact Number
-                  </label>
-                  <input
-                    type="tel"
-                    className="custom-form-control"
-                    id="contactNumber"
-                    {...register("contactNumber", { required: "Contact number is required" })}
-                    placeholder="CONTACT NUMBER"
-                  />
-                  {errors.contactNumber && <div className="text-danger small">{errors.contactNumber.message}</div>}
-                </div>
-              </div>
-              <div className="row mb-3">
-                <div className="col-md-4">
-                  <label htmlFor="Country" className="form-label">
-                    Country/Region
-                  </label>
-                  <select
-                    className="custom-form-select"
-                    id="Country"
-                    {...register("Country", { required: "Country is required" })}
-                  >
-                    <option value="">Select Country</option>
-                    {Object.entries(COUNTRIES_DATA).map(([code, country]) => (
-                      <option key={code} value={code}>
-                        {country.name}
-                      </option>
-                    ))}
-                  </select>
-                  {errors.Country && <div className="text-danger small">{errors.Country.message}</div>}
-                </div>
-                <div className="col-md-4">
-                  <label htmlFor="state" className="form-label">
-                    State/Province
-                  </label>
-                  <select
-                    className="custom-form-select"
-                    id="state"
-                    {...register("state", { required: "State is required" })}
-                    disabled={!selectedCountry}
-                  >
-                    <option value="">Select State/Province</option>
-                    {availableStates.map((state) => (
-                      <option key={state} value={state}>
-                        {state}
-                      </option>
-                    ))}
-                  </select>
-                  {errors.state && <div className="text-danger small">{errors.state.message}</div>}
-                </div>
-                <div className="col-md-4">
-                  <label htmlFor="city" className="form-label">
-                    City
-                  </label>
-                  <input
-                    type="text"
-                    className="custom-form-control"
-                    id="city"
-                    {...register("city", { required: "City is required" })}
-                    placeholder="CITY"
-                  />
-                  {errors.city && <div className="text-danger small">{errors.city.message}</div>}
-                </div>
-              </div>
-              <div className="row mb-3">
-                <div className="col-md-4">
-                  <label htmlFor="addressLine1" className="form-label">
-                    Address Line 1
-                  </label>
-                  <input
-                    type="text"
-                    className="custom-form-control"
-                    id="addressLine1"
-                    {...register("addressLine1", { required: "Address Line 1 is required" })}
-                    placeholder="ADDRESS LINE 1"
-                  />
-                  {errors.addressLine1 && <div className="text-danger small">{errors.addressLine1.message}</div>}
-                </div>
-                <div className="col-md-4">
-                  <label htmlFor="addressLine2" className="form-label">
-                    Address Line 2 (Optional)
-                  </label>
-                  <input
-                    type="text"
-                    className="custom-form-control"
-                    id="addressLine2"
-                    {...register("addressLine2")}
-                    placeholder="ADDRESS LINE 2 (APT, SUITE, ETC.)"
-                  />
-                </div>
-                <div className="col-md-4">
-                  <label htmlFor="zipCode" className="form-label">
-                    Zip/Postal Code
-                  </label>
-                  <input
-                    type="text"
-                    className="custom-form-control"
-                    id="zipCode"
-                    {...register("zipCode", { required: "Postal code is required" })}
-                    placeholder="ZIP/POSTAL CODE"
-                  />
-                  {errors.zipCode && <div className="text-danger small">{errors.zipCode.message}</div>}
-                </div>
-              </div>
-            </form>
-          </div>
-        )
-      case "delivery":
-        return (
-          <div className="col-lg-8">
-            {errorMessage && (
-              <div className="alert alert-danger" role="alert">
-                {errorMessage}
+                <p className="mt-2">Calculating shipping rates...</p>
               </div>
             )}
 
-            <div className="delivery-options-container">
-              <h4 className="mb-4">Choose Delivery Option</h4>
+            {!isLoadingRates && shippingRates.length === 0 && (
+              <div className="alert alert-warning" role="alert">
+                No shipping rates available. Please check your shipping address.
+                <button className="btn btn-link p-0 ms-2" onClick={fetchShippingRates}>
+                  Retry
+                </button>
+              </div>
+            )}
 
-              {isLoadingRates && (
-                <div className="text-center p-4">
-                  <div className="spinner-border" role="status">
-                    <span className="visually-hidden">Loading shipping rates...</span>
-                  </div>
-                  <p className="mt-2">Calculating shipping rates...</p>
-                </div>
-              )}
+            {!isLoadingRates && shippingRates.length > 0 && (
+              <Row>
+                {deliveryOptions.map((option, idx) => {
+                  let matchingRate = null
+                  if (option.value === "express") {
+                    matchingRate =
+                      shippingRates.find(
+                        (rate) =>
+                          rate.attributes?.includes("FASTEST") ||
+                          rate.service?.toLowerCase().includes("express") ||
+                          rate.service?.toLowerCase().includes("overnight"),
+                      ) || shippingRates[0]
+                  } else if (option.value === "standard") {
+                    matchingRate =
+                      shippingRates.find((rate) => rate.service?.toLowerCase().includes("ground")) ||
+                      shippingRates[1] ||
+                      shippingRates[0]
+                  } else if (option.value === "economy") {
+                    matchingRate =
+                      shippingRates.find((rate) => rate.attributes?.includes("CHEAPEST")) ||
+                      shippingRates[shippingRates.length - 1]
+                  }
 
-              {!isLoadingRates && shippingRates.length === 0 && (
-                <div className="alert alert-warning" role="alert">
-                  No shipping rates available. Please check your shipping address.
-                  <button className="btn btn-link p-0 ms-2" onClick={fetchShippingRates}>
-                    Retry
-                  </button>
-                </div>
-              )}
-
-              {!isLoadingRates && shippingRates.length > 0 && (
-                <Row>
-                  {deliveryOptions.map((option, idx) => {
-                    let matchingRate = null
-                    if (option.value === "express") {
-                      matchingRate =
-                        shippingRates.find(
-                          (rate) =>
-                            rate.attributes?.includes("FASTEST") ||
-                            rate.service?.toLowerCase().includes("express") ||
-                            rate.service?.toLowerCase().includes("overnight"),
-                        ) || shippingRates[0]
-                    } else if (option.value === "standard") {
-                      matchingRate =
-                        shippingRates.find((rate) => rate.service?.toLowerCase().includes("ground")) ||
-                        shippingRates[1] ||
-                        shippingRates[0]
-                    } else if (option.value === "economy") {
-                      matchingRate =
-                        shippingRates.find((rate) => rate.attributes?.includes("CHEAPEST")) ||
-                        shippingRates[shippingRates.length - 1]
-                    }
-
-                    return (
-                      <Col
-                        key={idx}
-                        className="d-flex align-items-center justify-content-between text-white rounded px-3 py-3 mx-2 my-2"
-                        onClick={() => handleDeliveryOptionSelect(option.value)}
-                        style={{
-                          cursor: "pointer",
-                          backgroundColor: "var(--darkWhiteColor)",
-                          border:
-                            selectedOption === option.value ? "2px solid var(--greenColor)" : "2px solid transparent",
-                        }}
-                      >
-                        <div className="d-flex align-items-center">
-                          <div className="ms-3">
-                            <h6 className="mb-1">{option.title}</h6>
-                            <p className="mb-0 small">{option.desc}</p>
-                            {matchingRate && (
-                              <div className="mt-1">
-                                <small className="text-muted">
-                                  {matchingRate.carrier} - {matchingRate.service}
-                                </small>
-                                <br />
-                                <small className="text-muted">Est. {matchingRate.estimatedDays} days</small>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                        <div className="text-end">
+                  return (
+                    <Col
+                      key={idx}
+                      className="d-flex align-items-center justify-content-between text-white rounded px-3 py-3 mx-2 my-2"
+                      onClick={() => handleDeliveryOptionSelect(option.value)}
+                      style={{
+                        cursor: "pointer",
+                        backgroundColor: "var(--darkWhiteColor)",
+                        border:
+                          selectedOption === option.value ? "2px solid var(--greenColor)" : "2px solid transparent",
+                      }}
+                    >
+                      <div className="d-flex align-items-center">
+                        <div className="ms-3">
+                          <h6 className="mb-1">{option.title}</h6>
+                          <p className="mb-0 small">{option.desc}</p>
                           {matchingRate && (
-                            <div>
-                              <strong className="text-success">
-                                ${Number.parseFloat(matchingRate.amount).toFixed(2)}
-                              </strong>
+                            <div className="mt-1">
+                              <small className="text-muted">
+                                {matchingRate.carrier} - {matchingRate.service}
+                              </small>
                               <br />
-                              <small className="text-muted">{matchingRate.currency}</small>
+                              <small className="text-muted">Est. {matchingRate.estimatedDays} days</small>
                             </div>
                           )}
                         </div>
-                      </Col>
-                    )
-                  })}
-                </Row>
-              )}
-            </div>
-          </div>
-        )
-      case "payment":
-        return (
-          <div className="col-lg-8">
-            {errorMessage && (
-              <div className="alert alert-danger" role="alert">
-                {errorMessage}
-              </div>
-            )}
-            {isCreatingOrder ? (
-              <div className="text-center p-4">
-                <p>Order is being prepared for payment...</p>
-                <CustomLoader />
-              </div>
-            ) : (
-              <>
-                <ul className="nav nav-tabs mb-4" id="paymentTabs" role="tablist">
-                  <li className="nav-item" role="presentation">
-                    <button
-                      className={`nav-link tab-link ${paymentMethod === "bank" ? "active" : ""}`}
-                      id="bank-tab"
-                      type="button"
-                      role="tab"
-                      aria-controls="bank-transfer"
-                      aria-selected={paymentMethod === "bank"}
-                      onClick={() => setPaymentMethod("bank")}
-                    >
-                      Bank Transfer
-                    </button>
-                  </li>
-                  <li className="nav-item" role="presentation">
-                    <button
-                      className={`nav-link tab-link ${paymentMethod === "card" ? "active" : ""}`}
-                      id="card-tab"
-                      type="button"
-                      role="tab"
-                      aria-controls="card-payment"
-                      aria-selected={paymentMethod === "card"}
-                      onClick={() => setPaymentMethod("card")}
-                    >
-                      Card Payment
-                    </button>
-                  </li>
-                </ul>
-                <div className="tab-content" id="paymentTabsContent">
-                  {paymentMethod === "bank" && (
-                    <div
-                      className="tab-pane fade show active"
-                      id="bank-transfer"
-                      role="tabpanel"
-                      aria-labelledby="bank-tab"
-                    >
-                      <form id="bank-transfer-form">
-                        <div className="row mb-3">
-                          <div className="col-md-6">
-                            <label htmlFor="referenceNumber" className="form-label">
-                              Reference Number
-                            </label>
-                            <input
-                              type="text"
-                              className="custom-form-control"
-                              id="referenceNumber"
-                              name="referenceNumber"
-                              placeholder="Reference Number"
-                              required
-                            />
-                          </div>
-                          <div className="col-md-6">
-                            <label htmlFor="paymentImage" className="form-label">
-                              Upload Payment Image
-                            </label>
-                            <input
-                              type="file"
-                              className="custom-form-control"
-                              id="paymentImage"
-                              name="paymentImage"
-                              accept="image/*"
-                            />
-                          </div>
-                        </div>
-                      </form>
-                    </div>
-                  )}
-                  {paymentMethod === "card" && shippingData && currentOrderId ? (
-                    <div
-                      className="tab-pane fade show active"
-                      id="card-payment"
-                      role="tabpanel"
-                      aria-labelledby="card-tab"
-                    >
-                      <SquarePaymentForm
-                        amount={total}
-                        orderId={currentOrderId}
-                        userId={user?.id?.toString()}
-                        billingAddress={{
-                          email: shippingData.email,
-                          firstName: shippingData.firstName,
-                          lastName: shippingData.lastName,
-                          addressLine1: shippingData.addressLine1,
-                          addressLine2: shippingData.addressLine2 || "",
-                          city: shippingData.city,
-                          state: shippingData.state,
-                          postalCode: shippingData.zipCode,
-                          country: COUNTRY_ISO_MAP[shippingData.Country as keyof typeof COUNTRY_ISO_MAP] || 'US',
-                        }}
-                        items={cartItems.map((item) => ({
-                          name: item.name || "Product",
-                          quantity: item.quantity.toString(),
-                          basePriceMoney: {
-                            amount: Math.round((item.price - (item.discount || 0)) * 100),
-                            currency: "USD",
-                          },
-                        }))}
-                        onPaymentSuccess={onSquarePaymentSuccess}
-                        onPaymentError={onSquarePaymentError}
-                      />
-                    </div>
-                  ) : (
-                    paymentMethod === "card" && (
-                      <div className="text-center p-4">
-                        <p>Order is being prepared for payment...</p>
-                        <CustomLoader />
                       </div>
-                    )
-                  )}
-                </div>
-              </>
+                      <div className="text-end">
+                        {matchingRate && (
+                          <div>
+                            <strong className="text-success">
+                              ${Number.parseFloat(matchingRate.amount).toFixed(2)}
+                            </strong>
+                            <br />
+                            <small className="text-muted">{matchingRate.currency}</small>
+                          </div>
+                        )}
+                      </div>
+                    </Col>
+                  )
+                })}
+              </Row>
             )}
           </div>
-        )
-      default:
-        return null
-    }
-  }
-
-  return (
-    <div className="custom-container py-100">
-      <CheckoutNav
-        activeStep={activeStep}
-        onTabClick={(step) => {
-          if (step === "cart") {
-            setActiveStep(step)
-            setButtonText("Add Shipping Address")
-          } else if (step === "shipping" && cartItems.length > 0) {
-            setActiveStep(step)
-            setButtonText("Proceed to Pay")
-          } else if (step === "delivery" && shippingData) {
-            setActiveStep(step)
-            setButtonText("Proceed to Pay")
-          } else if (step === "payment" && shippingData && selectedOption) {
-            setActiveStep(step)
-            setButtonText(paymentMethod === "card" ? "Use Card Above" : "Place Order")
-          } else {
-            setErrorMessage("Please complete the previous steps before proceeding.")
-          }
-        }}
-      />
-      <div className="row mt-4">
-        {renderActiveTabContent()}
-        <div className="col-lg-4">
-          <OrderSummary
-            subTotal={subTotal}
-            deliveryCharges={deliveryCharges}
-            buttonText={paymentMethod === "card" && activeStep === "payment" ? "Use Card Above" : buttonText}
-            activeStep={activeStep}
-            cartItems={cartItems}
-            setActiveStep={(step) => {
-              setActiveStep(step)
-              localStorage.setItem("checkoutActiveStep", step)
-            }}
-            setButtonText={setButtonText}
-            onPlaceOrder={async () => {
-              if (activeStep === "shipping") {
-                const formElement = document.getElementById("shipping-address-form") as HTMLFormElement
-                if (formElement) {
-                  const submitEvent = new Event("submit", { bubbles: true, cancelable: true })
-                  formElement.dispatchEvent(submitEvent)
-                }
-                } else if (activeStep === "delivery") {
-
-                if (!selectedOption) {
-                  setErrorMessage("Please select a delivery option.")
-                  return
-                }
-
-                if (!shippingData) {
-                  setErrorMessage("Shipping information is missing.")
-                  return
-                }
-
-                if (!cartItems || cartItems.length === 0) {
-                  setErrorMessage("Cart is empty.")
-                  return
-                }
-
-                setActiveStep("payment")
-                localStorage.setItem("checkoutActiveStep", "payment")
-                setButtonText(paymentMethod === "card" ? "Use Card Above" : "Place Order")
-              } else if (activeStep === "payment") {
-                if (paymentMethod === "bank") {
-                  const paymentForm = document.getElementById("bank-transfer-form") as HTMLFormElement
-                  await onPlaceOrderBank(paymentForm)
-                } else {
-                  setErrorMessage("Please complete payment using the card form above.")
-                }
-              }
-            }}
-            isProcessing={isPaymentProcessing || isCreatingOrder}
-          />
         </div>
+      )
+    case "payment":
+      return (
+        <div className="col-lg-8">
+          {errorMessage && (
+            <div className="alert alert-danger" role="alert">
+              {errorMessage}
+            </div>
+          )}
+          {isCreatingOrder ? (
+            <div className="text-center p-4">
+              <p>Order is being prepared for payment...</p>
+              <CustomLoader />
+            </div>
+          ) : (
+            <>
+              <ul className="nav nav-tabs mb-4" id="paymentTabs" role="tablist">
+                <li className="nav-item" role="presentation">
+                  <button
+                    className={`nav-link tab-link ${paymentMethod === "bank" ? "active" : ""}`}
+                    id="bank-tab"
+                    type="button"
+                    role="tab"
+                    aria-controls="bank-transfer"
+                    aria-selected={paymentMethod === "bank"}
+                    onClick={() => setPaymentMethod("bank")}
+                  >
+                    Bank Transfer
+                  </button>
+                </li>
+                <li className="nav-item" role="presentation">
+                  <button
+                    className={`nav-link tab-link ${paymentMethod === "card" ? "active" : ""}`}
+                    id="card-tab"
+                    type="button"
+                    role="tab"
+                    aria-controls="card-payment"
+                    aria-selected={paymentMethod === "card"}
+                    onClick={() => setPaymentMethod("card")}
+                  >
+                    Card Payment
+                  </button>
+                </li>
+              </ul>
+              <div className="tab-content" id="paymentTabsContent">
+                {paymentMethod === "bank" && (
+                  <div
+                    className="tab-pane fade show active"
+                    id="bank-transfer"
+                    role="tabpanel"
+                    aria-labelledby="bank-tab"
+                  >
+                    <form id="bank-transfer-form">
+                      <div className="row mb-3">
+                        <div className="col-md-6">
+                          <label htmlFor="referenceNumber" className="form-label">
+                            Reference Number
+                          </label>
+                          <input
+                            type="text"
+                            className="custom-form-control"
+                            id="referenceNumber"
+                            name="referenceNumber"
+                            placeholder="Reference Number"
+                            required
+                          />
+                        </div>
+                        <div className="col-md-6">
+                          <label htmlFor="paymentImage" className="form-label">
+                            Upload Payment Image
+                          </label>
+                          <input
+                            type="file"
+                            className="custom-form-control"
+                            id="paymentImage"
+                            name="paymentImage"
+                            accept="image/*"
+                          />
+                        </div>
+                      </div>
+                    </form>
+                  </div>
+                )}
+                {paymentMethod === "card" && shippingData && currentOrderId ? (
+                  <div
+                    className="tab-pane fade show active"
+                    id="card-payment"
+                    role="tabpanel"
+                    aria-labelledby="card-tab"
+                  >
+                    <SquarePaymentForm
+                      amount={total}
+                      orderId={currentOrderId}
+                      userId={user?.id?.toString()}
+                      billingAddress={{
+                        email: shippingData.email,
+                        firstName: shippingData.firstName,
+                        lastName: shippingData.lastName,
+                        addressLine1: shippingData.addressLine1,
+                        addressLine2: shippingData.addressLine2 || "",
+                        city: shippingData.city,
+                        state: shippingData.state,
+                        postalCode: shippingData.zipCode,
+                        country: COUNTRY_ISO_MAP[shippingData.Country as keyof typeof COUNTRY_ISO_MAP] || 'US',
+                      }}
+                      items={cartItems.map((item) => ({
+                        name: item.name || "Product",
+                        quantity: item.quantity.toString(),
+                        basePriceMoney: {
+                          amount: Math.round((item.price - (item.discount || 0)) * 100),
+                          currency: "USD",
+                        },
+                      }))}
+                      onPaymentSuccess={onSquarePaymentSuccess}
+                      onPaymentError={onSquarePaymentError}
+                    />
+                  </div>
+                ) : (
+                  paymentMethod === "card" && (
+                    <div className="text-center p-4">
+                      <p>Order is being prepared for payment...</p>
+                      <CustomLoader />
+                    </div>
+                  )
+                )}
+              </div>
+            </>
+          )}
+        </div>
+      )
+    default:
+      return null
+  }
+}
+
+return (
+  <div className="custom-container py-100">
+    <CheckoutNav
+      activeStep={activeStep}
+      onTabClick={(step) => {
+        if (step === "cart") {
+          setActiveStep(step)
+          setButtonText("Add Shipping Address")
+        } else if (step === "shipping" && cartItems.length > 0) {
+          setActiveStep(step)
+          setButtonText("Proceed to Pay")
+        } else if (step === "delivery" && shippingData) {
+          setActiveStep(step)
+          setButtonText("Proceed to Pay")
+        } else if (step === "payment" && shippingData && selectedOption) {
+          setActiveStep(step)
+          setButtonText(paymentMethod === "card" ? "Use Card Above" : "Place Order")
+        } else {
+          setErrorMessage("Please complete the previous steps before proceeding.")
+        }
+      }}
+    />
+    <div className="row mt-4">
+      {renderActiveTabContent()}
+      <div className="col-lg-4">
+        <OrderSummary
+          subTotal={subTotal}
+          deliveryCharges={deliveryCharges}
+          buttonText={paymentMethod === "card" && activeStep === "payment" ? "Use Card Above" : buttonText}
+          activeStep={activeStep}
+          cartItems={cartItems}
+          setActiveStep={(step) => {
+            setActiveStep(step)
+            localStorage.setItem("checkoutActiveStep", step)
+          }}
+          setButtonText={setButtonText}
+          onPlaceOrder={async () => {
+            if (activeStep === "shipping") {
+              const formElement = document.getElementById("shipping-address-form") as HTMLFormElement
+              if (formElement) {
+                const submitEvent = new Event("submit", { bubbles: true, cancelable: true })
+                formElement.dispatchEvent(submitEvent)
+              }
+            } else if (activeStep === "delivery") {
+
+              if (!selectedOption) {
+                setErrorMessage("Please select a delivery option.")
+                return
+              }
+
+              if (!shippingData) {
+                setErrorMessage("Shipping information is missing.")
+                return
+              }
+
+              if (!cartItems || cartItems.length === 0) {
+                setErrorMessage("Cart is empty.")
+                return
+              }
+
+              setActiveStep("payment")
+              localStorage.setItem("checkoutActiveStep", "payment")
+              setButtonText(paymentMethod === "card" ? "Use Card Above" : "Place Order")
+            } else if (activeStep === "payment") {
+              if (paymentMethod === "bank") {
+                const paymentForm = document.getElementById("bank-transfer-form") as HTMLFormElement
+                await onPlaceOrderBank(paymentForm)
+              } else {
+                setErrorMessage("Please complete payment using the card form above.")
+              }
+            }
+          }}
+          isProcessing={isPaymentProcessing || isCreatingOrder}
+        />
       </div>
-      {showPopup && (
-        <div className="success-popup-overlay" onClick={closePopup}>
-          <div className="success-popup-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="success-icon-container">
-              <div className="success-checkmark">
-                <svg width="60" height="60" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <circle cx="30" cy="30" r="30" fill="var(--lightGreenColor)" fillOpacity="0.2" />
-                  <circle cx="30" cy="30" r="20" fill="var(--greenColor)" />
-                  <path
-                    d="M22 30L27 35L38 24"
-                    stroke="white"
-                    strokeWidth="3"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
+    </div>
+    {showPopup && (
+      <div className="success-popup-overlay" onClick={closePopup}>
+        <div className="success-popup-modal" onClick={(e) => e.stopPropagation()}>
+          <div className="success-icon-container">
+            <div className="success-checkmark">
+              <svg width="60" height="60" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="30" cy="30" r="30" fill="var(--lightGreenColor)" fillOpacity="0.2" />
+                <circle cx="30" cy="30" r="20" fill="var(--greenColor)" />
+                <path
+                  d="M22 30L27 35L38 24"
+                  stroke="white"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </div>
+          </div>
+          <h2 className="success-title">Payment Successful!</h2>
+          <p className="success-subtitle">Thank you for your purchase. Your order has been confirmed.</p>
+          <div className="success-content-grid">
+            <div className="order-details-section">
+              <h3 className="section-title">Order Details</h3>
+              <div className="order-info">
+                <div className="order-info-item">
+                  <span className="info-label">Order ID:</span>
+                  <span className="info-value">{currentOrderId || "N/A"}</span>
+                </div>
+                <div className="order-info-item">
+                  <span className="info-label">Date:</span>
+                  <span className="info-value">{getCurrentDate()}</span>
+                </div>
+                <div className="order-info-item">
+                  <span className="info-label">Total Amount:</span>
+                  <span className="info-value">USD {total.toFixed(2)}</span>
+                </div>
+                <div className="order-info-item">
+                  <span className="info-label">Items:</span>
+                  <span className="info-value">{cartItems.length}</span>
+                </div>
+              </div>
+              <div className="order-status-section">
+                <h4 className="status-title">Order Status</h4>
+                <div className="status-badge">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="8" cy="8" r="8" fill="var(--greenColor)" />
+                    <path
+                      d="M5 8L7 10L11 6"
+                      stroke="white"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                  <span>PROCESSING</span>
+                </div>
               </div>
             </div>
-            <h2 className="success-title">Payment Successful!</h2>
-            <p className="success-subtitle">Thank you for your purchase. Your order has been confirmed.</p>
-            <div className="success-content-grid">
-              <div className="order-details-section">
-                <h3 className="section-title">Order Details</h3>
-                <div className="order-info">
-                  <div className="order-info-item">
-                    <span className="info-label">Order ID:</span>
-                    <span className="info-value">{currentOrderId || "N/A"}</span>
-                  </div>
-                  <div className="order-info-item">
-                    <span className="info-label">Date:</span>
-                    <span className="info-value">{getCurrentDate()}</span>
-                  </div>
-                  <div className="order-info-item">
-                    <span className="info-label">Total Amount:</span>
-                    <span className="info-value">USD {total.toFixed(2)}</span>
-                  </div>
-                  <div className="order-info-item">
-                    <span className="info-label">Items:</span>
-                    <span className="info-value">{cartItems.length}</span>
-                  </div>
-                </div>
-                <div className="order-status-section">
-                  <h4 className="status-title">Order Status</h4>
-                  <div className="status-badge">
-                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <circle cx="8" cy="8" r="8" fill="var(--greenColor)" />
+            <div className="whats-next-section">
+              <h3 className="section-title">What's Next?</h3>
+              <div className="next-steps">
+                <div className="next-step-item">
+                  <div className="step-icon email-icon">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
                       <path
-                        d="M5 8L7 10L11 6"
-                        stroke="white"
+                        d="M3.33333 3.33334H16.6667C17.5833 3.33334 18.3333 4.08334 18.3333 5.00001V15C18.3333 15.9167 17.5833 16.6667 16.6667 16.6667H3.33333C2.41667 16.6667 1.66667 15.9167 1.66667 15V5.00001C1.66667 4.08334 2.41667 3.33334 3.33333 3.33334Z"
+                        stroke="#8B5CF6"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                      <path
+                        d="M18.3333 5L10 10.8333L1.66667 5"
+                        stroke="#8B5CF6"
                         strokeWidth="1.5"
                         strokeLinecap="round"
                         strokeLinejoin="round"
                       />
                     </svg>
-                    <span>PROCESSING</span>
+                  </div>
+                  <div className="step-content">
+                    <p>You will receive an email confirmation shortly.</p>
                   </div>
                 </div>
-              </div>
-              <div className="whats-next-section">
-                <h3 className="section-title">What's Next?</h3>
-                <div className="next-steps">
-                  <div className="next-step-item">
-                    <div className="step-icon email-icon">
-                      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path
-                          d="M3.33333 3.33334H16.6667C17.5833 3.33334 18.3333 4.08334 18.3333 5.00001V15C18.3333 15.9167 17.5833 16.6667 16.6667 16.6667H3.33333C2.41667 16.6667 1.66667 15.9167 1.66667 15V5.00001C1.66667 4.08334 2.41667 3.33334 3.33333 3.33334Z"
-                          stroke="#8B5CF6"
-                          strokeWidth="1.5"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                        <path
-                          d="M18.3333 5L10 10.8333L1.66667 5"
-                          stroke="#8B5CF6"
-                          strokeWidth="1.5"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                    </div>
-                    <div className="step-content">
-                      <p>You will receive an email confirmation shortly.</p>
-                    </div>
+                <div className="next-step-item">
+                  <div className="step-icon shipping-icon">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path
+                        d="M1.66667 10H13.3333L10.8333 7.5"
+                        stroke="#3B82F6"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                      <path
+                        d="M1.66667 10L4.16667 12.5"
+                        stroke="#3B82F6"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                      <path
+                        d="M15 3.33334V16.6667"
+                        stroke="#3B82F6"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                      <path
+                        d="M18.3333 13.3333V6.66668"
+                        stroke="#3B82F6"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
                   </div>
-                  <div className="next-step-item">
-                    <div className="step-icon shipping-icon">
-                      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path
-                          d="M1.66667 10H13.3333L10.8333 7.5"
-                          stroke="#3B82F6"
-                          strokeWidth="1.5"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                        <path
-                          d="M1.66667 10L4.16667 12.5"
-                          stroke="#3B82F6"
-                          strokeWidth="1.5"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                        <path
-                          d="M15 3.33334V16.6667"
-                          stroke="#3B82F6"
-                          strokeWidth="1.5"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                        <path
-                          d="M18.3333 13.3333V6.66668"
-                          stroke="#3B82F6"
-                          strokeWidth="1.5"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                    </div>
-                    <div className="step-content">
-                      <p>Your order will be processed and shipped soon.</p>
-                    </div>
+                  <div className="step-content">
+                    <p>Your order will be processed and shipped soon.</p>
                   </div>
-                  <div className="next-step-item">
-                    <div className="step-icon tracking-icon">
-                      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path
-                          d="M10 18.3333C14.6024 18.3333 18.3333 14.6024 18.3333 10C18.3333 5.39763 14.6024 1.66667 10 1.66667C5.39763 1.66667 1.66667 5.39763 1.66667 10C1.66667 14.6024 5.39763 18.3333 10 18.3333Z"
-                          stroke="var(--greenColor)"
-                          strokeWidth="1.5"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                        <path
-                          d="M12.5 7.5L8.33333 11.6667L6.66667 10"
-                          stroke="var(--greenColor)"
-                          strokeWidth="1.5"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                    </div>
-                    <div className="step-content">
-                      <p>You can track your order status in your account.</p>
-                    </div>
+                </div>
+                <div className="next-step-item">
+                  <div className="step-icon tracking-icon">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path
+                        d="M10 18.3333C14.6024 18.3333 18.3333 14.6024 18.3333 10C18.3333 5.39763 14.6024 1.66667 10 1.66667C5.39763 1.66667 1.66667 5.39763 1.66667 10C1.66667 14.6024 5.39763 18.3333 10 18.3333Z"
+                        stroke="var(--greenColor)"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                      <path
+                        d="M12.5 7.5L8.33333 11.6667L6.66667 10"
+                        stroke="var(--greenColor)"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </div>
+                  <div className="step-content">
+                    <p>You can track your order status in your account.</p>
                   </div>
                 </div>
               </div>
             </div>
-            <button className="continue-shopping-btn mx-auto" onClick={closePopup}>
-              Continue Shopping
-            </button>
           </div>
+          <button className="continue-shopping-btn mx-auto" onClick={closePopup}>
+            Continue Shopping
+          </button>
         </div>
-      )}
-    </div>
-  )
+      </div>
+    )}
+  </div>
+)
 }
 
 export default CheckoutCart
