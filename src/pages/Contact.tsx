@@ -1,17 +1,75 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import bannerImage from "../../public/images/contact.jpg"; // adjust path based on your project
 import { useScrollAnimation } from "../hooks/useScrollAnimation";
+import api from "../api/axiosInstance";
+import { toast } from "react-toastify";
 
 const Contact: React.FC = () => {
     // For page title
     useEffect(() => {
       document.title = "Contact | Parisian Gypsy";
     }, []);
+
+    // Form state management
+    const [formData, setFormData] = useState({
+      name: '',
+      email: '',
+      message: '',
+    });
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [submitMessage, setSubmitMessage] = useState('');
+
    const refs = {
       mainSection: useRef(null),
       picture: useRef(null),
     };
     const visible = useScrollAnimation(refs);
+
+  // Handle form submission
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    setSubmitMessage('');
+
+    // Basic validation
+    if (!formData.name.trim() || !formData.email.trim() || !formData.message.trim()) {
+      toast.error('Please fill in all required fields');
+      setIsSubmitting(false);
+      return;
+    }
+
+    try {
+      const response = await api.post('/contact-form/submit', {
+        name: formData.name,
+        email: formData.email,
+        message: formData.message,
+      });
+
+      if (response.data.success) {
+        setSubmitMessage('Thank you! Your message has been sent successfully.');
+        setFormData({ name: '', email: '', message: '' });
+        toast.success('Message sent successfully!');
+      } else {
+        setSubmitMessage('Error: ' + response.data.message);
+        toast.error(response.data.message || 'Failed to send message');
+      }
+    } catch (error: any) {
+      console.error('Contact form error:', error);
+      const errorMessage = error.response?.data?.message || 'Error sending message. Please try again.';
+      setSubmitMessage('Error: ' + errorMessage);
+      toast.error(errorMessage);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  // Handle input changes
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value
+    });
+  };
   const images = [
     "h1-insta-gallery-img1.jpg",
     "h1-insta-gallery-img2.jpg",
@@ -82,17 +140,24 @@ const Contact: React.FC = () => {
 
             {/* Contact Form */}
             <div className="col-lg-6">
-              <form>
+              <form onSubmit={handleSubmit}>
                 <div className="mb-3">
                   <textarea
+                    name="message"
+                    value={formData.message}
+                    onChange={handleChange}
                     className="custom-form-control"
                     rows={5}
                     placeholder="Your comment*"
+                    required
                   ></textarea>
                 </div>
                 <div className="mb-3">
                   <input
                     type="email"
+                    name="email"
+                    value={formData.email}
+                    onChange={handleChange}
                     className="custom-form-control"
                     placeholder="Your email*"
                     required
@@ -101,13 +166,20 @@ const Contact: React.FC = () => {
                 <div className="mb-4">
                   <input
                     type="text"
+                    name="name"
+                    value={formData.name}
+                    onChange={handleChange}
                     className="custom-form-control"
                     placeholder="Your name*"
                     required
                   />
                 </div>
-                <button type="submit" className="btn">
-                  Submit
+                <button 
+                  type="submit" 
+                  className="btn"
+                  disabled={isSubmitting}
+                >
+                  {isSubmitting ? 'Sending...' : 'Submit'}
                 </button>
               </form>
             </div>
