@@ -287,7 +287,7 @@
 }
 
 .nav-tabs .nav-link {
-    border: 1px solid var(--greenColor);
+    border-bottom: 1px solid var(--greenColor);
     border-radius: 8px 8px 0 0;
     margin-right: 10px;
     color: var(--grey-text-color);

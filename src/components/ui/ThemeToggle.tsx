@@ -29,7 +29,7 @@ const ThemeToggle: React.FC<ThemeToggleProps> = ({
   return (
     <button
       onClick={toggleTheme}
-      className={`theme-toggle ${sizeClasses[size]} ${className}`}
+      className={`theme-toggle border-0 ${sizeClasses[size]} ${className}`}
       title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
       type="button"
     >
