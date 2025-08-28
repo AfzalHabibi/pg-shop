@@ -1,17 +1,21 @@
 "use client"
 import type React from "react"
 import "../styles/CheckoutNav.css" // Assuming this path is correct
+import { CheckoutStep } from "./CheckoutNav"
 
 interface OrderSummaryProps {
   subTotal: number
   deliveryCharges: number
   buttonText: string
-  activeStep: "cart" | "shipping" | "delivery" | "payment"
+  activeStep: CheckoutStep
   cartItems: any[]
-  setActiveStep: (step: "cart" | "shipping" | "delivery" | "payment") => void
+  setActiveStep: (step: CheckoutStep) => void
   setButtonText: (text: string) => void
   onPlaceOrder: () => Promise<void>
   isProcessing?: boolean
+  discountAmount?: number
+  freeShipping?: boolean
+  couponCode?: string
 }
 
 const OrderSummary: React.FC<OrderSummaryProps> = ({
@@ -24,9 +28,18 @@ const OrderSummary: React.FC<OrderSummaryProps> = ({
   setButtonText,
   onPlaceOrder,
   isProcessing = false,
+  discountAmount = 0,
+  freeShipping = false,
+  couponCode,
 }) => {
-  const taxAmount = subTotal * 0.15 // Calculate 15% tax
-  const total = subTotal + taxAmount + deliveryCharges
+  // Calculate tax on the discounted subtotal (after coupon discount)
+  const discountedSubTotal = Math.max(0, subTotal - discountAmount)
+  const taxAmount = discountedSubTotal * 0.15 // Calculate 15% tax on discounted amount
+  const actualDeliveryCharges = freeShipping ? 0 : deliveryCharges
+  const total = discountedSubTotal + taxAmount + actualDeliveryCharges
+
+  // Calculate savings for display
+  const totalSavings = discountAmount + (freeShipping ? deliveryCharges : 0)
 
   const handleButtonClick = async () => {
     if (activeStep === "cart") {
@@ -37,8 +50,12 @@ const OrderSummary: React.FC<OrderSummaryProps> = ({
       setActiveStep("shipping")
       setButtonText("Add Shipping Address")
     } else if (activeStep === "shipping") {
-      await onPlaceOrder()
+      setActiveStep("delivery")
+      setButtonText("Continue to Coupon")
     } else if (activeStep === "delivery") {
+      setActiveStep("coupon")
+      setButtonText("Continue to Payment")
+    } else if (activeStep === "coupon") {
       setActiveStep("payment")
       setButtonText("Use Card Above")
     } else if (activeStep === "payment") {
@@ -55,14 +72,38 @@ const OrderSummary: React.FC<OrderSummaryProps> = ({
         <span>Sub Total</span>
         <span>USD {subTotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
       </div>
+      {discountAmount > 0 && (
+        <div className="d-flex justify-content-between mb-1 py-2 text-success">
+          <span>
+            Coupon Discount
+            {couponCode && <small className="text-muted"> ({couponCode})</small>}
+          </span>
+          <span>-USD {discountAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+        </div>
+      )}
       <div className="d-flex justify-content-between mb-1 py-2">
         <span>Tax (15%)</span>
         <span>USD {taxAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
       </div>
       <div className="d-flex justify-content-between mb-1 py-2">
-        <span>Delivery Charges</span>
-        <span>USD {deliveryCharges.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+        <span>
+          Delivery Charges
+          {freeShipping && <small className="text-success"> (Free shipping applied!)</small>}
+        </span>
+        <span>
+          {freeShipping ? (
+            <span className="text-success">FREE</span>
+          ) : (
+            `USD ${actualDeliveryCharges.toLocaleString(undefined, { minimumFractionDigits: 2 })}`
+          )}
+        </span>
       </div>
+      {totalSavings > 0 && (
+        <div className="d-flex justify-content-between mb-1 py-2 text-success fw-bold">
+          <span>Total Savings</span>
+          <span>USD {totalSavings.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+        </div>
+      )}
       <div className="d-flex justify-content-between border-top border-secondary border-bottom mb-1 py-3">
         <span>TOTAL</span>
         <span>USD {total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>

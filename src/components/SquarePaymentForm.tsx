@@ -266,6 +266,9 @@ const SquarePaymentForm: React.FC<SquarePaymentFormProps> = ({
           </small>
         </div>
       </form>
+
+
+      
     </div>
   )
 }

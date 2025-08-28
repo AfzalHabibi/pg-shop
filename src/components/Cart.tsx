@@ -198,29 +198,7 @@ const Cart: React.FC<CartProps> = ({
               )}
             </tbody>
           </table>
-          {/* Coupon and Update Panel */}
-          <div className="mt-4 p-3 border rounded bg-light">
-            <div className="row align-items-center">
-              <div className="col-md-6">
-                <div className="d-flex gap-2">
-                  <input
-                    type="text"
-                    className="form-control"
-                    placeholder="Enter coupon code"
-                    style={{ maxWidth: "200px" }}
-                  />
-                  <button className="btn btn-outline-primary">
-                    Apply Coupon
-                  </button>
-                </div>
-              </div>
-              <div className="col-md-6 text-md-end mt-2 mt-md-0">
-                <button className="btn btn-secondary">
-                  Update Cart
-                </button>
-              </div>
-            </div>
-          </div>
+         
         </React.Fragment>
       )}
     </React.Fragment>

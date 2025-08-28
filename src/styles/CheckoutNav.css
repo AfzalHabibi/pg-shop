@@ -422,3 +422,72 @@
     border-color: var(--border-color);
   }
 }
+
+/* =================================
+   COUPON COMPONENT STYLES
+   ================================= */
+
+.coupon-container {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.coupon-header .checkout-title {
+  font-size: 1.1rem;
+  margin-bottom: 0.5rem;
+  color: var(--text-primary);
+}
+
+.coupon-applied .alert {
+  border: none;
+  border-radius: var(--radius-md);
+  padding: 1rem;
+}
+
+.coupon-input .input-group {
+  max-width: 400px;
+}
+
+.coupon-input .form-control {
+  border-color: var(--border-color);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+.coupon-input .form-control:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 0.2rem var(--color-primary-alpha);
+}
+
+.coupon-step-container {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 2rem;
+}
+
+.coupon-step-container h4 {
+  color: var(--text-primary);
+  font-family: var(--font-secondary);
+}
+
+/* Dark theme overrides */
+.dark-theme .coupon-container,
+.dark-theme .coupon-step-container {
+  background: var(--bg-tertiary);
+  border-color: var(--border-color);
+}
+
+.dark-theme .coupon-input .form-control {
+  background: var(--bg-primary);
+  border-color: var(--border-color);
+  color: var(--text-primary);
+}
+
+.dark-theme .coupon-input .form-control:focus {
+  border-color: var(--color-primary);
+  background: var(--bg-primary);
+}

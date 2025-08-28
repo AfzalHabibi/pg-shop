@@ -4,7 +4,7 @@ import React from "react"
 import "../styles/CheckoutNav.css"
 import { MapPin, ShoppingCart, CreditCard, Check } from "lucide-react"
 
-type CheckoutStep = "cart" | "shipping" | "delivery" | "payment"
+export type CheckoutStep = "cart" | "shipping" | "delivery" | "coupon" | "payment"
 
 interface CheckoutNavProps {
   activeStep?: CheckoutStep
@@ -16,7 +16,8 @@ const CheckoutNav: React.FC<CheckoutNavProps> = ({ activeStep = "cart", onTabCli
     { key: "cart", icon: ShoppingCart, label: "Cart Details", number: 1 },
     { key: "shipping", icon: MapPin, label: "Shipping Address", number: 2 },
     { key: "delivery", icon: Check, label: "Delivery Option", number: 3 },
-    { key: "payment", icon: CreditCard, label: "Payment", number: 4 },
+    { key: "coupon", icon: Check, label: "Coupon Code", number: 4 },
+    { key: "payment", icon: CreditCard, label: "Payment", number: 5 },
   ]
 
   const getStepStatus = (stepKey: string) => {
@@ -31,7 +32,7 @@ const CheckoutNav: React.FC<CheckoutNavProps> = ({ activeStep = "cart", onTabCli
     <div className="checkout-nav">
       <div className="checkout-header">
         <h1 className="checkout-title">Secure Checkout</h1>
-        <p className="checkout-subtitle">Complete your purchase in 3 simple steps</p>
+        <p className="checkout-subtitle">Complete your purchase in 4 simple steps</p>
       </div>
 
       <div className="progress-container">
@@ -65,6 +66,7 @@ const CheckoutNav: React.FC<CheckoutNavProps> = ({ activeStep = "cart", onTabCli
                       {step.key === "cart" && "Review your items"}
                       {step.key === "shipping" && "Enter delivery details"}
                       {step.key === "delivery" && "Choose delivery method"}
+                      {step.key === "coupon" && "Enter your coupon code"}
                       {step.key === "payment" && "Complete your order"}
                     </span>
                   </div>

@@ -4,10 +4,12 @@ import { useState, useEffect, useMemo } from "react"
 import { useDispatch, useSelector } from "react-redux"
 import type { AppDispatch, RootState } from "../redux/store"
 import { clearPaymentError, resetPaymentState } from "../redux/slices/paymentSlice"
-import CheckoutNav from "../components/CheckoutNav"
+import { removeCoupon, applyCouponToOrder } from "../redux/slices/couponSlice"
+import CheckoutNav, { CheckoutStep } from "../components/CheckoutNav"
 import OrderSummary from "../components/OrderSummary"
 import Cart from "../components/Cart"
 import SquarePaymentForm from "../components/SquarePaymentForm"
+import CouponComponent from "../components/CouponComponent"
 import { clearCart } from "../redux/slices/cartSlice"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../context/AuthContext"
@@ -152,7 +154,13 @@ const CheckoutCart: React.FC = () => {
     document.title = "Checkout | Parisian Gypsy";
   }, []);
   // State persistence helpers
-  const getInitialStep = () => localStorage.getItem("checkoutActiveStep") || "cart"
+  const getInitialStep = (): CheckoutStep => {
+    const step = localStorage.getItem("checkoutActiveStep") 
+    if (step === "cart" || step === "shipping" || step === "delivery" || step === "coupon" || step === "payment") {
+      return step as CheckoutStep
+    }
+    return "cart"
+  }
   const getInitialShipping = () => {
     try {
       const data = localStorage.getItem("checkoutShippingData")
@@ -162,7 +170,7 @@ const CheckoutCart: React.FC = () => {
     }
   }
 
-  const [activeStep, setActiveStep] = useState<"cart" | "shipping" | "delivery" | "payment">(getInitialStep() as any)
+  const [activeStep, setActiveStep] = useState<CheckoutStep>(getInitialStep())
   const [buttonText, setButtonText] = useState("Add Shipping Address")
   const [shippingData, setShippingData] = useState<ShippingFormData | null>(getInitialShipping())
   const [showPopup, setShowPopup] = useState(false)
@@ -179,6 +187,11 @@ const CheckoutCart: React.FC = () => {
   const [availableStates, setAvailableStates] = useState<string[]>([])
   const [hasAttemptedRatesFetch, setHasAttemptedRatesFetch] = useState(false)
   const [isCreatingOrder, setIsCreatingOrder] = useState(false)
+
+  // Coupon state
+  const [appliedCouponId, setAppliedCouponId] = useState<number | null>(null)
+  const [couponDiscountAmount, setCouponDiscountAmount] = useState<number>(0)
+  const [couponFreeShipping, setCouponFreeShipping] = useState<boolean>(false)
 
   const deliveryOptions = [
     {
@@ -199,14 +212,21 @@ const CheckoutCart: React.FC = () => {
   ]
 
   const cartItems = useSelector((state: RootState) => state.cart.items)
-  const { isProcessing: isPaymentProcessing, error: paymentError } = useSelector((state: RootState) => state.payment)
+  const { isProcessing: isPaymentProcessing } = useSelector((state: RootState) => state.payment)
+  const { validatedCoupon, discountAmount: reduxDiscountAmount, freeShipping: reduxFreeShipping } = useSelector((state: RootState) => state.coupon)
   const dispatch = useDispatch<AppDispatch>()
   const navigate = useNavigate()
-  const { userInformation,updateUser } = useAuth()
+  const { userInformation, updateUser } = useAuth()
 
   const subTotal = cartItems.reduce((total, item) => total + (item.price - (item.discount || 0)) * item.quantity, 0)
   const taxAmount = subTotal * 0.15
-  const total = subTotal + taxAmount + deliveryCharges
+  
+  // Use either local coupon state or Redux state for discount/shipping
+  const actualDiscountAmount = couponDiscountAmount || reduxDiscountAmount
+  const actualFreeShipping = couponFreeShipping || reduxFreeShipping
+  const actualDeliveryCharges = actualFreeShipping ? 0 : deliveryCharges
+  const discountedSubTotal = subTotal - actualDiscountAmount
+  const total = Math.max(0, discountedSubTotal + taxAmount + actualDeliveryCharges)
 
   const user = useMemo(() => userInformation() as any, [userInformation])
 
@@ -248,6 +268,29 @@ const CheckoutCart: React.FC = () => {
       setButtonText("Add Shipping Address")
     }
   }, [cartItems])
+
+  // Update button text based on active step
+  useEffect(() => {
+    switch (activeStep) {
+      case "cart":
+        setButtonText("Add Shipping Address")
+        break
+      case "shipping":
+        setButtonText("Continue to Delivery")
+        break
+      case "delivery":
+        setButtonText("Continue to Coupon")
+        break
+      case "coupon":
+        setButtonText("Continue to Payment")
+        break
+      case "payment":
+        setButtonText(paymentMethod === "card" ? "Use Card Above" : "Place Order")
+        break
+      default:
+        setButtonText("Continue")
+    }
+  }, [activeStep, paymentMethod])
 
   useEffect(() => {
     dispatch(clearPaymentError())
@@ -624,6 +667,21 @@ const createOrderAndShipment = async (): Promise<boolean> => {
     const shipmentData = shipmentResponse.data
     setShipmentId(shipmentData.data.id)
 
+    // Apply coupon to order if one is validated
+    if (appliedCouponId) {
+      try {
+        await dispatch(applyCouponToOrder({
+          couponId: appliedCouponId,
+          data: { orderId: orderData.data.id }
+        })).unwrap()
+        
+        console.log("✅ Coupon applied to order successfully")
+      } catch (error) {
+        console.error("❌ Failed to apply coupon to order:", error)
+        toast.warning("Coupon could not be applied to the order")
+      }
+    }
+
     return true
   } catch (error: any) {
     console.error("[v0] Error in createOrderAndShipment:", error)
@@ -635,15 +693,48 @@ const createOrderAndShipment = async (): Promise<boolean> => {
   }
 }
 
-const onSquarePaymentSuccess = async (paymentResult: any) => {
+// Coupon handling functions
+const handleCouponValidated = (discountAmount: number, freeShipping: boolean) => {
+  setCouponDiscountAmount(discountAmount)
+  setCouponFreeShipping(freeShipping)
+  if (validatedCoupon?.coupon?.id) {
+    setAppliedCouponId(validatedCoupon.coupon.id)
+  }
+}
+
+const handleCouponRemoved = () => {
+  setCouponDiscountAmount(0)
+  setCouponFreeShipping(false)
+  setAppliedCouponId(null)
+  dispatch(removeCoupon())
+}
+
+const applyCouponToOrderIfValidated = async () => {
+  if (appliedCouponId && currentOrderId) {
+    try {
+      await dispatch(applyCouponToOrder({
+        couponId: appliedCouponId,
+        data: { orderId: currentOrderId }
+      })).unwrap()
+      
+      toast.success("Coupon applied to order successfully!")
+    } catch (error) {
+      console.error("Failed to apply coupon to order:", error)
+      toast.error("Failed to apply coupon to order")
+    }
+  }
+}
+
+const onSquarePaymentSuccess = async () => {
   try {
     dispatch(clearCart())
     localStorage.removeItem("checkoutActiveStep")
     localStorage.removeItem("checkoutShippingData")
     setShowPopup(true)
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const err = error as Error
     console.error("[v0] Error in payment flow:", error)
-    setErrorMessage(error.message || "Payment processing failed")
+    setErrorMessage(err.message || "Payment processing failed")
   }
 }
 
@@ -996,6 +1087,49 @@ const renderActiveTabContent = () => {
           </div>
         </div>
       )
+    case "coupon":
+      return (
+        <div className="col-lg-8">
+          {errorMessage && (
+            <div className="alert alert-danger" role="alert">
+              {errorMessage}
+            </div>
+          )}
+          
+          <div className="coupon-step-container">
+            <h4 className="mb-4">Apply Coupon Code</h4>
+            <p className="text-muted mb-4">
+              Have a coupon? Apply it now to get a discount on your order.
+            </p>
+            
+            <CouponComponent
+              orderAmount={subTotal}
+              categoryIds={[]}
+              productIds={cartItems.map(item => item.id)}
+              userId={user?.id}
+              onCouponValidated={handleCouponValidated}
+              onCouponRemoved={handleCouponRemoved}
+            />
+            
+            <div className="mt-4 pt-3 border-top">
+              <div className="d-flex justify-content-between align-items-center">
+                <button
+                  className="btn btn-outline-secondary"
+                  onClick={() => {
+                    setActiveStep("delivery")
+                    setButtonText("Continue to Coupon")
+                  }}
+                >
+                  ← Back to Delivery
+                </button>
+                <small className="text-muted">
+                  You can skip this step if you don't have a coupon
+                </small>
+              </div>
+            </div>
+          </div>
+        </div>
+      )
     case "payment":
       return (
         <div className="col-lg-8">
@@ -1144,6 +1278,9 @@ return (
         } else if (step === "delivery" && shippingData) {
           setActiveStep(step)
           setButtonText("Proceed to Pay")
+        } else if (step === "coupon" && shippingData) {
+          setActiveStep(step)
+          setButtonText("Proceed to Pay")
         } else if (step === "payment" && shippingData && selectedOption) {
           setActiveStep(step)
           setButtonText(paymentMethod === "card" ? "Use Card Above" : "Place Order")
@@ -1161,6 +1298,9 @@ return (
           buttonText={paymentMethod === "card" && activeStep === "payment" ? "Use Card Above" : buttonText}
           activeStep={activeStep}
           cartItems={cartItems}
+          discountAmount={actualDiscountAmount}
+          freeShipping={actualFreeShipping}
+          couponCode={validatedCoupon?.coupon?.code}
           setActiveStep={(step) => {
             setActiveStep(step)
             localStorage.setItem("checkoutActiveStep", step)
@@ -1190,6 +1330,10 @@ return (
                 return
               }
 
+              setActiveStep("coupon")
+              localStorage.setItem("checkoutActiveStep", "coupon")
+              setButtonText("Proceed to Payment")
+            } else if (activeStep === "coupon") {
               setActiveStep("payment")
               localStorage.setItem("checkoutActiveStep", "payment")
               setButtonText(paymentMethod === "card" ? "Use Card Above" : "Place Order")
