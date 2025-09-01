@@ -34,6 +34,7 @@ const Header: React.FC = () => {
     location.pathname.startsWith("/shop") ||
     location.pathname.startsWith("/profile") ||
     location.pathname.startsWith("/blog") ||
+    location.pathname.startsWith("/event") ||
     location.pathname.startsWith("/checkout/cart");
 
   const [isScrolled, setIsScrolled] = useState(false);
@@ -251,6 +252,13 @@ const Header: React.FC = () => {
                 >
                   Blog
                 </Link> */}
+                <Link
+                  className={`nav-link${isActiveLink('/events') ? ' active' : ''}`}
+                  to="/events"
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  Events
+                </Link>
                 <Link
                   className={`nav-link${isActiveLink('/contact') ? ' active' : ''}`}
                   to="/contact"

@@ -30,6 +30,8 @@ import ResetPassword from "./pages/auth/ResetPassword";
 import Blog from "./pages/Blog";
 import BlogSingle from "./pages/BlogSingle";
 import Faqs from "./pages/Faqs";
+import Events from "./pages/Events"; // <-- Add this line
+import EventDetail from "./pages/EventDetail"; // <-- Add this line
 // Lazy-loaded pages
 const Home = React.lazy(() => import("./pages/Home"));
 const AboutUs = React.lazy(() => import("./pages/AboutUs"));
@@ -58,6 +60,8 @@ const App: React.FC = () => {
                   <Route path="/blog" element={<Blog />} />
                   <Route path="/blog/single" element={<BlogSingle />} />
                   <Route path="/faqs" element={<Faqs />} />
+                  <Route path="/events" element={<Events />} />
+                  <Route path="/events/:id" element={<EventDetail />} />
                   {/* Protected routes */}
                   <Route element={<PrivateRoute />}>
                     <Route path="checkout/cart" element={<CheckoutCart />} />
