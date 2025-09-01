@@ -16,6 +16,8 @@ interface OrderSummaryProps {
   discountAmount?: number
   freeShipping?: boolean
   couponCode?: string
+  couponType?: string
+  couponValue?: number
 }
 
 const OrderSummary: React.FC<OrderSummaryProps> = ({
@@ -31,36 +33,25 @@ const OrderSummary: React.FC<OrderSummaryProps> = ({
   discountAmount = 0,
   freeShipping = false,
   couponCode,
+  couponType,
+  couponValue,
 }) => {
+  // Calculate discount based on coupon type - use the discount amount calculated by backend
+  const finalDiscountAmount = discountAmount || 0; // Use the discount amount from backend validation
+  
   // Calculate tax on the discounted subtotal (after coupon discount)
-  const discountedSubTotal = Math.max(0, subTotal - discountAmount)
-  const taxAmount = discountedSubTotal * 0.15 // Calculate 15% tax on discounted amount
-  const actualDeliveryCharges = freeShipping ? 0 : deliveryCharges
-  const total = discountedSubTotal + taxAmount + actualDeliveryCharges
+  const discountedSubTotal = Math.max(0, subTotal - finalDiscountAmount);
+  const taxAmount = discountedSubTotal * 0.15; // Calculate 15% tax on discounted amount
+  const actualDeliveryCharges = freeShipping ? 0 : deliveryCharges;
+  const total = discountedSubTotal + taxAmount + actualDeliveryCharges;
 
   // Calculate savings for display
-  const totalSavings = discountAmount + (freeShipping ? deliveryCharges : 0)
+  const shippingSavings = freeShipping ? deliveryCharges : 0;
+  const totalSavings = finalDiscountAmount + shippingSavings;
 
   const handleButtonClick = async () => {
-    if (activeStep === "cart") {
-      if (cartItems.length === 0) {
-        alert("Your cart is empty. Please add items to proceed.")
-        return
-      }
-      setActiveStep("shipping")
-      setButtonText("Add Shipping Address")
-    } else if (activeStep === "shipping") {
-      setActiveStep("delivery")
-      setButtonText("Continue to Coupon")
-    } else if (activeStep === "delivery") {
-      setActiveStep("coupon")
-      setButtonText("Continue to Payment")
-    } else if (activeStep === "coupon") {
-      setActiveStep("payment")
-      setButtonText("Use Card Above")
-    } else if (activeStep === "payment") {
-      await onPlaceOrder()
-    }
+    // Always use the onPlaceOrder function which contains the proper validation and flow logic
+    await onPlaceOrder()
   }
 
   const isButtonDisabled = subTotal === 0 || isProcessing
@@ -72,13 +63,18 @@ const OrderSummary: React.FC<OrderSummaryProps> = ({
         <span>Sub Total</span>
         <span>USD {subTotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
       </div>
-      {discountAmount > 0 && (
+      {finalDiscountAmount > 0 && (
         <div className="d-flex justify-content-between mb-1 py-2 text-success">
           <span>
             Coupon Discount
-            {couponCode && <small className="text-muted"> ({couponCode})</small>}
+            {couponCode && (
+              <small className="text-muted"> 
+                ({couponCode} - {couponType === "PERCENTAGE" ? `${couponValue}%` : 
+                  couponType === "FIXED_AMOUNT" ? `$${couponValue}` : "Free Shipping"})
+              </small>
+            )}
           </span>
-          <span>-USD {discountAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+          <span>-USD {finalDiscountAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
         </div>
       )}
       <div className="d-flex justify-content-between mb-1 py-2">

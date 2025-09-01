@@ -107,11 +107,11 @@ const couponSlice = createSlice({
         state.isLoading = false;
         state.validatedCoupon = action.payload;
         state.error = null;
-        if (action.payload.valid && action.payload.discountAmount) {
-          state.discountAmount = action.payload.discountAmount;
-        }
-        if (action.payload.valid && action.payload.freeShipping) {
-          state.freeShipping = action.payload.freeShipping;
+        if (action.payload.valid) {
+          // Set discount amount from the validation response
+          state.discountAmount = action.payload.discount || 0;
+          state.freeShipping = action.payload.freeShipping || false;
+          state.couponCode = action.payload.coupon?.code || "";
         }
       })
       .addCase(validateCoupon.rejected, (state, action) => {

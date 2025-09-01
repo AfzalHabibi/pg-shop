@@ -4,7 +4,7 @@ import React from "react"
 import "../styles/CheckoutNav.css"
 import { MapPin, ShoppingCart, CreditCard, Check } from "lucide-react"
 
-export type CheckoutStep = "cart" | "shipping" | "delivery" | "coupon" | "payment"
+export type CheckoutStep = "cart" | "shipping" | "delivery" | "payment"
 
 interface CheckoutNavProps {
   activeStep?: CheckoutStep
@@ -16,8 +16,7 @@ const CheckoutNav: React.FC<CheckoutNavProps> = ({ activeStep = "cart", onTabCli
     { key: "cart", icon: ShoppingCart, label: "Cart Details", number: 1 },
     { key: "shipping", icon: MapPin, label: "Shipping Address", number: 2 },
     { key: "delivery", icon: Check, label: "Delivery Option", number: 3 },
-    { key: "coupon", icon: Check, label: "Coupon Code", number: 4 },
-    { key: "payment", icon: CreditCard, label: "Payment", number: 5 },
+    { key: "payment", icon: CreditCard, label: "Payment", number: 4 },
   ]
 
   const getStepStatus = (stepKey: string) => {
@@ -65,8 +64,7 @@ const CheckoutNav: React.FC<CheckoutNavProps> = ({ activeStep = "cart", onTabCli
                     <span className="step-description">
                       {step.key === "cart" && "Review your items"}
                       {step.key === "shipping" && "Enter delivery details"}
-                      {step.key === "delivery" && "Choose delivery method"}
-                      {step.key === "coupon" && "Enter your coupon code"}
+                      {step.key === "delivery" && "Choose delivery method & apply coupons"}
                       {step.key === "payment" && "Complete your order"}
                     </span>
                   </div>

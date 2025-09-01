@@ -21,7 +21,7 @@ export interface CouponValidationResponse {
     minimumAmount?: number;
     maximumDiscount?: number;
   };
-  discountAmount?: number;
+  discount?: number; // Changed from discountAmount to discount to match backend
   freeShipping?: boolean;
 }
 

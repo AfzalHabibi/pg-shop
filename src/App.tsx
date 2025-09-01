@@ -22,7 +22,7 @@ import Layout from "./components/layouts/Layout";
 import AuthLayout from "./components/layouts/AuthLayout";
 // PRIVATE ROUTE
 import PrivateRoute from "./components/common/PrivateRoute";
-import CheckoutCart from "./pages/CheckoutCart";
+import CheckoutCart from "./pages/CheckoutCartNew.tsx";
 import Profile from "./pages/Profile";
 import ForgotPassword from "./pages/auth/ForgotPassword";
 import VerifyOtp from "./pages/auth/OtpVerification";

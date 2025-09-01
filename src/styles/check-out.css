@@ -434,3 +434,81 @@ body.modal-open {
 .dark-theme .review-icon svg circle:last-child {
     fill: var(--color-accent);
 }
+
+/* =================================
+   PAYMENT TAB STYLES
+   ================================= */
+
+.nav-tabs {
+    border-bottom: 2px solid var(--color-neutral-200);
+    margin-bottom: 24px;
+}
+
+.nav-tabs .nav-item {
+    margin-bottom: -2px;
+}
+
+.nav-tabs .nav-link {
+    border: 2px solid transparent;
+    border-bottom: none;
+    border-radius: 8px 8px 0 0;
+    color: var(--color-neutral-600);
+    font-weight: 500;
+    padding: 12px 24px;
+    background: transparent;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.nav-tabs .nav-link:hover {
+    border-color: var(--color-neutral-300);
+    background: var(--color-neutral-100);
+    color: var(--color-neutral-800);
+}
+
+.nav-tabs .nav-link.active,
+.nav-tabs .tab-link.active {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: white;
+    border-bottom: 2px solid var(--color-primary);
+}
+
+.tab-content {
+    padding: 24px 0;
+}
+
+.tab-pane {
+    display: none;
+}
+
+.tab-pane.show {
+    display: block;
+}
+
+.tab-pane.active {
+    display: block;
+}
+
+/* Dark theme overrides for tabs */
+.dark-theme .nav-tabs {
+    border-bottom-color: var(--border-color);
+}
+
+.dark-theme .nav-tabs .nav-link {
+    color: var(--text-secondary);
+}
+
+.dark-theme .nav-tabs .nav-link:hover {
+    border-color: var(--border-color);
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+}
+
+.dark-theme .nav-tabs .nav-link.active,
+.dark-theme .nav-tabs .tab-link.active {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: white;
+}

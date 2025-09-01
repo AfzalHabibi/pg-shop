@@ -28,7 +28,8 @@ const CouponComponent: React.FC<CouponComponentProps> = ({
     isLoading, 
     error, 
     validatedCoupon, 
-    discountAmount
+    discountAmount,
+    freeShipping
   } = useSelector((state: RootState) => state.coupon)
 
   const [inputCode, setInputCode] = useState("")
@@ -67,7 +68,7 @@ const CouponComponent: React.FC<CouponComponentProps> = ({
         // Notify parent component about the validated coupon
         if (onCouponValidated) {
           onCouponValidated(
-            result.discountAmount || 0, 
+            result.discount || 0, 
             result.freeShipping || false
           )
         }
@@ -130,7 +131,10 @@ const CouponComponent: React.FC<CouponComponentProps> = ({
                   : validatedCoupon.coupon?.type === "FIXED_AMOUNT"
                   ? `$${validatedCoupon.coupon.value} discount`
                   : "Free shipping"}
-                {discountAmount > 0 && ` - Save $${discountAmount.toFixed(2)}`}
+                {validatedCoupon.coupon?.type !== "FREE_SHIPPING" && discountAmount > 0 && 
+                  ` - Save $${discountAmount.toFixed(2)}`}
+                {validatedCoupon.coupon?.type === "FREE_SHIPPING" && freeShipping &&
+                  " - No shipping charges"}
               </small>
             </div>
             <button
