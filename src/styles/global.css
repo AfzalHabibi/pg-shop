@@ -1459,6 +1459,7 @@ textarea.custom-form-control {
   transition: transform 0.3s ease, opacity 0.3s ease;
   opacity: 0.9;
   cursor: pointer;
+ 
 }
 
 .client-card img:hover {
@@ -1826,6 +1827,9 @@ textarea.custom-form-control {
 
 /* line-section */
 /* picture-section */
+.line-section{
+  padding: 70px 0;
+}
 .pictures-section {
   padding: 60px 0;
   background-color: var(--primaryColor);
@@ -1928,7 +1932,7 @@ textarea.custom-form-control {
   display: inline-block;
   text-decoration: none;
   background-color: var(--greenColor);
-  padding: 15px 45px;
+  padding: 15px 25px;
   margin: auto;
   width: 190px;
   border-radius: 50%;
@@ -1936,8 +1940,15 @@ textarea.custom-form-control {
   color: var(--primaryColor);
   font-size: 20px;
   transition: background-color 0.3s ease;
+  outline: none;
+  border: none;
+  transition: all 0.3s ease-in-out;
 }
-
+.abt-section-btn:hover {
+  background-color: var(--lightGreenColor);
+  color: var(--primaryColor);
+  transform: translateY(-2px);
+}
 .abt-section-btn span {
   color: var(--primaryColor);
 }

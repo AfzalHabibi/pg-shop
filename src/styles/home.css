@@ -818,6 +818,7 @@
 .client-card img {
   transition: all 0.3s ease;
   border-radius: 10px;
+   background-color: var(--white-color) !important;
 }
 
 .client-card:hover img {
@@ -1009,12 +1010,19 @@ button:focus {
 .hero-caption {
   margin-left: 8%;
 }
+.popular-products-container{
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+  height: 100%;
+}
 
 /* Responsive Design for Product Carousel */
 @media (max-width: 1199.98px) {
   .product-carousel-container {
     padding: 0 50px;
   }
+  
 }
 
 @media (max-width: 991.98px) {
@@ -1029,6 +1037,10 @@ button:focus {
 
   .product-carousel-container .carousel-indicators {
     bottom: -40px;
+  }
+  .popular-products-container{
+    grid-template-columns: repeat(1, 1fr);
+    gap: 24px;
   }
 }
 
@@ -1059,7 +1071,8 @@ button:focus {
   .carousel-control-next {
     right: 5px;
   }
-}
+  
+  }
 
 @media (max-width: 575.98px) {
   .product-carousel-container {

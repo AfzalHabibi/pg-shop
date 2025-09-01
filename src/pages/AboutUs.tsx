@@ -27,7 +27,6 @@ const AboutUs: React.FC = () => {
   const images = [
     "h4-insta-img1.jpg",
     "h4-insta-img2.jpg",
-    "h4-insta-img3-300x300.jpg",
     "h4-insta-img4.jpg",
     "h4-insta-img5.jpg",
     "h4-insta-img6.jpg",
@@ -61,7 +60,7 @@ const AboutUs: React.FC = () => {
       {/* Line Section */}
       <section
         ref={refs.line}
-        className={`line-section py-5 ${visible.line ? "animate-fade-in" : "hidden-section"}`}
+        className={`line-section  ${visible.line ? "animate-fade-in" : "hidden-section"}`}
       >
         <div className="custom-container">
           <div className="line-section-content d-flex flex-wrap justify-content-center align-items-center gap-3 text-center">
@@ -106,7 +105,7 @@ const AboutUs: React.FC = () => {
                 and everyday magic — with mindful materials and small-batch love.
               </p>
               <a href="/about" className="abt-section-btn">
-                <span>Read our full story</span>
+                <span>Read More</span>
               </a>
             </div>
           </div>

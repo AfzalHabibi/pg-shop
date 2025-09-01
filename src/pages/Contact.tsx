@@ -176,7 +176,7 @@ const Contact: React.FC = () => {
                 </div>
                 <button 
                   type="submit" 
-                  className="btn"
+                  className="abt-section-btn py-2 px-4"
                   disabled={isSubmitting}
                 >
                   {isSubmitting ? 'Sending...' : 'Submit'}
