@@ -34,8 +34,9 @@ interface ProfileFormInputs {
   firstName: string;
   lastName: string;
   email: string;
-  address: string;
-  phoneNumber: string;
+  contactNumber: string;
+  addressLine1: string;
+  addressLine2?: string;
   city: string;
   state: string;
   country: string;
@@ -216,10 +217,8 @@ const Profile: React.FC = () => {
       setActiveSection(section as "profile" | "orders" | "reviews" | "wishlist" | "returns");
     }
   }, [location.search]);
-    // For page title
-    useEffect(() => {
-      document.title = "Profile | Parisian Gypsy";
-    }, []);
+
+  // Initialize form before using it in useEffects
   const {
     register,
     handleSubmit,
@@ -232,8 +231,9 @@ const Profile: React.FC = () => {
       firstName: user?.firstName || "",
       lastName: user?.lastName || "",
       email: user?.email?.toLowerCase() || "",
-      phoneNumber: user?.phoneNumber || "",
-      address: defaultAddress?.addressLine1 || "",
+      contactNumber: user?.phoneNumber || "",
+      addressLine1: defaultAddress?.addressLine1 || "",
+      addressLine2: defaultAddress?.addressLine2 || "",
       city: defaultAddress?.city || "",
       state: defaultAddress?.state || "",
       country: defaultAddress?.country || "",
@@ -245,6 +245,51 @@ const Profile: React.FC = () => {
   });
 
   const watchedCountry = watch("country");
+
+  // Listen for user updates from other components (like CheckoutCart)
+  useEffect(() => {
+    const handleUserUpdate = (event: CustomEvent) => {
+      const updatedUser = event.detail;
+      if (updatedUser) {
+        // Update the form with new user data
+        const userCountry = updatedUser.addresses?.[0]?.country || "";
+        const userState = updatedUser.addresses?.[0]?.state || "";
+        
+        reset({
+          firstName: updatedUser?.firstName || "",
+          lastName: updatedUser?.lastName || "",
+          email: updatedUser?.email?.toLowerCase() || "",
+          contactNumber: updatedUser?.phoneNumber || "",
+          addressLine1: updatedUser.addresses?.[0]?.addressLine1 || "",
+          addressLine2: updatedUser.addresses?.[0]?.addressLine2 || "",
+          city: updatedUser.addresses?.[0]?.city || "",
+          state: userState,
+          country: userCountry,
+          postalCode: updatedUser.addresses?.[0]?.postalCode || "",
+          dateOfBirth: formatDateToYYYYMMDD(updatedUser?.dateOfBirth),
+          timezone: updatedUser?.timezone || "",
+          language: updatedUser?.language || "en",
+        });
+
+        // Set initial country and states
+        if (userCountry && COUNTRIES_DATA[userCountry as keyof typeof COUNTRIES_DATA]) {
+          setSelectedCountry(userCountry);
+          setAvailableStates(COUNTRIES_DATA[userCountry as keyof typeof COUNTRIES_DATA].states);
+        }
+      }
+    };
+
+    window.addEventListener('userUpdated', handleUserUpdate as EventListener);
+    
+    return () => {
+      window.removeEventListener('userUpdated', handleUserUpdate as EventListener);
+    };
+  }, [reset]);
+
+    // For page title
+    useEffect(() => {
+      document.title = "Profile | Parisian Gypsy";
+    }, []);
 
   // Handle country change and update available states
   useEffect(() => {
@@ -269,8 +314,9 @@ const Profile: React.FC = () => {
         firstName: user?.firstName || "",
         lastName: user?.lastName || "",
         email: user?.email?.toLowerCase() || "",
-        phoneNumber: user?.phoneNumber || "",
-        address: defaultAddress?.addressLine1 || "",
+        contactNumber: user?.phoneNumber || "",
+        addressLine1: defaultAddress?.addressLine1 || "",
+        addressLine2: defaultAddress?.addressLine2 || "",
         city: defaultAddress?.city || "",
         state: userState,
         country: userCountry,
@@ -335,14 +381,32 @@ const Profile: React.FC = () => {
 
   const onSubmit = async (data: ProfileFormInputs) => {
     try {
-      const formattedData = {
-        ...data,
+      // Create the address payload for update_profile API
+      const addressPayload = {
+        firstName: data.firstName,
+        lastName: data.lastName,
+        email: data.email,
+        phoneNumber: data.contactNumber,
+        addressLine1: data.addressLine1,
+        addressLine2: data.addressLine2 || "",
+        city: data.city,
+        state: data.state,
+        postalCode: data.postalCode,
+        country: data.country,
         dateOfBirth: data.dateOfBirth ? formatDateToDDMMYYYY(data.dateOfBirth) : null,
+        timezone: data.timezone,
+        language: data.language,
+        type: "SHIPPING"
       };
-      const response = await api.put("auth/update_profile", formattedData);
+      
+      const response = await api.put("auth/update_profile", addressPayload);
       if (response.status === 200) {
         const updatedUser = { ...user, ...response.data.data };
         updateUser(updatedUser);
+        
+        // Update localStorage for synchronization
+        localStorage.setItem("userInfo", JSON.stringify(updatedUser));
+        
         toast.success("Profile Updated!");
       }
     } catch (error: any) {
@@ -821,30 +885,18 @@ const Profile: React.FC = () => {
                         </div>
                         <div className="col-md-6">
                           <div className="form-group">
-                            <label className="form-label">Phone Number</label>
+                            <label className="form-label">Contact Number</label>
                             <input
                               type="text"
-                              className={`custom-form-control ${errors.phoneNumber ? 'is-invalid' : ''}`}
-                              {...register("phoneNumber")}
+                              className={`custom-form-control ${errors.contactNumber ? 'is-invalid' : ''}`}
+                              {...register("contactNumber")}
                             />
-                            {errors.phoneNumber && (
-                              <div className="invalid-feedback">{errors.phoneNumber.message}</div>
+                            {errors.contactNumber && (
+                              <div className="invalid-feedback">{errors.contactNumber.message}</div>
                             )}
                           </div>
                         </div>
-                        <div className="col-12">
-                          <div className="form-group">
-                            <label className="form-label">Address</label>
-                            <input
-                              type="text"
-                              className={`custom-form-control ${errors.address ? 'is-invalid' : ''}`}
-                              {...register("address")}
-                            />
-                            {errors.address && (
-                              <div className="invalid-feedback">{errors.address.message}</div>
-                            )}
-                          </div>
-                        </div>
+                        
                         <div className="col-md-4">
                           <div className="form-group">
                             <label className="form-label">Country/Region</label>
@@ -872,7 +924,7 @@ const Profile: React.FC = () => {
                               {...register("state", { required: "State is required" })}
                               disabled={!selectedCountry || availableStates.length === 0}
                             >
-                              <option value="">Select State</option>
+                              <option value="">Select State/Province</option>
                               {availableStates.map((state) => (
                                 <option key={state} value={state}>
                                   {state}
@@ -894,6 +946,32 @@ const Profile: React.FC = () => {
                             />
                             {errors.city && (
                               <div className="invalid-feedback">{errors.city.message}</div>
+                            )}
+                          </div>
+                        </div>
+                        <div className="col-md-6">
+                          <div className="form-group">
+                            <label className="form-label">Address Line 1</label>
+                            <input
+                              type="text"
+                              className={`custom-form-control ${errors.addressLine1 ? 'is-invalid' : ''}`}
+                              {...register("addressLine1", { required: "Address Line 1 is required" })}
+                            />
+                            {errors.addressLine1 && (
+                              <div className="invalid-feedback">{errors.addressLine1.message}</div>
+                            )}
+                          </div>
+                        </div>
+                        <div className="col-md-6">
+                          <div className="form-group">
+                            <label className="form-label">Address Line 2 (Optional)</label>
+                            <input
+                              type="text"
+                              className={`custom-form-control ${errors.addressLine2 ? 'is-invalid' : ''}`}
+                              {...register("addressLine2")}
+                            />
+                            {errors.addressLine2 && (
+                              <div className="invalid-feedback">{errors.addressLine2.message}</div>
                             )}
                           </div>
                         </div>

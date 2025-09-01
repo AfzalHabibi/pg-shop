@@ -31,6 +31,9 @@ interface ShippingFormData {
   addressLine1: string
   addressLine2?: string
   zipCode: string
+  dateOfBirth?: string
+  timezone?: string
+  language?: string
 }
 
 // Country and State data
@@ -256,6 +259,9 @@ const CheckoutCart: React.FC = () => {
       addressLine1: defaultAddress?.addressLine1 || "",
       addressLine2: defaultAddress?.addressLine2 || "",
       zipCode: defaultAddress?.postalCode || "",
+      dateOfBirth: user?.dateOfBirth || "",
+      timezone: user?.timezone || "",
+      language: user?.language || "en",
     },
   })
 
@@ -326,6 +332,9 @@ const CheckoutCart: React.FC = () => {
         addressLine1: defaultAddress?.addressLine1 || "",
         addressLine2: defaultAddress?.addressLine2 || "",
         zipCode: defaultAddress?.postalCode || "",
+        dateOfBirth: user?.dateOfBirth || "",
+        timezone: user?.timezone || "",
+        language: user?.language || "en",
       })
       if (userCountry && COUNTRIES_DATA[userCountry as keyof typeof COUNTRIES_DATA]) {
         setAvailableStates(COUNTRIES_DATA[userCountry as keyof typeof COUNTRIES_DATA].states)
@@ -333,6 +342,46 @@ const CheckoutCart: React.FC = () => {
       }
     }
   }, [user, defaultAddress, reset])
+
+  // Listen for user updates from other components (like Profile)
+  useEffect(() => {
+    const handleUserUpdate = (event: CustomEvent) => {
+      const updatedUser = event.detail;
+      if (updatedUser) {
+        // Update the form with new user data
+        const userCountry = updatedUser.addresses?.[0]?.country || "USA";
+        const userState = updatedUser.addresses?.[0]?.state || "";
+        
+        reset({
+          firstName: updatedUser?.firstName || "",
+          lastName: updatedUser?.lastName || "",
+          email: updatedUser?.email || "",
+          contactNumber: updatedUser?.phoneNumber || "",
+          Country: userCountry,
+          state: userState,
+          city: updatedUser.addresses?.[0]?.city || "",
+          addressLine1: updatedUser.addresses?.[0]?.addressLine1 || "",
+          addressLine2: updatedUser.addresses?.[0]?.addressLine2 || "",
+          zipCode: updatedUser.addresses?.[0]?.postalCode || "",
+          dateOfBirth: updatedUser?.dateOfBirth || "",
+          timezone: updatedUser?.timezone || "",
+          language: updatedUser?.language || "en",
+        });
+
+        // Set initial country and states
+        if (userCountry && COUNTRIES_DATA[userCountry as keyof typeof COUNTRIES_DATA]) {
+          setAvailableStates(COUNTRIES_DATA[userCountry as keyof typeof COUNTRIES_DATA].states);
+          setSelectedCountry(userCountry);
+        }
+      }
+    };
+
+    window.addEventListener('userUpdated', handleUserUpdate as EventListener);
+    
+    return () => {
+      window.removeEventListener('userUpdated', handleUserUpdate as EventListener);
+    };
+  }, [reset]);
 
   useEffect(() => {
     if (
@@ -531,18 +580,28 @@ const CheckoutCart: React.FC = () => {
       // Save address to user profile
       try {
          const addressPayload = {
+          firstName: data.firstName,
+          lastName: data.lastName,
+          email: data.email,
+          phoneNumber: data.contactNumber,
           addressLine1: data.addressLine1,
           addressLine2: data.addressLine2 || "",
           city: data.city,
           state: data.state,
           postalCode: data.zipCode,
           country: data.Country,
+          dateOfBirth: data.dateOfBirth || null,
+          timezone: data.timezone || "",
+          language: data.language || "en",
           type: "SHIPPING"
         }
         const response = await api.put("auth/update_profile", addressPayload);
         if (response.status === 200) {
           const updatedUser = { ...user, ...response.data.data };
           updateUser(updatedUser);
+          
+          // Update localStorage for synchronization
+          localStorage.setItem("userInfo", JSON.stringify(updatedUser));
         }
       } catch (error: any) {
         toast.error(error.response?.data.msg || "Something Went Wrong.");
@@ -920,9 +979,9 @@ const renderActiveTabContent = () => {
                   className="custom-form-select"
                   id="state"
                   {...register("state", { required: "State is required" })}
-                  disabled={!selectedCountry}
+                  disabled={!selectedCountry || availableStates.length === 0}
                 >
-                  <option value="">Select State/Province *</option>
+                  <option value="">Select State/Province</option>
                   {availableStates.map((state) => (
                     <option key={state} value={state}>
                       {state}

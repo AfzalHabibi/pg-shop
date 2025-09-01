@@ -331,7 +331,7 @@ const Header: React.FC = () => {
                   <div className="d-flex align-items-center">
                     <Link className="nav-link" to="/profile">
                       <img
-                        src={currentProfileImage}
+                        src={currentProfileImage || "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTSLU5_eUUGBfxfxRd4IquPiEwLbt4E_6RYMw&s"}
                         alt="User Avatar"
                         className="user-avatar"
                         style={{ width: "36px", height: "36px", borderRadius: "50%", border: "2px solid #ccc" ,objectFit: "cover" }}

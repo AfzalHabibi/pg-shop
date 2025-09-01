@@ -70,12 +70,15 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     // @ts-ignore
     setUserData(user);
     localStorage.setItem("userInfo", JSON.stringify(user)); // Update localStorage with the updated user information
+    
+    // Trigger a custom event to notify other components about the user update
+    window.dispatchEvent(new CustomEvent('userUpdated', { detail: user }));
   }
 
 
   return (
     // <AuthContext.Provider value={{ isAuthenticated, login, logout }}>
-    // @ts-ignore
+  // @ts-ignore
     <AuthContext.Provider value={{ isAuthenticated, token, login, logout, isLoggedIn, userInformation, updateUser }}>
       {children}
     </AuthContext.Provider>
