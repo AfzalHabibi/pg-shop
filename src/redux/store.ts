@@ -13,6 +13,7 @@ import wishlistReducer from "./slices/wishlistSlice";
 import paymentReducer from "./slices/paymentSlice";
 import returnRefundReducer from "./slices/returnRefundSlice";
 import couponReducer from "./slices/couponSlice";
+import eventsReducer from "./slices/eventSlice";
 
 export const store = configureStore({
   reducer: {
@@ -30,6 +31,7 @@ export const store = configureStore({
     payment: paymentReducer,
     returnRefund: returnRefundReducer,
     coupon: couponReducer,
+    events: eventsReducer,
   },
 });
 
