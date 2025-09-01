@@ -399,8 +399,32 @@ const CheckoutCart: React.FC = () => {
   // Handle payment success
   const onSquarePaymentSuccess = async () => {
     try {
+      // Clear all checkout-related data
       dispatch(clearCart())
       dispatch(resetCheckout())
+      dispatch(removeCoupon()) // Clear coupon data
+      
+      // Clear any localStorage data related to checkout
+      localStorage.removeItem("CartState")
+      localStorage.removeItem("checkoutActiveStep")
+      localStorage.removeItem("checkoutShippingData")
+      
+      // Send order confirmation email
+      if (checkout.orderId) {
+        try {
+          await api.post('/auth/send-order-confirmation-simple', {
+            orderId: checkout.orderId
+          })
+          console.log('Order confirmation email sent successfully')
+        } catch (emailError) {
+          console.error('Failed to send confirmation email:', emailError)
+          // Don't block the success flow if email fails
+          toast.warn('Order completed successfully, but email confirmation may be delayed')
+        }
+      } else {
+        console.warn('No order ID available for email confirmation')
+      }
+      
       setShowPopup(true)
     } catch (error: unknown) {
       const err = error as Error
@@ -418,6 +442,17 @@ const CheckoutCart: React.FC = () => {
   // Success popup close
   const closePopup = () => {
     setShowPopup(false)
+    
+    // Final cleanup to ensure everything is reset
+    dispatch(clearCart())
+    dispatch(resetCheckout())
+    dispatch(removeCoupon())
+    
+    // Clear localStorage
+    localStorage.removeItem("CartState")
+    localStorage.removeItem("checkoutActiveStep")
+    localStorage.removeItem("checkoutShippingData")
+    
     navigate("/")
   }
 

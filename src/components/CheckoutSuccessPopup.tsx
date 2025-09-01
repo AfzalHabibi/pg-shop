@@ -109,7 +109,7 @@ const CheckoutSuccessPopup: React.FC<CheckoutSuccessPopupProps> = ({
                   </svg>
                 </div>
                 <div className="step-content">
-                  <p>You will receive an email confirmation shortly.</p>
+                  <p>A confirmation email has been sent to your email address with all order details.</p>
                 </div>
               </div>
               <div className="next-step-item">
