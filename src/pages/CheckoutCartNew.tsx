@@ -18,6 +18,8 @@ import {
   setError,
   clearError,
   setPaymentMethod,
+  setIsSubmitting,
+  setEmailSent,
   type CheckoutStep,
   type ShippingFormData
 } from "../redux/slices/checkoutSlice"
@@ -213,18 +215,27 @@ const CheckoutCart: React.FC = () => {
 
   // Auto-fetch shipping rates when needed
   useEffect(() => {
+    console.log("🚚 Checking if need to fetch shipping rates:", {
+      currentStep: checkout.currentStep,
+      ratesLength: checkout.shippingRates.length,
+      deliveryOptionsLength: checkout.deliveryOptions.length,
+      hasShippingData: !!checkout.shippingData,
+      isLoadingRates: checkout.isLoadingRates
+    })
+    
     if (
       checkout.currentStep === "delivery" &&
-      checkout.shippingRates.length === 0 &&
+      checkout.deliveryOptions.length === 0 &&
       checkout.shippingData &&
       !checkout.isLoadingRates
     ) {
+      console.log("🚚 Fetching shipping rates...")
       dispatch(fetchShippingRates({ 
         shippingData: checkout.shippingData, 
         cartItems 
       }))
     }
-  }, [checkout.currentStep, checkout.shippingRates.length, checkout.shippingData, checkout.isLoadingRates, cartItems, dispatch])
+  }, [checkout.currentStep, checkout.deliveryOptions.length, checkout.shippingData, checkout.isLoadingRates, cartItems, dispatch])
 
   // Handle shipping form submission
   const onShippingSubmit = async (data: ShippingFormData) => {
@@ -280,6 +291,7 @@ const CheckoutCart: React.FC = () => {
   const handleProceedToNext = async () => {
     try {
       dispatch(clearError())
+      dispatch(setIsSubmitting(true))
       
       switch (checkout.currentStep) {
         case "cart":
@@ -303,6 +315,7 @@ const CheckoutCart: React.FC = () => {
           console.log("Processing delivery step...")
           if (!checkout.selectedDeliveryOption) {
             toast.error("Please select a delivery option.")
+            dispatch(setIsSubmitting(false))
             return
           }
           
@@ -343,6 +356,8 @@ const CheckoutCart: React.FC = () => {
       }
     } catch (error: any) {
       dispatch(setError(error.message || "Failed to proceed to next step"))
+    } finally {
+      dispatch(setIsSubmitting(false))
     }
   }
 
@@ -399,6 +414,8 @@ const CheckoutCart: React.FC = () => {
   // Handle payment success
   const onSquarePaymentSuccess = async () => {
     try {
+      dispatch(setIsSubmitting(true))
+      
       // Clear all checkout-related data
       dispatch(clearCart())
       dispatch(resetCheckout())
@@ -412,10 +429,12 @@ const CheckoutCart: React.FC = () => {
       // Send order confirmation email
       if (checkout.orderId) {
         try {
-          await api.post('/auth/send-order-confirmation-simple', {
+          await api.post('/auth/send-order-confirmation', {
             orderId: checkout.orderId
           })
           console.log('Order confirmation email sent successfully')
+          dispatch(setEmailSent(true))
+          toast.success('Order confirmation email sent!')
         } catch (emailError) {
           console.error('Failed to send confirmation email:', emailError)
           // Don't block the success flow if email fails
@@ -430,6 +449,8 @@ const CheckoutCart: React.FC = () => {
       const err = error as Error
       console.error("Error in payment success flow:", error)
       dispatch(setError(err.message || "Payment processing failed"))
+    } finally {
+      dispatch(setIsSubmitting(false))
     }
   }
 
@@ -456,34 +477,14 @@ const CheckoutCart: React.FC = () => {
     navigate("/")
   }
 
-  // Enhanced delivery options with pricing
-  const enhancedDeliveryOptions = useMemo(() => {
-    return checkout.deliveryOptions.map((option) => {
-      const matchingRate = checkout.shippingRates.find(rate => {
-        if (option.value === "express") {
-          return rate.attributes?.includes("FASTEST") ||
-                 rate.service?.toLowerCase().includes("express") ||
-                 rate.service?.toLowerCase().includes("priority")
-        } else if (option.value === "standard") {
-          return rate.service?.toLowerCase().includes("ground") ||
-                 rate.service?.toLowerCase().includes("standard")
-        } else if (option.value === "economy") {
-          return rate.attributes?.includes("CHEAPEST")
-        }
-        return false
-      })
-      
-      const price = matchingRate ? parseFloat(matchingRate.amount) : option.price
-      const title = `${option.title} - $${price.toFixed(2)}`
-      
-      return { 
-        ...option, 
-        title, 
-        price,
-        matchingRate
-      }
+  // Get delivery options from Redux state (now dynamic from Shippo)
+  const deliveryOptions = useMemo(() => {
+    console.log("📦 Delivery options memo update:", {
+      checkoutDeliveryOptions: checkout.deliveryOptions,
+      length: checkout.deliveryOptions?.length || 0
     })
-  }, [checkout.deliveryOptions, checkout.shippingRates])
+    return checkout.deliveryOptions || []
+  }, [checkout.deliveryOptions])
 
   // Render step content
   const renderStepContent = () => {
@@ -683,7 +684,19 @@ const CheckoutCart: React.FC = () => {
               )}
               
               <Row className="delivery-options-grid">
-                {enhancedDeliveryOptions.map((option) => (
+                {(() => {
+                  console.log("🎯 Rendering delivery options:", deliveryOptions)
+                  return null
+                })()}
+                {deliveryOptions.length === 0 && !checkout.isLoadingRates && (
+                  <Col xs={12} className="text-center py-4">
+                    <div className="alert alert-warning">
+                      <h6>No shipping options available</h6>
+                      <p>Unable to find shipping rates for your address. Please try a different address or contact support.</p>
+                    </div>
+                  </Col>
+                )}
+                {deliveryOptions.map((option) => (
                   <Col key={option.value} xs={12} className="mb-3">
                     <div 
                       className={`delivery-option-card p-3 border rounded cursor-pointer ${checkout.selectedDeliveryOption === option.value ? 'border-primary selected' : ''}`}
@@ -704,36 +717,26 @@ const CheckoutCart: React.FC = () => {
                               <strong>{option.title}</strong>
                               <br />
                               <small className="text-muted">{option.desc}</small>
-                              {option.matchingRate && (
+                              {option.carrier && (
                                 <div>
                                   <small className="text-info">
-                                    {option.matchingRate.carrier} - {option.matchingRate.service}
+                                    {option.carrier.toUpperCase()} - {option.service}
                                   </small>
                                   <br />
-                                  <small className="text-muted">Est. {option.matchingRate.estimatedDays} days</small>
+                                  <small className="text-muted">Est. {option.estimatedDays} days</small>
                                 </div>
                               )}
                             </label>
                           </div>
                         </div>
                         <div className="text-end">
-                          {option.matchingRate ? (
-                            <div>
-                              <strong className="text-success">
-                                ${parseFloat(option.matchingRate.amount).toFixed(2)}
-                              </strong>
-                              <br />
-                              <small className="text-muted">{option.matchingRate.currency}</small>
-                            </div>
-                          ) : (
-                            <div>
-                              <strong className="text-success">
-                                ${option.price.toFixed(2)}
-                              </strong>
-                              <br />
-                              <small className="text-muted">USD</small>
-                            </div>
-                          )}
+                          <div>
+                            <strong className="text-success">
+                              ${option.price.toFixed(2)}
+                            </strong>
+                            <br />
+                            <small className="text-muted">USD</small>
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -917,7 +920,7 @@ const CheckoutCart: React.FC = () => {
               setActiveStep={(step) => dispatch(setCurrentStep(step))}
               setButtonText={() => {}} // Not needed with new state management
               onPlaceOrder={handleProceedToNext}
-              isProcessing={checkout.isProcessing || checkout.isCreatingOrder || isPaymentProcessing}
+              isProcessing={checkout.isProcessing || checkout.isCreatingOrder || checkout.isSubmitting || isPaymentProcessing}
               discountAmount={discountAmount}
               freeShipping={freeShipping}
               couponCode={validatedCoupon?.coupon?.code}
@@ -934,6 +937,7 @@ const CheckoutCart: React.FC = () => {
           orderId={checkout.orderId || ""}
           total={total}
           cartItemsCount={cartItems.length}
+          emailSent={checkout.emailSent}
         />
       </div>
     </CheckoutFlowManager>

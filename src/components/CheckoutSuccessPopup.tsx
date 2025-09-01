@@ -8,6 +8,7 @@ interface CheckoutSuccessPopupProps {
   orderId: string
   total: number
   cartItemsCount: number
+  emailSent?: boolean
 }
 
 const CheckoutSuccessPopup: React.FC<CheckoutSuccessPopupProps> = ({
@@ -16,6 +17,7 @@ const CheckoutSuccessPopup: React.FC<CheckoutSuccessPopupProps> = ({
   orderId,
   total,
   cartItemsCount,
+  emailSent = false,
 }) => {
   const getCurrentDate = () => {
     const now = new Date()
@@ -109,7 +111,18 @@ const CheckoutSuccessPopup: React.FC<CheckoutSuccessPopupProps> = ({
                   </svg>
                 </div>
                 <div className="step-content">
-                  <p>A confirmation email has been sent to your email address with all order details.</p>
+                  <p>
+                    {emailSent 
+                      ? "A detailed confirmation email with order information, product images, and shipping details has been sent to your email address."
+                      : "A confirmation email with all order details will be sent to your email address shortly."
+                    }
+                    {emailSent && (
+                      <>
+                        <br />
+                        <span className="text-success">✓ Email sent successfully!</span>
+                      </>
+                    )}
+                  </p>
                 </div>
               </div>
               <div className="next-step-item">

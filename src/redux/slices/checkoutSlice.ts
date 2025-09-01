@@ -75,6 +75,8 @@ export interface CheckoutState {
   // UI state
   isProcessing: boolean
   canProceedToNext: boolean
+  isSubmitting: boolean
+  emailSent: boolean
   
   // Progress tracking
   completedSteps: CheckoutStep[]
@@ -85,29 +87,7 @@ const initialState: CheckoutState = {
   currentStep: "cart",
   shippingData: null,
   shippingAddressId: null,
-  deliveryOptions: [
-    {
-      title: "Express courier",
-      desc: "Send it by Tomorrow",
-      value: "express",
-      price: 19,
-      estimatedDays: 1
-    },
-    {
-      title: "Standard courier", 
-      desc: "Send it in 3-5 days",
-      value: "standard",
-      price: 9,
-      estimatedDays: 4
-    },
-    {
-      title: "Economy shipping",
-      desc: "Send it in 5-7 days", 
-      value: "economy",
-      price: 5,
-      estimatedDays: 6
-    }
-  ],
+  deliveryOptions: [],
   selectedDeliveryOption: null,
   shippingRates: [],
   selectedShippingRate: null,
@@ -123,6 +103,8 @@ const initialState: CheckoutState = {
   validationErrors: {},
   isProcessing: false,
   canProceedToNext: false,
+  isSubmitting: false,
+  emailSent: false,
   completedSteps: [],
   stepData: {
     cart: {},
@@ -429,6 +411,14 @@ const checkoutSlice = createSlice({
       state.canProceedToNext = action.payload
     },
     
+    setIsSubmitting: (state, action: PayloadAction<boolean>) => {
+      state.isSubmitting = action.payload
+    },
+    
+    setEmailSent: (state, action: PayloadAction<boolean>) => {
+      state.emailSent = action.payload
+    },
+    
     // Reset checkout state
     resetCheckout: (state) => {
       Object.assign(state, initialState)
@@ -461,14 +451,51 @@ const checkoutSlice = createSlice({
       .addCase(fetchShippingRates.pending, (state) => {
         state.isLoadingRates = true
         state.error = null
+        state.deliveryOptions = []
       })
       .addCase(fetchShippingRates.fulfilled, (state, action) => {
         state.isLoadingRates = false
         if (action.payload?.rates && Array.isArray(action.payload.rates)) {
           state.shippingRates = action.payload.rates
+          
+          // Convert shipping rates to delivery options
+          state.deliveryOptions = action.payload.rates.map((rate: any) => {
+            let optionType = "standard"
+            let description = `${rate.carrier} ${rate.service}`
+            
+            // Determine option type based on service attributes
+            if (rate.attributes?.includes("FASTEST") || 
+                rate.service?.toLowerCase().includes("express") ||
+                rate.service?.toLowerCase().includes("priority") ||
+                rate.service?.toLowerCase().includes("overnight") ||
+                rate.service?.toLowerCase().includes("next")) {
+              optionType = "express"
+              description = `Express delivery via ${rate.carrier}`
+            } else if (rate.attributes?.includes("CHEAPEST") ||
+                       rate.service?.toLowerCase().includes("ground") ||
+                       rate.service?.toLowerCase().includes("standard")) {
+              optionType = rate.attributes?.includes("CHEAPEST") ? "economy" : "standard"
+              description = optionType === "economy" ? 
+                `Economy shipping via ${rate.carrier}` : 
+                `Standard delivery via ${rate.carrier}`
+            }
+            
+            return {
+              title: `${rate.carrier.toUpperCase()} ${rate.service}`,
+              desc: `${description} - Est. ${rate.estimatedDays || 'N/A'} days`,
+              value: `${rate.carrier}_${rate.service}`.toLowerCase().replace(/\s+/g, '_'),
+              price: parseFloat(rate.amount) || 0,
+              estimatedDays: parseInt(rate.estimatedDays) || 5,
+              carrier: rate.carrier,
+              service: rate.service,
+              rateId: rate.id
+            }
+          })
+          
           state.error = null
         } else {
           state.shippingRates = []
+          state.deliveryOptions = []
           state.error = "No shipping rates found for this address"
         }
       })
@@ -476,6 +503,7 @@ const checkoutSlice = createSlice({
         state.isLoadingRates = false
         state.error = action.payload as string
         state.shippingRates = []
+        state.deliveryOptions = []
       })
       
     // Create shipping address
@@ -556,6 +584,8 @@ export const {
   clearAllValidationErrors,
   setIsProcessing,
   setCanProceedToNext,
+  setIsSubmitting,
+  setEmailSent,
   resetCheckout,
   initializeFromStorage
 } = checkoutSlice.actions
