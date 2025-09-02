@@ -42,68 +42,6 @@
   margin-bottom: 2rem;
 }
 
-.search-wrapper {
-  position: relative;
-}
-
-.search-icon {
-  position: absolute;
-  right: 10px;
-  top: 50%;
-  transform: translateY(-50%);
-  pointer-events: none;
-  color: var(--color-primary);
-  opacity: 0.8;
-  font-size: 1.1rem;
-}
-
-.clear-search-btn {
-  position: absolute;
-  right: 35px;
-  top: 50%;
-  transform: translateY(-50%);
-  padding: 0.25rem;
-  color: var(--color-primary);
-  background: transparent;
-  border: none;
-  font-size: 1.2rem;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.clear-search-btn:hover {
-  color: var(--color-primary-light);
-}
-
-.events-search-input {
-  border-radius: 8px;
-  border: 2px solid var(--border-primary);
-  padding: 0.75rem 3.5rem 0.75rem 1rem;
-  transition: all 0.3s ease;
-  background-color: var(--custom-bg-primary);
-  color: var(--custom-text-primary);
-}
-
-.events-search-input:focus {
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 0.2rem rgba(24, 83, 75, 0.25);
-}
-
-.events-search-btn {
-  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-light));
-  border: none;
-  color: white;
-  border-radius: 8px;
-  padding: 0.75rem 1.5rem;
-  font-weight: 600;
-  transition: all 0.3s ease;
-}
-
-.events-search-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(24, 83, 75, 0.3);
-}
-
 /* Event Cards */
 .modern-event-card {
   border: none;
@@ -133,10 +71,6 @@
   height: 100%;
   object-fit: cover;
   transition: transform 0.4s ease;
-}
-
-.modern-event-card:hover .event-image {
-  transform: scale(1.1);
 }
 
 .event-date-badge {
@@ -261,27 +195,6 @@
   border-radius: 4px;
   font-size: 0.75rem;
   font-weight: 600;
-}
-
-.event-view-btn {
-  width: 100%;
-  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-light));
-  border: none;
-  color: white;
-  padding: 0.75rem 1rem;
-  border-radius: 8px;
-  font-weight: 600;
-  transition: all 0.3s ease;
-  text-decoration: none;
-  display: inline-block;
-  text-align: center;
-}
-
-.event-view-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(24, 83, 75, 0.3);
-  color: white;
-  text-decoration: none;
 }
 
 /* Pagination */

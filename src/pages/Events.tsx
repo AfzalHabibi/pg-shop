@@ -98,7 +98,7 @@ const Events: React.FC = () => {
         </div>
       </section>
 
-      <div className="custom-container py-4">
+      <div className="custom-container pt-2 pb-4">
 
         {/* Search Section */}
         <div className="events-search-section">
@@ -109,14 +109,14 @@ const Events: React.FC = () => {
             </div>
             <Col md={10}>
               <div className="search-wrapper">
-                <Form.Control
+                <input
                   type="text"
                   placeholder="Search events by name, venue, or organizer..."
                   value={searchInput}
                   ref={searchInputRef}
                   onChange={(e) => setSearchInput(e.target.value)}
                   onKeyPress={handleKeyPress}
-                  className="events-search-input"
+                  className="custom-form-control form-control"
                   autoComplete="off"
                 />
                 <i className="bi bi-search search-icon"></i>
@@ -132,13 +132,13 @@ const Events: React.FC = () => {
               </div>
             </Col>
             <Col md={2} className="text-end">
-              <Button
-                className="events-search-btn w-100"
+              <button
+                className="btn-outline-primary btn w-100 py-2"
                 onClick={handleSearch}
               >
                 <i className="bi bi-search me-2"></i>
                 Search
-              </Button>
+              </button>
             </Col>
           </Row>
         </div>
@@ -246,7 +246,7 @@ const Events: React.FC = () => {
 
                         <Link
                           to={`/events/${event.id}`}
-                          className="event-view-btn"
+                          className="btn-outline-primary btn w-100 py-2"
                         >
                           <i className="bi bi-arrow-right me-2"></i>
                           View Details

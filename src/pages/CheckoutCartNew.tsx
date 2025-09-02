@@ -712,7 +712,7 @@ const CheckoutCart: React.FC = () => {
                           Update Address
                         </button>
                         <button 
-                          className="btn btn-primary btn-sm"
+                          className="btn btn-primary"
                           onClick={() => window.open('mailto:support@parisiangypsy.com', '_blank')}
                         >
                           Contact Support

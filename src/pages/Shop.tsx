@@ -1170,16 +1170,14 @@ const Shop: React.FC = () => {
                                     >
                                       <i className="bi bi-eye"></i>
                                     </Button>
-                                    <Button
-                                      variant="primary"
-                                      size="sm"
-                                      className="flex-grow-1"
+                                    <button
+                                      className="flex-grow-1 btn btn-primary"
                                       onClick={() => handleAddToCart(product)}
                                       disabled={(bestVariant?.countInStock || 0) <= 0}
                                     >
                                       <i className="bi bi-cart3 me-2"></i>
                                       {(bestVariant?.countInStock || 0) <= 0 ? "Out of Stock" : "Add to Cart"}
-                                    </Button>
+                                    </button>
                                   </div>
                                 </Card.Body>
                               </Col>
