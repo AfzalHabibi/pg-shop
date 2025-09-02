@@ -33,6 +33,32 @@ const createUserFriendlyMessage = (eligibilityData: any): string => {
 };
 
 const returnRefundApi = {
+  // Check return eligibility
+  checkReturnEligibility: async (orderId: number): Promise<any> => {
+    try {
+      const response = await api.post('/returns/check-eligibility', { orderId });
+      return response.data;
+    } catch (error: any) {
+      console.error('Error checking return eligibility:', error);
+      throw error;
+    }
+  },
+
+  // Get return shipping options
+  getReturnShippingOptions: async (data: {
+    orderId: number;
+    items: any[];
+    customerAddress?: any;
+  }): Promise<any> => {
+    try {
+      const response = await api.post('/returns/shipping-options', data);
+      return response.data;
+    } catch (error: any) {
+      console.error('Error getting return shipping options:', error);
+      throw error;
+    }
+  },
+
   // Create a return request
   createReturn: async (data: CreateReturnRequest): Promise<ApiResponse<Return>> => {
     try {

@@ -20,7 +20,7 @@ const ReturnLayout = () => {
       </div>
       
       <div className="custom-container py-5">
-        <div className="mx-5">
+        <div>
           {/* Direct Return Workflow - No Tabs */}
           <ReturnTabs />
         </div>

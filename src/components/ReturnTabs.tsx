@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useMemo } from "react";
-import { Container, Row, Col } from "react-bootstrap";
+import { useState, useEffect, useMemo } from "react";
+import { Row, Col } from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
 import { BsCheckCircle } from "react-icons/bs";
 import { useSelector, useDispatch } from "react-redux";
@@ -14,6 +14,8 @@ import {
 import { Order, CreateReturnRequest } from "../types/returnRefund";
 import CustomLoader from "./ui/CustomLoader";
 import { useAuth } from "../context/AuthContext";
+import "../styles/check-out.css"; // Import for success popup styles
+import api from "../api/axiosInstance";
 
 // Return Steps Component
 const ReturnStepsIndicator = ({ activeStep }: { activeStep: number }) => {
@@ -120,7 +122,7 @@ const OrderSelection = ({
           </div>
         ) : (
           eligibleOrders.map((order) => (
-            <div key={order.id} className="returnCard mb-3">
+            <div key={order.id} className="returnCard">
               <div className="selectionReturn">
                 <div className="returnInput">
                   <input
@@ -134,7 +136,7 @@ const OrderSelection = ({
                 </div>
                 <div className="productReturn">
                   <div className="returnProducts">
-                    <div>
+                    {/* <div>
                       <img
                         src="https://flowbite.s3.amazonaws.com/blocks/e-commerce/imac-front.svg"
                         alt="Order"
@@ -144,7 +146,7 @@ const OrderSelection = ({
                           objectFit: "contain",
                         }}
                       />
-                    </div>
+                    </div> */}
                     <div>
                       <strong>Order #{order.orderNumber}</strong><br />
                       {order.items && order.items.length > 0 ? (
@@ -417,44 +419,180 @@ const ReturnReason = ({
 const DeliveryMethod = ({
   selectedOption,
   setSelectedOption,
+  selectedOrderId,
   onNext,
   onPrev
 }: {
   selectedOption: string | null;
   setSelectedOption: (option: string | null) => void;
+  selectedOrderId: string | null;
   onNext: () => void;
   onPrev: () => void;
 }) => {
-  const { submitting, returnError } = useSelector((state: RootState) => state.returnRefund);
+  const dispatch = useDispatch<AppDispatch>();
+  const { 
+    submitting, 
+    returnError, 
+    userOrders
+  } = useSelector((state: RootState) => state.returnRefund);
+  
+  // Local state for shipping options
+  const [shippingOptions, setShippingOptions] = useState<any[]>([]);
+  const [loadingShippingOptions, setLoadingShippingOptions] = useState(false);
+  const [shippingError, setShippingError] = useState<string | null>(null);
+  
   const isNextDisabled = !selectedOption;
 
-  const deliveryOptions = [
+  // Fetch shipping options using direct API call
+  const fetchShippingOptions = async (orderObject: any) => {
+    setLoadingShippingOptions(true);
+    setShippingError(null);
+    
+    console.log("Order object for shipping:", orderObject);
+    
+    try {
+      // Try to use the order's shipping address if available, otherwise use a valid default
+      let customerAddress = {
+        name: "Customer",
+        street1: "1092 Indian Summer Ct",
+        city: "San Jose",
+        state: "CA", 
+        zip: "95122",
+        country: "US"
+      };
+
+      // Check if order has shipping address
+      if (orderObject.shippingAddress) {
+        customerAddress = {
+          name: orderObject.shippingAddress.name || "Customer",
+          street1: orderObject.shippingAddress.street1 || customerAddress.street1,
+          city: orderObject.shippingAddress.city || customerAddress.city,
+          state: orderObject.shippingAddress.state || customerAddress.state,
+          zip: orderObject.shippingAddress.zip || customerAddress.zip,
+          country: orderObject.shippingAddress.country || customerAddress.country
+        };
+        console.log("Using order shipping address:", customerAddress);
+      } else {
+        console.log("Using default address for shipping calculation:", customerAddress);
+      }
+
+      const requestData = {
+        orderId: orderObject.id,
+        items: orderObject.items.map((item: any) => ({
+          variantId: item.variant?.id || item.id,
+          quantity: item.quantity
+        })),
+        customerAddress
+      };
+
+      console.log("Fetching shipping options for order:", orderObject.id, "with data:", requestData);
+      
+      const response = await api.post('return/shipping-options', requestData);
+      
+      if (response.data.success && response.data.data.options) {
+        setShippingOptions(response.data.data.options);
+        console.log("Shipping options received:", response.data.data.options);
+      } else {
+        throw new Error(response.data.message || 'No shipping options available');
+      }
+    } catch (error: any) {
+      console.error("Error fetching shipping options:", error);
+      const errorMessage = error.response?.data?.message || error.message || 'Failed to fetch shipping options';
+      setShippingError(errorMessage);
+      setShippingOptions([]);
+    } finally {
+      setLoadingShippingOptions(false);
+    }
+  };
+
+  // Fetch shipping options when component mounts or when selected order changes
+  useEffect(() => {
+    if (selectedOrderId && userOrders && userOrders.length > 0) {
+      const orderObject = userOrders.find(order => order.id.toString() === selectedOrderId.toString());
+      
+      if (orderObject && orderObject.items && orderObject.items.length > 0) {
+        fetchShippingOptions(orderObject);
+      }
+    }
+  }, [selectedOrderId, userOrders]);
+
+  // Format shipping options for display
+  const formatShippingOptions = (options: any[]) => {
+    if (!options || options.length === 0) return [];
+
+    return options.map(option => {
+      let title = option.description || `${option.carrier} ${option.service}`;
+      let desc = "";
+      let logos: string[] = [];
+
+      if (option.cost > 0) {
+        title = `${option.service} - $${option.cost.toFixed(2)}`;
+        desc = option.estimatedDays 
+          ? `Delivered in ${option.estimatedDays} business day${option.estimatedDays > 1 ? 's' : ''}`
+          : "Standard delivery time";
+      } else {
+        desc = option.service === "Drop-off at Store" 
+          ? "Drop anytime during business hours"
+          : "Free shipping option";
+      }
+
+      // Add carrier logos based on carrier name
+      switch (option.carrier?.toLowerCase()) {
+        case 'fedex':
+          logos = ["https://flowbite.s3.amazonaws.com/blocks/e-commerce/brand-logos/fedex.svg"];
+          break;
+        case 'ups':
+          logos = ["https://flowbite.s3.amazonaws.com/blocks/e-commerce/brand-logos/ups.svg"];
+          break;
+        case 'usps':
+          logos = ["https://upload.wikimedia.org/wikipedia/commons/d/d9/United_States_Postal_Service_Logo.svg"];
+          break;
+        case 'customer':
+        case 'drop_off':
+          logos = ["https://flowbite.s3.amazonaws.com/blocks/e-commerce/brand-logos/ups.svg"];
+          break;
+        default:
+          logos = ["https://flowbite.s3.amazonaws.com/blocks/e-commerce/brand-logos/fedex.svg"];
+      }
+
+      return {
+        title,
+        desc,
+        logos,
+        value: option.id || option.serviceCode,
+        cost: option.cost,
+        estimatedDays: option.estimatedDays,
+        carrier: option.carrier
+      };
+    });
+  };
+
+  const deliveryOptions = shippingOptions ? formatShippingOptions(shippingOptions) : [];
+  
+  // Fallback options if API fails or no options available
+  const fallbackOptions = [
     {
-      title: "Express courier - $19",
-      desc: "Send it by Tomorrow",
-      logos: [
-        "https://flowbite.s3.amazonaws.com/blocks/e-commerce/brand-logos/fedex.svg",
-        "https://flowbite.s3.amazonaws.com/blocks/e-commerce/brand-logos/ups.svg",
-      ],
-      value: "express",
-    },
-    {
-      title: "Standard courier - $9",
-      desc: "Send it in 3-5 days",
-      logos: [
-        "https://flowbite.s3.amazonaws.com/blocks/e-commerce/brand-logos/fedex.svg",
-      ],
-      value: "standard",
+      title: "Standard Return Shipping - $15",
+      desc: "Return your item within 5-7 business days",
+      logos: ["https://flowbite.s3.amazonaws.com/blocks/e-commerce/brand-logos/fedex.svg"],
+      value: "standard_fallback",
+      cost: 15,
+      estimatedDays: 5,
+      carrier: "standard"
     },
     {
       title: "Drop-off at Store",
       desc: "Drop anytime during business hours",
-      logos: [
-        "https://flowbite.s3.amazonaws.com/blocks/e-commerce/brand-logos/ups.svg",
-      ],
-      value: "dropoff",
-    },
+      logos: ["https://flowbite.s3.amazonaws.com/blocks/e-commerce/brand-logos/ups.svg"],
+      value: "dropoff_fallback",
+      cost: 0,
+      estimatedDays: 1,
+      carrier: "store"
+    }
   ];
+
+  const displayOptions = deliveryOptions.length > 0 ? deliveryOptions : 
+                        (shippingError ? fallbackOptions : []);
 
   return (
     <>
@@ -465,92 +603,132 @@ const DeliveryMethod = ({
         3. Select the method of delivery of the product:
       </h2>
       <div className="d-flex justify-content-center align-items-center">
-        <Container>
-          <Row className="returnProDelMethods">
-            {deliveryOptions.map((option, idx) => (
-              <Col
-                key={idx}
-                className="d-flex align-items-center justify-content-between text-white rounded px-3 py-3 mx-2 my-2"
-                onClick={() => setSelectedOption(option.value)}
-                style={{
-                  cursor: "pointer",
-                  backgroundColor: "var(--darkWhiteColor)",
-                  border: selectedOption === option.value ? "2px solid var(--greenColor)" : "2px solid transparent",
-                }}
-              >
-                <div className="d-flex">
-                  <input
-                    className="form-check-input"
-                    type="radio"
-                    name="delivery"
-                    checked={selectedOption === option.value}
-                    onChange={() => setSelectedOption(option.value)}
-                  />
-                  <div className="px-3 returnMethodcardText">
-                    <h6
-                      className="fs-6 m-0"
-                      style={{ color: "var(--black-color)" }}
-                    >
-                      {option.title}
-                    </h6>
-                    <p
-                      className="fs-6 m-0"
-                      style={{ color: "var(--black-color)" }}
-                    >
-                      {option.desc}
-                    </p>
-                  </div>
-                </div>
-                <div className="d-flex">
-                  {option.logos.map((logo, logoIdx) => (
-                    <img
-                      key={logoIdx}
-                      style={{
-                        width: logoIdx === 0 ? "50px" : "20px",
-                        marginLeft: logoIdx === 0 ? 0 : "20px",
-                      }}
-                      src={logo}
-                      alt="logo"
-                    />
-                  ))}
+        <div className="custom-container">
+          {loadingShippingOptions ? (
+            <Row className="text-center py-5">
+              <Col>
+                <CustomLoader />
+                <p style={{ color: "var(--black-color)", marginTop: "1rem" }}>
+                  Loading shipping options...
+                </p>
+              </Col>
+            </Row>
+          ) : shippingError ? (
+            <Row className="text-center py-5">
+              <Col>
+                <div
+                  className="alert alert-warning"
+                  style={{
+                    backgroundColor: "#fff3cd",
+                    borderColor: "#ffeaa7",
+                    color: "#856404",
+                    padding: "1rem",
+                    borderRadius: "0.25rem"
+                  }}
+                >
+                  <strong>Unable to load shipping options:</strong><br />
+                  {shippingError}<br />
+                  <small>Using default shipping options instead.</small>
                 </div>
               </Col>
-            ))}
-          </Row>
+            </Row>
+          ) : displayOptions.length === 0 ? (
+            <Row className="text-center py-5">
+              <Col>
+                <p style={{ color: "var(--black-color)" }}>
+                  No shipping options available. Please contact support.
+                </p>
+              </Col>
+            </Row>
+          ) : (
+            <>
+              <div className="delivery-options-container">
+                {displayOptions.map((option, idx) => (
+                  <div
+                    key={idx}
+                    className="d-flex align-items-center justify-content-between text-white rounded px-3 py-3"
+                    onClick={() => setSelectedOption(option.value)}
+                    style={{
+                      cursor: "pointer",
+                      backgroundColor: "var(--darkWhiteColor)",
+                      border: selectedOption === option.value ? "2px solid var(--greenColor)" : "2px solid transparent",
+                    }}
+                  >
+                    <div className="d-flex">
+                      <input
+                        className="form-check-input"
+                        type="radio"
+                        name="delivery"
+                        checked={selectedOption === option.value}
+                        onChange={() => setSelectedOption(option.value)}
+                      />
+                      <div className="px-3 returnMethodcardText">
+                        <h6
+                          className="fs-6 m-0"
+                          style={{ color: "var(--black-color)" }}
+                        >
+                          {option.title}
+                        </h6>
+                        <p
+                          className="fs-6 m-0"
+                          style={{ color: "var(--black-color)" }}
+                        >
+                          {option.desc}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="d-flex">
+                      {option.logos.map((logo, logoIdx) => (
+                        <img
+                          key={logoIdx}
+                          style={{
+                            width: logoIdx === 0 ? "50px" : "20px",
+                            marginLeft: logoIdx === 0 ? 0 : "20px",
+                          }}
+                          src={logo}
+                          alt="logo"
+                        />
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
 
-          <Row className="d-flex justify-content-center">
-            <Col className="px-2">
-              <p
-                style={{
-                  backgroundColor: "var(--darkWhiteColor)",
-                  color: "var(--black-color)",
-                }}
-                className="px-2 py-3 rounded"
-              >
-                If you choose to send the product through courier service,
-                make sure the package is properly secured and labeled.
-              </p>
-            </Col>
-          </Row>
+              <Row className="d-flex justify-content-center">
+                <Col className="px-2">
+                  <p
+                    style={{
+                      backgroundColor: "var(--darkWhiteColor)",
+                      color: "var(--black-color)",
+                    }}
+                    className="px-2 py-3 rounded"
+                  >
+                    If you choose to send the product through courier service,
+                    make sure the package is properly secured and labeled.
+                  </p>
+                </Col>
+              </Row>
+            </>
+          )}
 
           <Row className="d-flex justify-content-between mt-4">
-            <Col xs={12} md="auto">
+            <Col xs={6} md="auto">
               <button type="button" className="return-next-btn" onClick={onPrev}>
                 Previous
               </button>
             </Col>
-            <Col xs={12} md="auto">
+            <Col xs={6} md="auto">
               <button
                 type="button"
                 className="return-next-btn"
                 onClick={onNext}
-                disabled={!selectedOption || submitting}
+                disabled={!selectedOption || submitting || loadingShippingOptions}
                 style={{
-                  backgroundColor: (isNextDisabled || submitting) ? "var(--lightGreenColor)" : undefined,
-                  cursor: (isNextDisabled || submitting) ? "not-allowed" : "pointer",
+                  backgroundColor: (isNextDisabled || submitting || loadingShippingOptions) ? "var(--lightGreenColor)" : undefined,
+                  cursor: (isNextDisabled || submitting || loadingShippingOptions) ? "not-allowed" : "pointer",
                 }}
               >
-                {submitting ? "Processing..." : "Complete Return"}
+                {submitting ? "Processing..." : loadingShippingOptions ? "Loading..." : "Complete Return"}
               </button>
             </Col>
           </Row>
@@ -574,7 +752,7 @@ const DeliveryMethod = ({
               </Col>
             </Row>
           )}
-        </Container>
+        </div>
       </div>
     </>
   );
@@ -620,7 +798,7 @@ const RefundChoice = ({
         <p className="mb-0">Select how you'd like to receive your refund</p>
       </div>
       <div className="return-form-content">
-        <Container>
+        <div className="custom-container">
           <Row>
             <Col>
               {refundOptions.map((option, index) => (
@@ -685,7 +863,7 @@ const RefundChoice = ({
               </Col>
             </Row>
           )}
-        </Container>
+        </div>
       </div>
     </>
   );
@@ -701,7 +879,7 @@ const ReturnConfirmation = ({ onBackToStart }: { onBackToStart: () => void }) =>
 
   return (
     <div className="d-flex justify-content-center align-items-center">
-      <Container className="text-center py-5">
+      <div className="custom-container text-center py-5">
         <Row className="justify-content-center mb-4">
           <Col xs={12}>
             <BsCheckCircle
@@ -746,7 +924,7 @@ const ReturnConfirmation = ({ onBackToStart }: { onBackToStart: () => void }) =>
             </div>
           </Col>
         </Row>
-      </Container>
+      </div>
     </div>
   );
 };
@@ -786,7 +964,6 @@ const ReturnTabs = () => {
     (state: RootState) => state.returnRefund
   );
   const { userInformation } = useAuth();
-  console.log("User Information from Auth Context:", userInformation);
   const user = useMemo(() => {
     return userInformation() as any;
   }, [userInformation]);
@@ -835,10 +1012,10 @@ const ReturnTabs = () => {
       orderToReturn = userOrders.find(o => o.id.toString() === selectedOrder.toString());
     }
 
-    if (!orderToReturn || !mockUser?.id || !condition || mainReasons.length === 0 || !deliveryOption || !refundChoice) {
+    if (!orderToReturn || !user?.id || !condition || mainReasons.length === 0 || !deliveryOption || !refundChoice) {
       console.error("Missing required data for return request:", {
         orderToReturn: !!orderToReturn,
-        userId: !!mockUser?.id,
+        userId: !!user?.id,
         condition: !!condition,
         mainReasons: mainReasons.length,
         deliveryOption: !!deliveryOption,
@@ -885,7 +1062,6 @@ const ReturnTabs = () => {
         };
       })
     };
-
 
     try {
       const result = await dispatch(createReturn(returnData)).unwrap();
@@ -995,6 +1171,7 @@ const ReturnTabs = () => {
           <DeliveryMethod
             selectedOption={deliveryOption}
             setSelectedOption={setDeliveryOption}
+            selectedOrderId={selectedOrder}
             onNext={nextStep}
             onPrev={prevStep}
           />

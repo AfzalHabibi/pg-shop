@@ -26,12 +26,18 @@ interface ReturnRefundState {
   userOrders: Order[];
   selectedOrder: Order | null;
   
+  // Return eligibility and shipping
+  returnEligibility: any | null;
+  shippingOptions: any[] | null;
+  
   // Loading states
   loading: boolean;
   returnsLoading: boolean;
   refundsLoading: boolean;
   ordersLoading: boolean;
   submitting: boolean;
+  checkingEligibility: boolean;
+  loadingShippingOptions: boolean;
   
   // Error states
   error: string | null;
@@ -39,6 +45,8 @@ interface ReturnRefundState {
   refundError: string | null;
   orderError: string | null;
   squareRefundError: string | null;
+  eligibilityError: string | null;
+  shippingError: string | null;
   
   // Pagination & Filters
   returnFilters: ReturnFilters;
@@ -63,16 +71,22 @@ const initialState: ReturnRefundState = {
   currentRefund: null,
   userOrders: [],
   selectedOrder: null,
+  returnEligibility: null,
+  shippingOptions: null,
   loading: false,
   returnsLoading: false,
   refundsLoading: false,
   ordersLoading: false,
   submitting: false,
+  checkingEligibility: false,
+  loadingShippingOptions: false,
   error: null,
   returnError: null,
   refundError: null,
   orderError: null,
   squareRefundError: null,
+  eligibilityError: null,
+  shippingError: null,
   returnFilters: {
     page: 1,
     limit: 10,
@@ -98,20 +112,39 @@ const initialState: ReturnRefundState = {
 };
 
 // Async Thunks for Returns
+export const checkReturnEligibility = createAsyncThunk(
+  'returnRefund/checkReturnEligibility',
+  async (orderId: number, { rejectWithValue }) => {
+    try {
+      const response = await api.post('returns/check-eligibility', { orderId });
+      return response.data.data;
+    } catch (error: any) {
+      return rejectWithValue(error.response?.data?.message || 'Failed to check return eligibility');
+    }
+  }
+);
+
+export const getReturnShippingOptions = createAsyncThunk(
+  'returnRefund/getReturnShippingOptions',
+  async (data: { orderId: number; items: any[]; customerAddress?: any }, { rejectWithValue }) => {
+    try {
+      const response = await api.post('/api/returns/shipping-options', data);
+      return response.data.data;
+    } catch (error: any) {
+      return rejectWithValue(error.response?.data?.message || 'Failed to get shipping options');
+    }
+  }
+);
+
 export const createReturn = createAsyncThunk(
   'returnRefund/createReturn',
   async (data: CreateReturnRequest, { rejectWithValue }) => {
     try {
       const response = await returnApi.createReturn(data);
-      if (response.success) {
-        toast.success('Return request created successfully');
-        return response.data;
-      } else {
-        toast.error(response.message || 'Failed to create return request');
-        return rejectWithValue(response.message);
-      }
+      toast.success('Return request created successfully!');
+      return response.data;
     } catch (error: any) {
-      const message = error.response?.data?.message || error.message || 'Failed to create return request';
+      const message = error.response?.data?.message || 'Failed to create return request';
       toast.error(message);
       return rejectWithValue(message);
     }
@@ -505,6 +538,36 @@ const returnRefundSlice = createSlice({
       .addCase(fetchOrderById.rejected, (state, action) => {
         state.loading = false;
         state.orderError = action.payload as string;
+      });
+
+    // Check Return Eligibility
+    builder
+      .addCase(checkReturnEligibility.pending, (state) => {
+        state.checkingEligibility = true;
+        state.eligibilityError = null;
+      })
+      .addCase(checkReturnEligibility.fulfilled, (state, action) => {
+        state.checkingEligibility = false;
+        state.returnEligibility = action.payload;
+      })
+      .addCase(checkReturnEligibility.rejected, (state, action) => {
+        state.checkingEligibility = false;
+        state.eligibilityError = action.payload as string;
+      });
+
+    // Get Return Shipping Options
+    builder
+      .addCase(getReturnShippingOptions.pending, (state) => {
+        state.loadingShippingOptions = true;
+        state.shippingError = null;
+      })
+      .addCase(getReturnShippingOptions.fulfilled, (state, action) => {
+        state.loadingShippingOptions = false;
+        state.shippingOptions = action.payload.options;
+      })
+      .addCase(getReturnShippingOptions.rejected, (state, action) => {
+        state.loadingShippingOptions = false;
+        state.shippingError = action.payload as string;
       });
   }
 });

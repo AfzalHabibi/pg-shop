@@ -2830,12 +2830,26 @@ textarea.custom-form-control {
   font-size: 18px;
   margin-right: 2px;
 }
+.delivery-options-container{
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  margin-bottom: 1rem;
+}
 @media (max-width: 768px) {
   .tea-collection-section .section-heading {
     font-size: 30px;
   }
   .tea-collection-section .section-subtext {
     font-size: 16px;
+  }
+  .delivery-options-container{
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 576px) {
+  .delivery-options-container{
+    grid-template-columns: 1fr;
   }
 }
 /* tea-collection-section */
