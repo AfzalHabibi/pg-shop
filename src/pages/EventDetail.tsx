@@ -139,7 +139,7 @@ const EventDetail: React.FC = () => {
         </div>
       </section>
 
-      <div className="custom-container py-4">
+      <div className="custom-container pb-4 pt-2">
 
         {/* Main Event Card */}
         <div 
