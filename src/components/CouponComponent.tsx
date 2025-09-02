@@ -149,10 +149,10 @@ const CouponComponent: React.FC<CouponComponentProps> = ({
       ) : (
         showInput && (
           <div className="coupon-input">
-            <div className="input-group mb-3">
+            <div className="mb-3 d-flex gap-3">
               <input
                 type="text"
-                className="form-control"
+                className="custom-form-control"
                 placeholder="Enter coupon code"
                 value={inputCode}
                 onChange={handleInputChange}
@@ -163,6 +163,7 @@ const CouponComponent: React.FC<CouponComponentProps> = ({
               <button
                 className="btn btn-outline-primary"
                 type="button"
+                style={{minWidth: "150px"}}
                 onClick={handleValidateCoupon}
                 disabled={isLoading || !inputCode.trim()}
               >

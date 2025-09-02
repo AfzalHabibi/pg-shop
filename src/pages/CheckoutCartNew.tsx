@@ -233,7 +233,10 @@ const CheckoutCart: React.FC = () => {
       dispatch(fetchShippingRates({ 
         shippingData: checkout.shippingData, 
         cartItems 
-      }))
+      })).unwrap().catch((error) => {
+        // Error is already formatted by Redux slice, just set it
+        dispatch(setError(error || "Failed to load shipping options"))
+      })
     }
   }, [checkout.currentStep, checkout.deliveryOptions.length, checkout.shippingData, checkout.isLoadingRates, cartItems, dispatch])
 
@@ -271,14 +274,15 @@ const CheckoutCart: React.FC = () => {
         toast.error(error.response?.data.msg || "Failed to update profile")
       }
 
-      // Fetch shipping rates
+      // Fetch shipping rates - Redux slice now handles error formatting
       await dispatch(fetchShippingRates({ shippingData: data, cartItems })).unwrap()
       
       // Advance to delivery step
       dispatch(setCurrentStep("delivery"))
       
     } catch (error: any) {
-      dispatch(setError(error.message || "Failed to process shipping information"))
+      // The error message is now properly formatted by the Redux slice
+      dispatch(setError(error.message || error || "Failed to process shipping information"))
     }
   }
 
@@ -492,7 +496,7 @@ const CheckoutCart: React.FC = () => {
       case "cart":
         return (
           <div className="col-lg-8">
-            <Cart />
+            <Cart isVisible={false} />
           </div>
         )
 
@@ -690,14 +694,35 @@ const CheckoutCart: React.FC = () => {
                 })()}
                 {deliveryOptions.length === 0 && !checkout.isLoadingRates && (
                   <Col xs={12} className="text-center py-4">
-                    <div className="alert alert-warning">
-                      <h6>No shipping options available</h6>
-                      <p>Unable to find shipping rates for your address. Please try a different address or contact support.</p>
+                    <div className={`alert ${checkout.error ? 'alert-danger' : 'alert-warning'}`}>
+                      <h6>
+                        {checkout.error ? 'Shipping Error' : 'No shipping options available'}
+                      </h6>
+                      <p className="mb-3">
+                        {checkout.error ? 
+                          checkout.error : 
+                          'Unable to find shipping rates for your address. Please try a different address or contact support.'
+                        }
+                      </p>
+                      <div className="d-flex gap-2 justify-content-center">
+                        <button 
+                          className="btn btn-outline-primary btn-sm"
+                          onClick={() => dispatch(setCurrentStep("shipping"))}
+                        >
+                          Update Address
+                        </button>
+                        <button 
+                          className="btn btn-primary btn-sm"
+                          onClick={() => window.open('mailto:support@parisiangypsy.com', '_blank')}
+                        >
+                          Contact Support
+                        </button>
+                      </div>
                     </div>
                   </Col>
                 )}
                 {deliveryOptions.map((option) => (
-                  <Col key={option.value} xs={12} className="mb-3">
+                  <Col key={option.value} xs={4} className="mb-3">
                     <div 
                       className={`delivery-option-card p-3 border rounded cursor-pointer ${checkout.selectedDeliveryOption === option.value ? 'border-primary selected' : ''}`}
                       onClick={() => handleDeliveryOptionSelect(option.value)}
@@ -829,14 +854,14 @@ const CheckoutCart: React.FC = () => {
                         </div>
                         <div className="col-md-6">
                           <label htmlFor="paymentImage" className="form-label">
-                            Upload Payment Image
+                          Upload Payment Image
                           </label>
                           <input
-                            type="file"
-                            className="custom-form-control"
-                            id="paymentImage"
-                            name="paymentImage"
-                            accept="image/*"
+                          type="file"
+                          className="custom-form-control"
+                          id="paymentImage"
+                          name="paymentImage"
+                          accept="image/*"
                           />
                         </div>
                       </div>

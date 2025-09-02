@@ -154,7 +154,7 @@ const OrderTracking: React.FC = () => {
           {error}
         </Alert>
         <div className="text-center mt-3">
-          <button className="btn btn-primary" onClick={() => navigate("/")}>
+          <button className="btn-outline-primary btn" onClick={() => navigate("/")}>
             Return to Home
           </button>
         </div>
@@ -169,7 +169,7 @@ const OrderTracking: React.FC = () => {
           Order not found. Please check your order number and try again.
         </Alert>
         <div className="text-center mt-3">
-          <button className="btn btn-primary" onClick={() => navigate("/")}>
+          <button className="btn-outline-primary btn" onClick={() => navigate("/")}>
             Return to Home
           </button>
         </div>
@@ -369,7 +369,7 @@ const OrderTracking: React.FC = () => {
       <Row className="mt-4">
         <Col className="text-center">
           <button 
-            className="btn btn-primary me-3" 
+            className="btn-outline-primary btn me-3" 
             onClick={() => navigate("/")}
           >
             Continue Shopping

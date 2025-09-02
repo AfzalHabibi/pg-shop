@@ -508,7 +508,7 @@ body.modal-open {
 
 .dark-theme .nav-tabs .nav-link.active,
 .dark-theme .nav-tabs .tab-link.active {
-    background: var(--color-primary);
-    border-color: var(--color-primary);
+    background: var(--color-accent);
+    border-color: var(--color-accent);
     color: white;
 }

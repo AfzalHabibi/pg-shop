@@ -24,7 +24,7 @@
   left: 0;
   right: 0;
   height: 4px;
-  background: linear-gradient(90deg, var(--color-primary), var(--color-primary-light), var(--color-success));
+  background: var(--color-primary);
 }
 
 /* Header section */
@@ -237,7 +237,7 @@
 }
 
 .step-connector.completed {
-  background: linear-gradient(90deg, var(--color-success), var(--color-success-dark));
+   background: var(--color-success);
 }
 
 /* Order summary container */
@@ -382,7 +382,7 @@
 }
 
 .dark-theme .checkout-nav::before {
-  background: linear-gradient(90deg, var(--color-accent), var(--color-accent-light), var(--color-success));
+  background: var(--color-accent);
 }
 
 .dark-theme .step-inactive .step-circle {
@@ -408,7 +408,7 @@
 }
 
 .dark-theme .step-connector.completed {
-  background: linear-gradient(90deg, var(--color-success), var(--color-success-dark));
+  background: var(--color-success);
 }
 
 .dark-theme .ordersummery-container {

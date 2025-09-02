@@ -1,6 +1,7 @@
 "use client"
 import type React from "react"
 import "../styles/CheckoutNav.css"
+import { Link } from "react-router-dom"
 
 interface CheckoutSuccessPopupProps {
   isVisible: boolean
@@ -112,7 +113,7 @@ const CheckoutSuccessPopup: React.FC<CheckoutSuccessPopupProps> = ({
                 </div>
                 <div className="step-content">
                   <p>
-                    {emailSent 
+                    {emailSent
                       ? "A detailed confirmation email with order information, product images, and shipping details has been sent to your email address."
                       : "A confirmation email with all order details will be sent to your email address shortly."
                     }
@@ -188,9 +189,15 @@ const CheckoutSuccessPopup: React.FC<CheckoutSuccessPopupProps> = ({
             </div>
           </div>
         </div>
-        <button className="continue-shopping-btn mx-auto" onClick={onClose}>
-          Continue Shopping
-        </button>
+        <div className="d-flex align-items-center gap-3 justify-content-center">
+          <button className="continue-shopping-btn" onClick={onClose}>
+            Continue Shopping
+          </button>
+          <Link to="/profile?section=orders" className="btn-outline-primary btn" style={{padding: '10px 20px'}} onClick={onClose}>
+            Go to My Orders
+          </Link>
+        </div>
+
       </div>
     </div>
   )

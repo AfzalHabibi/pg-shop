@@ -974,7 +974,7 @@ useEffect(() => {
                                 <Button
                                   variant="primary"
                                   size="lg"
-                                  className="buy-now-btn btn btn-primary btn-lg"
+                                  className="buy-now-btn btn-outline-primary btn btn-lg"
                                   onClick={() => setShowReviewModal(true)}
                                 >
                                   <i className="bi bi-pencil-square me-2"></i>

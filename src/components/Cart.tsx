@@ -12,6 +12,7 @@ import "sweetalert2/dist/sweetalert2.min.css"; // Import SweetAlert2 styles
 
 interface CartProps {
   showGoToShopping?: boolean;
+  isVisible?: boolean;
   onGoToShopping?: () => void;
   onCheckItem?: (id: number, checked: boolean) => void;
   selectedItems?: number[];
@@ -19,6 +20,7 @@ interface CartProps {
 
 const Cart: React.FC<CartProps> = ({
   showGoToShopping = true,
+  isVisible = true,
   onGoToShopping,
   onCheckItem,
   selectedItems = [],
@@ -168,7 +170,7 @@ const Cart: React.FC<CartProps> = ({
                   </td>
                 </tr>
               ))}
-              {cartItems.length > 0 && showGoToShopping && (
+              {cartItems.length > 0 && showGoToShopping && isVisible && (
                 <tr className="border-0">
                   <td className="pt-5 border-0 align-middle">
                     <button

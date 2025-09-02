@@ -360,7 +360,7 @@ body.modal-open {
   border: none;
   border-radius: 0;
   color: var(--black-color);
-  padding: 1rem 1rem;
+  padding: 10px 1rem;
 }
 
 .btn:focus {
@@ -1017,6 +1017,7 @@ body.modal-open {
 .dark-theme .add-to-cart-btn:hover {
   background-color: var(--color-accent);
   border-color: var(--color-accent);
+  color: white;
 }
 
 .dark-theme .quantity-controls .btn:hover {

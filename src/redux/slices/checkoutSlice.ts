@@ -152,7 +152,35 @@ export const fetchShippingRates = createAsyncThunk(
       const response = await api.post("/shipping/rates/checkout", payload)
       return response.data.data
     } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || "Failed to fetch shipping rates")
+      // Enhanced error handling to preserve detailed Shippo error messages
+      let errorMessage = "Failed to fetch shipping rates"
+      
+      if (error.response?.data?.message) {
+        errorMessage = error.response.data.message
+        
+        // If it's a Shippo error, enhance the message for better UX
+        if (errorMessage.includes("Shipping Error:") || errorMessage.includes("Shippo Error:")) {
+          const shippoError = errorMessage.replace("Shipping Error: ", "").replace("Shippo Error: ", "")
+          
+          // Check for specific common errors and provide user-friendly messages
+          if (shippoError.includes("Weight is out of allowable range") || 
+              shippoError.includes("exceeds the maximum allowed")) {
+            errorMessage = "The total weight of your order exceeds shipping limits. Please contact support for assistance with large orders."
+          } else if (shippoError.includes("doesn't support one or more shipment options")) {
+            errorMessage = "Some shipping carriers don't support delivery to your location. We're working to find available shipping options."
+          } else if (shippoError.includes("doesn't support shipments to inside of the US")) {
+            errorMessage = "The selected shipping service doesn't support delivery to your location. Please try a different address or contact support."
+          } else {
+            // For other Shippo errors, show a more user-friendly version
+            const firstError = shippoError.split(';')[0].trim()
+            errorMessage = `Shipping service unavailable: ${firstError}. Please try a different address or contact support.`
+          }
+        }
+      } else if (error.message) {
+        errorMessage = error.message
+      }
+      
+      return rejectWithValue(errorMessage)
     }
   }
 )
