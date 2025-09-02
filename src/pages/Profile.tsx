@@ -1410,7 +1410,7 @@ const Profile: React.FC = () => {
                                     <td className="align-middle">
                                       <div className="d-flex gap-2">
                                         <button
-                                          className="btn-primary"
+                                          className="btn-outline-primary btn"
                                           onClick={() => handleAddToCartFromWishlist(item)}
                                         >
                                           <i className="bi bi-cart-plus me-1"></i>
@@ -1418,13 +1418,13 @@ const Profile: React.FC = () => {
                                         </button>
                                         <Link
                                           to={`/shop-detail/${item.variant?.product?.id || item.variantId}`}
-                                          className="btn btn-outline-secondary btn-sm"
+                                          className="btn btn-outline-secondary "
                                           title="View Details"
                                         >
                                           <i className="bi bi-eye"></i>
                                         </Link>
                                         <button
-                                          className="btn btn-outline-danger btn-sm"
+                                          className="btn btn-outline-danger"
                                           onClick={() => handleRemoveFromWishlist(item)}
                                           title="Remove from Wishlist"
                                         >

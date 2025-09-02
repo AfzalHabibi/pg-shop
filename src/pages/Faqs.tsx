@@ -115,7 +115,7 @@ const Faqs: React.FC = () => {
                 </ul>
                 <div className="d-flex gap-3">
                   <a href="/return" className="btn btn-outline-dark btn-sm">View Return Policy</a>
-                  <a href="/refund" className="btn btn-outline-secondary btn-sm">View Refund Policy</a>
+                  <a href="/refund" className="btn btn-outline-secondary ">View Refund Policy</a>
                 </div>
               </div>
             </div>

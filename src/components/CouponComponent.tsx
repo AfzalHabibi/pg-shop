@@ -139,7 +139,7 @@ const CouponComponent: React.FC<CouponComponentProps> = ({
             </div>
             <button
               type="button"
-              className="btn btn-outline-danger btn-sm"
+              className="btn btn-outline-danger"
               onClick={handleRemoveCoupon}
             >
               Remove

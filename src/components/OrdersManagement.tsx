@@ -250,7 +250,7 @@ const OrdersManagement: React.FC<OrdersManagementProps> = ({
                           </select>
                         )}
                         <button
-                          className="btn btn-outline-danger btn-sm"
+                          className="btn btn-outline-danger"
                           onClick={() => handleDeleteOrder(order.id)}
                         >
                           Delete

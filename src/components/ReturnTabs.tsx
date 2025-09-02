@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { Container, Row, Col } from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
 import { BsCheckCircle } from "react-icons/bs";
@@ -13,12 +13,13 @@ import {
 } from "../redux/slices/returnRefundSlice";
 import { Order, CreateReturnRequest } from "../types/returnRefund";
 import CustomLoader from "./ui/CustomLoader";
+import { useAuth } from "../context/AuthContext";
 
 // Return Steps Component
 const ReturnStepsIndicator = ({ activeStep }: { activeStep: number }) => {
   const steps = [
     "My products",
-    "Return reason", 
+    "Return reason",
     "Delivery option",
     "Refund choice",
     "Confirmation"
@@ -36,9 +37,8 @@ const ReturnStepsIndicator = ({ activeStep }: { activeStep: number }) => {
             style={{
               width: 40,
               height: 40,
-              backgroundColor: `var(${
-                i <= activeStep ? "--greenColor" : "--lightGreenColor"
-              })`,
+              backgroundColor: `var(${i <= activeStep ? "--greenColor" : "--lightGreenColor"
+                })`,
             }}
           >
             {i + 1}
@@ -60,10 +60,10 @@ const ReturnStepsIndicator = ({ activeStep }: { activeStep: number }) => {
 };
 
 // Order Selection Step
-const OrderSelection = ({ 
-  selectedOrder, 
-  setSelectedOrder, 
-  onNext 
+const OrderSelection = ({
+  selectedOrder,
+  setSelectedOrder,
+  onNext
 }: {
   selectedOrder: string | null;
   setSelectedOrder: (order: string | null) => void;
@@ -97,7 +97,7 @@ const OrderSelection = ({
   // Safety check: ensure userOrders is an array
   const ordersArray = Array.isArray(userOrders) ? userOrders : [];
 
-  const eligibleOrders = ordersArray.filter(order => 
+  const eligibleOrders = ordersArray.filter(order =>
     order.status === 'DELIVERED' || order.status === 'COMPLETED'
   );
 
@@ -195,13 +195,13 @@ const OrderSelection = ({
 };
 
 // Return Reason Step
-const ReturnReason = ({ 
-  condition, 
-  setCondition, 
-  mainReasons, 
+const ReturnReason = ({
+  condition,
+  setCondition,
+  mainReasons,
   setMainReasons,
   onNext,
-  onPrev 
+  onPrev
 }: {
   condition: string;
   setCondition: (condition: string) => void;
@@ -214,7 +214,7 @@ const ReturnReason = ({
   const [showOtherReasonInput, setShowOtherReasonInput] = useState(false);
   const [otherCondition, setOtherCondition] = useState("");
   const [otherReason, setOtherReason] = useState("");
-  
+
   const { selectedOrder } = useSelector((state: RootState) => state.returnRefund);
 
   const handleMainReasonChange = (reason: string) => {
@@ -414,11 +414,11 @@ const ReturnReason = ({
 };
 
 // Delivery Method Step
-const DeliveryMethod = ({ 
-  selectedOption, 
-  setSelectedOption, 
-  onNext, 
-  onPrev 
+const DeliveryMethod = ({
+  selectedOption,
+  setSelectedOption,
+  onNext,
+  onPrev
 }: {
   selectedOption: string | null;
   setSelectedOption: (option: string | null) => void;
@@ -527,7 +527,7 @@ const DeliveryMethod = ({
                 }}
                 className="px-2 py-3 rounded"
               >
-                If you choose to send the product through courier service, 
+                If you choose to send the product through courier service,
                 make sure the package is properly secured and labeled.
               </p>
             </Col>
@@ -557,9 +557,9 @@ const DeliveryMethod = ({
           {returnError && (
             <Row className="mt-3">
               <Col>
-                <div 
+                <div
                   className="alert alert-danger"
-                  style={{ 
+                  style={{
                     backgroundColor: "#f8d7da",
                     borderColor: "#f5c6cb",
                     color: "#721c24",
@@ -581,11 +581,11 @@ const DeliveryMethod = ({
 };
 
 // Refund Choice Step
-const RefundChoice = ({ 
-  selectedOption, 
-  setSelectedOption, 
-  onNext, 
-  onPrev 
+const RefundChoice = ({
+  selectedOption,
+  setSelectedOption,
+  onNext,
+  onPrev
 }: {
   selectedOption: string | null;
   setSelectedOption: (option: string | null) => void;
@@ -668,9 +668,9 @@ const RefundChoice = ({
           {returnError && (
             <Row className="mt-3">
               <Col>
-                <div 
+                <div
                   className="alert alert-danger"
-                  style={{ 
+                  style={{
                     backgroundColor: "#f8d7da",
                     borderColor: "#f5c6cb",
                     color: "#721c24",
@@ -761,7 +761,7 @@ const ReturnTabs = () => {
   const [deliveryOption, setDeliveryOption] = useState<string | null>(null);
   const [refundChoice, setRefundChoice] = useState<string | null>(null);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
-  
+
   // Wrapper to log what's being set as selectedOrder
   const safeSetSelectedOrder = (order: string | null) => {
     if (typeof order === 'object' && order !== null) {
@@ -778,26 +778,26 @@ const ReturnTabs = () => {
   const handleCloseSuccessModal = () => {
     setShowSuccessModal(false);
   };
-  
+
   const { selectedOrder: selectedOrderFromState, submitting, returnError, squareRefundError } = useSelector(
     (state: RootState) => state.returnRefund
   );
   const { userOrders, ordersLoading, orderError } = useSelector(
     (state: RootState) => state.returnRefund
   );
-  const { isAuthenticated } = useSelector((state: RootState) => state.auth);
-
+  const { userInformation } = useAuth();
+  console.log("User Information from Auth Context:", userInformation);
+  const user = useMemo(() => {
+    return userInformation() as any;
+  }, [userInformation]);
   // Safety check: ensure userOrders is an array
   const ordersArray = Array.isArray(userOrders) ? userOrders : [];
-  
 
-  // Mock user data - replace with actual user data from your auth system
-  const mockUser = { id: 1 };
 
   // Fetch orders when component mounts
   useEffect(() => {
-    if (mockUser?.id) {
-      dispatch(fetchUserOrders(mockUser.id));
+    if (user) {
+      dispatch(fetchUserOrders(user.id));
     }
   }, [dispatch]);
 
@@ -825,7 +825,7 @@ const ReturnTabs = () => {
   };
 
   const handleSubmitReturn = async () => {
- 
+
 
     let orderToReturn;
     if (selectedOrderFromState) {
@@ -834,7 +834,7 @@ const ReturnTabs = () => {
       // selectedOrder should be a string (order ID), find the order in userOrders
       orderToReturn = userOrders.find(o => o.id.toString() === selectedOrder.toString());
     }
-    
+
     if (!orderToReturn || !mockUser?.id || !condition || mainReasons.length === 0 || !deliveryOption || !refundChoice) {
       console.error("Missing required data for return request:", {
         orderToReturn: !!orderToReturn,
@@ -889,36 +889,36 @@ const ReturnTabs = () => {
 
     try {
       const result = await dispatch(createReturn(returnData)).unwrap();
-      
+
       // Show success message for return creation
       if (refundChoice !== 'original_payment') {
         toast.success("Return request created successfully!");
       }
-      
+
       // Check if user selected original payment refund and process Square refund
       if (refundChoice === 'original_payment' && result) {
         try {
-          
+
           // Import Square refund API
           const { returnApi } = await import("../api/returnRefundApi");
-          
+
           // Check if eligible for Square refund
           const eligibilityResult = await returnApi.checkSquareRefundEligibility(result.id);
-          
+
           if (eligibilityResult.success && eligibilityResult.data.eligible) {
             // Use the available amount instead of order total to avoid exceeding limit
             const availableAmount = eligibilityResult.data.amount || eligibilityResult.data.details?.availableForRefund;
             const requestedAmount = orderToReturn.totalAmount || 0;
-            
-           
-            
+
+
+
             // Process Square refund with the available amount (don't pass specific amount)
             const squareRefundResult = await returnApi.processSquareRefund(
               result.id,
               undefined, // Let the backend use the available amount
               `Return request #${result.id}: ${mainReasons.join(", ")}`
             );
-            
+
             if (squareRefundResult.success) {
               toast.success("Return created and refund processed successfully!");
               // Success modal will show with refund confirmation
@@ -936,10 +936,10 @@ const ReturnTabs = () => {
           }
         } catch (refundError: any) {
           console.error("Error processing Square refund:", refundError);
-          
+
           // Extract meaningful error message
           let errorMessage = 'Square refund processing failed';
-          
+
           if (refundError.squareError) {
             errorMessage = refundError.message;
             if (refundError.isAmountError && refundError.availableAmount) {
@@ -950,10 +950,10 @@ const ReturnTabs = () => {
           } else if (refundError.message) {
             errorMessage = refundError.message;
           }
-          
+
           // Set the error in Redux state so it can be displayed in UI
           dispatch(setSquareRefundError(errorMessage));
-          
+
           // Show toast notification instead of alert for better UX
           toast.warning(`Return request created successfully!\n\nHowever, automatic refund failed: ${errorMessage}\n\nYour return request has been submitted and will be processed by our team.`, {
             autoClose: 8000, // Show longer for important message
@@ -961,7 +961,7 @@ const ReturnTabs = () => {
           });
         }
       }
-      
+
       setShowSuccessModal(true); // Show success modal regardless of refund processing
     } catch (error) {
       console.error("Failed to create return request:", error);
@@ -1020,7 +1020,7 @@ const ReturnTabs = () => {
       <h2 className="heading-return mb-4 text-start fw-bold mx-5">
         Product Return Form
       </h2>
-      <div className="mx-5">
+      <div>
         <ReturnStepsIndicator activeStep={activeStep} />
         {returnError && (
           <div className="alert alert-danger mb-4">
@@ -1030,12 +1030,12 @@ const ReturnTabs = () => {
         {squareRefundError && (
           <div className="alert alert-warning mb-4">
             <div className="d-flex justify-content-between align-items-start">
-              <div  style={{color: '#000'}}>
+              <div style={{ color: '#000' }}>
                 <strong>Refund Processing Note:</strong> {squareRefundError}
               </div>
-              <button 
-                type="button" 
-                className="btn-close" 
+              <button
+                type="button"
+                className="btn-close"
                 aria-label="Close"
                 onClick={() => dispatch(setSquareRefundError(null))}
               ></button>
@@ -1054,9 +1054,9 @@ const ReturnTabs = () => {
             <div className="success-icon-container">
               <div className="success-icon">
                 <svg width="60" height="60" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <circle cx="30" cy="30" r="30" fill="var(--color-accent)" fillOpacity="0.1"/>
-                  <circle cx="30" cy="30" r="20" fill="var(--color-accent)"/>
-                  <path d="M22 30l6 6 10-12" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                  <circle cx="30" cy="30" r="30" fill="var(--color-accent)" fillOpacity="0.1" />
+                  <circle cx="30" cy="30" r="20" fill="var(--color-accent)" />
+                  <path d="M22 30l6 6 10-12" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </div>
             </div>
@@ -1069,9 +1069,9 @@ const ReturnTabs = () => {
               <div className="text-center">
                 <div className="mb-4">
                   <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <circle cx="24" cy="24" r="24" fill="var(--color-accent)" fillOpacity="0.1"/>
-                    <path d="M12 22h24v18H12V22z" stroke="var(--color-accent)" strokeWidth="2" strokeLinejoin="round"/>
-                    <path d="M16 22V16a8 8 0 1 1 16 0v6" stroke="var(--color-accent)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                    <circle cx="24" cy="24" r="24" fill="var(--color-accent)" fillOpacity="0.1" />
+                    <path d="M12 22h24v18H12V22z" stroke="var(--color-accent)" strokeWidth="2" strokeLinejoin="round" />
+                    <path d="M16 22V16a8 8 0 1 1 16 0v6" stroke="var(--color-accent)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </div>
                 <h3 className="section-title">What happens next?</h3>
@@ -1118,12 +1118,12 @@ const ReturnTabs = () => {
             </div>
 
             {/* Close Button */}
-            <button 
-              type="button" 
+            <button
+              type="button"
               className="btn-close position-absolute top-0 end-0 m-3"
               onClick={handleCloseSuccessModal}
               aria-label="Close"
-              style={{ 
+              style={{
                 background: 'none',
                 border: 'none',
                 fontSize: '1.5rem',
