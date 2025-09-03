@@ -59,12 +59,12 @@ const CheckoutFlowManager: React.FC<CheckoutFlowManagerProps> = ({ children }) =
       case "delivery":
         return cartItems.length > 0 && checkout.shippingData !== null;
       
-      case "coupon":
-        return (
-          cartItems.length > 0 && 
-          checkout.shippingData !== null && 
-          checkout.selectedDeliveryOption !== null
-        );
+      // case "coupon":
+      //   return (
+      //     cartItems.length > 0 && 
+      //     checkout.shippingData !== null && 
+      //     checkout.selectedDeliveryOption !== null
+      //   );
       
       case "payment":
         return (
