@@ -394,9 +394,9 @@
 
   .event-detail-date-badge,
   .event-detail-status-badge {
-    position: static;
+    /* position: static; */
     margin-bottom: 1rem;
-    display: inline-block;
+    /* display: inline-block; */
   }
 }
 

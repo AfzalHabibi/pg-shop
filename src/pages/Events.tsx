@@ -8,6 +8,7 @@ import { fetchEvents } from "../redux/slices/eventSlice";
 import { RootState } from "../redux/store";
 import { useScrollAnimation } from "../hooks/useScrollAnimation";
 import "../styles/modern-events.css";
+import "../styles/modern-shop.css";
 
 const Events: React.FC = () => {
   const dispatch = useDispatch();
@@ -108,7 +109,7 @@ const Events: React.FC = () => {
               <p className="mb-2">Discover amazing events happening around you</p>
             </div>
             <Col md={10}>
-              <div className="search-wrapper">
+              <div className="search-wrapper position-relative mb-3 mb-md-0">
                 <input
                   type="text"
                   placeholder="Search events by name, venue, or organizer..."
@@ -133,7 +134,7 @@ const Events: React.FC = () => {
             </Col>
             <Col md={2} className="text-end">
               <button
-                className="btn-outline-primary btn w-100 py-2"
+                className="btn-outline-primary btn w-100 py-2 mb-3 mb-md-0"
                 onClick={handleSearch}
               >
                 <i className="bi bi-search me-2"></i>
@@ -205,11 +206,18 @@ const Events: React.FC = () => {
                     </div>
 
                     <div className="event-card-content">
-                      <h5 className="event-title">
+                     <div className="d-flex justify-content-between align-items-start align-content-center mb-2 flex-wrap gap-2">
+                       <h5 className="event-title mb-0">
                         <Link to={`/events/${event.id}`}>
                           {event.name}
                         </Link>
                       </h5>
+                       <div className="event-organizer">
+                          <span className="organizer-badge">
+                            {event.organizer}
+                          </span>
+                        </div>
+                     </div>
 
                       <div className="event-meta">
                         <div className="event-meta-item">
@@ -231,18 +239,6 @@ const Events: React.FC = () => {
                       )}
 
                       <div className="event-footer">
-                        <div className="event-organizer">
-                          <span className="organizer-badge">
-                            <i className="bi bi-person me-1"></i>
-                            {event.organizer}
-                          </span>
-                          {event.eventType?.name && (
-                            <span className="event-type-badge">
-                              <i className="bi bi-tag me-1"></i>
-                              {event.eventType.name}
-                            </span>
-                          )}
-                        </div>
 
                         <Link
                           to={`/events/${event.id}`}

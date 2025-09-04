@@ -109,7 +109,7 @@
 
 /* Search Styles */
 .search-wrapper {
-  position: relative;
+  position: relative !important;
 }
 
 .search-icon {
